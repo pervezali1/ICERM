@@ -28,8 +28,9 @@
     overflow: hidden;
   }
   .app { display: flex; height: 100vh; }
-  .stage { position: relative; flex: 1 1 auto; min-width: 0; }
-  #disk { position: absolute; inset: 0; display: block; touch-action: none; cursor: crosshair; }
+  .stage { position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  /* explicit CSS size: a canvas's intrinsic size is its backing store, which is DPR × larger */
+  #disk { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
   #disk.over-point { cursor: grab; }
   #disk.grabbing { cursor: grabbing; }
   #stageHint {
@@ -104,7 +105,7 @@
 <body>
 <div class="app">
   <div class="stage" id="stage">
-    <canvas id="disk" aria-label="Poincaré disk. Click to place points, drag a point to move it, drag empty space to glide the whole picture by a hyperbolic isometry."></canvas>
+    <canvas id="disk" aria-label="Poincaré disk. Click to place points or move the nearest one, drag a point to move it, drag empty space to glide the whole picture by a hyperbolic isometry."></canvas>
     <div id="stageHint"></div>
     <div id="cursorInfo"></div>
   </div>
@@ -148,7 +149,7 @@
       <p><b>Triangles.</b> The map T is conformal, and its derivative at the centre is a positive real number, so the angle at A is the angle at 0 between <code>T(B)</code> and <code>T(C)</code>. Gauss–Bonnet gives the area as <code>π − (α + β + γ)</code>. The app also integrates the area directly, using Green's theorem with <code>ω = 2(x dy − y dx) / (1 − x² − y²)</code>, whose exterior derivative is the hyperbolic area form <code>4 dx dy / (1 − x² − y²)²</code>, and compares the angles with the hyperbolic law of cosines <code>cosh a = cosh b cosh c − sinh b sinh c cos α</code>.</p>
       <p><b>Controls.</b></p>
       <ul>
-        <li>Click inside the disk to place the next point. Once all points are placed, a click starts over.</li>
+        <li>Click inside the disk to place the next point. Once all points are placed, a click moves the nearest point there. "Clear points" starts over.</li>
         <li>Drag a point to move it. It snaps onto the centre and onto the diameter through another point.</li>
         <li>Drag empty space to glide everything by a hyperbolic translation. Every length and angle in the panel stays the same.</li>
       </ul>
@@ -215,11 +216,6 @@ function along(p, q, s) {
 function idealEnds(p, q) {
   const w = toOrigin(p, q), u = scale(w, 1 / abs(w));
   return [fromOrigin(p, scale(u, -1)), fromOrigin(p, u)];
-}
-// Hyperbolic translation along the geodesic through p and q that sends p to q.
-function transvection(p, q) {
-  const a = toOrigin(p, q);
-  return z => fromOrigin(p, fromOrigin(a, toOrigin(p, z)));
 }
 
 // ------------------------------------------------------------------ the drawn curve (classical construction)
@@ -380,7 +376,8 @@ const polar = z => `${num((deg(Math.atan2(z[1], z[0])) + 360) % 360, 1)}°`;
 const NAMES = ["A", "B", "C"], GREEK = ["α", "β", "γ"];
 const COLORS = ["#f2a93b", "#ef6f6c", "#b48cf2"];
 const GEO = "#5b9df0", SEG = "#a9cdfb", OKC = "#4cc38a", MUTED = "rgba(154, 161, 171, 0.55)";
-const MAX_R = 0.995;
+const MAX_R = 0.995;      // how close to the rim a point can be dragged or placed
+const GLIDE_MAX = 0.9999; // gliding may carry points a little closer
 const DEFAULTS = {
   geo: [[-0.52, 0.18], [0.38, 0.47]],
   tri: [[-0.55, -0.28], [0.62, -0.22], [0.02, 0.6]],
@@ -388,7 +385,7 @@ const DEFAULTS = {
 const state = {
   mode: "geo",
   pts: { geo: DEFAULTS.geo.map(p => p.slice()), tri: DEFAULTS.tri.map(p => p.slice()) },
-  drag: null,          // { kind: "point", i } | { kind: "pending", x, y } | { kind: "glide", last }
+  drag: null,          // { kind: "point", i } | { kind: "pending", x, y, z } | { kind: "glide", px }
   snapped: null,       // { type: "origin" } | { type: "diam", j }
   altKey: false,
   hover: null,
@@ -412,6 +409,7 @@ function resize() {
   W = Math.max(200, Math.floor(r.width)); H = Math.max(200, Math.floor(r.height));
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  cv.style.width = W + "px"; cv.style.height = H + "px";
   R = Math.min(W, H) * 0.4; OX = W / 2;
   OY = H / 2 + (W < 560 ? Math.max(0, (H - 2 * R) / 2 - 28) : 6);   // phones: leave room for the hint above the disk
   render();
@@ -779,7 +777,7 @@ function updateHint() {
   }
   if (state.drag && state.drag.kind === "glide") { h.textContent = "Gliding: a hyperbolic translation. Lengths and angles do not change."; return; }
   if (P.length < need()) { h.textContent = `Click inside the disk to place ${NAMES[P.length]}`; return; }
-  h.textContent = W < 560 ? "Drag points · drag elsewhere to glide" : "Drag a point · drag empty space to glide · click to start over";
+  h.textContent = W < 560 ? "Drag points · drag elsewhere to glide" : "Drag a point, or click to move the nearest one · drag empty space to glide";
 }
 
 // ------------------------------------------------------------------ interaction
@@ -826,20 +824,21 @@ cv.addEventListener("pointermove", e => {
     return;
   }
   if (d.kind === "pending" && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5 && pts().length && abs(d.z) < 1) {
-    state.drag = { kind: "glide", last: clampDisk(d.z) }; cv.classList.add("grabbing");
+    state.drag = { kind: "glide", px: [d.x, d.y] }; cv.classList.add("grabbing");
   }
   if (state.drag.kind === "point") {
     pts()[d.i] = clampDisk(snap(clampDisk(z), d.i));
     schedule();
   } else if (state.drag.kind === "glide") {
-    const cur = clampDisk(scale(z, Math.min(1, 0.985 / Math.max(abs(z), 1e-12))));
-    const last = state.drag.last;
-    if (abs(sub(cur, last)) > 1e-9) {
-      const f = transvection(last, cur), moved = pts().map(f);
-      if (moved.every(p => abs(p) <= MAX_R)) state.pts[state.mode] = moved;
-      state.drag.last = cur;
-      schedule();
+    // Translate along the drag direction by the hyperbolic length the drag would have at the
+    // centre (ds = 2|dz|), so the speed is the same wherever you grab, even near the rim.
+    let v = [(e.clientX - state.drag.px[0]) / R, -(e.clientY - state.drag.px[1]) / R];
+    state.drag.px = [e.clientX, e.clientY];
+    for (let tries = 0; tries < 10 && abs(v) > 1e-9; tries++, v = scale(v, 0.5)) {
+      const L = abs(v), a = scale(v, Math.tanh(L) / L), moved = pts().map(p => fromOrigin(a, p));
+      if (moved.every(p => abs(p) <= GLIDE_MAX)) { state.pts[state.mode] = moved; break; }
     }
+    schedule();
   }
   if (e.pointerType === "mouse") showCursor(z);
 });
@@ -847,10 +846,14 @@ function endDrag(e) {
   const d = state.drag;
   if (!d) return;
   if (d.kind === "pending" && abs(d.z) < 1) {
-    const z = clampDisk(d.z);
-    if (pts().length >= need()) state.pts[state.mode] = [];
-    const P = pts();
-    P.push(clampDisk(snap(z, P.length)));
+    const z = clampDisk(d.z), P = pts();
+    if (P.length < need()) P.push(clampDisk(snap(z, P.length)));
+    else {
+      // all points placed: the nearest one jumps to the click
+      let i = 0;
+      P.forEach((p, j) => { if (pxDist(p, z) < pxDist(P[i], z)) i = j; });
+      P[i] = clampDisk(snap(z, i));
+    }
   }
   state.drag = null; state.snapped = null;
   cv.classList.remove("grabbing");
@@ -894,6 +897,7 @@ const PRESETS = {
     ["Near the rim", () => [polarPt(0.93, 200), polarPt(0.95, 245)]],
     ["Random pair", () => [rnd(), rnd()]],
     ["Glide A to the centre", null],
+    ["Clear points", () => []],
   ],
   tri: [
     ["Medium triangle", () => DEFAULTS.tri.map(p => p.slice())],
@@ -903,6 +907,7 @@ const PRESETS = {
     ["Right angle at C", () => [[0.62, 0], [0, 0.55], [0, 0]]],
     ["Random triangle", () => [rnd(), rnd(), rnd()]],
     ["Glide A to the centre", null],
+    ["Clear points", () => []],
   ],
 };
 function buildPresets() {
