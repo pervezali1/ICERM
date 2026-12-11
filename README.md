@@ -11,7 +11,7 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 
 ## Langevin Sampling Lab
 
-`langevin/index.html` puts the six Langevin dynamics of N. Yao, P. Ali, X. Tao and L. Zhu, *Accelerating Langevin Monte Carlo Sampling: A Large Deviations Analysis* ([arXiv:2503.19066](https://arxiv.org/abs/2503.19066)), side by side on the paper's Bayesian regression models. Plain JavaScript and Canvas, no dependencies; `langevin/wdbc.js` holds the breast cancer data set used by the second tab.
+`langevin/index.html` puts five Langevin dynamics from N. Yao, P. Ali, X. Tao and L. Zhu, *Accelerating Langevin Monte Carlo Sampling: A Large Deviations Analysis* ([arXiv:2503.19066](https://arxiv.org/abs/2503.19066)), side by side on two-coefficient versions of the paper's Bayesian regression models. Plain JavaScript and Canvas, no dependencies; `langevin/wdbc.js` holds the breast cancer data set.
 
 Every dynamics is discretized with plain Euler–Maruyama, as in Section 4 of the paper:
 
@@ -19,14 +19,11 @@ Every dynamics is discretized with plain Euler–Maruyama, as in Section 4 of th
 |---|---|
 | Overdamped (1.2) | θ ← θ − η∇U(θ) + √(2η) ξ |
 | Underdamped (1.4) | θ ← θ + ηr, r ← r − η(γr + ∇U(θ)) + √(2γη) ξ |
-| Non-reversible (1.5) | θ ← θ − η(I + J)∇U(θ) + √(2η) ξ, Jᵀ = −J |
-| Mirror (1.12), φ = ¼Σθᵢ⁴ | y = θ³ ← y − η∇U(θ) + √(2η·3θ²) ξ, θ = y^(1/3) |
+| Non-reversible (1.5) | θ ← θ − η(I + J)∇U(θ) + √(2η) ξ, J = a[[0, 1], [−1, 0]] |
 | High-order (1.15) | θ ← θ + ηp, p ← p + η(γr − ∇U(θ)), r ← r − η(γp + αr) + √(2αη) ξ |
 | Hessian-free high-resolution (1.17) | θ ← θ + η(r − β∇U(θ)) + √(2βη) ξ, r ← r − η(αr + ∇U(θ)) + √(2αη) ξ′ |
 
-**Tab 1, 2D posteriors.** Particles of each dynamics over the exact posterior density for three two-coefficient models: Bayesian linear regression (n = 20, ill-conditioned), Bayesian logistic regression on synthetic data drawn with the paper's recipe (n = 40), and Bayesian logistic regression on the breast cancer data (intercept + mean radius, all 569 cases). Each panel has its own step size and frictions, shows the paper's acceleration condition for its dynamics, and the chart tracks the total-variation distance from the empirical measure π_k to the posterior.
-
-**Tab 2, paper experiments.** The Section 4 experiments at full size, run live: Figure 1 (Bayesian linear regression, 5000 × 100, MSE of β and of the outputs), Figure 2 (logistic regression on synthetic data, 5000 × 31, test accuracy) and Figure 4 (logistic regression on the breast cancer data, 569 × 31). Defaults are the step sizes and frictions stated in the paper and can be edited; results are the mean ± sd over independent chains that share starting points and noise across methods. Data, J and noise come from a seed, so curves differ in detail from the published figures.
+Targets: Bayesian linear regression (n = 20, ill-conditioned), Bayesian logistic regression on synthetic data drawn with the paper's recipe (n = 40), and Bayesian logistic regression on the breast cancer data (intercept + mean radius, all 569 cases), with prior precision λ selectable. Each panel shows the particles over the exact posterior density with its own step size and friction sliders and the paper's acceleration condition for that dynamics; a chart tracks the total-variation distance from the empirical measure π_k to the posterior.
 
 Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, UCI Machine Learning Repository, [doi:10.24432/C5DW2B](https://doi.org/10.24432/C5DW2B), CC BY 4.0 (copy as distributed with scikit-learn).
 
