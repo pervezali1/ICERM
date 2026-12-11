@@ -1,6 +1,6 @@
 // Breast Cancer Wisconsin (Diagnostic) data set: 569 cases, 30 real-valued features, label 1 = benign, 0 = malignant.
 // W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street (1995), UCI Machine Learning Repository, https://doi.org/10.24432/C5DW2B (CC BY 4.0).
-// Values exactly as distributed with scikit-learn (sklearn/datasets/data/breast_cancer.csv). Used by the "Paper experiments" tab (Section 4.3 of arXiv:2503.19066).
+// Values exactly as distributed with scikit-learn (sklearn/datasets/data/breast_cancer.csv). Used by the breast cancer target of the Langevin Sampling Lab (Section 4.3 of arXiv:2503.19066).
 window.WDBC = {
  features: ["mean radius", "mean texture", "mean perimeter", "mean area", "mean smoothness", "mean compactness", "mean concavity", "mean concave points", "mean symmetry", "mean fractal dimension", "radius error", "texture error", "perimeter error", "area error", "smoothness error", "compactness error", "concavity error", "concave points error", "symmetry error", "fractal dimension error", "worst radius", "worst texture", "worst perimeter", "worst area", "worst smoothness", "worst compactness", "worst concavity", "worst concave points", "worst symmetry", "worst fractal dimension"],
  // each row: 30 features, then the label

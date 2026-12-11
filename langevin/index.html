@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Langevin Sampling Lab: six Langevin dynamics from a large deviations analysis</title>
-<meta name="description" content="Interactive lab for the six Langevin dynamics of Yao, Ali, Tao and Zhu, Accelerating Langevin Monte Carlo Sampling: A Large Deviations Analysis (arXiv:2503.19066): overdamped, underdamped, non-reversible, mirror, high-order and Hessian-free high-resolution Langevin, side by side on Bayesian linear and logistic regression posteriors, plus the paper's Section 4 experiments in the browser.">
+<title>Langevin Sampling Lab: Langevin dynamics from a large deviations analysis</title>
+<meta name="description" content="Interactive lab for the Langevin dynamics of Yao, Ali, Tao and Zhu, Accelerating Langevin Monte Carlo Sampling: A Large Deviations Analysis (arXiv:2503.19066): overdamped, underdamped, non-reversible, high-order and Hessian-free high-resolution Langevin, side by side on Bayesian linear and logistic regression posteriors.">
 <style>
   :root {
     color-scheme: light;
@@ -23,18 +23,10 @@
     margin: 0; background: var(--page); color: var(--text-primary);
     font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  header { padding: 18px 24px 0; border-bottom: 1px solid var(--border); background: var(--surface-1); }
+  header { padding: 18px 24px 14px; border-bottom: 1px solid var(--border); background: var(--surface-1); }
   header h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
   header p { margin: 4px 0 0; color: var(--text-secondary); max-width: 1100px; }
-  .tabs { display: flex; gap: 4px; margin-top: 14px; }
-  .tabs button {
-    flex: none; background: none; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0;
-    padding: 8px 16px; font: inherit; color: var(--text-secondary); cursor: pointer; margin-bottom: -1px;
-  }
-  .tabs button:hover { color: var(--text-primary); }
-  .tabs button.on { background: var(--page); border-color: var(--border); color: var(--text-primary); font-weight: 600; }
-  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 0; min-height: calc(100vh - 120px); }
-  .layout[hidden] { display: none; }
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 0; min-height: calc(100vh - 110px); }
   @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
   aside { padding: 16px 18px; border-right: 1px solid var(--border); background: var(--surface-1); }
   aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); margin: 18px 0 8px; font-weight: 600; }
@@ -83,30 +75,16 @@
   .stats b { display: block; color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px; }
   .chartwrap { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 16px; position: relative; }
   .chartwrap h3 { margin: 0 0 2px; font-size: 15px; }
-  .chartwrap .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 6px 0; }
-  .chartwrap .bar select { width: auto; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 6px; font-size: 13px; color: var(--text-primary); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend svg { flex: none; }
   #tvchart { width: 100%; height: 230px; display: block; }
-  #pxchart { width: 100%; height: 300px; display: block; }
   .tooltip {
     position: absolute; pointer-events: none; background: #ffffff; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,.08);
     border-radius: 6px; padding: 6px 9px; font-size: 12px; display: none; white-space: nowrap; z-index: 5;
   }
   .tooltip .t { color: var(--text-secondary); margin-bottom: 2px; }
   .tooltip .r { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
-  .mult { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; margin-top: 10px; }
-  .mult .cell { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
-  .mult .cell h4 { margin: 0 0 4px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
-  .mult canvas { width: 100%; height: 170px; display: block; }
-  .ptable { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface-1); }
-  .ptable th, .ptable td { border-bottom: 1px solid var(--border); padding: 5px 6px; text-align: left; vertical-align: middle; }
-  .ptable th { color: var(--text-secondary); font-weight: 600; font-size: 12px; }
-  .ptable input[type=number] { width: 86px; padding: 3px 6px; font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; }
-  .ptable td.na { color: #b0b4ba; }
-  .tablewrap { overflow-x: auto; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; margin-top: 12px; }
-  .progress { font-size: 13px; color: var(--text-secondary); margin-top: 8px; }
   .about { margin-top: 22px; max-width: 1040px; color: var(--text-secondary); }
   .about h3 { color: var(--text-primary); font-size: 16px; margin: 18px 0 6px; }
   .about code { font-family: ui-monospace, Menlo, monospace; color: var(--text-primary); font-size: 12.5px; }
@@ -121,16 +99,11 @@
 <body>
 <header>
   <h1>Langevin Sampling Lab</h1>
-  <p>The six Langevin dynamics of N. Yao, P. Ali, X. Tao and L. Zhu, <a href="https://arxiv.org/abs/2503.19066"><i>Accelerating Langevin Monte Carlo Sampling: A Large Deviations Analysis</i></a> (arXiv:2503.19066): overdamped, underdamped, non-reversible, mirror, high-order and Hessian-free high-resolution Langevin, run side by side on the paper's Bayesian regression models.</p>
+  <p>Five Langevin dynamics from N. Yao, P. Ali, X. Tao and L. Zhu, <a href="https://arxiv.org/abs/2503.19066"><i>Accelerating Langevin Monte Carlo Sampling: A Large Deviations Analysis</i></a> (arXiv:2503.19066): overdamped, underdamped, non-reversible, high-order and Hessian-free high-resolution Langevin, run side by side on the paper's Bayesian regression models.</p>
   <p><a href="../">← All apps</a> · Also here: <a href="../hyperbolic/">Hyperbolic Tiling Painter</a> and the <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="lab" class="on">2D posteriors</button>
-    <button role="tab" data-tab="paper">Paper experiments (Section 4)</button>
-  </nav>
 </header>
 
-<!-- ================================================================ TAB 1: 2D posteriors -->
-<div class="layout" id="tab-lab">
+<div class="layout">
 <aside>
   <h2>Target posterior</h2>
   <div class="ctl"><select id="target"></select><p class="hint">µ(θ) ∝ exp(−U(θ)), θ ∈ ℝ². The cross marks the posterior mode.</p></div>
@@ -204,25 +177,23 @@
   </div>
 
   <section class="about">
-    <h3>One framework, six dynamics</h3>
+    <h3>One framework, five dynamics</h3>
     <p>The paper writes every dynamics as <code>dz = −(D + Q)∇H(z) dt + Γ(z) dt + √(2D) dW</code>, with <code>H(z) = U(θ) + g(θ, r)</code>, a positive semidefinite diffusion matrix <code>D</code> and an antisymmetric curl matrix <code>Q</code>. Then <code>µ ∝ e<sup>−H</sup></code> is stationary and its θ-marginal is the target. The large deviation rate function <code>I(ν)</code> of the empirical measure measures speed: <code>P(π<sub>t</sub> ≈ ν) ≈ e<sup>−t I(ν)</sup></code>, so a larger rate function means faster concentration around µ.</p>
     <table>
       <tr><th>Dynamics</th><th>State z, H(z)</th><th>D, Q</th><th>Acceleration over overdamped (paper)</th></tr>
       <tr><td>Overdamped (1.2)</td><td>θ, U</td><td>D = I, Q = 0</td><td>Baseline: I<sub>o</sub>(ν) = ¼∫|∇υ|² dν for dν = e<sup>υ</sup>dµ.</td></tr>
       <tr><td>Underdamped (1.4)</td><td>(θ, r), U + ½|r|²</td><td>D = diag(0, γI), Q = [[0, −I], [I, 0]]</td><td>Prop. 3.2: I<sub>u</sub> ≥ I<sub>e2o</sub> on the class P<sup>H</sup> when γ ≥ 1.</td></tr>
       <tr><td>Non-reversible (1.5)</td><td>θ, U</td><td>D = I, Q = J, Jᵀ = −J</td><td>Its rate function dominates the overdamped one (known; Rey-Bellet and Spiliopoulos).</td></tr>
-      <tr><td>Mirror (1.12)</td><td>θ, U</td><td>D = [∇²φ(θ)]<sup>−1</sup>, Q from (1.11)</td><td>Cor. 3.2: I<sub>M</sub> ≥ I<sub>o</sub> when [∇²φ]<sup>−1</sup> − I ⪰ 0. For φ = ¼Σθ<sub>i</sub>⁴ that is |θ<sub>i</sub>| ≤ 1/√3 (dashed box in the Mirror panel).</td></tr>
       <tr><td>High-order (1.15)</td><td>(θ, p, r), U + ½|p|² + ½|r|²</td><td>D = diag(0, 0, αI), Q = [[0, −I, 0], [I, 0, −γI], [0, γI, 0]]</td><td>Prop. 3.3: I<sub>H</sub> ≥ I<sub>e3o</sub> on P<sup>H</sup> when α ≥ 1.</td></tr>
       <tr><td>Hessian-free high-resolution (1.17)</td><td>(θ, r), U + ½|r|²</td><td>D = diag(βI, αI), Q = [[0, −I], [I, 0]]</td><td>Prop. 3.1 and Cor. 3.3: I<sub>R,θ</sub> ≥ I<sub>o</sub> for the θ-marginal when min(α, β) ≥ 1.</td></tr>
     </table>
-    <p>Like Section 4, the lab discretizes every dynamics with plain Euler–Maruyama (each component updated from the previous state, ξ, ξ′ ~ N(0, I)), so differences come from the dynamics and not from a cleverer integrator. Mirror Langevin is stepped in the dual variable y = ∇φ(θ), which is Euler–Maruyama for (1.12) written in mirror coordinates.</p>
+    <p>Like Section 4, the lab discretizes every dynamics with plain Euler–Maruyama (each component updated from the previous state, ξ, ξ′ ~ N(0, I)), so differences come from the dynamics and not from a cleverer integrator.</p>
 
     <h3>Things to try</h3>
     <ul>
       <li><b>Non-reversible</b>: slide a from 0 up to 1 or 2. The cloud swirls around the mode and the TV curve drops faster at the same η. Too large a makes Euler–Maruyama unstable (roughly ηL(1 + a²) &gt; 2).</li>
       <li><b>Underdamped and high-order</b>: with γ (or α) small the cloud overshoots and oscillates; with it large the dynamics slow down again. Compare with the paper's conditions γ ≥ 1 and α ≥ 1.</li>
       <li><b>Hessian-free high-resolution</b> with β = 1 is the overdamped step plus a momentum channel. Put every η equal and compare it with the overdamped panel.</li>
-      <li><b>Mirror</b>: the paper's mirror map φ = ¼Σθ<sub>i</sub>⁴ gives the preconditioner 1/(3θ<sub>i</sub>²), large near the axes and small far from them. On the breast cancer target the slope sits near −2.3, so mirror steps in that direction are about 16 times shorter. Since ∇²φ = 3θ<sub>i</sub>² vanishes on the axes, the discretized chain also undersamples near θ<sub>i</sub> = 0: on N(0, 0.7²) with η = 0.002 its variance comes out about 20% too large, and the error shrinks only slowly as η decreases. Section 4 also finds mirror Langevin sensitive to the choice of mirror map.</li>
       <li>Change λ to see how the prior reshapes the posterior: λ = 1 leaves the synthetic logistic posterior visibly skewed, λ = 10 (the paper's value) makes it nearly Gaussian.</li>
     </ul>
 
@@ -233,69 +204,7 @@
       <li>L. Rey-Bellet and K. Spiliopoulos (2015). Irreversible Langevin samplers and variance reduction: a large deviations approach. <i>Nonlinearity</i> 28.</li>
       <li>W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street (1995). Breast Cancer Wisconsin (Diagnostic). UCI Machine Learning Repository, <a href="https://doi.org/10.24432/C5DW2B">doi:10.24432/C5DW2B</a> (CC BY 4.0).</li>
     </ul>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). Static page, plain JavaScript and Canvas, no dependencies. <span id="version">Version 2: the paper's six dynamics (Dec 11, 2026).</span></footer>
-  </section>
-</main>
-</div>
-
-<!-- ================================================================ TAB 2: paper experiments -->
-<div class="layout" id="tab-paper" hidden>
-<aside>
-  <h2>Experiment</h2>
-  <div class="ctl"><select id="pxExp">
-    <option value="lin">Fig. 1: linear regression, synthetic</option>
-    <option value="syn">Fig. 2: logistic regression, synthetic</option>
-    <option value="wdbc">Fig. 4: logistic regression, breast cancer</option>
-  </select></div>
-  <div class="ctl">
-    <div class="row"><span class="lbl">Iterations K (the paper plots 20)</span></div>
-    <input type="number" id="pxK" value="20" min="1" max="2000" step="1">
-  </div>
-  <div class="ctl">
-    <div class="row"><span class="lbl">Independent chains per method</span></div>
-    <input type="number" id="pxM" value="10" min="1" max="100" step="1">
-  </div>
-  <div class="ctl">
-    <div class="row"><span class="lbl">Random seed (data, J, starting points, noise)</span></div>
-    <input type="number" id="pxSeed" value="1" min="1" step="1">
-  </div>
-  <div class="buttons">
-    <button class="primary" id="pxRun">Run again</button>
-    <button id="pxPaper">Paper's values</button>
-  </div>
-  <p class="progress" id="pxProgress"></p>
-  <p class="hint">Every chain starts at θ₀ ~ N(0, I<sub>d</sub>) with zero momenta. For each chain all six methods use the same starting point and the same Gaussian noise, so the curves differ only through the dynamics.</p>
-</aside>
-<main>
-  <p class="target-desc" id="pxDesc"></p>
-  <div class="tablewrap"><table class="ptable" id="pxParams"></table></div>
-  <p class="hint" id="pxParamNote"></p>
-
-  <div class="chartwrap">
-    <h3 id="pxTitle">Mean over chains</h3>
-    <div class="bar">
-      <label id="pxMetricWrap">Metric <select id="pxMetric"></select></label>
-      <label class="checkline" style="margin:0"><input type="checkbox" id="pxLog"> log scale</label>
-    </div>
-    <div class="legend" id="pxLegend"></div>
-    <canvas id="pxchart"></canvas>
-    <div class="tooltip" id="pxTip"></div>
-  </div>
-  <div class="mult" id="pxMult"></div>
-  <div class="tablewrap"><table class="ptable" id="pxResults"></table></div>
-
-  <section class="about">
-    <h3>What this tab reproduces</h3>
-    <p>Section 4 of the paper runs the Euler–Maruyama discretizations of the six dynamics on three Bayesian models and reports the error or test accuracy over the first 20 iterations, as mean ± standard deviation. This tab builds the same models in your browser, with the step sizes and frictions stated in the paper as defaults, and runs them live. The data, the random matrix J and the noise are freshly generated from the seed, so the curves differ in detail from the published figures. Figures 3 and 5 use other hyperparameters that the text does not list: edit the table to explore them.</p>
-    <ul>
-      <li><b>Bayesian linear regression</b> (4.1): U(θ) = ½Σ<sub>j</sub>(y<sub>j</sub> − θᵀX<sub>j</sub>)² + (λ/2)|θ|² with σ = 1. X<sub>j</sub> = (1, X̃<sub>j</sub>), X̃<sub>j</sub> ~ N(0, I<sub>99</sub>), true β ~ N(0, I<sub>100</sub>), N = 5000. The paper does not state λ for this model; we use λ = 1. Metrics: MSE of β, |θ<sub>k</sub> − β|²/d, and MSE of outputs, |y − Xθ<sub>k</sub>|²/N.</li>
-      <li><b>Bayesian logistic regression, synthetic</b> (4.2.2): U(θ) = Σ<sub>j</sub>[log(1 + e<sup>θᵀX<sub>j</sub></sup>) − y<sub>j</sub>θᵀX<sub>j</sub>] + (λ/2)|θ|², λ = 10. X<sub>j</sub> ~ N(0, 10I<sub>31</sub>), θ<sub>true</sub> ~ N(0, 10I<sub>31</sub>), y<sub>j</sub> = 1 if p<sub>j</sub> ≤ σ(θ<sub>true</sub>ᵀX<sub>j</sub>) with p<sub>j</sub> ~ U[0, 1]. 5000 points, split 4000 train / 1000 test; the metric is test accuracy of the classifier 1{θ<sub>k</sub>ᵀX &gt; 0}.</li>
-      <li><b>Bayesian logistic regression, breast cancer data</b> (4.3): the 569 cases of the Wisconsin Diagnostic data, 30 standardized features plus an intercept (d = 31), λ = 10, split 455 train / 114 test.</li>
-      <li><b>Non-reversible J</b>: J = c(A − Aᵀ) with A a random d × d matrix with N(0, 1) entries (dense for logistic regression, as in the paper; 1% sparse for linear regression). The paper does not give the sparsity or a scale for the linear model, and with η = 10<sup>−4</sup> the unscaled matrix makes Euler–Maruyama diverge there, so the default there is c = 0.3. The table shows the resulting spectral norm |J|₂.</li>
-      <li><b>Mirror</b>: mirror potential φ(θ) = ¼Σθ<sub>i</sub>⁴, stepped in y = ∇φ(θ) = θ³: y ← y − η∇U(θ) + √(2η·3θ²) ξ, θ = y<sup>1/3</sup>.</li>
-      <li><b>Hessian-free high-resolution</b>: β and α as in (1.17), with β = 0.5, α = 10 (linear) and β = 1, α = 30 (logistic).</li>
-    </ul>
-    <footer>Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, UCI Machine Learning Repository, <a href="https://doi.org/10.24432/C5DW2B">doi:10.24432/C5DW2B</a>, CC BY 4.0 (copy in <code>wdbc.js</code>, as distributed with scikit-learn).</footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). Static page, plain JavaScript and Canvas, no dependencies. <span id="version">Version 3 (Dec 11, 2026).</span></footer>
   </section>
 </main>
 </div>
@@ -326,11 +235,11 @@ function makeGauss(seed) {
   return g;
 }
 
-// ================================================================ numerics shared by both tabs
+// ================================================================ numerics
 const softplus = s => (s > 0 ? s + Math.log1p(Math.exp(-s)) : Math.log1p(Math.exp(s)));
 const sigmoid = s => (s >= 0 ? 1 / (1 + Math.exp(-s)) : (e => e / (1 + e))(Math.exp(s)));
 
-// Light-mode categorical slots 1-6 (validated: CVD and normal-vision separation pass; legend, dashes and names carry identity too).
+// Light-mode categorical slots 1-4 and 6 (validated as ordered: CVD and normal-vision separation pass; legend, dashes and names carry identity too).
 const SAMPLERS = [
   { id: "od",  name: "Overdamped",  long: "Overdamped (ULA)", color: "#257de0", dash: [], ref: "(1.2)",
     eq: "θ ← θ − η∇U(θ) + √(2η) ξ", params: [] },
@@ -338,9 +247,7 @@ const SAMPLERS = [
     eq: "θ ← θ + ηr,  r ← r − η(γr + ∇U(θ)) + √(2γη) ξ", params: ["gamma"] },
   { id: "nr",  name: "Non-reversible", long: "Non-reversible", color: "#00b894", dash: [2, 3], ref: "(1.5)",
     eq: "θ ← θ − η(I + J)∇U(θ) + √(2η) ξ,  J = a[[0, 1], [−1, 0]]", params: ["a"] },
-  { id: "mir", name: "Mirror", long: "Mirror", color: "#f2a600", dash: [9, 3, 2, 3], ref: "(1.12)",
-    eq: "y = ∇φ(θ) = θ³,  y ← y − η∇U(θ) + √(2η·3θ²) ξ,  θ = y^(1/3);  φ = ¼Σθᵢ⁴", params: [] },
-  { id: "ho",  name: "High-order", long: "High-order", color: "#ee7fac", dash: [1, 2], ref: "(1.15)",
+  { id: "ho",  name: "High-order", long: "High-order", color: "#f2a600", dash: [1, 2], ref: "(1.15)",
     eq: "θ ← θ + ηp,  p ← p + η(γr − ∇U(θ)),  r ← r − η(γp + αr) + √(2αη) ξ", params: ["gamma", "alpha"] },
   { id: "hf",  name: "Hessian-free high-res.", long: "Hessian-free high-resolution", color: "#008a17", dash: [10, 3], ref: "(1.17)",
     eq: "θ ← θ + η(r − β∇U(θ)) + √(2βη) ξ,  r ← r − η(αr + ∇U(θ)) + √(2αη) ξ′", params: ["alpha", "beta"] },
@@ -366,12 +273,6 @@ function emStep(id, TH, P, Q, o, d, G, eta, par, X1, X2, xo, jg, scratch) {
     const s = Math.sqrt(2 * eta);
     jg(G, scratch);
     for (let i = 0; i < d; i++) TH[o + i] += -eta * (G[i] + scratch[i]) + s * X1[xo + i];
-  } else if (id === "mir") {
-    const s = Math.sqrt(6 * eta);
-    for (let i = 0; i < d; i++) {
-      const th = TH[o + i];
-      TH[o + i] = Math.cbrt(th * th * th - eta * G[i] + s * Math.abs(th) * X1[xo + i]);
-    }
   } else if (id === "ho") {
     const gm = par.gamma, al = par.alpha, s = Math.sqrt(2 * al * eta);
     for (let i = 0; i < d; i++) {
@@ -404,7 +305,7 @@ function legendHTML(list) {
   return list.map(s => `<span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="${s.color}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${s.dash.join(" ")}"/></svg>${s.name}</span>`).join("");
 }
 
-// ================================================================ TAB 1: 2D posteriors
+// ================================================================ 2D posteriors
 // Fixed small data sets, generated once with the paper's recipes (see the target descriptions).
 const LIN_DATA = {"x":[1.207,2.241,0.104,3.396,2.638,1.708,1.688,2.304,1.732,1.774,2.72,2.515,1.936,1.915,2.161,1.386,1.596,2.548,1.87,0.626],"y":[-0.081,0.536,0.716,-0.847,0.323,1.971,-0.557,1.196,-1.096,0.288,-1.53,1.094,0.866,1.18,-0.966,0.992,-0.317,-0.732,0.572,1.564]};
 const LOGI_DATA = {"X":[[-4.42,-3.807],[-4.118,-1.969],[4.577,-5.064],[2.985,3.992],[-1.124,-2.217],[1.493,3.841],[6.816,2.82],[5.04,-1.424],[-2.765,-5.438],[-3.648,-1.149],[0.61,-4.152],[2.581,-0.326],[-2.031,-2.42],[6.39,0.535],[-2.839,-3.017],[5.812,-1.829],[3.759,4.501],[-7.35,4.272],[-0.659,-3.428],[-1.72,1.774],[1.183,1.346],[-2.292,4.045],[4.75,5.8],[3.164,5.99],[6.622,2.227],[2.786,1.841],[1.744,2.73],[-5.404,-1.024],[1.543,-6.664],[-4.56,5.011],[-3.349,-1.468],[1.186,-1.505],[-2.722,-1.632],[-1.354,-1.834],[0.577,5.091],[1.127,5.138],[2.339,2.644],[1.855,-0.945],[1.333,0.958],[-3.517,2.366]],"y":[0,0,1,1,0,1,1,1,0,0,0,1,0,1,0,1,1,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,0]};
@@ -460,7 +361,7 @@ const TARGETS = {
 const GF = 120, GS = 40;
 const st = {
   target: "lin", lam: 1, spf: 5, N: 1000, burn: 0, init: "corner", bg: "target", trace: true, crn: true,
-  running: true, iter: 0, statStart: 0, enabled: new Set(SAMPLERS.map(s => s.id)), tab: "lab",
+  running: true, iter: 0, statStart: 0, enabled: new Set(SAMPLERS.map(s => s.id)),
 };
 let T = null;          // current target: {U, grad, cost, box, L, m, mode}
 let truth = null;      // exact cell probabilities
@@ -548,7 +449,7 @@ function defaultParams(L) {
   const r = nice2, sL = Math.sqrt(L);
   return {
     od: { eta: r(0.5 / L) }, ud: { eta: r(1 / L), gamma: r(sL) }, nr: { eta: r(0.5 / L), a: 1 },
-    mir: { eta: r(0.5 / L) }, ho: { eta: r(0.5 / L), gamma: r(sL), alpha: r(sL) }, hf: { eta: r(0.5 / L), alpha: 2, beta: 1 },
+    ho: { eta: r(0.5 / L), gamma: r(sL), alpha: r(sL) }, hf: { eta: r(0.5 / L), alpha: 2, beta: 1 },
   };
 }
 function etaRange() { return [Math.log10(0.003 / T.L), Math.log10(5 / T.L)]; }
@@ -720,12 +621,11 @@ function updateNote(id) {
   const c = chains[id]; if (!c || !c.el) return;
   const p = par[id], el = c.el.querySelector(".pnote"), eL = p.eta * T.L;
   let txt = `ηL = ${fmt(eL)}`, warn = false;
-  if (id === "od" || id === "mir") { warn = id === "od" && eL > 2; }
+  if (id === "od") warn = eL > 2;
   if (id === "nr") { const r = eL * (1 + p.a * p.a); txt += ` · ηL(1 + a²) = ${fmt(r)}`; warn = r > 2; }
   if (id === "ud") { txt += ` · paper's condition γ ≥ 1: ${p.gamma >= 1 ? "yes" : "no"}`; warn = eL > p.gamma; if (warn) txt += " · ηL > γ: unstable"; }
   if (id === "ho") txt += ` · paper's condition α ≥ 1: ${p.alpha >= 1 ? "yes" : "no"}`;
   if (id === "hf") { txt += ` · min(α, β) ≥ 1: ${Math.min(p.alpha, p.beta) >= 1 ? "yes" : "no"}`; warn = eL * p.beta > 2; }
-  if (id === "mir") txt += " · dashed box: |θᵢ| ≤ 1/√3, where [∇²φ]⁻¹ ⪰ I";
   el.textContent = txt; el.className = "pnote" + (warn ? " warn" : "");
 }
 function buildPanels() {
@@ -766,10 +666,6 @@ function drawMain(s, c, cv) {
   // posterior mode
   const md = P(T.mode[0], T.mode[1]);
   ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.moveTo(md[0] - 5, md[1]); ctx.lineTo(md[0] + 5, md[1]); ctx.moveTo(md[0], md[1] - 5); ctx.lineTo(md[0], md[1] + 5); ctx.stroke();
-  if (s.id === "mir") {   // region where Corollary 3.2's condition holds
-    const r = 1 / Math.sqrt(3), a = P(-r, r), b = P(r, -r);
-    ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(0,0,0,0.5)"; ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.setLineDash([]);
-  }
   const X = c.X, N = st.N, r = N > 2000 ? 1.4 : N > 500 ? 1.8 : 2.4;
   ctx.fillStyle = s.color; ctx.globalAlpha = N > 2000 ? 0.55 : 0.8;
   for (let n = 0; n < N; n++) {
@@ -891,396 +787,16 @@ function drawAll() {
   if (hover != null) updateTip(null); else drawTV(null);
 }
 
-// ================================================================ TAB 2: the paper's Section 4 experiments
-const PAPER = {
-  lin:  { od: { eta: 3e-4 }, ud: { eta: 5e-3, gamma: 75 }, nr: { eta: 1e-4, c: 0.3 }, mir: { eta: 3e-5 }, ho: { eta: 5e-3, gamma: 150, alpha: 220 }, hf: { eta: 1e-4, beta: 0.5, alpha: 10 } },
-  syn:  { od: { eta: 3e-4 }, ud: { eta: 3e-3, gamma: 4 },  nr: { eta: 3e-4, c: 1 },   mir: { eta: 3e-4 }, ho: { eta: 3e-3, gamma: 20, alpha: 15 },   hf: { eta: 3e-4, beta: 1, alpha: 30 } },
-  wdbc: { od: { eta: 3e-4 }, ud: { eta: 3e-3, gamma: 35 }, nr: { eta: 3e-4, c: 1 },   mir: { eta: 3e-4 }, ho: { eta: 3e-3, gamma: 35, alpha: 35 },   hf: { eta: 3e-4, beta: 1, alpha: 30 } },
-};
-const PX_COLS = ["eta", "gamma", "alpha", "beta", "c"];
-const PX_COLNAME = { eta: "step η", gamma: "γ", alpha: "α", beta: "β", c: "J scale c" };
-const PX_DESC = {
-  lin: "<b>Figure 1: Bayesian linear regression on synthetic data</b>, N = 5000 observations, d = 100 coefficients (intercept plus 99 Gaussian features), noise σ = 1. The paper reports the MSE of β and the MSE of the outputs over 20 iterations.",
-  syn: "<b>Figure 2: Bayesian logistic regression on synthetic data</b>, 5000 points with 31 features drawn from N(0, 10I), labels drawn from the logistic model, prior precision λ = 10. The paper reports test accuracy, mean ± standard deviation, over 20 iterations.",
-  wdbc: "<b>Figure 4: Bayesian logistic regression on the breast cancer data</b> (UCI Wisconsin Diagnostic, 569 cases, 30 features plus an intercept), prior precision λ = 10. The paper reports test accuracy, mean ± standard deviation, over 20 iterations.",
-};
-const px = { exp: "lin", K: 20, M: 10, seed: 1, par: null, enabled: new Set(SAMPLERS.map(s => s.id)), metric: null, log: false, run: null, prob: null, probKey: "" };
-
-function specNorm(J, d) {   // |J|_2 by power iteration on JᵀJ
-  let v = new Float64Array(d).fill(1 / Math.sqrt(d)), lam = 0;
-  const w = new Float64Array(d), u = new Float64Array(d);
-  for (let it = 0; it < 200; it++) {
-    for (let i = 0; i < d; i++) { let s = 0; for (let j = 0; j < d; j++) s += J[i * d + j] * v[j]; w[i] = s; }
-    for (let i = 0; i < d; i++) { let s = 0; for (let j = 0; j < d; j++) s += J[j * d + i] * w[j]; u[i] = s; }
-    let n = 0; for (let i = 0; i < d; i++) n += u[i] * u[i]; n = Math.sqrt(n);
-    if (n === 0) return 0;
-    lam = n; for (let i = 0; i < d; i++) v[i] = u[i] / n;
-  }
-  return Math.sqrt(lam);
-}
-function randomJ(d, density, g) {
-  const A = new Float64Array(d * d);
-  for (let k = 0; k < d * d; k++) { const val = g(); if (g.uniform() < density) A[k] = val; }
-  const J = new Float64Array(d * d);
-  for (let i = 0; i < d; i++) for (let j = 0; j < d; j++) J[i * d + j] = A[i * d + j] - A[j * d + i];
-  return J;
-}
-
-function buildLinear(seed) {
-  const d = 100, N = 5000, lam = 1, g = makeGauss(seed * 7919 + 11);
-  const beta = new Float64Array(d); for (let i = 0; i < d; i++) beta[i] = g();
-  const A0 = new Float64Array(d * d), b = new Float64Array(d), x = new Float64Array(d);
-  let yy = 0;
-  for (let n = 0; n < N; n++) {
-    x[0] = 1; for (let i = 1; i < d; i++) x[i] = g();
-    let y = g(); for (let i = 0; i < d; i++) y += x[i] * beta[i];
-    yy += y * y;
-    for (let i = 0; i < d; i++) { const xi = x[i], row = i * d; b[i] += y * xi; for (let j = i; j < d; j++) A0[row + j] += xi * x[j]; }
-  }
-  for (let i = 0; i < d; i++) for (let j = 0; j < i; j++) A0[i * d + j] = A0[j * d + i];
-  const Ath = new Float64Array(d);
-  const mulA = (th, o) => { for (let i = 0; i < d; i++) { let s = 0; const row = i * d; for (let j = 0; j < d; j++) s += A0[row + j] * th[o + j]; Ath[i] = s; } };
-  return {
-    d, J: randomJ(d, 0.01, makeGauss(seed * 7919 + 13)),
-    grad(th, o, out) { mulA(th, o); for (let i = 0; i < d; i++) out[i] = Ath[i] - b[i] + lam * th[o + i]; },
-    metrics: [
-      { id: "mseb", name: "MSE of β parameters", short: "MSE of β", f(th, o) { let s = 0; for (let i = 0; i < d; i++) s += (th[o + i] - beta[i]) ** 2; return s / d; } },
-      { id: "msey", name: "MSE of outputs", short: "MSE of outputs", f(th, o) { mulA(th, o); let q = 0, l = 0; for (let i = 0; i < d; i++) { q += th[o + i] * Ath[i]; l += b[i] * th[o + i]; } return (q - 2 * l + yy) / N; } },
-    ],
-    note: "",
-  };
-}
-function logisticProblem(Xtr, ytr, Xte, yte, d, lam) {
-  const ntr = ytr.length, nte = yte.length;
-  return {
-    d,
-    grad(th, o, out) {
-      for (let i = 0; i < d; i++) out[i] = lam * th[o + i];
-      for (let j = 0; j < ntr; j++) {
-        const row = j * d; let s = 0;
-        for (let i = 0; i < d; i++) s += th[o + i] * Xtr[row + i];
-        const w = sigmoid(s) - ytr[j];
-        for (let i = 0; i < d; i++) out[i] += w * Xtr[row + i];
-      }
-    },
-    metrics: [
-      { id: "acc", name: "Test accuracy", short: "Test accuracy", f(th, o) {
-        let ok = 0;
-        for (let j = 0; j < nte; j++) { const row = j * d; let s = 0; for (let i = 0; i < d; i++) s += th[o + i] * Xte[row + i]; if ((s > 0 ? 1 : 0) === yte[j]) ok++; }
-        return ok / nte;
-      } },
-    ],
-  };
-}
-function shuffled(n, g) { const idx = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(g.uniform() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx; }
-function split(X, y, d, idx, ntr) {
-  const n = idx.length, Xtr = new Float64Array(ntr * d), Xte = new Float64Array((n - ntr) * d), ytr = new Uint8Array(ntr), yte = new Uint8Array(n - ntr);
-  idx.forEach((src, k) => {
-    if (k < ntr) { Xtr.set(X.subarray(src * d, src * d + d), k * d); ytr[k] = y[src]; }
-    else { Xte.set(X.subarray(src * d, src * d + d), (k - ntr) * d); yte[k - ntr] = y[src]; }
-  });
-  return [Xtr, ytr, Xte, yte];
-}
-function buildSynthetic(seed) {
-  const d = 31, N = 5000, g = makeGauss(seed * 7919 + 21), s10 = Math.sqrt(10);
-  const tt = new Float64Array(d); for (let i = 0; i < d; i++) tt[i] = s10 * g();
-  const X = new Float64Array(N * d), y = new Uint8Array(N);
-  for (let n = 0; n < N; n++) {
-    let s = 0; for (let i = 0; i < d; i++) { const v = s10 * g(); X[n * d + i] = v; s += v * tt[i]; }
-    y[n] = g.uniform() <= sigmoid(s) ? 1 : 0;
-  }
-  const P = logisticProblem(...split(X, y, d, shuffled(N, g), 4000), d, 10);
-  P.J = randomJ(d, 1, makeGauss(seed * 7919 + 23));
-  return P;
-}
-function buildWdbc(seed) {
-  const rows = window.WDBC.rows, n = rows.length, f = 30, d = f + 1, g = makeGauss(seed * 7919 + 31);
-  const mean = new Float64Array(f), sd = new Float64Array(f);
-  for (const r of rows) for (let i = 0; i < f; i++) mean[i] += r[i] / n;
-  for (const r of rows) for (let i = 0; i < f; i++) sd[i] += (r[i] - mean[i]) ** 2 / n;
-  for (let i = 0; i < f; i++) sd[i] = Math.sqrt(sd[i]);
-  const X = new Float64Array(n * d), y = new Uint8Array(n);
-  rows.forEach((r, k) => { X[k * d] = 1; for (let i = 0; i < f; i++) X[k * d + 1 + i] = (r[i] - mean[i]) / sd[i]; y[k] = r[30]; });
-  const P = logisticProblem(...split(X, y, d, shuffled(n, g), 455), d, 10);
-  P.J = randomJ(d, 1, makeGauss(seed * 7919 + 33));
-  return P;
-}
-const BUILD = { lin: buildLinear, syn: buildSynthetic, wdbc: buildWdbc };
-
-function pxProblem() {
-  const key = px.exp + ":" + px.seed;
-  if (px.probKey !== key) { px.prob = BUILD[px.exp](px.seed); px.prob.Jnorm = specNorm(px.prob.J, px.prob.d); px.probKey = key; }
-  return px.prob;
-}
-function pxLoadPaper() {
-  px.par = JSON.parse(JSON.stringify(PAPER[px.exp]));
-  buildParamTable();
-}
-function buildParamTable() {
-  const tb = $("pxParams"), prob = pxProblem();
-  let h = `<tr><th>Run</th><th>Dynamics</th>${PX_COLS.map(c => `<th>${PX_COLNAME[c]}</th>`).join("")}</tr>`;
-  for (const s of SAMPLERS) {
-    h += `<tr><td><input type="checkbox" data-run="${s.id}" ${px.enabled.has(s.id) ? "checked" : ""}></td><td><span class="swatch" style="background:${s.color}"></span> ${s.long}</td>`;
-    for (const c of PX_COLS) {
-      const v = px.par[s.id][c];
-      if (v === undefined) h += `<td class="na">–</td>`;
-      else h += `<td><input type="number" step="any" min="0" data-s="${s.id}" data-c="${c}" value="${v}">${c === "c" ? ` <span class="mono" data-jn>|J|₂ = ${fmt(v * prob.Jnorm)}</span>` : ""}</td>`;
-    }
-    h += "</tr>";
-  }
-  tb.innerHTML = h;
-  for (const inp of tb.querySelectorAll("input[data-c]")) inp.onchange = () => {
-    const v = +inp.value; if (!(v >= 0)) { inp.value = px.par[inp.dataset.s][inp.dataset.c]; return; }
-    px.par[inp.dataset.s][inp.dataset.c] = v;
-    if (inp.dataset.c === "c") inp.parentElement.querySelector("[data-jn]").textContent = `|J|₂ = ${fmt(v * pxProblem().Jnorm)}`;
-    pxStart();
-  };
-  for (const inp of tb.querySelectorAll("input[data-run]")) inp.onchange = () => {
-    if (inp.checked) px.enabled.add(inp.dataset.run); else px.enabled.delete(inp.dataset.run);
-    pxStart();
-  };
-  $("pxParamNote").textContent = `Defaults are the step sizes and frictions stated in Section 4 for this figure. J = c(A − Aᵀ) with A random (${px.exp === "lin" ? "1% sparse" : "dense"}); at c = 1 here |J|₂ = ${fmt(prob.Jnorm)}. Edits rerun the experiment.`;
-}
-
-function pxStart() {
-  const prob = pxProblem(), d = prob.d, M = px.M, K = px.K;
-  const ids = SAMPLERS.filter(s => px.enabled.has(s.id)).map(s => s.id);
-  const R = { prob, ids, K, M, k: 0, t0: performance.now(), state: {}, res: {}, chainRng: [], div: {}, G: new Float64Array(d), JG: new Float64Array(d), X1: new Float64Array(d), X2: new Float64Array(d) };
-  const init = new Float64Array(M * d);
-  for (let c = 0; c < M; c++) {
-    const g = makeGauss(px.seed * 104729 + 7 * c + 1);
-    for (let i = 0; i < d; i++) init[c * d + i] = g();
-    R.chainRng.push(makeGauss(px.seed * 104729 + 7 * c + 3));
-  }
-  for (const id of ids) {
-    R.state[id] = { TH: init.slice(), P: new Float64Array(M * d), Q: new Float64Array(M * d) };
-    R.res[id] = {}; for (const m of prob.metrics) R.res[id][m.id] = new Float64Array((K + 1) * M).fill(NaN);
-    R.div[id] = 0;
-    record(R, id, 0);
-  }
-  px.run = R;
-  $("pxProgress").textContent = `Running: iteration 0 of ${K}`;
-  pxDrawAll();
-}
-function record(R, id, k) {
-  const S = R.state[id], d = R.prob.d;
-  for (let c = 0; c < R.M; c++) {
-    const ok = isFinite(S.TH[c * d]);
-    for (const m of R.prob.metrics) R.res[id][m.id][k * R.M + c] = ok ? m.f(S.TH, c * d) : NaN;
-  }
-}
-function pxAdvance(R) {   // one iteration of every method on every chain
-  const d = R.prob.d, k = R.k + 1;
-  for (let c = 0; c < R.M; c++) {
-    const g = R.chainRng[c];
-    for (let i = 0; i < d; i++) R.X1[i] = g();
-    for (let i = 0; i < d; i++) R.X2[i] = g();
-    for (const id of R.ids) {
-      const S = R.state[id], o = c * d, p = Object.assign({}, px.par[id]);
-      if (!isFinite(S.TH[o])) continue;
-      R.prob.grad(S.TH, o, R.G);
-      const J = R.prob.J, cs = p.c || 0;
-      const jg = (G, out) => { for (let i = 0; i < d; i++) { let s = 0; const row = i * d; for (let j = 0; j < d; j++) s += J[row + j] * G[j]; out[i] = cs * s; } };
-      emStep(id, S.TH, S.P, S.Q, o, d, R.G, p.eta, p, R.X1, R.X2, 0, jg, R.JG);
-      let bad = false; for (let i = 0; i < d; i++) if (!(Math.abs(S.TH[o + i]) < 1e12)) { bad = true; break; }
-      if (bad) { S.TH[o] = NaN; R.div[id]++; }
-    }
-  }
-  R.k = k;
-  for (const id of R.ids) record(R, id, k);
-}
-function pxTick() {
-  const R = px.run;
-  if (!R || R.k >= R.K) return;
-  const t = performance.now();
-  do pxAdvance(R); while (R.k < R.K && performance.now() - t < 24);
-  $("pxProgress").textContent = R.k < R.K ? `Running: iteration ${R.k} of ${R.K}` : `Done: ${R.K} iterations × ${R.M} chains × ${R.ids.length} dynamics in ${((performance.now() - R.t0) / 1000).toFixed(1)} s.`;
-  pxDrawAll();
-}
-
-function summary(R, id, mid) {     // mean and sd over chains, per iteration
-  const arr = R.res[id][mid], M = R.M, mean = new Float64Array(R.K + 1), sd = new Float64Array(R.K + 1);
-  for (let k = 0; k <= R.K; k++) {
-    if (k > R.k) { mean[k] = NaN; sd[k] = NaN; continue; }
-    let s = 0, n = 0; for (let c = 0; c < M; c++) { const v = arr[k * M + c]; if (isFinite(v)) { s += v; n++; } }
-    if (n < M) { mean[k] = NaN; sd[k] = NaN; continue; }   // a diverged chain ends the curve
-    const mu = s / n; let v2 = 0; for (let c = 0; c < M; c++) v2 += (arr[k * M + c] - mu) ** 2;
-    mean[k] = mu; sd[k] = M > 1 ? Math.sqrt(v2 / (M - 1)) : 0;
-  }
-  return { mean, sd };
-}
-function niceTicks(lo, hi, n) {
-  const span = hi - lo || 1, step0 = span / n, e = 10 ** Math.floor(Math.log10(step0)), m = step0 / e;
-  const step = (m >= 5 ? 10 : m >= 2 ? 5 : m >= 1 ? 2 : 1) * e, out = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9 * step; v += step) out.push(Math.abs(v) < 1e-12 ? 0 : v);
-  return out;
-}
-// Line chart: series [{s, mean, sd}], optional ±sd bands; returns geometry for hover.
-function lineChart(cv, series, K, opt) {
-  const [ctx, W, H] = fitCanvas(cv);
-  ctx.clearRect(0, 0, W, H);
-  const L = 52, R = 12, Tp = 8, Bt = 26, pw = W - L - R, ph = H - Tp - Bt;
-  let lo = Infinity, hi = -Infinity;
-  for (const { mean, sd } of series) for (let k = 0; k <= K; k++) {
-    if (!isFinite(mean[k])) continue;
-    const a = opt.band ? mean[k] - sd[k] : mean[k], b = opt.band ? mean[k] + sd[k] : mean[k];
-    if (a < lo) lo = a; if (b > hi) hi = b;
-  }
-  if (opt.yRange) { lo = opt.yRange[0]; hi = opt.yRange[1]; }
-  if (!isFinite(lo)) { lo = 0; hi = 1; }
-  const logy = opt.log;
-  let tf = v => v, ticks;
-  if (logy) {
-    lo = Math.max(lo, 1e-8); hi = Math.max(hi, lo * 10);
-    const a = Math.floor(Math.log10(lo)), b = Math.ceil(Math.log10(hi)); lo = 10 ** a; hi = 10 ** b;
-    tf = v => Math.log10(Math.max(v, 1e-12)); ticks = []; for (let e = a; e <= b; e++) ticks.push(10 ** e);
-  } else {
-    if (opt.clamp01) { lo = Math.max(0, lo); hi = Math.min(1, hi); }
-    const pad = (hi - lo) * 0.06 || 0.05; lo -= pad; hi += pad;
-    if (opt.clamp01) { lo = Math.max(0, lo); hi = Math.min(1, hi); }
-    if (opt.fromZero && lo > 0) lo = 0;
-    ticks = niceTicks(lo, hi, 5);
-  }
-  const X = k => L + k / Math.max(1, K) * pw, Y = v => Tp + (tf(hi) - tf(v)) / (tf(hi) - tf(lo)) * ph;
-  ctx.font = "11px system-ui, sans-serif"; ctx.lineWidth = 1;
-  for (const t of ticks) {
-    const y = Math.round(Y(t)) + 0.5; if (y < Tp - 1 || y > Tp + ph + 1) continue;
-    ctx.strokeStyle = "#e7e7e7"; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
-    ctx.fillStyle = "#5f6368"; const s = logy ? `1e${Math.round(Math.log10(t))}` : fmtTick(t); ctx.fillText(s, L - 6 - ctx.measureText(s).width, y + 4);
-  }
-  ctx.strokeStyle = "#c2c2c2"; ctx.beginPath(); ctx.moveTo(L, Tp + ph + 0.5); ctx.lineTo(W - R, Tp + ph + 0.5); ctx.stroke();
-  ctx.fillStyle = "#5f6368";
-  for (const t of niceTicks(0, K, Math.min(K, 6))) { if (t !== Math.round(t)) continue; const x = X(t), s = String(t); ctx.fillText(s, x - ctx.measureText(s).width / 2, Tp + ph + 15); }
-  const xl = "iteration k"; ctx.fillText(xl, W - R - ctx.measureText(xl).width, H - 1);
-  ctx.save(); ctx.beginPath(); ctx.rect(L, Tp - 2, pw, ph + 4); ctx.clip();
-  for (const { s, mean, sd } of series) {
-    if (opt.band) {
-      ctx.fillStyle = s.color; ctx.globalAlpha = 0.18; ctx.beginPath(); let started = false; const up = [];
-      for (let k = 0; k <= K; k++) { if (!isFinite(mean[k])) break; const x = X(k), y = Y(mean[k] + sd[k]); started ? ctx.lineTo(x, y) : ctx.moveTo(x, y); started = true; up.push(k); }
-      for (let q = up.length - 1; q >= 0; q--) { const k = up[q]; ctx.lineTo(X(k), Y(logy ? Math.max(mean[k] - sd[k], lo) : mean[k] - sd[k])); }
-      if (started) ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-    ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.setLineDash(opt.band ? [] : s.dash); ctx.lineJoin = "round"; ctx.beginPath();
-    let pen = false;
-    for (let k = 0; k <= K; k++) { if (!isFinite(mean[k])) { pen = false; continue; } const x = X(k), y = Y(mean[k]); pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; }
-    ctx.stroke(); ctx.setLineDash([]);
-  }
-  if (opt.hoverK != null) {
-    const x = Math.round(X(opt.hoverK)) + 0.5;
-    ctx.strokeStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.moveTo(x, Tp); ctx.lineTo(x, Tp + ph); ctx.stroke();
-    for (const { s, mean } of series) {
-      const v = mean[opt.hoverK]; if (!isFinite(v)) continue;
-      ctx.fillStyle = s.color; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(X(opt.hoverK), Y(v), 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
-    }
-  }
-  ctx.restore();
-  return { L, R, W, pw, K };
-}
-function fmtTick(v) { const a = Math.abs(v); return a === 0 ? "0" : a >= 1000 || a < 0.001 ? v.toExponential(0) : +v.toPrecision(4) + ""; }
-
-let pxGeom = null, pxHover = null;
-function pxCurrentSeries() {
-  const R = px.run; if (!R) return [];
-  const mid = px.metric;
-  return SAMPLERS.filter(s => R.ids.includes(s.id)).map(s => Object.assign({ s }, summary(R, s.id, mid)));
-}
-function pxDrawAll() {
-  const R = px.run; if (!R) return;
-  const m = R.prob.metrics.find(q => q.id === px.metric) || R.prob.metrics[0];
-  const series = pxCurrentSeries(), isAcc = m.id === "acc";
-  $("pxTitle").textContent = `${m.name}: mean over ${R.M} chains`;
-  $("pxLegend").innerHTML = legendHTML(series.map(q => q.s));
-  pxGeom = lineChart($("pxchart"), series, R.K, { log: px.log, clamp01: isAcc, fromZero: !px.log && !isAcc, hoverK: pxHover });
-  // small multiples share one y-range so they can be compared
-  let lo = Infinity, hi = -Infinity;
-  for (const { mean, sd } of series) for (let k = 0; k <= R.K; k++) if (isFinite(mean[k])) { lo = Math.min(lo, mean[k] - sd[k]); hi = Math.max(hi, mean[k] + sd[k]); }
-  const mult = $("pxMult");
-  if (mult.dataset.key !== R.ids.join()) {
-    mult.innerHTML = series.map(q => `<div class="cell"><h4><span class="swatch" style="background:${q.s.color}"></span>${q.s.long}: mean ± sd</h4><canvas data-id="${q.s.id}"></canvas><div class="hint" data-note="${q.s.id}" style="margin:2px 0 0"></div></div>`).join("");
-    mult.dataset.key = R.ids.join();
-  }
-  for (const q of series) {
-    const cv = mult.querySelector(`canvas[data-id="${q.s.id}"]`);
-    lineChart(cv, [q], R.K, { band: true, log: px.log, clamp01: isAcc, fromZero: !px.log && !isAcc, yRange: isFinite(lo) && !px.log ? [isAcc ? Math.max(0, lo) : lo, isAcc ? Math.min(1, hi) : hi] : null });
-    mult.querySelector(`[data-note="${q.s.id}"]`).textContent = R.div[q.s.id] ? `${R.div[q.s.id]} of ${R.M} chains diverged: the curve stops there.` : "";
-  }
-  // table view
-  const kMid = Math.min(5, R.K), fv = (mu, sd) => isFinite(mu) ? `${fmt(mu)} ± ${fmt(sd)}` : "diverged";
-  let h = `<tr><th>Dynamics</th><th>${m.short} at k = 0</th><th>at k = ${kMid}</th><th>at k = ${R.K}</th><th>Diverged chains</th></tr>`;
-  for (const q of series) h += `<tr><td><span class="swatch" style="background:${q.s.color}"></span> ${q.s.long}</td><td class="mono">${fv(q.mean[0], q.sd[0])}</td><td class="mono">${R.k >= kMid ? fv(q.mean[kMid], q.sd[kMid]) : "…"}</td><td class="mono">${R.k >= R.K ? fv(q.mean[R.K], q.sd[R.K]) : "…"}</td><td class="mono">${R.div[q.s.id]}</td></tr>`;
-  $("pxResults").innerHTML = h;
-  if (pxHover != null) pxTipUpdate(null);
-}
-function pxSetupTip() {
-  const cv = $("pxchart"), tip = $("pxTip");
-  cv.addEventListener("mousemove", e => {
-    if (!pxGeom) return;
-    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left;
-    if (mx < pxGeom.L - 4 || mx > pxGeom.W - pxGeom.R + 4) { pxHover = null; tip.style.display = "none"; pxDrawAll(); return; }
-    pxHover = Math.max(0, Math.min(pxGeom.K, Math.round((mx - pxGeom.L) / pxGeom.pw * pxGeom.K)));
-    pxDrawAll(); pxTipUpdate(e);
-  });
-  cv.addEventListener("mouseleave", () => { pxHover = null; tip.style.display = "none"; pxDrawAll(); });
-}
-function pxTipUpdate(e) {
-  const tip = $("pxTip"), isAcc = px.metric === "acc";
-  const rows = pxCurrentSeries().map(q => [q.s, q.mean[pxHover], q.sd[pxHover]]).filter(r => isFinite(r[1]));
-  if (!rows.length) { tip.style.display = "none"; return; }
-  rows.sort((a, b) => isAcc ? b[1] - a[1] : a[1] - b[1]);
-  tip.innerHTML = `<div class="t">iteration ${pxHover}</div>` + rows.map(([s, mu, sd]) => `<div class="r"><span class="swatch" style="background:${s.color}"></span>${s.name}: ${fmt(mu)} ± ${fmt(sd)}</div>`).join("");
-  tip.style.display = "block";
-  if (e) {
-    const wrap = tip.parentElement.getBoundingClientRect();
-    let left = e.clientX - wrap.left + 14; if (left + 250 > wrap.width) left = e.clientX - wrap.left - 260;
-    tip.style.left = left + "px"; tip.style.top = (e.clientY - wrap.top - 10) + "px";
-  }
-}
-function pxSetExperiment() {
-  $("pxDesc").innerHTML = PX_DESC[px.exp];
-  const prob = pxProblem(), sel = $("pxMetric");
-  sel.innerHTML = prob.metrics.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
-  px.metric = prob.metrics[0].id; sel.value = px.metric;
-  $("pxMetricWrap").style.display = prob.metrics.length > 1 ? "" : "none";
-  pxLoadPaper();
-  pxStart();
-}
-function pxControls() {
-  $("pxExp").onchange = e => { px.exp = e.target.value; pxSetExperiment(); };
-  $("pxK").onchange = e => { px.K = Math.max(1, Math.min(2000, Math.round(+e.target.value) || 20)); e.target.value = px.K; pxStart(); };
-  $("pxM").onchange = e => { px.M = Math.max(1, Math.min(100, Math.round(+e.target.value) || 10)); e.target.value = px.M; $("pxMult").dataset.key = ""; pxStart(); };
-  $("pxSeed").onchange = e => { px.seed = Math.max(1, Math.round(+e.target.value) || 1); e.target.value = px.seed; buildParamTable(); pxStart(); };
-  $("pxRun").onclick = pxStart;
-  $("pxPaper").onclick = () => { pxLoadPaper(); pxStart(); };
-  $("pxMetric").onchange = e => { px.metric = e.target.value; pxDrawAll(); };
-  $("pxLog").onchange = e => { px.log = e.target.checked; pxDrawAll(); };
-  pxSetupTip();
-}
-
-// ================================================================ tabs and main loop
-function setTab(tab) {
-  st.tab = tab;
-  for (const b of document.querySelectorAll(".tabs button")) b.classList.toggle("on", b.dataset.tab === tab);
-  $("tab-lab").hidden = tab !== "lab"; $("tab-paper").hidden = tab !== "paper";
-  if (tab === "paper" && !px.run) pxSetExperiment();
-  if (tab === "paper") pxDrawAll(); else drawAll();
-  history.replaceState(null, "", tab === "paper" ? "#paper" : location.pathname + location.search);
-}
-for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => setTab(b.dataset.tab);
-
+// ================================================================ main loop
 function loop() {
-  if (st.tab === "lab") { if (st.running) { for (let k = 0; k < st.spf; k++) iterate(); drawAll(); } }
-  else pxTick();
+  if (st.running) { for (let k = 0; k < st.spf; k++) iterate(); drawAll(); }
   requestAnimationFrame(loop);
 }
 
 buildControls();
 setupTooltip();
-pxControls();
 loadTarget();
-if (location.hash === "#paper") setTab("paper");
-window.addEventListener("resize", () => { if (st.tab === "lab") drawAll(); else pxDrawAll(); });
+window.addEventListener("resize", drawAll);
 requestAnimationFrame(loop);
 </script>
 </body>
