@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mathematical Exploration Apps · ICERM showcase</title>
-<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab and the Hyperbolic Tiling Painter.">
+<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter and the Poincaré Disk Geodesic Explorer.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111316' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M2 16h28M16 2a14 14 0 0 1 0 28' fill='none' stroke='%23338ced' stroke-width='1.5'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -71,6 +71,16 @@
         <p>Draw any regular {p,q} tiling of the Poincaré disk, glide it with Möbius transformations, and paint tiles one at a time or by symmetry orbit.</p>
         <div class="tags"><span>Hyperbolic geometry</span><span>Möbius maps</span><span>Symmetry</span></div>
         <span class="open">Open the painter →</span>
+      </div>
+    </a>
+
+    <a class="card" href="poincare/">
+      <canvas id="thumb-poincare" aria-hidden="true"></canvas>
+      <div class="body">
+        <h2>Poincaré Disk Geodesic Explorer</h2>
+        <p>Place two points and draw the hyperbolic geodesic through them, with live checks that diameters give straight segments and every other geodesic meets the rim at right angles. Then build triangles and measure their angles and area.</p>
+        <div class="tags"><span>Hyperbolic geometry</span><span>Geodesics</span><span>Gauss–Bonnet</span></div>
+        <span class="open">Open the explorer →</span>
       </div>
     </a>
   </section>
@@ -185,7 +195,75 @@ function drawHyperbolic() {
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
 }
 
-function drawAll() { drawLangevin(); drawHyperbolic(); }
+// Poincaré disk: a geodesic triangle, its sides extended to the rim with right-angle
+// marks where they meet it, and a diameter. Geodesic through p, q = T_p^{-1} of a diameter,
+// with T_p(z) = (z − p)/(1 − p̄z).
+function drawPoincare() {
+  const canvas = document.getElementById("thumb-poincare");
+  const { ctx, w, h } = setup(canvas);
+  ctx.fillStyle = "#111316"; ctx.fillRect(0, 0, w, h);
+  const R = Math.min(w, h) * 0.44, cx = w / 2, cy = h / 2;
+  const px = z => [cx + R * z[0], cy - R * z[1]];
+  const div = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+  const T = (a, z) => div([z[0] - a[0], z[1] - a[1]], [1 - a[0] * z[0] - a[1] * z[1], a[1] * z[0] - a[0] * z[1]]);
+  const Ti = (a, z) => div([z[0] + a[0], z[1] + a[1]], [1 + a[0] * z[0] + a[1] * z[1], a[0] * z[1] - a[1] * z[0]]);
+  const unit = v => { const L = Math.hypot(v[0], v[1]); return [v[0] / L, v[1] / L]; };
+  const ends = (p, q) => { const u = unit(T(p, q)); return [Ti(p, [-u[0], -u[1]]), Ti(p, u)]; };
+  // append the geodesic piece p → q (both on the geodesic with ideal ends e)
+  function piece(p, q, e, move) {
+    const a = px(p), b = px(q);
+    if (move) ctx.moveTo(a[0], a[1]);
+    const den = 1 + e[0][0] * e[1][0] + e[0][1] * e[1][1];
+    if (den < 1e-6) { ctx.lineTo(b[0], b[1]); return; }
+    const c = px([(e[0][0] + e[1][0]) / den, (e[0][1] + e[1][1]) / den]), r = Math.hypot(a[0] - c[0], a[1] - c[1]);
+    const t1 = Math.atan2(a[1] - c[1], a[0] - c[0]);
+    let dt = Math.atan2(b[1] - c[1], b[0] - c[0]) - t1; dt = Math.atan2(Math.sin(dt), Math.cos(dt));
+    ctx.arc(c[0], c[1], r, t1, t1 + dt, dt < 0);
+  }
+
+  const disk = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+  disk.addColorStop(0, "#1c2a3d"); disk.addColorStop(1, "#15181e");
+  ctx.fillStyle = disk; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill();
+
+  const V = [[-0.62, -0.3], [0.5, -0.42], [0.18, 0.6]], cols = ["#f2a93b", "#ef6f6c", "#b48cf2"];
+  const sides = [[0, 1], [1, 2], [2, 0]].map(([i, j]) => ({ i, j, e: ends(V[i], V[j]) }));
+
+  // a diameter through two points: a straight geodesic
+  const u = [Math.cos(2.6), Math.sin(2.6)];
+  ctx.strokeStyle = "rgba(242, 169, 59, 0.55)"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(...px(u)); ctx.lineTo(...px([-u[0], -u[1]])); ctx.stroke();
+
+  // sides extended to the rim, with right-angle marks
+  ctx.strokeStyle = "rgba(91, 157, 240, 0.75)"; ctx.lineWidth = 1.3;
+  sides.forEach(s => { ctx.beginPath(); piece(s.e[0], s.e[1], s.e, true); ctx.stroke(); });
+  ctx.strokeStyle = "#4cc38a"; ctx.lineWidth = 1.3;
+  sides.forEach(s => s.e.forEach(x => {
+    const p = px(x), n = [-x[0], x[1]], t = [x[1], x[0]], k = 6;   // inward normal and rim tangent, pixel coords
+    ctx.beginPath(); ctx.moveTo(p[0] + k * n[0], p[1] + k * n[1]);
+    ctx.lineTo(p[0] + k * n[0] + k * t[0], p[1] + k * n[1] + k * t[1]); ctx.lineTo(p[0] + k * t[0], p[1] + k * t[1]); ctx.stroke();
+  }));
+
+  // the triangle and its angles
+  ctx.beginPath(); sides.forEach((s, n) => piece(V[s.i], V[s.j], s.e, n === 0)); ctx.closePath();
+  ctx.fillStyle = "rgba(91, 157, 240, 0.2)"; ctx.fill();
+  ctx.strokeStyle = "#a9cdfb"; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.stroke();
+  V.forEach((p, i) => {
+    const q = T(p, V[(i + 1) % 3]), r = T(p, V[(i + 2) % 3]), a1 = Math.atan2(q[1], q[0]);
+    let d = Math.atan2(r[1], r[0]) - a1; d = Math.atan2(Math.sin(d), Math.cos(d));
+    const c = px(p);
+    ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.arc(c[0], c[1], R * 0.13, -a1, -a1 - d, d > 0); ctx.closePath();
+    ctx.fillStyle = cols[i] + "55"; ctx.fill();
+  });
+  V.forEach((p, i) => {
+    const c = px(p);
+    ctx.beginPath(); ctx.arc(c[0], c[1], 3.6, 0, 2 * Math.PI); ctx.fillStyle = cols[i]; ctx.fill();
+    ctx.strokeStyle = "#111316"; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+  ctx.strokeStyle = "#5b9df0"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+}
+
+function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); }
 drawAll();
 let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(drawAll, 150); });
 </script>

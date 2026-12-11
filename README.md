@@ -7,6 +7,7 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `index.html` | Home page linking the apps |
 | `langevin/index.html` | Langevin Sampling Lab |
 | `hyperbolic/index.html` | Hyperbolic Tiling Painter |
+| `poincare/index.html` | Poincaré Disk Geodesic Explorer |
 
 ## Langevin Sampling Lab
 
@@ -40,6 +41,14 @@ Each panel shows the particle cloud over the exact density, one traced chain, an
 - Tiles are computed once in model coordinates. Each frame applies the view's Möbius map to the vertices and draws every edge as the geodesic arc through its endpoints. When the view centre crosses into another tile, that tile's symmetry is absorbed into the model frame, so you can glide forever without regenerating tiles.
 - Drag glides the tiling (a hyperbolic translation, z ↦ (z − a)/(1 − āz) up to conjugation), Shift-drag rotates, click paints. Symmetric paint colors the whole orbit of a tile under the symmetries of the centre tile (p rotations, plus p reflections).
 - Buttons: Reset view, Random coloring, Checkerboard (tiles when q is even; the 2p triangles of each tile when q is odd, since then the tiles cannot be two-colored), Clear colors, Export PNG. "Animate" drifts along a hyperbolic translation in the direction of your last drag.
+
+## Poincaré Disk Geodesic Explorer
+
+`poincare/index.html` lets you place points in the Poincaré disk and draws the hyperbolic geodesic through them. Same rules: one HTML file, plain JavaScript and Canvas, no dependencies.
+
+- **Geodesic mode (2 points).** The drawn curve is the classical construction: the circle through A, B and A* = A/|A|², or the straight line when A, B and the centre are collinear. Live checks then measure that curve: whether it is a diameter (and, independently, whether the true geodesic computed with the Möbius map T(z) = (z − A)/(1 − Āz) lies on the chord AB), the angle at which it crosses the rim (90° up to round-off), agreement with the Möbius ideal endpoints, and that the arc's hyperbolic length, integrated numerically, equals the distance formula while the straight chord is longer.
+- **Triangle mode (3 points).** Angles measured by moving each vertex to the centre (the map is conformal), angle sum, side lengths, and area π − (α + β + γ). The area is also integrated directly with Green's theorem, ω = 2(x dy − y dx)/(1 − x² − y²), and the angles are compared with the hyperbolic law of cosines.
+- Dragging a point snaps it onto the centre or onto the diameter through another point. Dragging empty space glides everything by a hyperbolic translation, and the measurements do not change. "Run 16,000 random checks" repeats the checks on random pairs, pairs on random diameters, and random triangles.
 
 ## Deploying on GitHub Pages
 

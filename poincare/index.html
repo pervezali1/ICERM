@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poincaré Disk Geodesic Explorer</title>
+<meta name="description" content="Place points in the Poincaré disk and draw the hyperbolic geodesic through them, with live checks that points on a diameter are joined by a straight segment and that every other geodesic meets the boundary at right angles. Geodesic triangles with angle measurements, angle sum and area by Gauss–Bonnet.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230c0e12' stroke='%235b9df0' stroke-width='2'/%3E%3Cpath d='M4.4 9.5A12 12 0 0 1 27.6 9.5' fill='none' stroke='%23f2a93b' stroke-width='2'/%3E%3Cpath d='M2 16h28' stroke='%235b9df0' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0c0e12;
+    --surface-1: #15181e;
+    --surface-2: #1e222a;
+    --border: #2f343d;
+    --text-primary: #eceff3;
+    --text-secondary: #9aa1ab;
+    --accent: #5b9df0;
+    --ok: #4cc38a;
+    --warn: #f2a93b;
+    --bad: #ef6f6c;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .app { display: flex; height: 100vh; }
+  .stage { position: relative; flex: 1 1 auto; min-width: 0; }
+  #disk { position: absolute; inset: 0; display: block; touch-action: none; cursor: crosshair; }
+  #disk.over-point { cursor: grab; }
+  #disk.grabbing { cursor: grabbing; }
+  #stageHint {
+    position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+    background: rgba(12, 14, 18, .86); border: 1px solid var(--border); color: var(--text-primary);
+    border-radius: 8px; padding: 6px 12px; font-size: 13px; width: max-content; max-width: 92%; text-align: center; pointer-events: none;
+  }
+  #stageHint.snap { border-color: var(--ok); color: var(--ok); }
+  #cursorInfo {
+    position: absolute; left: 14px; bottom: 12px; color: var(--text-secondary);
+    font: 12px/1.4 ui-monospace, Menlo, monospace; pointer-events: none; white-space: pre;
+  }
+  aside {
+    flex: 0 0 380px; overflow-y: auto; background: var(--surface-1); border-left: 1px solid var(--border);
+    padding: 16px 18px 28px;
+  }
+  @media (max-width: 860px) {
+    body { overflow: auto; }
+    .app { flex-direction: column; height: auto; }
+    .stage { flex: none; height: min(118vw, 80vh); }
+    aside { flex: none; border-left: 0; border-top: 1px solid var(--border); }
+  }
+  h1 { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -0.01em; }
+  .sub { margin: 4px 0 0; color: var(--text-secondary); }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); margin: 20px 0 8px; font-weight: 600; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; padding: 8px 6px; background: var(--surface-2); color: var(--text-secondary); }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+  .headline { display: flex; align-items: baseline; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .headline .big { font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: .005em; }
+  .headline .what { color: var(--text-secondary); font-size: 13px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; font-size: 12px; color: var(--text-secondary); margin-top: 12px; }
+  .stats b { display: block; color: var(--text-primary); font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .stats .a { color: #f2a93b; } .stats .b { color: #ef6f6c; } .stats .c { color: #b48cf2; }
+  .checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .checks li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px 8px 8px; }
+  .checks .ic { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; margin-top: 1px; }
+  .checks li.ok .ic { background: rgba(76, 195, 138, .18); color: var(--ok); }
+  .checks li.info .ic { background: rgba(91, 157, 240, .18); color: var(--accent); }
+  .checks li.fail .ic { background: rgba(239, 111, 108, .18); color: var(--bad); }
+  .checks b { display: block; font-weight: 600; font-size: 13px; }
+  .checks span.d { display: block; color: var(--text-secondary); font-size: 12.5px; margin-top: 2px; }
+  .checks .num { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--text-primary); }
+  .batch { font-size: 12.5px; color: var(--text-secondary); margin-top: 8px; }
+  .batch p { margin: 6px 0; }
+  .batch b { color: var(--text-primary); font-weight: 600; }
+  .batch .okt { color: var(--ok); font-weight: 600; }
+  .batch .badt { color: var(--bad); font-weight: 600; }
+  .check { display: flex; align-items: flex-start; gap: 8px; margin: 7px 0; cursor: pointer; }
+  .check input { margin-top: 3px; }
+  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  button {
+    background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 8px; font: inherit; cursor: pointer;
+  }
+  button:hover { border-color: #59606c; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; width: 100%; margin-top: 10px; }
+  .hint { color: var(--text-secondary); font-size: 12.5px; margin: 6px 0 0; }
+  .about { color: var(--text-secondary); font-size: 13px; }
+  .about p { margin: 6px 0; }
+  .about b { color: var(--text-primary); font-weight: 600; }
+  .about code { font-family: ui-monospace, Menlo, monospace; color: var(--text-primary); font-size: 12px; }
+  .about ul { margin: 6px 0; padding-left: 18px; }
+  .about li { margin: 3px 0; }
+  a { color: #7fb4f5; }
+  footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <canvas id="disk" aria-label="Poincaré disk. Click to place points, drag a point to move it, drag empty space to glide the whole picture by a hyperbolic isometry."></canvas>
+    <div id="stageHint"></div>
+    <div id="cursorInfo"></div>
+  </div>
+
+  <aside>
+    <h1>Poincaré Disk Geodesic Explorer</h1>
+    <p class="sub">Place points in the hyperbolic plane and see its straight lines: diameters, and circular arcs that meet the rim at right angles.</p>
+
+    <div class="seg" role="group" aria-label="Mode">
+      <button id="modeGeo" aria-pressed="true">Geodesic · 2 points</button>
+      <button id="modeTri" aria-pressed="false">Triangle · 3 points</button>
+    </div>
+
+    <div class="headline"><span class="big" id="bigVal">–</span><span class="what" id="bigWhat"></span></div>
+    <div class="stats" id="stats"></div>
+
+    <h2>Checks, live</h2>
+    <ul class="checks" id="checks"></ul>
+    <button class="primary" id="btnBatch">Run 16,000 random checks</button>
+    <div class="batch" id="batchOut" aria-live="polite"></div>
+
+    <h2>Try these</h2>
+    <div class="buttons" id="presets"></div>
+
+    <h2>Display</h2>
+    <label class="check"><input type="checkbox" id="optSnap" checked> <span>Snap to the centre and to diameters through the other points (hold Alt to drag freely)</span></label>
+    <label class="check" data-mode="geo"><input type="checkbox" id="optCircle" checked> <span>Show the whole Euclidean circle that carries the geodesic</span></label>
+    <label class="check" data-mode="geo"><input type="checkbox" id="optTicks" checked> <span>Marks every 0.5 units of hyperbolic length along the geodesic</span></label>
+    <label class="check" data-mode="geo"><input type="checkbox" id="optConstruction"> <span>Show the classical construction: the inverse point A* = A / |A|²</span></label>
+    <label class="check" data-mode="tri" hidden><input type="checkbox" id="optLengths" checked> <span>Label side lengths</span></label>
+    <label class="check" data-mode="tri" hidden><input type="checkbox" id="optExtend"> <span>Extend the sides to full geodesics</span></label>
+    <label class="check" data-mode="tri" hidden><input type="checkbox" id="optChords"> <span>Compare with the straight-sided triangle on the same vertices</span></label>
+    <label class="check"><input type="checkbox" id="optGrid"> <span>Polar grid: circles at hyperbolic distance 1, 2, 3, … from the centre</span></label>
+
+    <h2>How it works</h2>
+    <div class="about">
+      <p><b>The model.</b> The open unit disk with the metric <code>ds = 2|dz| / (1 − |z|²)</code> is the whole hyperbolic plane (curvature −1). Angles are drawn true, lengths shrink toward the rim, and the rim itself is infinitely far away. The distance formula is <code>sinh(d/2) = |z − w| / √((1 − |z|²)(1 − |w|²))</code>.</p>
+      <p><b>Why diameters are straight.</b> Reflection in a diameter is an isometry that fixes the diameter pointwise. The shortest path between two points on it is unique, so the reflection must fix that path too, which puts it on the diameter. So if A, B and the centre O are collinear, the geodesic is a straight segment.</p>
+      <p><b>Why other geodesics meet the rim at 90°.</b> Let <code>A* = A / |A|²</code> be the inverse of A in the rim. For any circle through A and A*, the power of O is <code>|OA|·|OA*| = 1</code>, which says <code>|c|² − r² = 1</code>: the circle is orthogonal to the rim. Inversion in such a circle preserves the disk and its metric, so it is a reflection of the hyperbolic plane, and its fixed set (the arc inside the disk) is a geodesic. The geodesic through A and B is therefore the circle through A, B and A*.</p>
+      <p><b>What the checks measure.</b> The curve you see is exactly that circle (or, when A, B, O are collinear, that line). The app then finds where it crosses the rim and measures the crossing angle from the two normals. Separately, the Möbius map <code>T(z) = (z − A) / (1 − Āz)</code> moves A to the centre, where the geodesic is a diameter; mapping that diameter back gives the ideal endpoints a second way. The two constructions must agree, and the arc's hyperbolic length, integrated numerically, must equal the distance formula.</p>
+      <p><b>Triangles.</b> The map T is conformal, and its derivative at the centre is a positive real number, so the angle at A is the angle at 0 between <code>T(B)</code> and <code>T(C)</code>. Gauss–Bonnet gives the area as <code>π − (α + β + γ)</code>. The app also integrates the area directly, using Green's theorem with <code>ω = 2(x dy − y dx) / (1 − x² − y²)</code>, whose exterior derivative is the hyperbolic area form <code>4 dx dy / (1 − x² − y²)²</code>, and compares the angles with the hyperbolic law of cosines <code>cosh a = cosh b cosh c − sinh b sinh c cos α</code>.</p>
+      <p><b>Controls.</b></p>
+      <ul>
+        <li>Click inside the disk to place the next point. Once all points are placed, a click starts over.</li>
+        <li>Drag a point to move it. It snaps onto the centre and onto the diameter through another point.</li>
+        <li>Drag empty space to glide everything by a hyperbolic translation. Every length and angle in the panel stays the same.</li>
+      </ul>
+      <p><a href="../">← All apps</a> · Also here: <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../langevin/">Langevin Sampling Lab</a>.</p>
+    </div>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript and Canvas, no dependencies.</footer>
+  </aside>
+</div>
+
+<script>
+"use strict";
+/* =========================================================================
+   Poincaré Disk Geodesic Explorer
+   -------------------------------------------------------------------------
+   Model: D = { z : |z| < 1 }, metric ds = 2|dz| / (1 − |z|²), curvature −1.
+   Complex numbers are arrays [re, im].
+
+   * T_a(z) = (z − a)/(1 − āz) is an isometry sending a to 0. Its inverse is
+     z ↦ (z + a)/(1 + āz). The derivative of the inverse at 0 is 1 − |a|², a
+     positive real, so it neither rotates nor reflects tangent vectors at 0.
+     Hence: the direction at a of the geodesic toward b is arg T_a(b).
+   * Geodesics through 0 are diameters, so the geodesic through a, b is the
+     image under T_a^{-1} of the diameter through 0 and T_a(b).
+   * The curve we DRAW is built independently, by the classical construction:
+     the circle through a, b and a* = a/|a|² (or the line, when a, b, 0 are
+     collinear). The checks then measure that drawn curve.
+   ========================================================================= */
+
+// ------------------------------------------------------------------ complex arithmetic
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const div = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+const conj = a => [a[0], -a[1]];
+const scale = (a, s) => [a[0] * s, a[1] * s];
+const abs2 = a => a[0] * a[0] + a[1] * a[1];
+const abs = a => Math.hypot(a[0], a[1]);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+const cross = (a, b) => a[0] * b[1] - a[1] * b[0];          // = Im(conj(a)·b)
+const expi = t => [Math.cos(t), Math.sin(t)];
+const ONE = [1, 0];
+const oneMinusAbs2 = z => { const r = abs(z); return (1 - r) * (1 + r); };
+const wrap = t => Math.atan2(Math.sin(t), Math.cos(t));      // to (−π, π]
+const deg = x => x * 180 / Math.PI;
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+
+// ------------------------------------------------------------------ hyperbolic geometry
+const toOrigin = (a, z) => div(sub(z, a), sub(ONE, mul(conj(a), z)));     // T_a: a ↦ 0
+const fromOrigin = (a, w) => div(add(w, a), add(ONE, mul(conj(a), w)));   // T_a^{-1}: 0 ↦ a
+
+function hdist(z, w) {
+  return 2 * Math.asinh(abs(sub(z, w)) / Math.sqrt(oneMinusAbs2(z) * oneMinusAbs2(w)));
+}
+// Direction (angle, counterclockwise from +x) at p of the geodesic from p toward q.
+function dirAt(p, q) { const w = toOrigin(p, q); return Math.atan2(w[1], w[0]); }
+// Interior angle at p of the geodesic triangle p, q, r.
+function angleAt(p, q, r) { return Math.abs(wrap(dirAt(p, r) - dirAt(p, q))); }
+// Point at hyperbolic distance s from p along the geodesic toward q (s may be negative).
+function along(p, q, s) {
+  const w = toOrigin(p, q), u = scale(w, 1 / abs(w));
+  return fromOrigin(p, scale(u, Math.tanh(s / 2)));
+}
+// Ideal endpoints by Möbius maps: [end beyond p, end beyond q].
+function idealEnds(p, q) {
+  const w = toOrigin(p, q), u = scale(w, 1 / abs(w));
+  return [fromOrigin(p, scale(u, -1)), fromOrigin(p, u)];
+}
+// Hyperbolic translation along the geodesic through p and q that sends p to q.
+function transvection(p, q) {
+  const a = toOrigin(p, q);
+  return z => fromOrigin(p, fromOrigin(a, toOrigin(p, z)));
+}
+
+// ------------------------------------------------------------------ the drawn curve (classical construction)
+const DIAM_TOL = 1e-12;   // |Im(Ā·B)| at or below this: A, B, O collinear
+function circumcircle(p, q, r) {
+  const bx = q[0] - p[0], by = q[1] - p[1], cx = r[0] - p[0], cy = r[1] - p[1];
+  const d = 2 * (bx * cy - by * cx);
+  if (d === 0) return null;
+  const b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
+  const c = [p[0] + (cy * b2 - by * c2) / d, p[1] + (bx * c2 - cx * b2) / d];
+  return { c, r: abs(sub(p, c)) };
+}
+// The line through p, q if p, q, 0 are collinear, else the circle through p, q and
+// the inverse (in the rim) of whichever of p, q is farther from 0.
+function curveThrough(p, q) {
+  const far = abs2(p) >= abs2(q) ? p : q;
+  const inv = abs2(far) > 0 ? scale(far, 1 / abs2(far)) : null;
+  const invName = far === p ? 0 : 1;
+  if (Math.abs(cross(p, q)) <= DIAM_TOL) return { type: "line", p, q, inv, invName };
+  const cc = circumcircle(p, q, inv);
+  if (!cc) return { type: "line", p, q, inv, invName };
+  return { type: "circle", c: cc.c, r: cc.r, p, q, inv, invName };
+}
+function distToCurve(curve, z) {
+  if (curve.type === "line") {
+    const d = sub(curve.q, curve.p);
+    return Math.abs(cross(sub(z, curve.p), d)) / abs(d);
+  }
+  return Math.abs(abs(sub(z, curve.c)) - curve.r);
+}
+// Where the drawn curve crosses the rim, and the measured crossing angles.
+// dev = |crossing angle − 90°| in radians; tangent = inward unit tangent of the curve there.
+function rimCrossings(curve) {
+  if (curve.type === "line") {
+    const d = sub(curve.q, curve.p), u = scale(d, 1 / abs(d));
+    const pu = dot(curve.p, u), s = Math.sqrt(pu * pu + oneMinusAbs2(curve.p));
+    const xs = [add(curve.p, scale(u, -pu - s)), add(curve.p, scale(u, -pu + s))];
+    return xs.map((x, k) => ({
+      x, dev: Math.asin(Math.min(1, Math.abs(cross(x, u)) / abs(x))), tangent: k === 0 ? u : scale(u, -1),
+    }));
+  }
+  const { c, r } = curve, dc = abs(c);
+  const a = (1 + (dc - r) * (dc + r)) / (2 * dc), h = Math.sqrt(Math.max(0, 1 - a * a));
+  const uc = scale(c, 1 / dc), v = [-uc[1], uc[0]];
+  return [add(scale(uc, a), scale(v, h)), add(scale(uc, a), scale(v, -h))].map(x => {
+    const n = sub(x, c);
+    let t = scale([-n[1], n[0]], 1 / abs(n));
+    if (dot(t, x) > 0) t = scale(t, -1);
+    return { x, dev: Math.asin(Math.min(1, Math.abs(dot(x, n)) / (abs(x) * abs(n)))), tangent: t };
+  });
+}
+
+// ------------------------------------------------------------------ numerical integration
+// Adaptive Simpson on [a, b], started from 8 panels.
+function integrate(f, a, b, tol = 1e-11) {
+  let total = 0;
+  const n = 8, h = (b - a) / n;
+  for (let i = 0; i < n; i++) {
+    const x0 = a + i * h, x1 = x0 + h, xm = (x0 + x1) / 2;
+    const f0 = f(x0), f1 = f(x1), fm = f(xm);
+    total += simpson(f, x0, x1, f0, fm, f1, h / 6 * (f0 + 4 * fm + f1), tol / n, 22);
+  }
+  return total;
+}
+function simpson(f, a, b, fa, fm, fb, whole, tol, depth) {
+  const m = (a + b) / 2, lm = (a + m) / 2, rm = (m + b) / 2, flm = f(lm), frm = f(rm);
+  const left = (m - a) / 6 * (fa + 4 * flm + fm), right = (b - m) / 6 * (fm + 4 * frm + fb);
+  const delta = left + right - whole;
+  if (depth <= 0 || Math.abs(delta) <= 15 * tol) return left + right + delta / 15;
+  return simpson(f, a, m, fa, flm, fm, left, tol / 2, depth - 1) + simpson(f, m, b, fm, frm, fb, right, tol / 2, depth - 1);
+}
+// Hyperbolic length of the drawn curve between p and q: ∫ 2|dz| / (1 − |z|²).
+function lengthOnCurve(curve, p, q, tol) {
+  if (curve.type === "line") {
+    const d = sub(q, p), L = abs(d);
+    return integrate(s => 2 * L / oneMinusAbs2(add(p, scale(d, s))), 0, 1, tol);
+  }
+  const { c, r } = curve;
+  const t1 = Math.atan2(p[1] - c[1], p[0] - c[0]);
+  const dt = wrap(Math.atan2(q[1] - c[1], q[0] - c[0]) - t1);  // the arc inside the disk is the minor arc
+  return integrate(s => 2 * r * Math.abs(dt) / oneMinusAbs2(add(c, scale(expi(t1 + s * dt), r))), 0, 1, tol);
+}
+// ∫ ω along the geodesic p → q, with ω = 2(x dy − y dx)/(1 − |z|²), dω = hyperbolic area form.
+// Parametrized by hyperbolic arc length: z(s) = T_p^{-1}(tanh(s/2) u).
+function greenSide(p, q, tol) {
+  const d = hdist(p, q);
+  if (d === 0) return 0;
+  const w0 = toOrigin(p, q), u = scale(w0, 1 / abs(w0)), k = oneMinusAbs2(p), pc = conj(p);
+  const f = s => {
+    const t = Math.tanh(s / 2), w = scale(u, t);
+    const den = add(ONE, mul(pc, w));
+    const z = div(add(w, p), den);
+    const zp = mul(div([k, 0], mul(den, den)), scale(u, (1 - t * t) / 2));
+    return 2 * cross(z, zp) / oneMinusAbs2(z);
+  };
+  return integrate(f, 0, d, tol);
+}
+
+// ------------------------------------------------------------------ measurements
+function geoData(A, B, tol = 1e-11) {
+  const d = hdist(A, B);
+  if (!(d > 1e-9)) return null;
+  const curve = curveThrough(A, B);
+  const ends = idealEnds(A, B);
+  let rim = rimCrossings(curve);
+  if (abs(sub(rim[0].x, ends[0])) > abs(sub(rim[1].x, ends[0]))) rim = [rim[1], rim[0]];  // rim[0] on A's side
+  const diameter = curve.type === "line";
+  // Independent straightness test: sample the Möbius geodesic and measure its distance from chord AB.
+  const ab = sub(B, A), L = abs(ab);
+  let bow = 0;
+  for (let k = 1; k < 50; k++) bow = Math.max(bow, Math.abs(cross(sub(along(A, B, d * k / 50), A), ab)) / L);
+  return {
+    A, B, d, curve, ends, rim, diameter, bow,
+    im: cross(A, B),
+    eucl: L,
+    lineToO: diameter ? Math.abs(cross(A, ab)) / L : null,
+    identity: diameter ? null : (abs(curve.c) - curve.r) * (abs(curve.c) + curve.r) - 1,
+    agree: Math.max(distToCurve(curve, ends[0]), distToCurve(curve, ends[1])),
+    arcLen: lengthOnCurve(curve, A, B, tol),
+    chordLen: lengthOnCurve({ type: "line", p: A, q: B }, A, B, tol),
+  };
+}
+const lawOfCosines = (x, y, z) =>   // angle opposite side x, from cosh x = cosh y cosh z − sinh y sinh z cos θ
+  Math.acos(clamp((Math.cosh(y) * Math.cosh(z) - Math.cosh(x)) / (Math.sinh(y) * Math.sinh(z)), -1, 1));
+function triData(P, tol = 1e-11) {
+  const [A, B, C] = P;
+  const sides = [hdist(B, C), hdist(C, A), hdist(A, B)];           // a, b, c
+  if (!(Math.min(...sides) > 1e-9)) return null;
+  const ang = [angleAt(A, B, C), angleAt(B, C, A), angleAt(C, A, B)]; // α, β, γ
+  const sum = ang[0] + ang[1] + ang[2];
+  const areaInt = Math.abs(greenSide(A, B, tol) + greenSide(B, C, tol) + greenSide(C, A, tol));
+  const pred = [lawOfCosines(sides[0], sides[1], sides[2]), lawOfCosines(sides[1], sides[2], sides[0]), lawOfCosines(sides[2], sides[0], sides[1])];
+  const curves = [curveThrough(B, C), curveThrough(C, A), curveThrough(A, B)];
+  return {
+    sides, ang, sum, defect: Math.PI - sum, areaInt, curves,
+    locErr: Math.max(...ang.map((a, i) => Math.abs(a - pred[i]))),
+    straight: curves.filter(c => c.type === "line").length,
+  };
+}
+
+// ------------------------------------------------------------------ formatting
+const SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+const minus = s => s.replace(/-/g, "−");
+const num = (x, d = 4) => minus(x.toFixed(d));
+function sci(x) {
+  if (!isFinite(x)) return "–";
+  const a = Math.abs(x);
+  if (a === 0) return "0";
+  if (a >= 1e-3 && a < 1e4) return num(x, a < 0.1 ? 5 : 4);
+  let e = Math.floor(Math.log10(a)), m = x / 10 ** e;
+  if (Math.abs(m) >= 9.95) { m /= 10; e += 1; }
+  return `${minus(m.toFixed(1))} × 10${String(e).split("").map(ch => SUP[ch]).join("")}`;
+}
+const pt = z => `(${num(z[0], 3)}, ${num(z[1], 3)})`;
+const polar = z => `${num((deg(Math.atan2(z[1], z[0])) + 360) % 360, 1)}°`;
+
+// ------------------------------------------------------------------ state
+const NAMES = ["A", "B", "C"], GREEK = ["α", "β", "γ"];
+const COLORS = ["#f2a93b", "#ef6f6c", "#b48cf2"];
+const GEO = "#5b9df0", SEG = "#a9cdfb", OKC = "#4cc38a", MUTED = "rgba(154, 161, 171, 0.55)";
+const MAX_R = 0.995;
+const DEFAULTS = {
+  geo: [[-0.52, 0.18], [0.38, 0.47]],
+  tri: [[-0.55, -0.28], [0.62, -0.22], [0.02, 0.6]],
+};
+const state = {
+  mode: "geo",
+  pts: { geo: DEFAULTS.geo.map(p => p.slice()), tri: DEFAULTS.tri.map(p => p.slice()) },
+  drag: null,          // { kind: "point", i } | { kind: "pending", x, y } | { kind: "glide", last }
+  snapped: null,       // { type: "origin" } | { type: "diam", j }
+  altKey: false,
+  hover: null,
+  anim: null,
+};
+const pts = () => state.pts[state.mode];
+const need = () => (state.mode === "geo" ? 2 : 3);
+const opt = id => document.getElementById(id).checked;
+
+// ------------------------------------------------------------------ canvas setup
+const stage = document.getElementById("stage");
+const cv = document.getElementById("disk");
+const ctx = cv.getContext("2d");
+let W = 600, H = 600, R = 250, OX = 300, OY = 300, DPR = 1;
+const toPx = z => [OX + R * z[0], OY - R * z[1]];
+const fromPx = (x, y) => [(x - OX) / R, (OY - y) / R];
+const pxDist = (z, w) => R * abs(sub(z, w));
+
+function resize() {
+  const r = stage.getBoundingClientRect();
+  W = Math.max(200, Math.floor(r.width)); H = Math.max(200, Math.floor(r.height));
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  R = Math.min(W, H) * 0.4; OX = W / 2;
+  OY = H / 2 + (W < 560 ? Math.max(0, (H - 2 * R) / 2 - 28) : 6);   // phones: leave room for the hint above the disk
+  render();
+}
+
+// ------------------------------------------------------------------ drawing helpers
+function label(text, x, y, color, align = "center", size = 13) {
+  ctx.font = `600 ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  // keep the whole label on the canvas
+  const w = ctx.measureText(text).width;
+  const left = clamp(align === "left" ? x : align === "right" ? x - w : x - w / 2, 4, Math.max(4, W - 4 - w));
+  x = left; y = clamp(y, size / 2 + 3, H - size / 2 - 3);
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  ctx.lineWidth = 4; ctx.strokeStyle = "rgba(12, 14, 18, 0.92)";
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = color; ctx.fillText(text, x, y);
+}
+// Label at distance `dist` from pixel point p in unit direction d (pixel coords), aligned so the text grows away from p.
+function labelDir(text, p, d, dist, color, size = 12) {
+  const align = d[0] > 0.35 ? "left" : d[0] < -0.35 ? "right" : "center";
+  label(text, p[0] + dist * d[0], p[1] + dist * d[1], color, align, size);
+}
+const unit = (v, fallback) => { const L = abs(v); return L > 1e-9 ? scale(v, 1 / L) : fallback; };
+// Append the piece of `curve` from p to q to the current path (inside the disk: the minor arc).
+function segPath(curve, p, q, moveFirst) {
+  const a = toPx(p), b = toPx(q);
+  if (moveFirst) ctx.moveTo(a[0], a[1]);
+  if (curve.type === "line" || curve.r * R > 1e5) { ctx.lineTo(b[0], b[1]); return; }
+  const c = toPx(curve.c);
+  const t1 = Math.atan2(a[1] - c[1], a[0] - c[0]);
+  const dt = wrap(Math.atan2(b[1] - c[1], b[0] - c[0]) - t1);
+  ctx.arc(c[0], c[1], curve.r * R, t1, t1 + dt, dt < 0);
+}
+function strokeSeg(curve, p, q, color, width, dash) {
+  ctx.beginPath(); segPath(curve, p, q, true);
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.lineCap = "round";
+  ctx.stroke(); ctx.setLineDash([]);
+}
+// A straight line through two points (in disk coordinates), extended across the canvas.
+function longLine(p, q, color, width, dash) {
+  const a = toPx(p), b = toPx(q), d = sub(b, a), L = abs(d);
+  if (!(L > 0)) return;
+  const u = scale(d, 4 * (W + H) / L);
+  ctx.beginPath(); ctx.moveTo(a[0] - u[0], a[1] - u[1]); ctx.lineTo(a[0] + u[0], a[1] + u[1]);
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+}
+function drawCarrier(curve, color) {
+  if (curve.type === "line" || curve.r * R > 1e5) { longLine(curve.p, curve.q, color, 1.2, [5, 5]); return; }
+  const c = toPx(curve.c);
+  ctx.beginPath(); ctx.arc(c[0], c[1], curve.r * R, 0, 2 * Math.PI);
+  ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
+}
+// Little square at a rim crossing, with sides along the rim and along the curve.
+function rightAngleMark(rc, color) {
+  const x = toPx(rc.x), s = 11;
+  const g = [rc.tangent[0], -rc.tangent[1]];                       // curve, inward (pixel coords)
+  let t = [-rc.x[1], rc.x[0]]; t = scale(t, 1 / abs(t)); t = [t[0], -t[1]];   // rim tangent
+  ctx.beginPath();
+  ctx.moveTo(x[0] + s * g[0], x[1] + s * g[1]);
+  ctx.lineTo(x[0] + s * g[0] + s * t[0], x[1] + s * g[1] + s * t[1]);
+  ctx.lineTo(x[0] + s * t[0], x[1] + s * t[1]);
+  ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.stroke();
+}
+function drawPoint(z, i, name) {
+  const p = toPx(z);
+  ctx.beginPath(); ctx.arc(p[0], p[1], 6.5, 0, 2 * Math.PI);
+  ctx.fillStyle = COLORS[i]; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = "#0c0e12"; ctx.stroke();
+  return p;
+}
+function nameLabel(z, i, P) {
+  const p = toPx(z);
+  let d = [0.7, -0.7];
+  if (P.length === 3 && state.mode === "tri") {
+    const j = (i + 1) % 3, k = (i + 2) % 3, t1 = dirAt(z, P[j]), tb = t1 + wrap(dirAt(z, P[k]) - t1) / 2;
+    d = [-Math.cos(tb), Math.sin(tb)];
+  }
+  label(NAMES[i], p[0] + 16 * d[0], p[1] + 16 * d[1], COLORS[i], "center", 15);
+}
+
+// ------------------------------------------------------------------ render
+let lastData = null;
+function render() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const P = pts();
+  const data = compute();
+  lastData = data;
+
+  // Things that live outside the disk too: carrier circle, construction.
+  if (state.mode === "geo" && data.geo) {
+    if (opt("optCircle")) drawCarrier(data.geo.curve, MUTED);
+    if (opt("optConstruction")) drawConstruction(data.geo);
+  }
+
+  // The disk.
+  const grad = ctx.createRadialGradient(OX, OY, 0, OX, OY, R);
+  grad.addColorStop(0, "#1c2a3d"); grad.addColorStop(1, "#141820");
+  ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(OX, OY, R, 0, 2 * Math.PI); ctx.fill();
+  if (opt("optGrid")) drawGrid();
+
+  // Snap guides while dragging.
+  if (state.drag && state.drag.kind === "point") drawSnapGuides(state.drag.i);
+
+  ctx.save(); ctx.beginPath(); ctx.arc(OX, OY, R, 0, 2 * Math.PI); ctx.clip();
+  if (state.mode === "geo") drawGeoInside(data.geo, P); else drawTriInside(data.tri, P);
+  ctx.restore();
+
+  // Rim.
+  ctx.beginPath(); ctx.arc(OX, OY, R, 0, 2 * Math.PI);
+  ctx.strokeStyle = "#5b9df0"; ctx.lineWidth = 1.6; ctx.stroke();
+  // Centre.
+  ctx.fillStyle = "rgba(236, 239, 243, 0.55)"; ctx.beginPath(); ctx.arc(OX, OY, 2.2, 0, 2 * Math.PI); ctx.fill();
+  label("O", OX - 11, OY + 11, "rgba(236, 239, 243, 0.55)", "center", 12);
+
+  if (state.mode === "geo" && data.geo) drawGeoRim(data.geo);
+  if (state.mode === "tri" && data.tri) drawTriLabels(data.tri, P);
+
+  // Points.
+  P.forEach((z, i) => drawPoint(z, i));
+  P.forEach((z, i) => nameLabel(z, i, P));
+
+  updatePanel(data);
+  updateHint();
+}
+
+function compute() {
+  const P = pts();
+  if (state.mode === "geo") return { geo: P.length === 2 ? geoData(P[0], P[1]) : null };
+  return { tri: P.length === 3 ? triData(P) : null };
+}
+
+function drawGrid() {
+  ctx.save(); ctx.beginPath(); ctx.arc(OX, OY, R, 0, 2 * Math.PI); ctx.clip();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)"; ctx.lineWidth = 1;
+  for (let k = 1; k <= 7; k++) { ctx.beginPath(); ctx.arc(OX, OY, R * Math.tanh(k / 2), 0, 2 * Math.PI); ctx.stroke(); }
+  for (let k = 0; k < 12; k++) {
+    const u = expi(k * Math.PI / 6);
+    ctx.beginPath(); ctx.moveTo(OX, OY); ctx.lineTo(OX + R * u[0], OY - R * u[1]); ctx.stroke();
+  }
+  ctx.restore();
+  for (let k = 1; k <= 3; k++) label(String(k), OX + R * Math.tanh(k / 2) * 0.966 + 2, OY - R * Math.tanh(k / 2) * 0.259 - 7, "rgba(154,161,171,.75)", "center", 11);
+}
+
+function drawSnapGuides(i) {
+  const P = pts();
+  ctx.save(); ctx.beginPath(); ctx.arc(OX, OY, R, 0, 2 * Math.PI); ctx.clip();
+  P.forEach((p, j) => {
+    if (j === i || abs(p) < 1e-9) return;
+    const on = state.snapped && state.snapped.type === "diam" && state.snapped.j === j;
+    if (!on && !opt("optSnap")) return;
+    const u = scale(p, 1 / abs(p));
+    longLine(scale(u, -1), u, on ? OKC : "rgba(154, 161, 171, 0.35)", on ? 1.6 : 1, on ? [] : [3, 5]);
+  });
+  ctx.restore();
+}
+
+function drawConstruction(g) {
+  const c = g.curve;
+  if (!c.inv) return;
+  const src = c.invName === 0 ? g.A : g.B, nm = NAMES[c.invName];
+  const o = [OX, OY], s = toPx(src), u0 = sub(s, o), L = abs(u0);
+  if (!(L > 0)) return;
+  const u = scale(u0, 1 / L);
+  const ip = toPx(c.inv);
+  // ray from O through the point and its inverse
+  ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(o[0] + u[0] * 4 * (W + H), o[1] + u[1] * 4 * (W + H));
+  ctx.strokeStyle = "rgba(242, 169, 59, 0.45)"; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]);
+  const inside = ip[0] > 8 && ip[0] < W - 8 && ip[1] > 8 && ip[1] < H - 8;
+  if (inside) {
+    ctx.beginPath(); ctx.arc(ip[0], ip[1], 5.5, 0, 2 * Math.PI);
+    ctx.strokeStyle = COLORS[c.invName]; ctx.lineWidth = 2; ctx.stroke();
+    label(`${nm}*`, ip[0] + 14 * u[1] + 10 * u[0], ip[1] - 14 * u[0] + 10 * u[1], COLORS[c.invName]);
+  } else {
+    // pin the label to the canvas edge along the ray
+    let t = Infinity;
+    if (u[0] > 1e-9) t = Math.min(t, (W - 40 - o[0]) / u[0]); if (u[0] < -1e-9) t = Math.min(t, (40 - o[0]) / u[0]);
+    if (u[1] > 1e-9) t = Math.min(t, (H - 20 - o[1]) / u[1]); if (u[1] < -1e-9) t = Math.min(t, (20 - o[1]) / u[1]);
+    label(`${nm}* is off screen, |${nm}*| = ${num(abs(c.inv), 2)}`, o[0] + t * u[0], o[1] + t * u[1], COLORS[c.invName], "center", 12);
+  }
+}
+
+function drawGeoInside(g, P) {
+  if (!g) return;
+  const { A, B, curve, ends } = g;
+  // full geodesic, ideal endpoint to ideal endpoint
+  strokeSeg(curve, ends[0], ends[1], GEO, 1.8);
+  // distance marks every 0.5 units, starting at A
+  if (opt("optTicks")) {
+    let prev = null;
+    for (let k = -80; k <= 80; k++) {
+      const z = along(A, B, 0.5 * k);
+      if (abs(z) > 0.9985) continue;
+      const p = toPx(z);
+      if (prev && abs(sub(p, prev)) < 3) continue;
+      const rad = 0.8 + 3.2 * oneMinusAbs2(z);
+      ctx.beginPath(); ctx.arc(p[0], p[1], rad, 0, 2 * Math.PI); ctx.fillStyle = "rgba(236, 239, 243, 0.8)"; ctx.fill();
+      prev = p;
+    }
+  }
+  // the segment AB
+  strokeSeg(curve, A, B, SEG, 4);
+  // distance label at the hyperbolic midpoint
+  const m = along(A, B, g.d / 2), mp = toPx(m), th = dirAt(m, B);
+  let n = [-Math.sin(th), -Math.cos(th)];                       // pixel-space normal
+  if (g.diameter ? n[1] > 0 : dot(n, sub(mp, [OX, OY])) > 0) n = scale(n, -1);   // arcs: the convex side, toward O
+  labelDir(`d(A, B) = ${num(g.d, 3)}`, mp, n, 16, SEG, 13);
+}
+
+function drawGeoRim(g) {
+  g.rim.forEach((rc, k) => {
+    rightAngleMark(rc, rc.dev < 1e-9 ? OKC : "#ef6f6c");
+    const x = toPx(rc.x);
+    ctx.beginPath(); ctx.arc(x[0], x[1], 4, 0, 2 * Math.PI); ctx.fillStyle = "#0c0e12"; ctx.fill();
+    ctx.strokeStyle = GEO; ctx.lineWidth = 2; ctx.stroke();
+    const out = scale(rc.x, 1 / abs(rc.x));
+    const narrow = W < 560, lp = [x[0] + (narrow ? 14 : 30) * out[0], x[1] - (narrow ? 14 : 30) * out[1]];
+    const txt = narrow ? `${num(90 - deg(rc.dev), 2)}°` : `ξ${k ? "₂" : "₁"}  ${num(90 - deg(rc.dev), 4)}°`;
+    label(txt, lp[0], lp[1], OKC, out[0] > 0.35 ? "left" : out[0] < -0.35 ? "right" : "center", narrow ? 11 : 12);
+  });
+}
+
+function drawTriInside(t, P) {
+  if (P.length === 2) {
+    const g = geoData(P[0], P[1]);
+    if (g) strokeSeg(g.curve, P[0], P[1], SEG, 3);
+    return;
+  }
+  if (!t) return;
+  const [A, B, C] = P, [ca, cb, cc] = t.curves;
+  if (opt("optExtend")) {
+    [[B, C, ca], [C, A, cb], [A, B, cc]].forEach(([p, q, c]) => { const e = idealEnds(p, q); strokeSeg(c, e[0], e[1], "rgba(91, 157, 240, 0.55)", 1.2); });
+  }
+  if (opt("optChords")) {
+    ctx.beginPath(); [A, B, C].map(toPx).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+    ctx.strokeStyle = "rgba(236, 239, 243, 0.5)"; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.beginPath(); segPath(cc, A, B, true); segPath(ca, B, C, false); segPath(cb, C, A, false); ctx.closePath();
+  ctx.fillStyle = "rgba(91, 157, 240, 0.16)"; ctx.fill();
+  ctx.strokeStyle = SEG; ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.stroke();
+  // angle wedges
+  [[A, B, C], [B, C, A], [C, A, B]].forEach(([p, q, r], i) => drawAngle(p, q, r, i, t.ang[i]));
+}
+
+function drawAngle(p, q, r, i, angle) {
+  const c = toPx(p), t1 = dirAt(p, q), t2 = dirAt(p, r), delta = wrap(t2 - t1);
+  const rad = clamp(0.36 * Math.min(pxDist(p, q), pxDist(p, r)), 9, 28);
+  ctx.beginPath();
+  if (Math.abs(deg(angle) - 90) < 0.005) {
+    const a = [Math.cos(t1), -Math.sin(t1)], b = [Math.cos(t2), -Math.sin(t2)], s = rad * 0.62;
+    ctx.moveTo(c[0], c[1]); ctx.lineTo(c[0] + s * a[0], c[1] + s * a[1]);
+    ctx.lineTo(c[0] + s * a[0] + s * b[0], c[1] + s * a[1] + s * b[1]); ctx.lineTo(c[0] + s * b[0], c[1] + s * b[1]); ctx.closePath();
+  } else {
+    ctx.moveTo(c[0], c[1]); ctx.arc(c[0], c[1], rad, -t1, -t1 - delta, delta > 0); ctx.closePath();
+  }
+  ctx.fillStyle = COLORS[i] + "40"; ctx.fill();
+  ctx.strokeStyle = COLORS[i]; ctx.lineWidth = 1.5; ctx.stroke();
+}
+
+function drawTriLabels(t, P) {
+  // angle values outside the triangle, just beyond each vertex name (pointing away from the opposite side)
+  [[0, 1, 2], [1, 2, 0], [2, 0, 1]].forEach(([i, j, k]) => {
+    const p = P[i], t1 = dirAt(p, P[j]), delta = wrap(dirAt(p, P[k]) - t1), tb = t1 + delta / 2;
+    labelDir(`${GREEK[i]} = ${num(deg(t.ang[i]), 2)}°`, toPx(p), [-Math.cos(tb), Math.sin(tb)], 30, COLORS[i], 12);
+  });
+  if (opt("optLengths")) {
+    const cen = scale(P.map(toPx).reduce(add), 1 / 3);
+    [[1, 2, "a"], [2, 0, "b"], [0, 1, "c"]].forEach(([i, j, nm], s) => {
+      const m = toPx(along(P[i], P[j], t.sides[s] / 2));
+      labelDir(`${nm} = ${num(t.sides[s], 3)}`, m, unit(sub(m, cen), [0, -1]), 9, SEG, 12);
+    });
+  }
+}
+
+// ------------------------------------------------------------------ panel
+const $ = id => document.getElementById(id);
+function stat(lbl, val, cls) { return `<div${cls ? ` class="${cls}"` : ""}>${lbl}<b>${val}</b></div>`; }
+function check(status, title, detail) {
+  const ic = status === "ok" ? "✓" : status === "fail" ? "✗" : "i";
+  return `<li class="${status}"><span class="ic" aria-hidden="true">${ic}</span><div><b>${title}</b><span class="d">${detail}</span></div></li>`;
+}
+const N = x => `<span class="num">${x}</span>`;
+
+function updatePanel(data) {
+  const P = pts();
+  if (state.mode === "geo") {
+    const g = data.geo;
+    if (!g) {
+      $("bigVal").textContent = "–";
+      $("bigWhat").textContent = P.length < 2 ? `place ${NAMES[P.length]} to draw the geodesic` : "A and B coincide: move them apart";
+      $("stats").innerHTML = ""; $("checks").innerHTML = ""; return;
+    }
+    $("bigVal").textContent = num(g.d, 4);
+    $("bigWhat").textContent = "hyperbolic distance d(A, B)";
+    const c = g.curve;
+    $("stats").innerHTML = [
+      stat("Curve", g.diameter ? "Diameter (straight)" : "Circular arc"),
+      stat("Euclidean length |AB|", num(g.eucl, 4)),
+      stat("Circle centre c", g.diameter ? "none (a line)" : (abs(c.c) < 1e4 ? pt(c.c) : `|c| = ${sci(abs(c.c))}`)),
+      stat("Circle radius r", g.diameter ? "∞" : (c.r < 1e4 ? num(c.r, 4) : sci(c.r))),
+      stat("Ideal endpoints ξ₁, ξ₂", `${polar(g.rim[0].x)}, ${polar(g.rim[1].x)}`),
+      stat("d(O, A), d(O, B)", `${num(hdist([0, 0], g.A), 3)}, ${num(hdist([0, 0], g.B), 3)}`),
+    ].join("");
+
+    const items = [];
+    if (g.diameter) {
+      items.push(check(g.bow < 1e-9 ? "ok" : "fail", "On a diameter, so the segment is straight",
+        `A, B and O are collinear: Im(Ā·B) = ${N(sci(g.im))}, and line AB passes ${N(sci(g.lineToO))} from O. Independent check: 49 points of the true geodesic, computed with Möbius maps, lie within ${N(sci(g.bow))} of the straight chord AB.`));
+    } else {
+      items.push(check("info", "Not on a diameter, so the geodesic bends",
+        `Im(Ā·B) = ${N(num(g.im, 4))} ≠ 0, so A, B, O are not collinear. The geodesic, computed with Möbius maps, bows up to ${N(num(g.bow, 4))} away from the chord AB. Drag B onto the dashed diameter through A (it snaps) to make it straight.`));
+    }
+    const worst = Math.max(g.rim[0].dev, g.rim[1].dev);
+    items.push(check(worst < 1e-9 ? "ok" : "fail", "Meets the rim at right angles",
+      `Measured where the drawn ${g.diameter ? "line" : "circle"} crosses the rim: ${N(num(90 - deg(g.rim[0].dev), 6) + "°")} at ξ₁ and ${N(num(90 - deg(g.rim[1].dev), 6) + "°")} at ξ₂ (off by at most ${N(sci(deg(worst)) + "°")}).` +
+      (g.diameter ? " A diameter runs along a radius, which is normal to the rim." : ` Orthogonality identity |c|² − r² − 1 = ${N(sci(g.identity))}.`)));
+    items.push(check(g.agree < 1e-9 ? "ok" : "fail", "Two constructions agree",
+      `The ideal endpoints found by moving A to the centre with T(z) = (z − A)/(1 − Āz) lie on the curve drawn through A, B and ${NAMES[c.invName]}* (error ${N(sci(g.agree))}).`));
+    const rel = Math.abs(g.arcLen - g.d) / g.d;
+    items.push(check(rel < 1e-7 ? "ok" : "fail", "It is the shortest path",
+      `Hyperbolic length of the drawn arc AB, integrated numerically: ${N(num(g.arcLen, 6))}. Distance formula: ${N(num(g.d, 6))} (gap ${N(sci(Math.abs(g.arcLen - g.d)))}). ` +
+      (g.diameter ? "Here the chord is the arc." : `The straight chord AB has hyperbolic length ${N(num(g.chordLen, 6))}, which is longer.`)));
+    $("checks").innerHTML = items.join("");
+    return;
+  }
+
+  // triangle mode
+  const t = data.tri;
+  if (!t) {
+    $("bigVal").textContent = "–";
+    $("bigWhat").textContent = P.length < 3 ? `place ${NAMES[P.length]} to make a triangle` : "two vertices coincide: move them apart";
+    $("stats").innerHTML = ""; $("checks").innerHTML = ""; return;
+  }
+  $("bigVal").textContent = `${num(deg(t.sum), 3)}°`;
+  $("bigWhat").textContent = "angle sum α + β + γ (Euclidean: 180°)";
+  $("stats").innerHTML = [
+    stat("α, angle at A", `${num(deg(t.ang[0]), 4)}°`, "a"), stat("a = d(B, C)", num(t.sides[0], 4)),
+    stat("β, angle at B", `${num(deg(t.ang[1]), 4)}°`, "b"), stat("b = d(C, A)", num(t.sides[1], 4)),
+    stat("γ, angle at C", `${num(deg(t.ang[2]), 4)}°`, "c"), stat("c = d(A, B)", num(t.sides[2], 4)),
+    stat("Area = π − (α + β + γ)", num(t.defect, 5)), stat("Angle defect", `${num(180 - deg(t.sum), 4)}°`),
+  ].join("");
+  const degenerate = t.defect < 1e-9;
+  const items = [];
+  items.push(check(degenerate ? "info" : (t.sum < Math.PI ? "ok" : "fail"), "Angle sum below 180°",
+    degenerate ? "The three points lie on one geodesic, so the triangle is degenerate (area 0)." :
+      `${N(num(deg(t.sum), 6) + "°")} &lt; 180°. Shrink the triangle and the sum climbs toward 180°; push the vertices to the rim and it falls toward 0°.`));
+  const gb = Math.abs(t.areaInt - t.defect);
+  items.push(check(gb < 1e-7 ? "ok" : "fail", "Gauss–Bonnet: area = π − (α + β + γ)",
+    `Area from the angles: ${N(num(t.defect, 8))}. Area integrated over the drawn region (Green's theorem): ${N(num(t.areaInt, 8))}. Gap ${N(sci(gb))}.`));
+  items.push(check(deg(t.locErr) < 1e-6 ? "ok" : "fail", "Hyperbolic law of cosines",
+    `The angles predicted from the three side lengths match the measured angles to within ${N(sci(deg(t.locErr)) + "°")}.`));
+  items.push(check("info", `${t.straight} of 3 sides on a diameter`,
+    t.straight ? `Sides through the centre are drawn as straight segments. Glide the picture and they bend, but no length or angle changes.` :
+      `Drag a vertex onto the centre: the two sides through it become straight, and the angle there is drawn true.`));
+  $("checks").innerHTML = items.join("");
+}
+
+function updateHint() {
+  const P = pts(), h = $("stageHint");
+  h.classList.toggle("snap", !!state.snapped && !!state.drag);
+  if (state.drag && state.drag.kind === "point" && state.snapped) {
+    const nm = NAMES[state.drag.i];
+    h.textContent = state.snapped.type === "origin" ? `${nm} snapped to the centre O` : `${nm} snapped onto the diameter through ${NAMES[state.snapped.j]}`;
+    return;
+  }
+  if (state.drag && state.drag.kind === "glide") { h.textContent = "Gliding: a hyperbolic translation. Lengths and angles do not change."; return; }
+  if (P.length < need()) { h.textContent = `Click inside the disk to place ${NAMES[P.length]}`; return; }
+  h.textContent = W < 560 ? "Drag points · drag elsewhere to glide" : "Drag a point · drag empty space to glide · click to start over";
+}
+
+// ------------------------------------------------------------------ interaction
+function eventZ(e) { const r = cv.getBoundingClientRect(); return fromPx(e.clientX - r.left, e.clientY - r.top); }
+function hitPoint(z, slopPx) {
+  let best = -1, bd = slopPx;
+  pts().forEach((p, i) => { const d = pxDist(p, z); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+function clampDisk(z) { const r = abs(z); return r > MAX_R ? scale(z, MAX_R / r) : z; }
+function snap(z, i) {
+  state.snapped = null;
+  if (!opt("optSnap") || state.altKey) return z;
+  if (abs(z) * R < 8) { state.snapped = { type: "origin" }; return [0, 0]; }
+  let best = null;
+  pts().forEach((p, j) => {
+    if (j === i || abs(p) < 1e-9) return;
+    const u = scale(p, 1 / abs(p)), proj = scale(u, dot(z, u)), dpx = abs(sub(z, proj)) * R;
+    if (dpx < 8 && (!best || dpx < best.dpx)) best = { dpx, z: proj, j };
+  });
+  if (best) { state.snapped = { type: "diam", j: best.j }; return best.z; }
+  return z;
+}
+
+let raf = 0;
+function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+
+cv.addEventListener("pointerdown", e => {
+  if (state.anim) return;
+  state.altKey = e.altKey;
+  const z = eventZ(e), i = hitPoint(z, e.pointerType === "touch" ? 24 : 14);
+  cv.setPointerCapture(e.pointerId);
+  if (i >= 0) { state.drag = { kind: "point", i }; cv.classList.add("grabbing"); }
+  else state.drag = { kind: "pending", x: e.clientX, y: e.clientY, z };
+  schedule();
+});
+cv.addEventListener("pointermove", e => {
+  state.altKey = e.altKey;
+  const z = eventZ(e), d = state.drag;
+  if (!d) {
+    state.hover = z;
+    cv.classList.toggle("over-point", hitPoint(z, 14) >= 0);
+    if (e.pointerType === "mouse") showCursor(z);
+    return;
+  }
+  if (d.kind === "pending" && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5 && pts().length && abs(d.z) < 1) {
+    state.drag = { kind: "glide", last: clampDisk(d.z) }; cv.classList.add("grabbing");
+  }
+  if (state.drag.kind === "point") {
+    pts()[d.i] = clampDisk(snap(clampDisk(z), d.i));
+    schedule();
+  } else if (state.drag.kind === "glide") {
+    const cur = clampDisk(scale(z, Math.min(1, 0.985 / Math.max(abs(z), 1e-12))));
+    const last = state.drag.last;
+    if (abs(sub(cur, last)) > 1e-9) {
+      const f = transvection(last, cur), moved = pts().map(f);
+      if (moved.every(p => abs(p) <= MAX_R)) state.pts[state.mode] = moved;
+      state.drag.last = cur;
+      schedule();
+    }
+  }
+  if (e.pointerType === "mouse") showCursor(z);
+});
+function endDrag(e) {
+  const d = state.drag;
+  if (!d) return;
+  if (d.kind === "pending" && abs(d.z) < 1) {
+    const z = clampDisk(d.z);
+    if (pts().length >= need()) state.pts[state.mode] = [];
+    const P = pts();
+    P.push(clampDisk(snap(z, P.length)));
+  }
+  state.drag = null; state.snapped = null;
+  cv.classList.remove("grabbing");
+  schedule();
+}
+cv.addEventListener("pointerup", endDrag);
+cv.addEventListener("pointercancel", endDrag);
+cv.addEventListener("pointerleave", () => { if (!state.drag) { state.hover = null; $("cursorInfo").textContent = ""; } });
+window.addEventListener("keydown", e => { if (e.key === "Alt") state.altKey = true; });
+window.addEventListener("keyup", e => { if (e.key === "Alt") state.altKey = false; });
+
+function showCursor(z) {
+  if (abs(z) >= 1) { $("cursorInfo").textContent = "outside the disk: not part of the hyperbolic plane"; return; }
+  $("cursorInfo").textContent = `z = ${num(z[0], 3)} ${z[1] < 0 ? "−" : "+"} ${num(Math.abs(z[1]), 3)}i   d(O, z) = ${num(hdist([0, 0], z), 3)}`;
+}
+
+// ------------------------------------------------------------------ presets and animation
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function glideToCentre() {
+  const P = pts();
+  if (!P.length || state.anim) return;
+  const a0 = P[0], r0 = abs(a0);
+  if (r0 < 1e-12) return;
+  const u = scale(a0, 1 / r0), D = 2 * Math.atanh(r0), snapPts = P.map(p => p.slice()), t0 = performance.now();
+  const dur = reduceMotion ? 0 : 900;
+  const step = now => {
+    const f = dur ? Math.min(1, (now - t0) / dur) : 1, e = f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
+    const a = f === 1 ? a0 : scale(u, Math.tanh(e * D / 2));
+    state.pts[state.mode] = snapPts.map(p => toOrigin(a, p));
+    if (f === 1) { state.pts[state.mode][0] = [0, 0]; state.anim = null; render(); return; }
+    render(); state.anim = requestAnimationFrame(step);
+  };
+  state.anim = requestAnimationFrame(step);
+}
+function rnd(rmax = 0.9) { const r = rmax * Math.sqrt(Math.random()), t = 2 * Math.PI * Math.random(); return [r * Math.cos(t), r * Math.sin(t)]; }
+const polarPt = (r, degs) => scale(expi(degs * Math.PI / 180), r);
+const PRESETS = {
+  geo: [
+    ["Generic pair", () => DEFAULTS.geo.map(p => p.slice())],
+    ["Both on a diameter", () => [polarPt(0.62, 215), polarPt(0.48, 35)]],
+    ["Near the rim", () => [polarPt(0.93, 200), polarPt(0.95, 245)]],
+    ["Random pair", () => [rnd(), rnd()]],
+    ["Glide A to the centre", null],
+  ],
+  tri: [
+    ["Medium triangle", () => DEFAULTS.tri.map(p => p.slice())],
+    ["Small (nearly Euclidean)", () => [polarPt(0.06, 200), polarPt(0.06, 330), polarPt(0.07, 85)].map(p => add(p, [0.12, -0.05]))],
+    ["Large", () => [polarPt(0.9, 210), polarPt(0.9, 330), polarPt(0.9, 90)]],
+    ["Nearly ideal", () => [polarPt(MAX_R, 210), polarPt(MAX_R, 330), polarPt(MAX_R, 90)]],
+    ["Right angle at C", () => [[0.62, 0], [0, 0.55], [0, 0]]],
+    ["Random triangle", () => [rnd(), rnd(), rnd()]],
+    ["Glide A to the centre", null],
+  ],
+};
+function buildPresets() {
+  const box = $("presets"); box.innerHTML = "";
+  PRESETS[state.mode].forEach(([name, fn]) => {
+    const b = document.createElement("button"); b.textContent = name;
+    b.addEventListener("click", () => {
+      if (state.anim) return;
+      if (fn) { state.pts[state.mode] = fn(); render(); } else glideToCentre();
+    });
+    box.appendChild(b);
+  });
+}
+function setMode(m) {
+  state.mode = m;
+  $("modeGeo").setAttribute("aria-pressed", String(m === "geo"));
+  $("modeTri").setAttribute("aria-pressed", String(m === "tri"));
+  document.querySelectorAll("[data-mode]").forEach(el => { el.hidden = el.dataset.mode !== m; });
+  buildPresets(); render();
+}
+$("modeGeo").addEventListener("click", () => setMode("geo"));
+$("modeTri").addEventListener("click", () => setMode("tri"));
+document.querySelectorAll("aside input[type=checkbox]").forEach(el => el.addEventListener("change", render));
+
+// ------------------------------------------------------------------ batch verification
+function mulberry32(seed) {
+  return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function runBatch(seed = Date.now() & 0xffff) {
+  const rng = mulberry32(seed), rp = (rmax = 0.99) => { const r = rmax * Math.sqrt(rng()), t = 2 * Math.PI * rng(); return [r * Math.cos(t), r * Math.sin(t)]; };
+  const t0 = performance.now();
+  // 1) generic pairs: drawn circle meets rim at 90°, agrees with Möbius endpoints
+  const nPairs = 10000;
+  let worstRim = 0, worstAgree = 0, curved = 0;
+  for (let n = 0; n < nPairs; n++) {
+    const A = rp(), B = rp();
+    if (hdist(A, B) < 1e-6) continue;
+    const c = curveThrough(A, B), rim = rimCrossings(c), e = idealEnds(A, B);
+    if (c.type === "circle") curved++;
+    worstRim = Math.max(worstRim, rim[0].dev, rim[1].dev);
+    worstAgree = Math.max(worstAgree, distToCurve(c, e[0]), distToCurve(c, e[1]));
+  }
+  // 2) pairs on a common diameter: classified straight, and the Möbius geodesic is the chord
+  const nDiam = 2000;
+  let straight = 0, worstBow = 0, worstAnti = 0;
+  for (let n = 0; n < nDiam; n++) {
+    const th = 2 * Math.PI * rng(), u = expi(th), A = scale(u, 0.99 * rng()), B = scale(u, (rng() < 0.5 ? -0.99 : 0.99) * rng());
+    if (hdist(A, B) < 1e-6) { n--; continue; }
+    if (curveThrough(A, B).type === "line") straight++;
+    const d = hdist(A, B), ab = sub(B, A), L = abs(ab);
+    for (let k = 1; k < 10; k++) worstBow = Math.max(worstBow, Math.abs(cross(sub(along(A, B, d * k / 10), A), ab)) / L);
+    const e = idealEnds(A, B); worstAnti = Math.max(worstAnti, abs(add(e[0], e[1])));
+  }
+  // 3) random triangles: angle sum < π, Gauss–Bonnet, law of cosines
+  const nTri = 4000;
+  let below = 0, maxSum = 0, minSum = Infinity, worstGB = 0, worstLoC = 0, counted = 0;
+  for (let n = 0; n < nTri; n++) {
+    const t = triData([rp(), rp(), rp()], 1e-10);
+    if (!t || t.defect < 1e-6) continue;
+    counted++;
+    if (t.sum < Math.PI) below++;
+    maxSum = Math.max(maxSum, t.sum); minSum = Math.min(minSum, t.sum);
+    worstGB = Math.max(worstGB, Math.abs(t.areaInt - t.defect));
+    worstLoC = Math.max(worstLoC, t.locErr);
+  }
+  const ms = performance.now() - t0;
+  const pass = worstRim < 1e-9 && worstAgree < 1e-9 && straight === nDiam && worstBow < 1e-9 && below === counted && worstGB < 1e-7 && deg(worstLoC) < 1e-6;
+  return { nPairs, curved, worstRim, worstAgree, nDiam, straight, worstBow, worstAnti, nTri: counted, below, maxSum, minSum, worstGB, worstLoC, ms, pass, seed };
+}
+$("btnBatch").addEventListener("click", () => {
+  $("batchOut").innerHTML = "<p>Running…</p>";
+  setTimeout(() => {
+    const r = runBatch();
+    const tag = ok => ok ? `<span class="okt">pass</span>` : `<span class="badt">fail</span>`;
+    $("batchOut").innerHTML = `
+      <p>${tag(r.worstRim < 1e-9 && r.worstAgree < 1e-9)} <b>${r.nPairs.toLocaleString()} random pairs</b> (${r.curved.toLocaleString()} drawn as arcs): every geodesic meets the rim at 90°, off by at most ${sci(deg(r.worstRim))}°. The inversion circle and the Möbius endpoints agree to ${sci(r.worstAgree)}.</p>
+      <p>${tag(r.straight === r.nDiam && r.worstBow < 1e-9)} <b>${r.nDiam.toLocaleString()} pairs on random diameters</b>: ${r.straight.toLocaleString()} of ${r.nDiam.toLocaleString()} drawn as straight segments. The Möbius geodesic stays within ${sci(r.worstBow)} of the chord, and its ideal endpoints are antipodal to ${sci(r.worstAnti)}.</p>
+      <p>${tag(r.below === r.nTri && r.worstGB < 1e-7 && deg(r.worstLoC) < 1e-6)} <b>${r.nTri.toLocaleString()} random triangles</b>: all ${r.below === r.nTri ? "" : "but " + (r.nTri - r.below) + " "}have angle sum below 180° (from ${num(deg(r.minSum), 2)}° up to ${deg(r.maxSum) > 179.995 ? "just under 180°" : num(deg(r.maxSum), 2) + "°"}). Gauss–Bonnet holds to ${sci(r.worstGB)} and the law of cosines to ${sci(deg(r.worstLoC))}°.</p>
+      <p>Done in ${Math.round(r.ms)} ms (seed ${r.seed}).</p>`;
+  }, 20);
+});
+
+// expose for testing from the console
+window.PDE = { geoData, triData, runBatch, curveThrough, rimCrossings, idealEnds, hdist, angleAt, state, render, setMode };
+
+new ResizeObserver(resize).observe(stage);
+setMode("geo");
+resize();
+</script>
+</body>
+</html>
