@@ -22,6 +22,15 @@ Targets have the form π(x) ∝ exp(−f(x) − g(x)), with f smooth and g non-s
 
 Each panel shows the particle cloud over the exact density, one traced chain, and the x₁ marginal (samples vs exact). A shared chart tracks the total-variation distance between each sampler's post-burn-in histogram and the exact target.
 
+## Hyperbolic Tiling Painter
+
+`hyperbolic/index.html` is a second app: the regular tiling {p,q} of the Poincaré disk for any p, q in 3–12 with (p − 2)(q − 2) > 4. Same rules: one HTML file, plain JavaScript and Canvas, no dependencies.
+
+- The tiles come from the fundamental triangle with angles π/p, π/q, π/2 (two sides on rays from the centre, the third on a circle orthogonal to the unit circle). Its reflections make the central p-gon, and reflections across tile edges (circle inversions) give the rest, found by breadth-first search up to a depth limit, skipping tiles under about a pixel. "Auto" depth goes as deep as needed to reach the rim.
+- Tiles are computed once in model coordinates. Each frame applies the view's Möbius map to the vertices and draws every edge as the geodesic arc through its endpoints. When the view centre crosses into another tile, that tile's symmetry is absorbed into the model frame, so you can glide forever without regenerating tiles.
+- Drag glides the tiling (a hyperbolic translation, z ↦ (z − a)/(1 − āz) up to conjugation), Shift-drag rotates, click paints. Symmetric paint colors the whole orbit of a tile under the symmetries of the centre tile (p rotations, plus p reflections).
+- Buttons: Reset view, Random coloring, Checkerboard (tiles when q is even; the 2p triangles of each tile when q is odd, since then the tiles cannot be two-colored), Clear colors, Export PNG. "Animate" drifts along a hyperbolic translation in the direction of your last drag.
+
 ## Deploying on GitHub Pages
 
 `.github/workflows/pages.yml` publishes the repository root on every push to `main`. Enable it once under **Settings → Pages → Build and deployment → Source: GitHub Actions**. (Pages on a private repository needs a paid or education GitHub plan; otherwise make the repository public.)
