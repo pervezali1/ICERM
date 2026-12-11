@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyperbolic Tiling Painter</title>
+<meta name="claude:search" content="Hyperbolic Tiling Painter: draw any regular tiling {p,q} of the Poincaré disk, glide it with Möbius transformations by dragging, and paint tiles one at a time or by symmetry orbit. Built from the fundamental triangle with angles π/p, π/q, π/2 and reflections in geodesics. Checkerboard two-coloring, random coloring, PNG export, animated hyperbolic translation. Dark single-page canvas app.">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0c0e12;
+    --surface-1: #15181e;
+    --surface-2: #1e222a;
+    --border: #2f343d;
+    --text-primary: #eceff3;
+    --text-secondary: #9aa1ab;
+    --accent: #5b9df0;
+    --warn: #f2a93b;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .app { display: flex; height: 100vh; }
+  .stage { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; }
+  #disk { display: block; touch-action: none; cursor: crosshair; }
+  #disk.grabbing { cursor: grabbing; }
+  #stageNote {
+    position: absolute; left: 50%; top: 18px; transform: translateX(-50%);
+    background: rgba(12, 14, 18, .88); border: 1px solid var(--warn); color: var(--warn);
+    border-radius: 8px; padding: 7px 12px; font-size: 13px; display: none; max-width: 90%; text-align: center;
+  }
+  aside {
+    flex: 0 0 350px; overflow-y: auto; background: var(--surface-1); border-left: 1px solid var(--border);
+    padding: 16px 18px 28px;
+  }
+  @media (max-width: 860px) {
+    body { overflow: auto; }
+    .app { flex-direction: column; height: auto; }
+    .stage { padding: 8px 0; }
+    aside { flex: none; border-left: 0; border-top: 1px solid var(--border); }
+  }
+  h1 { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -0.01em; }
+  .sub { margin: 4px 0 0; color: var(--text-secondary); }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); margin: 20px 0 8px; font-weight: 600; }
+  .schlafli { display: flex; align-items: baseline; gap: 12px; margin-top: 14px; }
+  .schlafli .big { font-size: 34px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+  .schlafli .what { color: var(--text-secondary); font-size: 13px; }
+  .ctl { margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .lbl { color: var(--text-secondary); font-size: 13px; }
+  .val { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .warn { color: var(--warn); font-size: 12.5px; margin: 4px 0 0; min-height: 1.2em; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 12px; color: var(--text-secondary); }
+  .stats b { display: block; color: var(--text-primary); font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sw {
+    width: 28px; height: 28px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; padding: 0;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+  }
+  .sw.sel { border-color: #fff; }
+  .sw.eraser {
+    background: repeating-linear-gradient(45deg, #2a2f38 0 5px, #3a404b 5px 10px);
+    color: #cfd5dd; font-size: 14px; line-height: 24px;
+  }
+  .sw.custom { position: relative; overflow: hidden; }
+  .sw.custom input { position: absolute; inset: -8px; width: 44px; height: 44px; border: 0; padding: 0; cursor: pointer; opacity: 0; }
+  .check { display: flex; align-items: center; gap: 8px; margin: 6px 0; cursor: pointer; }
+  .check.sub2 { margin-left: 24px; color: var(--text-secondary); }
+  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  button {
+    background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 8px; font: inherit; cursor: pointer;
+  }
+  button:hover { border-color: #59606c; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  select {
+    width: 100%; background: var(--surface-2); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font: inherit;
+  }
+  .hint { color: var(--text-secondary); font-size: 12.5px; margin: 6px 0 0; }
+  .about { color: var(--text-secondary); font-size: 13px; }
+  .about p { margin: 6px 0; }
+  .about b { color: var(--text-primary); font-weight: 600; }
+  .about code { font-family: ui-monospace, Menlo, monospace; color: var(--text-primary); font-size: 12px; }
+  .about ul { margin: 6px 0; padding-left: 18px; }
+  .about li { margin: 3px 0; }
+  a { color: #7fb4f5; }
+  footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <canvas id="disk" aria-label="Poincaré disk showing a hyperbolic tiling"></canvas>
+    <div id="stageNote"></div>
+  </div>
+
+  <aside>
+    <h1>Hyperbolic Tiling Painter</h1>
+    <p class="sub">Regular tilings of the hyperbolic plane in the Poincaré disk. Drag to glide, click to paint.</p>
+
+    <div class="schlafli">
+      <span class="big" id="pqBig">{7, 3}</span>
+      <span class="what" id="pqWhat">heptagons, 3 at each vertex</span>
+    </div>
+
+    <h2>Tiling {p, q}</h2>
+    <div class="ctl">
+      <div class="row"><span class="lbl">p, sides of each tile</span><span class="val" id="pVal">7</span></div>
+      <input type="range" id="p" min="3" max="12" step="1" value="7">
+    </div>
+    <div class="ctl">
+      <div class="row"><span class="lbl">q, tiles at each vertex</span><span class="val" id="qVal">3</span></div>
+      <input type="range" id="q" min="3" max="12" step="1" value="3">
+    </div>
+    <p class="warn" id="warn"></p>
+    <div class="ctl">
+      <div class="row"><span class="lbl">Depth (layers of tiles from the centre)</span><span class="val" id="depthVal">6</span></div>
+      <input type="range" id="depth" min="1" max="14" step="1" value="6">
+      <label class="check"><input type="checkbox" id="autoDepth" checked> auto: go as deep as needed to reach the rim</label>
+      <p class="hint" id="depthHint"></p>
+    </div>
+
+    <div class="stats">
+      <div>Tiles generated<b id="stTiles">–</b></div>
+      <div>Tiles drawn this frame<b id="stDrawn">–</b></div>
+      <div>Interior angle 2π/q<b id="stAngle">–</b></div>
+      <div>Tile area (Gauss–Bonnet)<b id="stArea">–</b></div>
+      <div>Draw time<b id="stTime">–</b></div>
+      <div>Cursor distance from centre<b id="stDist">–</b></div>
+    </div>
+
+    <h2>Paint</h2>
+    <div class="swatches" id="swatches"></div>
+    <label class="check"><input type="checkbox" id="symmetric"> Symmetric paint (whole orbit)</label>
+    <label class="check sub2"><input type="checkbox" id="mirrors" checked> include mirror images</label>
+    <p class="hint" id="orbitHint">The orbit is taken under the symmetries of the tile at the centre of the disk (marked with a dot): p rotations, and p reflections if mirror images are on.</p>
+
+    <div class="buttons">
+      <button id="btnReset">Reset view</button>
+      <button id="btnRandom">Random coloring</button>
+      <button id="btnChecker">Checkerboard</button>
+      <button id="btnClear">Clear colors</button>
+      <button id="btnExport" class="primary" style="grid-column: span 2">Export PNG</button>
+    </div>
+    <p class="hint" id="checkerHint"></p>
+
+    <h2>Motion and display</h2>
+    <label class="check"><input type="checkbox" id="animate"> Animate: drift along a hyperbolic translation</label>
+    <div class="ctl">
+      <div class="row"><span class="lbl">Drift speed (hyperbolic units per second)</span><span class="val" id="speedVal">0.30</span></div>
+      <input type="range" id="speed" min="0.05" max="1.5" step="0.05" value="0.3">
+    </div>
+    <label class="check"><input type="checkbox" id="showTri"> Show the 2p triangles in each tile (fundamental triangle outlined)</label>
+    <div class="ctl">
+      <div class="row"><span class="lbl">Edges</span></div>
+      <select id="edges">
+        <option value="light">Light edges</option>
+        <option value="dark">Dark edges</option>
+        <option value="none">No edges</option>
+      </select>
+    </div>
+
+    <h2>The Poincaré disk</h2>
+    <div class="about">
+      <p>The disk is a map of the <b>whole infinite hyperbolic plane</b>. Angles are drawn true, but lengths shrink toward the rim: every tile here has the same hyperbolic size, and the boundary circle is infinitely far away.</p>
+      <p><b>Straight lines</b> (geodesics) are diameters or circular arcs that meet the boundary at right angles. <b>Rigid motions</b> are the Möbius maps <code>z ↦ e<sup>iθ</sup>(z − a)/(1 − āz)</code>. Dragging applies one of them, so the tiling moves without any tile changing shape.</p>
+      <p><b>How the tiling is built.</b> The triangle with angles π/p, π/q, π/2 has two sides on rays from the centre and the third on a circle orthogonal to the unit circle. Its 2p reflected copies around the centre make the central p-gon. Reflecting p-gons across their edges (inversion in those circles) gives every other tile, found by breadth-first search. The triangle exists in the hyperbolic plane only when π/p + π/q + π/2 &lt; π, which is <code>(p − 2)(q − 2) &gt; 4</code>.</p>
+      <p><b>Controls.</b></p>
+      <ul>
+        <li>Drag inside the disk: glide (a hyperbolic translation).</li>
+        <li>Shift-drag, or drag outside the disk: rotate about the centre.</li>
+        <li>Click: paint a tile. Turn on symmetric paint to paint its whole orbit.</li>
+      </ul>
+      <p>Also in this repository: <a href="../index.html">Langevin Sampling Lab</a>.</p>
+    </div>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript and Canvas, no dependencies.</footer>
+  </aside>
+</div>
+
+<script>
+"use strict";
+/* =========================================================================
+   Hyperbolic Tiling Painter
+   -------------------------------------------------------------------------
+   Model: the Poincaré disk D = { z : |z| < 1 }.
+
+   * Geodesics are diameters of D, or arcs of circles orthogonal to the unit
+     circle. A circle with centre C and radius r is orthogonal to the unit
+     circle exactly when |C|² = 1 + r².
+   * Orientation-preserving isometries are the Möbius maps
+         z ↦ (α z + β) / (conj(β) z + conj(α)),   |α|² − |β|² = 1,
+     i.e. matrices [[α, β], [conj β, conj α]] in SU(1,1). They compose by
+     matrix multiplication. We store one as the array [Re α, Im α, Re β, Im β].
+   * The regular tiling {p,q} (regular p-gons, q around each vertex) exists
+     in the hyperbolic plane iff 1/p + 1/q < 1/2, i.e. (p − 2)(q − 2) > 4.
+
+   Performance plan (the brief asked for 60 fps at depth ~6):
+   * The tiles are computed ONCE, in "model" coordinates, around the origin.
+   * Each frame applies the current view map M (a Möbius map) to the tile
+     vertices only, then draws every edge as the geodesic through its two
+     transformed endpoints. Möbius maps send geodesics to geodesics, so this
+     is exact.
+   * When the view centre drifts into a neighbouring tile, we "renormalize":
+     we absorb that tile's symmetry g into the model frame (M ← M∘g) and
+     relabel colors. The picture does not change, but M stays close to the
+     identity, so the precomputed tiles always cover the screen and you can
+     glide forever.
+   ========================================================================= */
+
+// ------------------------------------------------------------------ Möbius maps
+const mob = {
+  id: () => [1, 0, 0, 0],
+  // rotation z ↦ e^{iθ} z   (α = e^{iθ/2}, β = 0)
+  rot: th => [Math.cos(th / 2), Math.sin(th / 2), 0, 0],
+  // hyperbolic translation sending 0 to a = x + iy:  z ↦ (z + a) / (1 + conj(a) z)
+  transl: (x, y) => { const s = 1 / Math.sqrt(1 - x * x - y * y); return [s, 0, x * s, y * s]; },
+  // composition A∘B: α = α1α2 + β1·conj(β2),  β = α1β2 + β1·conj(α2)
+  mul: (A, B) => {
+    const a1r = A[0], a1i = A[1], b1r = A[2], b1i = A[3];
+    const a2r = B[0], a2i = B[1], b2r = B[2], b2i = B[3];
+    return [
+      a1r * a2r - a1i * a2i + b1r * b2r + b1i * b2i,
+      a1r * a2i + a1i * a2r + b1i * b2r - b1r * b2i,
+      a1r * b2r - a1i * b2i + b1r * a2r + b1i * a2i,
+      a1r * b2i + a1i * b2r + b1i * a2r - b1r * a2i,
+    ];
+  },
+  // inverse of [[α, β], [β̄, ᾱ]] is [[ᾱ, −β], [−β̄, α]]
+  inv: A => [A[0], -A[1], -A[2], -A[3]],
+  // rescale so that |α|² − |β|² = 1 (removes round-off drift)
+  normalize: A => {
+    const s = 1 / Math.sqrt(A[0] * A[0] + A[1] * A[1] - A[2] * A[2] - A[3] * A[3]);
+    return [A[0] * s, A[1] * s, A[2] * s, A[3] * s];
+  },
+  // image of the point z = x + iy, returned as [u, v]
+  apply: (A, x, y) => {
+    const ar = A[0], ai = A[1], br = A[2], bi = A[3];
+    const nr = ar * x - ai * y + br, ni = ar * y + ai * x + bi;   // α z + β
+    const dr = br * x + bi * y + ar, di = br * y - bi * x - ai;   // conj(β) z + conj(α)
+    const d = dr * dr + di * di;
+    return [(nr * dr + ni * di) / d, (ni * dr - nr * di) / d];
+  },
+};
+
+// ------------------------------------------------------------------ hyperboloid coordinates
+// For bookkeeping we also use the hyperboloid model t² − X² − Y² = 1, t > 0.
+// It is numerically stable far from the origin, where disk coordinates crowd
+// against |z| = 1. The hyperbolic distance d between two points satisfies
+//     cosh d = t1 t2 − X1 X2 − Y1 Y2.
+function toHyp(x, y) {
+  const r2 = x * x + y * y, d = 1 - r2;
+  return [(1 + r2) / d, 2 * x / d, 2 * y / d];
+}
+// Image of the origin under A, computed straight from the matrix (stable even for huge A).
+function originHyp(A) {
+  const ar = A[0], ai = A[1], br = A[2], bi = A[3];
+  return [ar * ar + ai * ai + br * br + bi * bi, 2 * (ar * br - ai * bi), 2 * (ar * bi + ai * br)];
+}
+// The 3×3 Lorentz matrix acting on the hyperboloid that corresponds to A.
+// Its columns are found from the images of the points 0, 1/2 and i/2.
+function lorentz(A) {
+  const h0 = originHyp(A);
+  const h1 = originHyp(mob.mul(A, mob.transl(0.5, 0)));
+  const h2 = originHyp(mob.mul(A, mob.transl(0, 0.5)));
+  // hyp(1/2) = (5/3, 4/3, 0), hyp(i/2) = (5/3, 0, 4/3); invert that basis
+  const c1 = [0, 1, 2].map(k => -1.25 * h0[k] + 0.75 * h1[k]);
+  const c2 = [0, 1, 2].map(k => -1.25 * h0[k] + 0.75 * h2[k]);
+  return [h0, c1, c2]; // columns
+}
+
+// A hash grid over hyperboloid (X, Y) coordinates to find "the tile centre (or
+// vertex) at this point" in O(1). Matches are confirmed by hyperbolic distance.
+class PointIndex {
+  constructor(cell) { this.s = cell; this.map = new Map(); this.t = []; this.x = []; this.y = []; }
+  key(ix, iy) { return (ix + 1048576) * 2097152 + (iy + 1048576); }
+  add(i, h) {
+    const k = this.key(Math.floor(h[1] / this.s), Math.floor(h[2] / this.s));
+    let a = this.map.get(k); if (!a) this.map.set(k, (a = []));
+    a.push(i); this.t[i] = h[0]; this.x[i] = h[1]; this.y[i] = h[2];
+  }
+  // index of the stored point closest to h, if its distance is below acosh(coshTol); else −1
+  find(t, x, y, coshTol) {
+    const ix = Math.floor(x / this.s), iy = Math.floor(y / this.s);
+    let best = -1, bd = coshTol;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      const a = this.map.get(this.key(ix + dx, iy + dy));
+      if (!a) continue;
+      for (const i of a) {
+        const d = t * this.t[i] - x * this.x[i] - y * this.y[i];
+        if (d < bd) { bd = d; best = i; }
+      }
+    }
+    return best;
+  }
+}
+
+const isHyperbolic = (p, q) => (p - 2) * (q - 2) > 4;
+
+// ------------------------------------------------------------------ the fundamental triangle
+// Mirrors: (1) the real axis, (2) the ray at angle π/p, (3) a circle orthogonal
+// to the unit circle with centre (c, 0) and radius r, so c² = 1 + r².
+// Mirror 3 meets the real axis at a right angle (its centre is on that axis).
+// For mirror 3 to meet the ray at angle π/q, the distance from (c,0) to the ray,
+// c·sin(π/p), must equal r·cos(π/q). Together with c² = 1 + r²:
+//     c = cos(π/q) / √(cos²(π/q) − sin²(π/p)),   r = sin(π/p) / √(cos²(π/q) − sin²(π/p)).
+// The square root is real iff cos(π/q) > sin(π/p) iff 1/p + 1/q < 1/2.
+function fundamentalTriangle(p, q) {
+  const A = Math.PI / p, B = Math.PI / q;
+  const den = Math.sqrt(Math.cos(B) ** 2 - Math.sin(A) ** 2);
+  const c = Math.cos(B) / den, r = Math.sin(A) / den;
+  const m0 = c - r;                                   // right-angle corner: midpoint of an edge
+  const k = c * Math.cos(A);                          // corner on the ray at angle π/p: a tile vertex,
+  const v0 = k - Math.sqrt(k * k - 1);                // solving |t e^{iπ/p} − c|² = r², t² − 2kt + 1 = 0
+  return { c, r, m0, v0, inradius: 2 * Math.atanh(m0), circumradius: 2 * Math.atanh(v0) };
+}
+
+// ------------------------------------------------------------------ building the tiling
+// Every tile is the image g(T0) of the central tile T0 under a symmetry g of the
+// tiling. T0 is centred at 0 with vertices v_k = v0·e^{i(2k+1)π/p} and edge
+// midpoints m_k = m0·e^{2πik/p}; edge k joins v_{k−1} to v_k.
+//
+// Crossing edge 0: the reflection σ in mirror 3 (inversion in the circle,
+// σ(z) = c + r² / (conj z − c)) maps T0 onto its neighbour. Composing it with the
+// reflection z ↦ conj z, which maps T0 to itself, gives the same neighbour but
+// keeps the map orientation-preserving (a Möbius map, which composes as a matrix):
+//     τ(z) = σ(conj z) = (c z − 1) / (z − c),
+// the half-turn about the edge midpoint m0. With ρ = rotation by 2π/p, the
+// neighbour of the tile g(T0) across its edge k is  g·ρ^k·τ (T0).
+function buildTiling(p, q, maxDepth, minSize, maxTiles) {
+  const F = fundamentalTriangle(p, q);
+  const rho = mob.rot(2 * Math.PI / p);
+  // (c z − 1)/(z − c) = (ic z − i)/(i z − ic): α = ic, β = −i, then divide by √det = r
+  const tau = [0, F.c / F.r, 0, -1 / F.r];
+  const step = [];
+  for (let k = 0, R = mob.id(); k < p; k++, R = mob.mul(R, rho)) step.push(mob.normalize(mob.mul(R, tau)));
+
+  const baseV = [], baseM = [];
+  for (let k = 0; k < p; k++) {
+    const av = (2 * k + 1) * Math.PI / p, am = 2 * k * Math.PI / p;
+    baseV.push([F.v0 * Math.cos(av), F.v0 * Math.sin(av)]);
+    baseM.push([F.m0 * Math.cos(am), F.m0 * Math.sin(am)]);
+  }
+
+  // hyperbolic edge length, used to size the vertex hash grid
+  const hv0 = toHyp(...baseV[0]), hm0 = toHyp(...baseM[0]);
+  const edgeLen = 2 * Math.acosh(Math.max(1, hv0[0] * hm0[0] - hv0[1] * hm0[1] - hv0[2] * hm0[2]));
+
+  const cIdx = new PointIndex(F.inradius * 0.7), cTol = Math.cosh(F.inradius * 0.5);
+  const vIdx = new PointIndex(edgeLen * 0.35), vTol = Math.cosh(edgeLen * 0.25);
+
+  const G = [], CX = [], CY = [], HT = [], HX = [], HY = [], DEPTH = [], TV = [], NB = [];
+  const VX = [], VY = [];
+
+  function vertexId(x, y) {
+    const h = toHyp(x, y);
+    let i = vIdx.find(h[0], h[1], h[2], vTol);
+    if (i < 0) { i = VX.length; VX.push(x); VY.push(y); vIdx.add(i, h); }
+    return i;
+  }
+  function addTile(g, depth) {
+    const [cx, cy] = mob.apply(g, 0, 0);
+    const vs = baseV.map(v => mob.apply(g, v[0], v[1]));
+    let size = 0;
+    for (const v of vs) size = Math.max(size, Math.hypot(v[0] - cx, v[1] - cy));
+    if (depth > 0 && size < minSize) return -1;             // smaller than ~1 pixel: skip
+    const i = G.length;
+    G.push(g); CX.push(cx); CY.push(cy); DEPTH.push(depth);
+    const h = originHyp(g); HT.push(h[0]); HX.push(h[1]); HY.push(h[2]);
+    cIdx.add(i, h);
+    for (const v of vs) TV.push(vertexId(v[0], v[1]));
+    for (let k = 0; k < p; k++) NB.push(-1);
+    return i;
+  }
+
+  // breadth-first search over tiles; FIFO order means that when tile i (depth d)
+  // is expanded, every tile of depth ≤ d already exists, so neighbour links are complete.
+  addTile(mob.id(), 0);
+  let truncated = false;
+  for (let i = 0; i < G.length; i++) {
+    for (let k = 0; k < p; k++) {
+      const g2 = mob.normalize(mob.mul(G[i], step[k]));
+      const h = originHyp(g2);
+      let j = cIdx.find(h[0], h[1], h[2], cTol);
+      if (j < 0 && DEPTH[i] < maxDepth) {
+        if (G.length >= maxTiles) truncated = true;
+        else j = addTile(g2, DEPTH[i] + 1);
+      }
+      NB[i * p + k] = j;
+    }
+  }
+  const N = G.length;
+
+  // unique edges (each is shared by two tiles), with their midpoints
+  const edgeMap = new Map(), EA = [], EB = [], EMX = [], EMY = [];
+  const TE = new Int32Array(N * p), TF = new Uint8Array(N * p);
+  const nV = VX.length;
+  for (let i = 0; i < N; i++) {
+    for (let k = 0; k < p; k++) {
+      const a = TV[i * p + (k + p - 1) % p], b = TV[i * p + k];
+      const key = a < b ? a * nV + b : b * nV + a;
+      let e = edgeMap.get(key);
+      if (e === undefined) {
+        e = EA.length; edgeMap.set(key, e); EA.push(a); EB.push(b);
+        const m = mob.apply(G[i], baseM[k][0], baseM[k][1]);
+        EMX.push(m[0]); EMY.push(m[1]);
+      }
+      TE[i * p + k] = e; TF[i * p + k] = EA[e] === a ? 1 : 0;
+    }
+  }
+
+  // hyperbolic distance from the origin of every tile centre, edge midpoint and vertex,
+  // used to skip far-away (sub-pixel) parts of the tiling before doing any work on them
+  const dist = (x, y) => 2 * Math.atanh(Math.min(Math.hypot(x, y), 1 - 1e-16));
+  const DT = Float64Array.from(HT, t => Math.acosh(t));
+  const DE = Float64Array.from(EMX, (x, e) => dist(x, EMY[e]));
+  const DV = Float64Array.from(VX, (x, v) => dist(x, VY[v]));
+
+  return {
+    p, q, F, N, step, baseV, baseM, cIdx, cTol, truncated, edgeLen, DT, DE, DV,
+    maxDepth: DEPTH[N - 1],
+    g: G, cx: Float64Array.from(CX), cy: Float64Array.from(CY),
+    ht: Float64Array.from(HT), hx: Float64Array.from(HX), hy: Float64Array.from(HY),
+    // tiles at even/odd BFS depth: a proper two-coloring when q is even
+    parity: Uint8Array.from(DEPTH, d => d & 1),
+    tv: Int32Array.from(TV), nb: Int32Array.from(NB), te: TE, tf: TF,
+    V: nV, vx: Float64Array.from(VX), vy: Float64Array.from(VY),
+    E: EA.length, ea: Int32Array.from(EA), eb: Int32Array.from(EB),
+    emx: Float64Array.from(EMX), emy: Float64Array.from(EMY),
+  };
+}
+
+// ------------------------------------------------------------------ colors
+const PALETTE = ['#ece3cf', '#151a23', '#c4553c', '#e0a83e', '#2f8f86', '#4f78b8', '#86599a', '#e0939a', '#93bd6f', '#63c3dd'];
+const CHECKER = ['#ece3cf', '#151a23'];
+const BASE_FILL = '#1d2431';   // unpainted tiles
+const EDGE_COLORS = { light: 'rgba(228,234,243,0.78)', dark: 'rgba(6,8,12,0.9)' };
+
+// ------------------------------------------------------------------ state
+const S = {
+  p: 7, q: 3, depth: 6, autoDepth: true,
+  T: null,          // the tiling (model coordinates)
+  M: mob.id(),      // view: model coordinates → screen disk coordinates
+  H: mob.id(),      // where the starting ("home") tile sits in model coordinates
+  color: PALETTE[2], erase: false,
+  symmetric: false, mirrors: true,
+  animate: false, speed: 0.3, driftDir: 0,
+  showTri: false, edges: 'light',
+  // paint store: one entry per painted tile, at the tile centre in hyperboloid
+  // coordinates of the current model frame. c is a color or null (erased).
+  paint: [], byTile: null, colorOf: null,
+  base: 'none',     // fill for tiles without an entry: none | random | checker | tri
+  parityShift: 0,   // checkerboard parity of the current model frame relative to home
+  hover: [], pointer: null,
+};
+
+// ------------------------------------------------------------------ canvas setup
+const canvas = document.getElementById('disk');
+const ctx = canvas.getContext('2d');
+const stage = document.getElementById('stage');
+let dpr = 1, css = 600, R = 290, OX = 300, OY = 300;   // device-pixel disk radius and centre
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const narrow = window.innerWidth <= 860;
+  css = narrow
+    ? Math.min(window.innerWidth - 16, window.innerHeight * 0.9)
+    : Math.min(stage.clientWidth - 16, stage.clientHeight - 16);
+  css = Math.max(240, Math.floor(css));
+  canvas.style.width = canvas.style.height = css + 'px';
+  canvas.width = canvas.height = Math.round(css * dpr);
+  OX = OY = canvas.width / 2;
+  const newR = canvas.width / 2 - 4 * dpr;
+  const grew = !S.T || newR > R * 1.25;
+  R = newR;
+  if (grew && S.T) rebuild(true); else requestDraw();
+}
+
+// ------------------------------------------------------------------ (re)building
+// keepFrame: keep the current view and paint (used when only depth or size changes)
+function rebuild(keepFrame) {
+  // Tiles less than about one CSS pixel across (circumradius < 0.5 px) are skipped.
+  // Margin: after renormalization the view centre can sit anywhere in the central
+  // tile, at Euclidean distance |a| ≤ v0 (its circumradius in the disk), and the view
+  // map then enlarges tiles near the rim by up to (1 + |a|)/(1 − |a|).
+  const v0 = fundamentalTriangle(S.p, S.q).v0;
+  const margin = Math.min(3, Math.max(1.5, (1 + v0) / (1 - v0)));
+  const minSize = 0.5 * dpr / (R * margin);
+  // auto depth: no depth cap, the pixel cutoff (and a tile budget) ends the search
+  S.T = buildTiling(S.p, S.q, S.autoDepth ? 40 : S.depth, minSize, S.autoDepth ? 12000 : 60000);
+  if (!keepFrame) {
+    S.M = mob.id(); S.H = mob.id(); S.paint = []; S.parityShift = 0;
+    if (S.base === 'checker' || S.base === 'tri') S.base = S.q % 2 === 0 ? 'checker' : 'tri';
+  }
+  allocFrameBuffers();
+  rebuildColors();
+  updateInfo();
+  requestDraw();
+}
+
+// per-frame scratch arrays (screen coordinates and edge arcs)
+let FB = null;
+function allocFrameBuffers() {
+  const T = S.T;
+  FB = {
+    wvx: new Float64Array(T.V), wvy: new Float64Array(T.V),     // vertices in screen-disk coords
+    svx: new Float64Array(T.V), svy: new Float64Array(T.V),     // vertices in device pixels
+    wcx: new Float64Array(T.N), wcy: new Float64Array(T.N),     // tile centres
+    ek: new Uint8Array(T.E),                                    // 0 tiny, 1 straight, 2 arc
+    ecx: new Float64Array(T.E), ecy: new Float64Array(T.E), er: new Float64Array(T.E),
+    ea0: new Float64Array(T.E), ea1: new Float64Array(T.E), eccw: new Uint8Array(T.E),
+    chord: new Float32Array(T.E),
+    tsize: new Float32Array(T.N),
+  };
+  S.byTile = new Int32Array(T.N);
+  S.colorOf = new Array(T.N).fill(null);
+}
+
+// ------------------------------------------------------------------ paint store
+function baseColorPass() {
+  const T = S.T, p = T.p;
+  for (let i = 0; i < T.N; i++) {
+    if (S.byTile[i] >= 0) { S.colorOf[i] = S.paint[S.byTile[i]].c; continue; }
+    if (S.base === 'checker') S.colorOf[i] = CHECKER[T.parity[i] ^ S.parityShift];
+    else if (S.base === 'tri') S.colorOf[i] = CHECKER[0];
+    else if (S.base === 'random') {
+      // a random palette color that differs from the neighbours colored so far
+      const used = new Set();
+      for (let k = 0; k < p; k++) { const j = T.nb[i * p + k]; if (j >= 0 && j < i) used.add(S.colorOf[j]); }
+      const free = PALETTE.filter(c => !used.has(c));
+      const pool = free.length ? free : PALETTE;
+      const c = pool[Math.floor(Math.random() * pool.length)];
+      S.colorOf[i] = c;
+      S.byTile[i] = S.paint.length;
+      S.paint.push({ t: T.ht[i], x: T.hx[i], y: T.hy[i], c, auto: true });
+    } else S.colorOf[i] = null;
+  }
+}
+// Re-attach every paint entry to the tile it now sits on.
+function rebuildColors() {
+  const T = S.T;
+  S.byTile.fill(-1);
+  for (let n = 0; n < S.paint.length; n++) {
+    const e = S.paint[n];
+    const i = T.cIdx.find(e.t, e.x, e.y, T.cTol);
+    if (i >= 0) S.byTile[i] = n;
+  }
+  baseColorPass();
+}
+function setTileColor(i, c) {
+  const T = S.T;
+  if (S.byTile[i] >= 0) { const e = S.paint[S.byTile[i]]; e.c = c; e.auto = false; }
+  else { S.byTile[i] = S.paint.length; S.paint.push({ t: T.ht[i], x: T.hx[i], y: T.hy[i], c }); }
+  S.colorOf[i] = c;
+}
+
+// ------------------------------------------------------------------ renormalization
+// The view centre, pulled back to the model, is M⁻¹(0). If it lies closer to the
+// centre of another tile j than to the centre of T0, replace M by M∘g_j (same
+// picture: tile j of the old frame becomes tile 0 of the new one). Repeat.
+function renormalize() {
+  const T = S.T, p = T.p;
+  let Gacc = mob.id(), moved = false;
+  for (let guard = 0; guard < 4000; guard++) {
+    const h = originHyp(mob.inv(S.M));           // view centre in model coordinates
+    const j = walk(h[0], h[1], h[2]);
+    if (j === 0) break;
+    S.M = mob.normalize(mob.mul(S.M, T.g[j]));
+    Gacc = mob.normalize(mob.mul(Gacc, T.g[j]));
+    S.parityShift ^= T.parity[j];
+    moved = true;
+  }
+  if (!moved) return;
+  // Points of the old model frame have new coordinates G⁻¹(point).
+  const Ginv = mob.inv(Gacc);
+  S.H = mob.normalize(mob.mul(Ginv, S.H));
+  const L = lorentz(Ginv), [c0, c1, c2] = L;
+  // Forget entries that have gone very far: random fill beyond ~12 units (it is
+  // re-randomized if you come back), your own paint beyond ~28 units, where double
+  // precision can no longer tell neighbouring tiles apart.
+  const keep = [];
+  for (const e of S.paint) {
+    const t = c0[0] * e.t + c1[0] * e.x + c2[0] * e.y;
+    if (t > (e.auto ? 1e5 : 1e12)) continue;
+    keep.push({
+      t,
+      x: c0[1] * e.t + c1[1] * e.x + c2[1] * e.y,
+      y: c0[2] * e.t + c1[2] * e.x + c2[2] * e.y,
+      c: e.c, auto: e.auto,
+    });
+  }
+  S.paint = keep;
+  rebuildColors();
+}
+
+// Greedy walk over neighbouring tiles toward the point h (hyperboloid coordinates).
+// The tiles of a regular tiling are the Dirichlet (Voronoi) cells of their centres,
+// so moving to any neighbour whose centre is closer always ends in the tile that
+// contains the point. Returns the last tile reached (it may lie on the edge of the
+// generated region if the point is outside it).
+function walk(t, x, y) {
+  const T = S.T, p = T.p;
+  let i = 0, bd = t * T.ht[0] - x * T.hx[0] - y * T.hy[0];
+  for (;;) {
+    let best = i;
+    for (let k = 0; k < p; k++) {
+      const j = T.nb[i * p + k];
+      if (j < 0) continue;
+      const d = t * T.ht[j] - x * T.hx[j] - y * T.hy[j];
+      if (d < bd - 1e-12 * bd) { bd = d; best = j; }
+    }
+    if (best === i) return i;
+    i = best;
+  }
+}
+// The tile under a point w of the screen disk, or −1.
+function tileAtScreen(wx, wy) {
+  if (wx * wx + wy * wy >= 0.9999) return -1;
+  const [x, y] = mob.apply(mob.inv(S.M), wx, wy);
+  const h = toHyp(x, y);
+  const i = walk(h[0], h[1], h[2]);
+  const d = h[0] * S.T.ht[i] - h[1] * S.T.hx[i] - h[2] * S.T.hy[i];
+  return d <= Math.cosh(S.T.F.circumradius) * 1.0001 ? i : -1;
+}
+// The orbit of tile i under the symmetry group of the central tile T0:
+// rotations z ↦ e^{2πik/p} z and (optionally) reflections z ↦ e^{2πik/p} conj(z).
+function orbitOf(i) {
+  const T = S.T, p = T.p, out = new Set([i]);
+  const t = T.ht[i], x = T.hx[i], y = T.hy[i];
+  for (let k = 0; k < p; k++) {
+    const a = 2 * Math.PI * k / p, ca = Math.cos(a), sa = Math.sin(a);
+    const j = T.cIdx.find(t, ca * x - sa * y, sa * x + ca * y, T.cTol);
+    if (j >= 0) out.add(j);
+    if (S.mirrors) {
+      const j2 = T.cIdx.find(t, ca * x + sa * y, sa * x - ca * y, T.cTol);
+      if (j2 >= 0) out.add(j2);
+    }
+  }
+  return [...out];
+}
+
+// ------------------------------------------------------------------ drawing
+let drawQueued = false, lastDrawMs = 0, drawnTiles = 0;
+function requestDraw() {
+  if (drawQueued) return;
+  drawQueued = true;
+  requestAnimationFrame(frame);
+}
+
+let lastFrameTime = null, fpsEMA = 0;
+function frame(now) {
+  drawQueued = false;
+  if (S.animate) {
+    const dt = lastFrameTime === null ? 0 : Math.min(0.05, (now - lastFrameTime) / 1000);
+    if (lastFrameTime !== null && dt > 0) fpsEMA = fpsEMA ? 0.9 * fpsEMA + 0.1 / dt : 1 / dt;
+    lastFrameTime = now;
+    // translation by hyperbolic distance δ along the drift direction: 0 ↦ tanh(δ/2)·e^{iφ}
+    const s = Math.tanh(S.speed * dt / 2);
+    S.M = mob.normalize(mob.mul(mob.transl(s * Math.cos(S.driftDir), s * Math.sin(S.driftDir)), S.M));
+    renormalize();
+    if (S.pointer && !drag) updateHover(S.pointer[0], S.pointer[1]);
+    requestDraw();
+  } else lastFrameTime = null;
+  draw();
+}
+
+// screen-disk coordinates (unit disk, y up) → device pixels
+const sx = wx => OX + R * wx, sy = wy => OY - R * wy;
+
+// Append the geodesic from screen-disk point a to b to a path whose current point is a.
+// The geodesic lies on the circle through a and b orthogonal to the unit circle;
+// its centre C solves 2⟨C, a⟩ = 1 + |a|², 2⟨C, b⟩ = 1 + |b|².
+function geodesicTo(P, ax, ay, bx, by) {
+  const det = ax * by - ay * bx;
+  const chord = R * Math.hypot(ax - bx, ay - by);
+  if (chord > 2 && Math.abs(det) > 1e-12) {
+    const A2 = 1 + ax * ax + ay * ay, B2 = 1 + bx * bx + by * by;
+    const Cx = (A2 * by - B2 * ay) / (2 * det), Cy = (B2 * ax - A2 * bx) / (2 * det);
+    const r = Math.sqrt(Math.max(0, Cx * Cx + Cy * Cy - 1)) * R;
+    if (chord * chord / (8 * r) > 0.12) {          // visible bulge: draw a true arc
+      const cx = sx(Cx), cy = sy(Cy);
+      const a0 = Math.atan2(sy(ay) - cy, sx(ax) - cx), a1 = Math.atan2(sy(by) - cy, sx(bx) - cx);
+      let d = a1 - a0; if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
+      P.arc(cx, cy, r, a0, a1, d < 0);
+      return;
+    }
+  }
+  P.lineTo(sx(bx), sy(by));
+}
+
+function draw(opts = {}) {
+  const t0 = performance.now();
+  const T = S.T, p = T.p, M = S.M;
+  const W = canvas.width;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#0c0e12';
+  ctx.fillRect(0, 0, W, W);
+
+  // 0. Distance culling. A tile whose centre is at hyperbolic distance s from the view
+  //    centre has Euclidean circumradius about ρ·sech²(s/2)/2 in the disk (ρ = its
+  //    hyperbolic circumradius), so beyond s = sCut it is well under a pixel. The view
+  //    centre is at distance dA from the model origin, so tiles with DT > dA + sCut are
+  //    certainly invisible and are skipped before any work is done on them.
+  const { wvx, wvy, svx, svy, wcx, wcy, ek, ecx, ecy, er, ea0, ea1, eccw, chord, tsize } = FB;
+  const ar = M[0], ai = M[1], br = M[2], bi = M[3];
+  const dA = Math.acosh(Math.max(1, ar * ar + ai * ai + br * br + bi * bi));
+  const sCut = 2 * Math.acosh(Math.sqrt(Math.max(1, R * T.F.circumradius / (0.25 * dpr))));
+  const limT = dA + sCut, limE = limT + T.F.inradius, limV = limE + T.edgeLen / 2;
+  for (let v = 0; v < T.V; v++) {
+    if (T.DV[v] > limV) continue;
+    const x = T.vx[v], y = T.vy[v];
+    const nr = ar * x - ai * y + br, ni = ar * y + ai * x + bi;
+    const dr = br * x + bi * y + ar, di = br * y - bi * x - ai, d = dr * dr + di * di;
+    const u = (nr * dr + ni * di) / d, w = (ni * dr - nr * di) / d;
+    wvx[v] = u; wvy[v] = w; svx[v] = OX + R * u; svy[v] = OY - R * w;
+  }
+  for (let i = 0; i < T.N; i++) {
+    if (T.DT[i] > limT) { tsize[i] = 0; continue; }
+    const x = T.cx[i], y = T.cy[i];
+    const nr = ar * x - ai * y + br, ni = ar * y + ai * x + bi;
+    const dr = br * x + bi * y + ar, di = br * y - bi * x - ai, d = dr * dr + di * di;
+    wcx[i] = (nr * dr + ni * di) / d; wcy[i] = (ni * dr - nr * di) / d;
+    const v = T.tv[i * p];
+    tsize[i] = R * Math.hypot(wvx[v] - wcx[i], wvy[v] - wcy[i]);
+  }
+
+  // 2. each edge once: the geodesic arc through its transformed endpoints
+  for (let e = 0; e < T.E; e++) {
+    if (T.DE[e] > limE) { ek[e] = 0; continue; }
+    const a = T.ea[e], b = T.eb[e];
+    const ax = wvx[a], ay = wvy[a], bx = wvx[b], by = wvy[b];
+    const ch = R * Math.hypot(ax - bx, ay - by);
+    chord[e] = ch;
+    ek[e] = ch < 1.2 * dpr ? 0 : 1;                  // about a pixel or less: not stroked
+    if (ch < 2) continue;
+    const det = ax * by - ay * bx;
+    if (Math.abs(det) < 1e-12) continue;
+    const A2 = 1 + ax * ax + ay * ay, B2 = 1 + bx * bx + by * by;
+    const Cx = (A2 * by - B2 * ay) / (2 * det), Cy = (B2 * ax - A2 * bx) / (2 * det);
+    const r = Math.sqrt(Math.max(0, Cx * Cx + Cy * Cy - 1)) * R;
+    if (ch * ch / (8 * r) <= 0.12) continue;         // flatter than 0.12 px: a straight segment is exact enough
+    const cx = OX + R * Cx, cy = OY - R * Cy;
+    const a0 = Math.atan2(svy[a] - cy, svx[a] - cx), a1 = Math.atan2(svy[b] - cy, svx[b] - cx);
+    let d = a1 - a0; if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
+    ek[e] = 2; ecx[e] = cx; ecy[e] = cy; er[e] = r; ea0[e] = a0; ea1[e] = a1; eccw[e] = d < 0 ? 1 : 0;
+  }
+
+  const tilePath = (P, i) => {
+    const base = i * p;
+    const v = T.tv[base + p - 1];
+    P.moveTo(svx[v], svy[v]);
+    for (let k = 0; k < p; k++) {
+      const e = T.te[base + k], end = T.tv[base + k];
+      if (ek[e] === 2) {
+        if (T.tf[base + k]) P.arc(ecx[e], ecy[e], er[e], ea0[e], ea1[e], eccw[e] === 1);
+        else P.arc(ecx[e], ecy[e], er[e], ea1[e], ea0[e], eccw[e] !== 1);
+      } else P.lineTo(svx[end], svy[end]);
+    }
+    // No closePath(): the last edge already ends at the start vertex, fill() closes
+    // subpaths anyway, and in Chrome closePath on a long Path2D is very slow.
+  };
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(OX, OY, R, 0, 2 * Math.PI); ctx.clip();
+  ctx.fillStyle = BASE_FILL; ctx.fillRect(0, 0, W, W);
+
+  // 3. fills, one path per color
+  const groups = new Map();
+  drawnTiles = 0;
+  for (let i = 0; i < T.N; i++) {
+    if (tsize[i] < 0.5 * dpr) continue;              // under a pixel across: not filled
+    drawnTiles++;
+    const c = S.colorOf[i];
+    if (!c) continue;
+    let P = groups.get(c); if (!P) groups.set(c, (P = new Path2D()));
+    if (tsize[i] < 2 * dpr) {                         // a tile a few pixels wide: a square is indistinguishable
+      const h = tsize[i] * 0.8;
+      P.rect(OX + R * wcx[i] - h, OY - R * wcy[i] - h, 2 * h, 2 * h);
+    } else tilePath(P, i);
+  }
+  for (const [c, P] of groups) { ctx.fillStyle = c; ctx.fill(P); }
+
+  // 4. the 2p triangles of each tile: shade every other one (the "odd" chambers)
+  //    Triangle (centre, m_k, v_k) is the image of the fundamental triangle under an
+  //    orientation-preserving map; (centre, v_k, m_{k+1}) under an orientation-reversing one.
+  const triMode = S.base === 'tri';
+  if (S.showTri || triMode) {
+    const shade = new Path2D(), solid = new Path2D(), lines = new Path2D();
+    const twoP = 2 * Math.PI / p;
+    for (let i = 0; i < T.N; i++) {
+      if (tsize[i] < 2.5 * dpr) continue;
+      const g = T.g[i];
+      const useSolid = triMode && S.byTile[i] < 0;
+      if (!useSolid && !S.showTri) continue;
+      const P = useSolid ? solid : shade;
+      const cx = wcx[i], cy = wcy[i];
+      for (let k = 0; k < p; k++) {
+        const v = T.tv[i * p + k];
+        const mm = mob.apply(g, T.F.m0 * Math.cos(twoP * (k + 1)), T.F.m0 * Math.sin(twoP * (k + 1)));
+        const m = mob.apply(M, mm[0], mm[1]);
+        P.moveTo(sx(cx), sy(cy));
+        geodesicTo(P, cx, cy, wvx[v], wvy[v]);
+        geodesicTo(P, wvx[v], wvy[v], m[0], m[1]);
+        geodesicTo(P, m[0], m[1], cx, cy);
+        if (S.showTri && tsize[i] > 14 * dpr) {        // the mirror lines through the tile centre
+          lines.moveTo(sx(cx), sy(cy)); geodesicTo(lines, cx, cy, wvx[v], wvy[v]);
+          lines.moveTo(sx(cx), sy(cy)); geodesicTo(lines, cx, cy, m[0], m[1]);
+        }
+      }
+    }
+    if (triMode) { ctx.fillStyle = CHECKER[1]; ctx.fill(solid); }
+    if (S.showTri) {
+      ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.fill(shade);
+      ctx.strokeStyle = 'rgba(228,234,243,0.28)'; ctx.lineWidth = 0.8 * dpr; ctx.stroke(lines);
+    }
+  }
+
+  // 5. hover preview
+  if (!opts.clean && S.hover.length && !drag) {
+    const P = new Path2D();
+    for (const i of S.hover) tilePath(P, i);
+    if (!S.erase) { ctx.globalAlpha = 0.55; ctx.fillStyle = S.color; ctx.fill(P); ctx.globalAlpha = 1; }
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * dpr; ctx.lineJoin = 'round'; ctx.stroke(P);
+  }
+
+  // 6. edges, bucketed by on-screen length so lines thin out toward the rim
+  if (S.edges !== 'none') {
+    const widths = [2.2, 1.6, 1.15, 0.8, 0.5], limits = [70, 35, 16, 7, 0];
+    const paths = widths.map(() => new Path2D());
+    for (let e = 0; e < T.E; e++) {
+      if (ek[e] === 0) continue;
+      const ch = chord[e] / dpr;
+      let b = 0; while (ch < limits[b]) b++;
+      const P = paths[b], a = T.ea[e], c = T.eb[e];
+      P.moveTo(svx[a], svy[a]);
+      if (ek[e] === 2) P.arc(ecx[e], ecy[e], er[e], ea0[e], ea1[e], eccw[e] === 1);
+      else P.lineTo(svx[c], svy[c]);
+    }
+    ctx.strokeStyle = EDGE_COLORS[S.edges]; ctx.lineCap = 'round';
+    paths.forEach((P, b) => { ctx.lineWidth = widths[b] * dpr; ctx.stroke(P); });
+  }
+
+  // 7. the fundamental triangle (in the centre tile) and the symmetry centre
+  if (S.showTri && !opts.clean) {
+    const c = mob.apply(M, 0, 0), m = mob.apply(M, T.F.m0, 0);
+    const v = mob.apply(M, T.baseV[0][0], T.baseV[0][1]);
+    const P = new Path2D();
+    P.moveTo(sx(c[0]), sy(c[1])); geodesicTo(P, c[0], c[1], m[0], m[1]);
+    geodesicTo(P, m[0], m[1], v[0], v[1]); geodesicTo(P, v[0], v[1], c[0], c[1]); P.closePath();
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2 * dpr; ctx.stroke(P);
+  }
+  if (S.symmetric && !opts.clean) {
+    const c = mob.apply(M, 0, 0);
+    ctx.beginPath(); ctx.arc(sx(c[0]), sy(c[1]), 4 * dpr, 0, 2 * Math.PI);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#0c0e12'; ctx.stroke();
+  }
+  ctx.restore();
+
+  // 8. the boundary circle: the points at infinity
+  ctx.beginPath(); ctx.arc(OX, OY, R, 0, 2 * Math.PI);
+  ctx.strokeStyle = '#e9edf3'; ctx.lineWidth = 1.6 * dpr; ctx.stroke();
+
+  lastDrawMs = performance.now() - t0;
+  updateStats();
+}
+
+// ------------------------------------------------------------------ UI: info and stats
+const $ = id => document.getElementById(id);
+const NAMES = { 3: 'triangles', 4: 'squares', 5: 'pentagons', 6: 'hexagons', 7: 'heptagons', 8: 'octagons', 9: 'nonagons', 10: 'decagons', 11: 'hendecagons', 12: 'dodecagons' };
+let statTick = 0;
+function updateInfo() {
+  const T = S.T, p = T.p, q = T.q;
+  $('pqBig').textContent = `{${p}, ${q}}`;
+  $('pqWhat').textContent = `${NAMES[p]}, ${q} at each vertex`;
+  $('stTiles').textContent = T.N.toLocaleString() + (T.truncated ? ' (capped)' : '');
+  $('stAngle').textContent = `${(360 / q).toFixed(q === 7 || q === 9 || q === 11 ? 2 : 1).replace(/\.0+$/, '')}°`;
+  // Gauss–Bonnet: area = (p − 2)π − (sum of interior angles) = (p − 2)π − 2πp/q
+  const area = (p - 2) * Math.PI - 2 * Math.PI * p / q;
+  $('stArea').textContent = `${area.toFixed(3)}  (= π·${(area / Math.PI).toFixed(3)})`;
+  if (S.autoDepth) {
+    $('depthVal').textContent = `auto (${T.maxDepth})`;
+    $('depthHint').textContent = `Breadth-first search reached depth ${T.maxDepth}, where the tiles become smaller than about a pixel.` + (T.truncated ? ' (Capped at 12,000 tiles.)' : '');
+  } else {
+    $('depthVal').textContent = S.depth;
+    const reached = T.maxDepth < S.depth ? ` Tiles stop at depth ${T.maxDepth}: deeper ones are under a pixel.` : '';
+    $('depthHint').textContent = `Breadth-first search to depth ${S.depth}; tiles smaller than about a pixel are skipped.` + reached;
+  }
+  $('checkerHint').textContent = q % 2 === 0
+    ? `q = ${q} is even, so the tiles can be two-colored: Checkerboard colors them by the parity of their distance (in steps) from the centre.`
+    : `q = ${q} is odd, so an odd number of tiles meet at each vertex and the tiles cannot be two-colored. Checkerboard two-colors the 2p triangles of each tile instead, which always works (reflections reverse orientation).`;
+}
+function updateStats() {
+  if ((statTick++ & 3) && S.animate) return;
+  $('stDrawn').textContent = drawnTiles.toLocaleString();
+  const fps = S.animate && fpsEMA ? ` · ${Math.round(fpsEMA)} fps` : '';
+  $('stTime').textContent = `${lastDrawMs.toFixed(1)} ms${fps}`;
+}
+
+// ------------------------------------------------------------------ pointer interaction
+let drag = null;   // { x, y, moved, rotate, lastDx, lastDy }
+const toDisk = (cx, cy) => {
+  const r = canvas.getBoundingClientRect();
+  return [((cx - r.left) * dpr - OX) / R, -((cy - r.top) * dpr - OY) / R];
+};
+const clampDisk = (w, m = 0.97) => { const n = Math.hypot(w[0], w[1]); return n > m ? [w[0] * m / n, w[1] * m / n] : w; };
+
+canvas.addEventListener('pointerdown', ev => {
+  canvas.setPointerCapture(ev.pointerId);
+  const w = toDisk(ev.clientX, ev.clientY);
+  drag = { x: ev.clientX, y: ev.clientY, moved: false, w, rotate: ev.shiftKey || Math.hypot(w[0], w[1]) >= 1, vx: 0, vy: 0 };
+});
+canvas.addEventListener('pointermove', ev => {
+  const w2 = toDisk(ev.clientX, ev.clientY);
+  S.pointer = [ev.clientX, ev.clientY];
+  if (!drag) { updateHover(ev.clientX, ev.clientY); return; }
+  if (!drag.moved && Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) < 4) return;
+  if (!drag.moved) { drag.moved = true; canvas.classList.add('grabbing'); S.hover = []; }
+  const w1 = drag.w;
+  if (drag.rotate || ev.shiftKey) {
+    // rotation about the centre by the change in the pointer's angle
+    if (Math.hypot(...w1) > 0.03 && Math.hypot(...w2) > 0.03) {
+      const dth = Math.atan2(w2[1], w2[0]) - Math.atan2(w1[1], w1[0]);
+      S.M = mob.normalize(mob.mul(mob.rot(dth), S.M));
+    }
+  } else {
+    // the hyperbolic translation along the geodesic through w1 and w2 taking w1 to w2:
+    // move w1 to 0, translate 0 to u = φ(w2), move 0 back to w1.
+    const a = clampDisk(w1), b = clampDisk(w2);
+    const u = mob.apply(mob.transl(-a[0], -a[1]), b[0], b[1]);
+    const Tm = mob.mul(mob.transl(a[0], a[1]), mob.mul(mob.transl(u[0], u[1]), mob.transl(-a[0], -a[1])));
+    S.M = mob.normalize(mob.mul(Tm, S.M));
+    drag.vx = b[0] - a[0]; drag.vy = b[1] - a[1];
+  }
+  drag.w = w2;
+  renormalize();
+  requestDraw();
+});
+function endDrag(ev) {
+  if (!drag) return;
+  const wasClick = !drag.moved;
+  if (drag.moved && Math.hypot(drag.vx, drag.vy) > 1e-4) S.driftDir = Math.atan2(drag.vy, drag.vx);  // animate follows your last drag
+  canvas.classList.remove('grabbing');
+  drag = null;
+  if (wasClick && ev.type === 'pointerup') paintAt(ev.clientX, ev.clientY);
+  updateHover(ev.clientX, ev.clientY);
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('pointerleave', () => { if (!drag) { S.pointer = null; S.hover = []; $('stDist').textContent = '–'; requestDraw(); } });
+
+function updateHover(cx, cy) {
+  const w = toDisk(cx, cy), n = Math.hypot(w[0], w[1]);
+  $('stDist').textContent = n < 1 ? `d = ${(2 * Math.atanh(n)).toFixed(2)}` : '∞ (outside)';
+  const i = tileAtScreen(w[0], w[1]);
+  const next = i < 0 ? [] : (S.symmetric ? orbitOf(i) : [i]);
+  if (next.length !== S.hover.length || next.some((v, k) => v !== S.hover[k])) { S.hover = next; requestDraw(); }
+}
+function paintAt(cx, cy) {
+  const w = toDisk(cx, cy);
+  const i = tileAtScreen(w[0], w[1]);
+  if (i < 0) return;
+  for (const j of (S.symmetric ? orbitOf(i) : [i])) setTileColor(j, S.erase ? null : S.color);
+  requestDraw();
+}
+
+// ------------------------------------------------------------------ UI: controls
+function buildSwatches() {
+  const box = $('swatches');
+  const sel = el => { box.querySelectorAll('.sw').forEach(b => b.classList.remove('sel')); el.classList.add('sel'); };
+  PALETTE.forEach((c, k) => {
+    const b = document.createElement('button');
+    b.className = 'sw' + (c === S.color ? ' sel' : ''); b.style.background = c; b.title = c;
+    b.onclick = () => { S.color = c; S.erase = false; sel(b); };
+    box.appendChild(b);
+  });
+  const cu = document.createElement('label');
+  cu.className = 'sw custom'; cu.title = 'Custom color';
+  cu.style.background = 'conic-gradient(#f55, #fd5, #5f8, #5cf, #a6f, #f55)';
+  const inp = document.createElement('input'); inp.type = 'color'; inp.value = '#ff7a59';
+  inp.oninput = () => { S.color = inp.value; S.erase = false; cu.style.background = inp.value; sel(cu); };
+  cu.appendChild(inp); box.appendChild(cu);
+  const er = document.createElement('button');
+  er.className = 'sw eraser'; er.title = 'Eraser (no color)'; er.textContent = '⌫';
+  er.onclick = () => { S.erase = true; sel(er); };
+  box.appendChild(er);
+}
+
+function onPQ() {
+  const p = +$('p').value, q = +$('q').value;
+  $('pVal').textContent = p; $('qVal').textContent = q;
+  const note = $('stageNote');
+  if (!isHyperbolic(p, q)) {
+    const prod = (p - 2) * (q - 2);
+    const kind = prod === 4 ? 'tiles the Euclidean plane' : 'tiles the sphere';
+    const msg = `{${p}, ${q}} ${kind}: (p − 2)(q − 2) = ${prod}, but hyperbolic needs > 4.`;
+    $('warn').textContent = msg + ` Still showing {${S.p}, ${S.q}}.`;
+    note.textContent = msg; note.style.display = 'block';
+    return;
+  }
+  $('warn').textContent = ''; note.style.display = 'none';
+  if (p === S.p && q === S.q) return;
+  S.p = p; S.q = q; S.hover = [];
+  rebuild(false);
+}
+$('p').addEventListener('input', onPQ);
+$('q').addEventListener('input', onPQ);
+$('depth').addEventListener('input', () => {
+  S.depth = +$('depth').value; S.autoDepth = false; $('autoDepth').checked = false; S.hover = [];
+  rebuild(true);
+});
+$('autoDepth').addEventListener('change', e => { S.autoDepth = e.target.checked; S.hover = []; rebuild(true); });
+$('symmetric').addEventListener('change', e => { S.symmetric = e.target.checked; S.hover = []; requestDraw(); });
+$('mirrors').addEventListener('change', e => { S.mirrors = e.target.checked; S.hover = []; requestDraw(); });
+$('animate').addEventListener('change', e => { S.animate = e.target.checked; fpsEMA = 0; requestDraw(); });
+$('speed').addEventListener('input', e => { S.speed = +e.target.value; $('speedVal').textContent = S.speed.toFixed(2); });
+$('showTri').addEventListener('change', e => { S.showTri = e.target.checked; requestDraw(); });
+$('edges').addEventListener('change', e => { S.edges = e.target.value; requestDraw(); });
+
+$('btnReset').onclick = () => {
+  // Put the starting tile back in the centre, in its starting orientation.
+  // If it is more than ~28 units away its position is lost to round-off, so
+  // just straighten the view on the tile now in the centre.
+  if (originHyp(S.H)[0] < 1e12) S.M = mob.normalize(mob.inv(S.H));
+  else { S.M = mob.id(); S.H = mob.id(); flashNote('The starting tile is more than 28 units away, beyond double precision. Centred on the current tile instead.'); }
+  renormalize();
+  requestDraw();
+};
+let noteTimer = null;
+function flashNote(msg) {
+  const note = $('stageNote');
+  note.textContent = msg; note.style.display = 'block';
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { if (isHyperbolic(+$('p').value, +$('q').value)) note.style.display = 'none'; }, 4000);
+}
+$('btnRandom').onclick = () => { S.paint = []; S.base = 'random'; rebuildColors(); requestDraw(); };
+$('btnChecker').onclick = () => {
+  S.paint = []; S.base = S.q % 2 === 0 ? 'checker' : 'tri';
+  rebuildColors(); requestDraw();
+};
+$('btnClear').onclick = () => { S.paint = []; S.base = 'none'; rebuildColors(); requestDraw(); };
+$('btnExport').onclick = () => {
+  draw({ clean: true });
+  canvas.toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `hyperbolic-tiling-${S.p}-${S.q}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    draw();
+  }, 'image/png');
+};
+
+// ------------------------------------------------------------------ start
+buildSwatches();
+S.base = 'random';                  // open with a colorful {7,3}
+window.addEventListener('resize', resize);
+resize();
+rebuild(false);
+onPQ();
+// expose state for testing in the browser console
+window.__tiling = { S, mob, renormalize, tileAtScreen, orbitOf, draw };
+</script>
+</body>
+</html>
