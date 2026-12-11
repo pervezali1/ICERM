@@ -3,86 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Langevin Sampling Lab: smooth, non-smooth and constrained targets</title>
-<meta name="claude:search" content="An interactive Langevin MCMC sampling lab. Pick a 2D target that is smooth, non-smooth or constrained, then watch ULA, MALA, MYULA, MYMALA and projected Langevin chains evolve side by side over the exact density, with marginal histograms and a total-variation convergence chart. Dark scientific dashboard with sliders for step size and Moreau-Yosida parameter.">
+<title>Langevin Sampling Lab: six Langevin dynamics from a large deviations analysis</title>
+<meta name="description" content="Interactive lab for the six Langevin dynamics of Yao, Ali, Tao and Zhu, Accelerating Langevin Monte Carlo Sampling: A Large Deviations Analysis (arXiv:2503.19066): overdamped, underdamped, non-reversible, mirror, high-order and Hessian-free high-resolution Langevin, side by side on Bayesian linear and logistic regression posteriors, plus the paper's Section 4 experiments in the browser.">
 <style>
   :root {
-    color-scheme: dark;
-    --surface-0: #111316;
-    --surface-1: #191919;
-    --surface-2: #22252a;
-    --border: #33373e;
-    --text-primary: #efefef;
-    --text-secondary: #9c9c9c;
-    --accent: #338ced;
-    --s-ula: #338ced;
-    --s-mala: #e76624;
-    --s-myula: #00a888;
-    --s-mymala: #d28e05;
-    --s-prox: #e24d8b;
+    color-scheme: light;
+    --page: #f6f7f9;
+    --surface-1: #ffffff;
+    --surface-2: #f1f3f6;
+    --border: #dfe2e7;
+    --text-primary: #191919;
+    --text-secondary: #5f6368;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --accent: #257de0;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: var(--surface-0); color: var(--text-primary);
+    margin: 0; background: var(--page); color: var(--text-primary);
     font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  header { padding: 18px 24px 10px; border-bottom: 1px solid var(--border); }
+  header { padding: 18px 24px 0; border-bottom: 1px solid var(--border); background: var(--surface-1); }
   header h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
-  header p { margin: 4px 0 0; color: var(--text-secondary); }
-  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 0; min-height: calc(100vh - 70px); }
-  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
-  aside {
-    padding: 16px 18px; border-right: 1px solid var(--border); background: var(--surface-1);
+  header p { margin: 4px 0 0; color: var(--text-secondary); max-width: 1100px; }
+  .tabs { display: flex; gap: 4px; margin-top: 14px; }
+  .tabs button {
+    flex: none; background: none; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0;
+    padding: 8px 16px; font: inherit; color: var(--text-secondary); cursor: pointer; margin-bottom: -1px;
   }
+  .tabs button:hover { color: var(--text-primary); }
+  .tabs button.on { background: var(--page); border-color: var(--border); color: var(--text-primary); font-weight: 600; }
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 0; min-height: calc(100vh - 120px); }
+  .layout[hidden] { display: none; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  aside { padding: 16px 18px; border-right: 1px solid var(--border); background: var(--surface-1); }
   aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); margin: 18px 0 8px; font-weight: 600; }
   aside h2:first-child { margin-top: 0; }
   label { display: block; }
   select, input[type=number] {
-    width: 100%; background: var(--surface-2); color: var(--text-primary);
+    width: 100%; background: var(--surface-1); color: var(--text-primary);
     border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font: inherit;
   }
   input[type=range] { width: 100%; accent-color: var(--accent); }
   .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .row .val { font-variant-numeric: tabular-nums; color: var(--text-primary); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+  .val, .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
   .ctl { margin-bottom: 10px; }
   .ctl .lbl { color: var(--text-secondary); font-size: 13px; }
   .hint { color: var(--text-secondary); font-size: 12.5px; margin: 6px 0 0; }
-  .hint.warn { color: #f2a600; }
+  .hint.warn { color: #a65f00; }
   .samplers label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
   .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
   .buttons { display: flex; gap: 6px; margin-top: 6px; }
   button {
-    flex: 1; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border);
+    flex: 1; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
     border-radius: 6px; padding: 7px 8px; font: inherit; cursor: pointer;
   }
-  button:hover { border-color: #555b66; }
+  button:hover { border-color: #aab1bb; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   .checkline { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); margin: 4px 0; cursor: pointer; }
   main { padding: 16px 20px 40px; min-width: 0; }
-  .target-desc { color: var(--text-secondary); margin: 0 0 14px; max-width: 900px; }
+  .target-desc { color: var(--text-secondary); margin: 0 0 14px; max-width: 980px; }
   .target-desc b { color: var(--text-primary); font-weight: 600; }
-  .panels { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .panels { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
   .panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px 12px; }
   .panel h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
-  .panel .eq { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--text-secondary); margin: 3px 0 8px; min-height: 2.6em; }
+  .panel h3 .ref { margin-left: auto; color: var(--text-secondary); font-weight: 400; font-size: 12px; }
+  .panel .eq { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--text-secondary); margin: 3px 0 6px; min-height: 2.6em; }
+  .prow { display: grid; grid-template-columns: 22px 1fr 78px; align-items: center; gap: 6px; font-size: 12.5px; margin: 0 0 2px; }
+  .prow .pn { color: var(--text-secondary); font-family: ui-monospace, Menlo, monospace; }
+  .prow .pv { text-align: right; font-family: ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; font-size: 12px; }
+  .prow input[type=range] { margin: 0; height: 18px; }
+  .params { min-height: 62px; }
+  .pnote { font-size: 11.5px; color: var(--text-secondary); margin: 0 0 6px; min-height: 2.7em; }
+  .pnote.warn { color: #a65f00; }
   .panel canvas { display: block; width: 100%; border-radius: 6px; }
-  .panel canvas.main { aspect-ratio: 1 / 1; background: var(--surface-0); }
+  .panel canvas.main { aspect-ratio: 1 / 1; background: var(--surface-1); border: 1px solid var(--border); }
   .panel canvas.marg { height: 82px; margin-top: 8px; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
   .stats b { display: block; color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px; }
   .chartwrap { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 16px; position: relative; }
   .chartwrap h3 { margin: 0 0 2px; font-size: 15px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0 6px; font-size: 13px; color: var(--text-primary); }
+  .chartwrap .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 6px 0; }
+  .chartwrap .bar select { width: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 6px; font-size: 13px; color: var(--text-primary); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend svg { flex: none; }
   #tvchart { width: 100%; height: 230px; display: block; }
-  #tooltip {
-    position: absolute; pointer-events: none; background: #0b0c0e; border: 1px solid var(--border);
+  #pxchart { width: 100%; height: 300px; display: block; }
+  .tooltip {
+    position: absolute; pointer-events: none; background: #ffffff; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,.08);
     border-radius: 6px; padding: 6px 9px; font-size: 12px; display: none; white-space: nowrap; z-index: 5;
   }
-  #tooltip .t { color: var(--text-secondary); margin-bottom: 2px; }
-  #tooltip .r { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
-  .about { margin-top: 22px; max-width: 980px; color: var(--text-secondary); }
+  .tooltip .t { color: var(--text-secondary); margin-bottom: 2px; }
+  .tooltip .r { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+  .mult { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; margin-top: 10px; }
+  .mult .cell { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+  .mult .cell h4 { margin: 0 0 4px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .mult canvas { width: 100%; height: 170px; display: block; }
+  .ptable { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface-1); }
+  .ptable th, .ptable td { border-bottom: 1px solid var(--border); padding: 5px 6px; text-align: left; vertical-align: middle; }
+  .ptable th { color: var(--text-secondary); font-weight: 600; font-size: 12px; }
+  .ptable input[type=number] { width: 86px; padding: 3px 6px; font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; }
+  .ptable td.na { color: #b0b4ba; }
+  .tablewrap { overflow-x: auto; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; margin-top: 12px; }
+  .progress { font-size: 13px; color: var(--text-secondary); margin-top: 8px; }
+  .about { margin-top: 22px; max-width: 1040px; color: var(--text-secondary); }
   .about h3 { color: var(--text-primary); font-size: 16px; margin: 18px 0 6px; }
   .about code { font-family: ui-monospace, Menlo, monospace; color: var(--text-primary); font-size: 12.5px; }
   .about table { border-collapse: collapse; width: 100%; font-size: 13px; }
@@ -90,54 +115,59 @@
   .about th { color: var(--text-primary); font-weight: 600; }
   .about li { margin: 3px 0; }
   footer { color: var(--text-secondary); font-size: 12px; margin-top: 24px; }
-  a { color: #6fb0f5; }
+  a { color: #1b64be; }
 </style>
 </head>
 <body>
 <header>
   <h1>Langevin Sampling Lab</h1>
-  <p>Watch ULA, MALA, MYULA, MYMALA and proximal / projected Langevin sample smooth, non-smooth and constrained 2D targets, side by side.</p>
-  <p><a href="../">← All apps</a> · Also here: <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, regular {p,q} tilings of the Poincaré disk, and the <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
+  <p>The six Langevin dynamics of N. Yao, P. Ali, X. Tao and L. Zhu, <a href="https://arxiv.org/abs/2503.19066"><i>Accelerating Langevin Monte Carlo Sampling: A Large Deviations Analysis</i></a> (arXiv:2503.19066): overdamped, underdamped, non-reversible, mirror, high-order and Hessian-free high-resolution Langevin, run side by side on the paper's Bayesian regression models.</p>
+  <p><a href="../">← All apps</a> · Also here: <a href="../hyperbolic/">Hyperbolic Tiling Painter</a> and the <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="lab" class="on">2D posteriors</button>
+    <button role="tab" data-tab="paper">Paper experiments (Section 4)</button>
+  </nav>
 </header>
 
-<div class="layout">
+<!-- ================================================================ TAB 1: 2D posteriors -->
+<div class="layout" id="tab-lab">
 <aside>
-  <h2>Target π(x) ∝ exp(−f(x) − g(x))</h2>
-  <div class="ctl"><select id="target"></select></div>
+  <h2>Target posterior</h2>
+  <div class="ctl"><select id="target"></select><p class="hint">µ(θ) ∝ exp(−U(θ)), θ ∈ ℝ². The cross marks the posterior mode.</p></div>
+  <div class="ctl">
+    <div class="row"><span class="lbl">Prior precision λ (term λ|θ|²/2 in U)</span></div>
+    <select id="lam"><option value="0.1">λ = 0.1</option><option value="1">λ = 1</option><option value="10">λ = 10</option></select>
+  </div>
 
-  <h2>Samplers</h2>
+  <h2>Dynamics (Euler–Maruyama)</h2>
   <div class="samplers" id="samplerToggles"></div>
 
-  <h2>Parameters</h2>
+  <h2>Step size</h2>
   <div class="ctl">
-    <div class="row"><span class="lbl">Step size h</span><span class="val" id="hVal"></span></div>
-    <input type="range" id="h" min="-3.5" max="0.3" step="0.01" value="-2">
+    <div class="row"><span class="lbl">Set every η to</span><span class="val" id="etaAllVal"></span></div>
+    <input type="range" id="etaAll" step="0.01">
+    <p class="hint" id="geomHint"></p>
+    <p class="hint">Each panel has its own η and friction sliders. One η for all compares the dynamics at equal time t = kη, as the theory does. Section 4 of the paper tunes η per method.</p>
   </div>
-  <div class="ctl">
-    <div class="row"><span class="lbl">Moreau–Yosida λ</span><span class="val" id="lamVal"></span></div>
-    <input type="range" id="lam" min="-3.5" max="1" step="0.01" value="-1.7">
-    <label class="checkline"><input type="checkbox" id="lamTie"> tie λ = h</label>
-    <p class="hint" id="stabHint"></p>
-  </div>
+
+  <h2>Run</h2>
   <div class="ctl">
     <div class="row"><span class="lbl">Iterations per frame</span><span class="val" id="spfVal"></span></div>
     <input type="range" id="spf" min="1" max="50" step="1" value="5">
   </div>
   <div class="ctl">
     <div class="row"><span class="lbl">Particles (parallel chains)</span></div>
-    <select id="nPart">
-      <option>200</option><option selected>1000</option><option>2000</option><option>5000</option>
-    </select>
+    <select id="nPart"><option>200</option><option>500</option><option selected>1000</option><option>2000</option><option>5000</option></select>
   </div>
   <div class="ctl">
-    <div class="row"><span class="lbl">Burn-in (iterations ignored in stats)</span></div>
-    <input type="number" id="burn" value="200" min="0" step="50">
+    <div class="row"><span class="lbl">Burn-in (iterations left out of π<sub>k</sub>)</span></div>
+    <input type="number" id="burn" value="0" min="0" step="50">
   </div>
   <div class="ctl">
-    <div class="row"><span class="lbl">Initialization</span></div>
+    <div class="row"><span class="lbl">Initialization (momenta start at 0)</span></div>
     <select id="init">
-      <option value="spread">Spread uniformly over the view</option>
       <option value="corner">All at one point (bottom-left)</option>
+      <option value="spread">Spread uniformly over the view</option>
       <option value="center">All at one point (centre)</option>
     </select>
   </div>
@@ -145,20 +175,20 @@
   <h2>Display</h2>
   <div class="ctl">
     <select id="bg">
-      <option value="target">Background: true target density</option>
-      <option value="hist">Background: sampler histogram</option>
+      <option value="target">Background: exact posterior density</option>
+      <option value="hist">Background: empirical measure π<sub>k</sub></option>
       <option value="none">Background: none</option>
     </select>
   </div>
   <label class="checkline"><input type="checkbox" id="trace" checked> trace one chain</label>
-  <label class="checkline"><input type="checkbox" id="crn" checked> common random numbers across samplers</label>
+  <label class="checkline"><input type="checkbox" id="crn" checked> common random numbers across dynamics</label>
 
   <div class="buttons">
     <button class="primary" id="play">Pause</button>
     <button id="stepBtn">Step</button>
     <button id="reset">Reset</button>
   </div>
-  <p class="hint">Changing h or λ restarts the statistics (the stationary law changes) but keeps the particles where they are.</p>
+  <p class="hint">Changing a step size or friction restarts the statistics (the stationary law of the discretized chain changes) but keeps the particles where they are.</p>
 </aside>
 
 <main>
@@ -166,49 +196,114 @@
   <div class="panels" id="panels"></div>
 
   <div class="chartwrap">
-    <h3>Total-variation distance to the target, over iterations</h3>
-    <div class="hint" style="margin:0">TV between the post-burn-in 2D histogram (40×40 cells over the view) and the exact cell probabilities. Mass outside the view or outside the constraint set counts fully. It levels off at the sampler's bias plus Monte Carlo noise.</div>
+    <h3>Total-variation distance from the empirical measure π<sub>k</sub> to µ</h3>
+    <div class="hint" style="margin:0">π<sub>k</sub> pools every particle over iterations 1…k (after burn-in): the discrete version of π<sub>t</sub> = (1/t)∫<sub>0</sub><sup>t</sup> δ<sub>θ<sub>s</sub></sub> ds, the measure whose large deviations the paper studies. TV is measured on a 40×40 grid over the view; mass outside the view counts fully. It levels off at the discretization bias plus Monte Carlo noise.</div>
     <div class="legend" id="legend"></div>
     <canvas id="tvchart"></canvas>
-    <div id="tooltip"></div>
+    <div class="tooltip" id="tooltip"></div>
   </div>
 
   <section class="about">
-    <h3>The samplers</h3>
-    <p>Write the potential as <code>U = f + g</code>, with <code>f</code> smooth (gradient ∇f) and <code>g</code> possibly non-smooth or an indicator of a convex set <code>K</code> (g = 0 on K, +∞ outside). <code>ξ ~ N(0, I)</code>, <code>prox<sub>γg</sub>(x) = argmin<sub>u</sub> g(u) + |u − x|²/(2γ)</code>, which is the projection Π<sub>K</sub> when g is an indicator.</p>
+    <h3>One framework, six dynamics</h3>
+    <p>The paper writes every dynamics as <code>dz = −(D + Q)∇H(z) dt + Γ(z) dt + √(2D) dW</code>, with <code>H(z) = U(θ) + g(θ, r)</code>, a positive semidefinite diffusion matrix <code>D</code> and an antisymmetric curl matrix <code>Q</code>. Then <code>µ ∝ e<sup>−H</sup></code> is stationary and its θ-marginal is the target. The large deviation rate function <code>I(ν)</code> of the empirical measure measures speed: <code>P(π<sub>t</sub> ≈ ν) ≈ e<sup>−t I(ν)</sup></code>, so a larger rate function means faster concentration around µ.</p>
     <table>
-      <tr><th>Sampler</th><th>Update</th><th>Notes</th></tr>
-      <tr><td>ULA</td><td><code>x ← x − h(∇f + ∂g)(x) + √(2h) ξ</code></td><td>Uses a subgradient of g. For an indicator, ∂g = 0 inside K and ULA does not see the constraint at all, so chains leave K.</td></tr>
-      <tr><td>MALA</td><td>ULA proposal + Metropolis–Hastings accept/reject</td><td>Exact target in the limit. Proposals outside K have π = 0 and are rejected. Subgradient drift near kinks lowers acceptance.</td></tr>
-      <tr><td>MYULA</td><td><code>x ← x − h∇f(x) − (h/λ)(x − prox<sub>λg</sub>(x)) + √(2h) ξ</code></td><td>ULA on the Moreau–Yosida envelope g<sup>λ</sup>. Targets π<sub>λ</sub> ∝ exp(−f − g<sup>λ</sup>): bias from both h and λ. Mass leaks a distance ~√λ outside K.</td></tr>
-      <tr><td>MYMALA</td><td>MALA on U<sub>λ</sub> = f + g<sup>λ</sup></td><td>Removes the h-bias but keeps the λ-bias: it samples π<sub>λ</sub> exactly, not π.</td></tr>
-      <tr><td>Prox / projected LA</td><td><code>x ← prox<sub>hg</sub>(x − h∇f(x) + √(2h) ξ)</code></td><td>Forward–backward Langevin. With g an indicator this is projected Langevin (x ← Π<sub>K</sub>(…)), which stays in K but puts spurious mass on ∂K. With g = α‖x‖₁ it is soft-thresholding, which creates spurious mass exactly on the axes.</td></tr>
+      <tr><th>Dynamics</th><th>State z, H(z)</th><th>D, Q</th><th>Acceleration over overdamped (paper)</th></tr>
+      <tr><td>Overdamped (1.2)</td><td>θ, U</td><td>D = I, Q = 0</td><td>Baseline: I<sub>o</sub>(ν) = ¼∫|∇υ|² dν for dν = e<sup>υ</sup>dµ.</td></tr>
+      <tr><td>Underdamped (1.4)</td><td>(θ, r), U + ½|r|²</td><td>D = diag(0, γI), Q = [[0, −I], [I, 0]]</td><td>Prop. 3.2: I<sub>u</sub> ≥ I<sub>e2o</sub> on the class P<sup>H</sup> when γ ≥ 1.</td></tr>
+      <tr><td>Non-reversible (1.5)</td><td>θ, U</td><td>D = I, Q = J, Jᵀ = −J</td><td>Its rate function dominates the overdamped one (known; Rey-Bellet and Spiliopoulos).</td></tr>
+      <tr><td>Mirror (1.12)</td><td>θ, U</td><td>D = [∇²φ(θ)]<sup>−1</sup>, Q from (1.11)</td><td>Cor. 3.2: I<sub>M</sub> ≥ I<sub>o</sub> when [∇²φ]<sup>−1</sup> − I ⪰ 0. For φ = ¼Σθ<sub>i</sub>⁴ that is |θ<sub>i</sub>| ≤ 1/√3 (dashed box in the Mirror panel).</td></tr>
+      <tr><td>High-order (1.15)</td><td>(θ, p, r), U + ½|p|² + ½|r|²</td><td>D = diag(0, 0, αI), Q = [[0, −I, 0], [I, 0, −γI], [0, γI, 0]]</td><td>Prop. 3.3: I<sub>H</sub> ≥ I<sub>e3o</sub> on P<sup>H</sup> when α ≥ 1.</td></tr>
+      <tr><td>Hessian-free high-resolution (1.17)</td><td>(θ, r), U + ½|r|²</td><td>D = diag(βI, αI), Q = [[0, −I], [I, 0]]</td><td>Prop. 3.1 and Cor. 3.3: I<sub>R,θ</sub> ≥ I<sub>o</sub> for the θ-marginal when min(α, β) ≥ 1.</td></tr>
     </table>
+    <p>Like Section 4, the lab discretizes every dynamics with plain Euler–Maruyama (each component updated from the previous state, ξ, ξ′ ~ N(0, I)), so differences come from the dynamics and not from a cleverer integrator. Mirror Langevin is stepped in the dual variable y = ∇φ(θ), which is Euler–Maruyama for (1.12) written in mirror coordinates.</p>
 
     <h3>Things to try</h3>
     <ul>
-      <li><b>Disk</b>: ULA ignores the boundary. Projected Langevin piles samples on the circle; shrink h and the pile thins. MYULA leaks outside; shrink λ to tighten it (and watch the stability hint).</li>
-      <li><b>Laplace / Bayesian lasso</b>: prox Langevin creates lines of samples on the axes (soft-thresholding sets coordinates to exactly zero), a point mass the true density does not have.</li>
-      <li><b>Correlated Gaussian</b>: push h up until ULA blows up (h ≳ 2/L = 0.4) while MALA stays stable and only its acceptance drops.</li>
-      <li><b>Mixture</b>: every sampler is local. Start "at one point" and see how long the second mode takes to be found.</li>
-      <li>Turn off "common random numbers" to see independent noise per sampler; keep it on for a cleaner comparison.</li>
+      <li><b>Non-reversible</b>: slide a from 0 up to 1 or 2. The cloud swirls around the mode and the TV curve drops faster at the same η. Too large a makes Euler–Maruyama unstable (roughly ηL(1 + a²) &gt; 2).</li>
+      <li><b>Underdamped and high-order</b>: with γ (or α) small the cloud overshoots and oscillates; with it large the dynamics slow down again. Compare with the paper's conditions γ ≥ 1 and α ≥ 1.</li>
+      <li><b>Hessian-free high-resolution</b> with β = 1 is the overdamped step plus a momentum channel. Put every η equal and compare it with the overdamped panel.</li>
+      <li><b>Mirror</b>: the paper's mirror map φ = ¼Σθ<sub>i</sub>⁴ gives the preconditioner 1/(3θ<sub>i</sub>²), large near the axes and small far from them. On the breast cancer target the slope sits near −2.3, so mirror steps in that direction are about 16 times shorter. Since ∇²φ = 3θ<sub>i</sub>² vanishes on the axes, the discretized chain also undersamples near θ<sub>i</sub> = 0: on N(0, 0.7²) with η = 0.002 its variance comes out about 20% too large, and the error shrinks only slowly as η decreases. Section 4 also finds mirror Langevin sensitive to the choice of mirror map.</li>
+      <li>Change λ to see how the prior reshapes the posterior: λ = 1 leaves the synthetic logistic posterior visibly skewed, λ = 10 (the paper's value) makes it nearly Gaussian.</li>
     </ul>
 
     <h3>References</h3>
     <ul>
-      <li>G. O. Roberts and R. L. Tweedie (1996). Exponential convergence of Langevin distributions and their discrete approximations. <i>Bernoulli</i> 2(4).</li>
-      <li>M. Pereyra (2016). Proximal Markov chain Monte Carlo algorithms. <i>Statistics and Computing</i> 26.</li>
-      <li>A. Durmus, É. Moulines and M. Pereyra (2018). Efficient Bayesian computation by proximal MCMC: when Langevin meets Moreau. <i>SIAM J. Imaging Sciences</i> 11(1).</li>
-      <li>S. Bubeck, R. Eldan and J. Lehec (2018). Sampling from a log-concave distribution with projected Langevin Monte Carlo. <i>Discrete &amp; Computational Geometry</i> 59.</li>
+      <li>N. Yao, P. Ali, X. Tao and L. Zhu (2026). Accelerating Langevin Monte Carlo sampling: a large deviations analysis. <a href="https://arxiv.org/abs/2503.19066">arXiv:2503.19066</a>.</li>
+      <li>Y.-A. Ma, T. Chen and E. B. Fox (2015). A complete recipe for stochastic gradient MCMC. <i>NeurIPS</i>.</li>
+      <li>L. Rey-Bellet and K. Spiliopoulos (2015). Irreversible Langevin samplers and variance reduction: a large deviations approach. <i>Nonlinearity</i> 28.</li>
+      <li>W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street (1995). Breast Cancer Wisconsin (Diagnostic). UCI Machine Learning Repository, <a href="https://doi.org/10.24432/C5DW2B">doi:10.24432/C5DW2B</a> (CC BY 4.0).</li>
     </ul>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). Single static page, no dependencies.</footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). Static page, plain JavaScript and Canvas, no dependencies. <span id="version">Version 2: the paper's six dynamics (Dec 11, 2026).</span></footer>
   </section>
 </main>
 </div>
 
+<!-- ================================================================ TAB 2: paper experiments -->
+<div class="layout" id="tab-paper" hidden>
+<aside>
+  <h2>Experiment</h2>
+  <div class="ctl"><select id="pxExp">
+    <option value="lin">Fig. 1: linear regression, synthetic</option>
+    <option value="syn">Fig. 2: logistic regression, synthetic</option>
+    <option value="wdbc">Fig. 4: logistic regression, breast cancer</option>
+  </select></div>
+  <div class="ctl">
+    <div class="row"><span class="lbl">Iterations K (the paper plots 20)</span></div>
+    <input type="number" id="pxK" value="20" min="1" max="2000" step="1">
+  </div>
+  <div class="ctl">
+    <div class="row"><span class="lbl">Independent chains per method</span></div>
+    <input type="number" id="pxM" value="10" min="1" max="100" step="1">
+  </div>
+  <div class="ctl">
+    <div class="row"><span class="lbl">Random seed (data, J, starting points, noise)</span></div>
+    <input type="number" id="pxSeed" value="1" min="1" step="1">
+  </div>
+  <div class="buttons">
+    <button class="primary" id="pxRun">Run again</button>
+    <button id="pxPaper">Paper's values</button>
+  </div>
+  <p class="progress" id="pxProgress"></p>
+  <p class="hint">Every chain starts at θ₀ ~ N(0, I<sub>d</sub>) with zero momenta. For each chain all six methods use the same starting point and the same Gaussian noise, so the curves differ only through the dynamics.</p>
+</aside>
+<main>
+  <p class="target-desc" id="pxDesc"></p>
+  <div class="tablewrap"><table class="ptable" id="pxParams"></table></div>
+  <p class="hint" id="pxParamNote"></p>
+
+  <div class="chartwrap">
+    <h3 id="pxTitle">Mean over chains</h3>
+    <div class="bar">
+      <label id="pxMetricWrap">Metric <select id="pxMetric"></select></label>
+      <label class="checkline" style="margin:0"><input type="checkbox" id="pxLog"> log scale</label>
+    </div>
+    <div class="legend" id="pxLegend"></div>
+    <canvas id="pxchart"></canvas>
+    <div class="tooltip" id="pxTip"></div>
+  </div>
+  <div class="mult" id="pxMult"></div>
+  <div class="tablewrap"><table class="ptable" id="pxResults"></table></div>
+
+  <section class="about">
+    <h3>What this tab reproduces</h3>
+    <p>Section 4 of the paper runs the Euler–Maruyama discretizations of the six dynamics on three Bayesian models and reports the error or test accuracy over the first 20 iterations, as mean ± standard deviation. This tab builds the same models in your browser, with the step sizes and frictions stated in the paper as defaults, and runs them live. The data, the random matrix J and the noise are freshly generated from the seed, so the curves differ in detail from the published figures. Figures 3 and 5 use other hyperparameters that the text does not list: edit the table to explore them.</p>
+    <ul>
+      <li><b>Bayesian linear regression</b> (4.1): U(θ) = ½Σ<sub>j</sub>(y<sub>j</sub> − θᵀX<sub>j</sub>)² + (λ/2)|θ|² with σ = 1. X<sub>j</sub> = (1, X̃<sub>j</sub>), X̃<sub>j</sub> ~ N(0, I<sub>99</sub>), true β ~ N(0, I<sub>100</sub>), N = 5000. The paper does not state λ for this model; we use λ = 1. Metrics: MSE of β, |θ<sub>k</sub> − β|²/d, and MSE of outputs, |y − Xθ<sub>k</sub>|²/N.</li>
+      <li><b>Bayesian logistic regression, synthetic</b> (4.2.2): U(θ) = Σ<sub>j</sub>[log(1 + e<sup>θᵀX<sub>j</sub></sup>) − y<sub>j</sub>θᵀX<sub>j</sub>] + (λ/2)|θ|², λ = 10. X<sub>j</sub> ~ N(0, 10I<sub>31</sub>), θ<sub>true</sub> ~ N(0, 10I<sub>31</sub>), y<sub>j</sub> = 1 if p<sub>j</sub> ≤ σ(θ<sub>true</sub>ᵀX<sub>j</sub>) with p<sub>j</sub> ~ U[0, 1]. 5000 points, split 4000 train / 1000 test; the metric is test accuracy of the classifier 1{θ<sub>k</sub>ᵀX &gt; 0}.</li>
+      <li><b>Bayesian logistic regression, breast cancer data</b> (4.3): the 569 cases of the Wisconsin Diagnostic data, 30 standardized features plus an intercept (d = 31), λ = 10, split 455 train / 114 test.</li>
+      <li><b>Non-reversible J</b>: J = c(A − Aᵀ) with A a random d × d matrix with N(0, 1) entries (dense for logistic regression, as in the paper; 1% sparse for linear regression). The paper does not give the sparsity or a scale for the linear model, and with η = 10<sup>−4</sup> the unscaled matrix makes Euler–Maruyama diverge there, so the default there is c = 0.3. The table shows the resulting spectral norm |J|₂.</li>
+      <li><b>Mirror</b>: mirror potential φ(θ) = ¼Σθ<sub>i</sub>⁴, stepped in y = ∇φ(θ) = θ³: y ← y − η∇U(θ) + √(2η·3θ²) ξ, θ = y<sup>1/3</sup>.</li>
+      <li><b>Hessian-free high-resolution</b>: β and α as in (1.17), with β = 0.5, α = 10 (linear) and β = 1, α = 30 (logistic).</li>
+    </ul>
+    <footer>Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, UCI Machine Learning Repository, <a href="https://doi.org/10.24432/C5DW2B">doi:10.24432/C5DW2B</a>, CC BY 4.0 (copy in <code>wdbc.js</code>, as distributed with scikit-learn).</footer>
+  </section>
+</main>
+</div>
+
+<script src="wdbc.js"></script>
 <script>
 "use strict";
-// ---------------------------------------------------------------- RNG
+// ================================================================ RNG
 function mulberry32(a) {
   return function () {
     a |= 0; a = (a + 0x6D2B79F5) | 0;
@@ -231,302 +326,323 @@ function makeGauss(seed) {
   return g;
 }
 
-// ---------------------------------------------------------------- helpers
-const sgn = v => (v > 0 ? 1 : v < 0 ? -1 : 0);
-const soft = (v, t) => (v > t ? v - t : v < -t ? v + t : 0);
-const ZERO = () => [0, 0];
+// ================================================================ numerics shared by both tabs
+const softplus = s => (s > 0 ? s + Math.log1p(Math.exp(-s)) : Math.log1p(Math.exp(s)));
+const sigmoid = s => (s >= 0 ? 1 / (1 + Math.exp(-s)) : (e => e / (1 + e))(Math.exp(s)));
 
-// ---------------------------------------------------------------- targets
-// Each target: f, gf (gradient of f), g (may be Infinity), sg (a subgradient of g; 0 for indicators),
-// prox(x, y, gamma), view box, L (approx Lipschitz constant of grad f), optional domain drawing.
-const TARGETS = {
-  disk: {
-    name: "Truncated Gaussian on the unit disk",
-    desc: "<b>Constrained.</b> f(x) = |x − (0.9, 0.6)|² / (2·0.6²), g = indicator of the unit disk. The Gaussian centre sits outside the disk, so the mass presses against the boundary.",
-    box: [-1.6, 1.6, -1.6, 1.6], L: 1 / 0.36,
-    f: (x, y) => ((x - 0.9) ** 2 + (y - 0.6) ** 2) / 0.72,
-    gf: (x, y) => [(x - 0.9) / 0.36, (y - 0.6) / 0.36],
-    g: (x, y) => (x * x + y * y <= 1 ? 0 : Infinity),
-    sg: ZERO,
-    prox: (x, y) => { const r = Math.hypot(x, y); return r <= 1 ? [x, y] : [x / r, y / r]; },
-    domain: (ctx, P) => { const c = P(0, 0), e = P(1, 0); ctx.beginPath(); ctx.arc(c[0], c[1], e[0] - c[0], 0, 2 * Math.PI); ctx.stroke(); },
-  },
-  square: {
-    name: "Uniform on the square [−1, 1]²",
-    desc: "<b>Constrained, flat.</b> f = 0, g = indicator of [−1, 1]². There is no drift at all inside the set, so every sampler is Brownian motion until it meets the boundary.",
-    box: [-1.6, 1.6, -1.6, 1.6], L: 0,
-    f: () => 0, gf: ZERO,
-    g: (x, y) => (Math.abs(x) <= 1 && Math.abs(y) <= 1 ? 0 : Infinity),
-    sg: ZERO,
-    prox: (x, y) => [Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))],
-    domain: (ctx, P) => { const a = P(-1, 1), b = P(1, -1); ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); },
-  },
-  laplace: {
-    name: "Laplace (ℓ1) density",
-    desc: "<b>Non-smooth.</b> f = 0, g(x) = 1.5‖x‖₁. A kink along both axes; prox<sub>γg</sub> is soft-thresholding.",
-    box: [-4, 4, -4, 4], L: 0,
-    f: () => 0, gf: ZERO,
-    g: (x, y) => 1.5 * (Math.abs(x) + Math.abs(y)),
-    sg: (x, y) => [1.5 * sgn(x), 1.5 * sgn(y)],
-    prox: (x, y, t) => [soft(x, 1.5 * t), soft(y, 1.5 * t)],
-  },
-  lasso: {
-    name: "Bayesian lasso posterior (Gaussian × ℓ1)",
-    desc: "<b>Non-smooth.</b> f(x) = |x − (1.2, 0.3)|² / (2·0.8²), g(x) = 2‖x‖₁. The ℓ1 prior pulls the second coordinate towards 0, giving a sharp ridge on the x₁-axis.",
-    box: [-2.2, 3.2, -2.7, 2.7], L: 1 / 0.64,
-    f: (x, y) => ((x - 1.2) ** 2 + (y - 0.3) ** 2) / 1.28,
-    gf: (x, y) => [(x - 1.2) / 0.64, (y - 0.3) / 0.64],
-    g: (x, y) => 2 * (Math.abs(x) + Math.abs(y)),
-    sg: (x, y) => [2 * sgn(x), 2 * sgn(y)],
-    prox: (x, y, t) => [soft(x, 2 * t), soft(y, 2 * t)],
-  },
-  tv: {
-    name: "Gaussian × total-variation-type prior",
-    desc: "<b>Non-smooth.</b> f(x) = |x − (1.5, −1)|² / 2, g(x) = 2|x₁ − x₂| (a 2-pixel 1D TV prior). Non-smooth along the diagonal x₁ = x₂; prox soft-thresholds x₁ − x₂ by 2γ·2 and keeps x₁ + x₂.",
-    box: [-2.75, 3.25, -3.25, 2.75], L: 1,
-    f: (x, y) => ((x - 1.5) ** 2 + (y + 1) ** 2) / 2,
-    gf: (x, y) => [x - 1.5, y + 1],
-    g: (x, y) => 2 * Math.abs(x - y),
-    sg: (x, y) => { const s = 2 * sgn(x - y); return [s, -s]; },
-    prox: (x, y, t) => { const d = soft(x - y, 4 * t), s = x + y; return [(s + d) / 2, (s - d) / 2]; },
-    domain: (ctx, P) => { ctx.setLineDash([3, 4]); const a = P(-4, -4), b = P(4, 4); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]); },
-  },
-  gauss: {
-    name: "Correlated Gaussian (smooth)",
-    desc: "<b>Smooth, ill-conditioned.</b> Σ = [[1, 0.8], [0.8, 1]], so ∇f has Lipschitz constant L = 5 and condition number 9. Baseline for the step-size bias of ULA vs the exactness of MALA.",
-    box: [-3.5, 3.5, -3.5, 3.5], L: 5,
-    f: (x, y) => (x * x - 1.6 * x * y + y * y) / 0.72,
-    gf: (x, y) => [(x - 0.8 * y) / 0.36, (y - 0.8 * x) / 0.36],
-    g: () => 0, sg: ZERO, prox: (x, y) => [x, y],
-  },
-  banana: {
-    name: "Banana (smooth, non-convex)",
-    desc: "<b>Smooth, curved.</b> f(x) = x₁²/(2·1.2²) + (x₂ − 0.6x₁² + 1)² / (2·0.5²). Curvature changes along the ridge, so a single step size is too big in the tails and too small in the middle.",
-    box: [-3.2, 3.2, -2.6, 3.8], L: null,
-    f: (x, y) => x * x / 2.88 + (y - 0.6 * x * x + 1) ** 2 / 0.5,
-    gf: (x, y) => { const r = (y - 0.6 * x * x + 1) / 0.25; return [x / 1.44 - 1.2 * x * r, r]; },
-    g: () => 0, sg: ZERO, prox: (x, y) => [x, y],
-  },
-  mixture: {
-    name: "Two-component Gaussian mixture",
-    desc: "<b>Smooth, multimodal.</b> Equal-weight mixture of N((−2, 0), 0.6²I) and N((2, 0.5), 0.6²I). Langevin moves are local, so the barrier between modes is hard to cross.",
-    box: [-4, 4, -4, 4], L: 1 / 0.36,
-    f: (x, y) => {
-      const a = -((x + 2) ** 2 + y * y) / 0.72, b = -((x - 2) ** 2 + (y - 0.5) ** 2) / 0.72;
-      const m = Math.max(a, b);
-      return -(m + Math.log(Math.exp(a - m) + Math.exp(b - m)));
-    },
-    gf: (x, y) => {
-      const a = -((x + 2) ** 2 + y * y) / 0.72, b = -((x - 2) ** 2 + (y - 0.5) ** 2) / 0.72;
-      const m = Math.max(a, b), ea = Math.exp(a - m), eb = Math.exp(b - m), ra = ea / (ea + eb), rb = 1 - ra;
-      return [(ra * (x + 2) + rb * (x - 2)) / 0.36, (ra * y + rb * (y - 0.5)) / 0.36];
-    },
-    g: () => 0, sg: ZERO, prox: (x, y) => [x, y],
-  },
-};
-
-// ---------------------------------------------------------------- samplers
+// Light-mode categorical slots 1-6 (validated: CVD and normal-vision separation pass; legend, dashes and names carry identity too).
 const SAMPLERS = [
-  { id: "ula",    name: "ULA",    color: "#338ced", dash: [],        eq: "x ← x − h(∇f + ∂g)(x) + √(2h)ξ" },
-  { id: "mala",   name: "MALA",   color: "#e76624", dash: [7, 4],    eq: "ULA proposal, then Metropolis–Hastings accept/reject on π" },
-  { id: "myula",  name: "MYULA",  color: "#00a888", dash: [2, 3],    eq: "x ← x − h∇f − (h/λ)(x − prox_λg(x)) + √(2h)ξ" },
-  { id: "mymala", name: "MYMALA", color: "#d28e05", dash: [9, 3, 2, 3], eq: "MALA on the Moreau–Yosida potential f + g^λ" },
-  { id: "prox",   name: "Prox / projected LA", color: "#e24d8b", dash: [1, 2], eq: "x ← prox_hg(x − h∇f(x) + √(2h)ξ)   (= Π_K for constraints)" },
+  { id: "od",  name: "Overdamped",  long: "Overdamped (ULA)", color: "#257de0", dash: [], ref: "(1.2)",
+    eq: "θ ← θ − η∇U(θ) + √(2η) ξ", params: [] },
+  { id: "ud",  name: "Underdamped", long: "Underdamped", color: "#f47230", dash: [7, 4], ref: "(1.4)",
+    eq: "θ ← θ + ηr,  r ← r − η(γr + ∇U(θ)) + √(2γη) ξ", params: ["gamma"] },
+  { id: "nr",  name: "Non-reversible", long: "Non-reversible", color: "#00b894", dash: [2, 3], ref: "(1.5)",
+    eq: "θ ← θ − η(I + J)∇U(θ) + √(2η) ξ,  J = a[[0, 1], [−1, 0]]", params: ["a"] },
+  { id: "mir", name: "Mirror", long: "Mirror", color: "#f2a600", dash: [9, 3, 2, 3], ref: "(1.12)",
+    eq: "y = ∇φ(θ) = θ³,  y ← y − η∇U(θ) + √(2η·3θ²) ξ,  θ = y^(1/3);  φ = ¼Σθᵢ⁴", params: [] },
+  { id: "ho",  name: "High-order", long: "High-order", color: "#ee7fac", dash: [1, 2], ref: "(1.15)",
+    eq: "θ ← θ + ηp,  p ← p + η(γr − ∇U(θ)),  r ← r − η(γp + αr) + √(2αη) ξ", params: ["gamma", "alpha"] },
+  { id: "hf",  name: "Hessian-free high-res.", long: "Hessian-free high-resolution", color: "#008a17", dash: [10, 3], ref: "(1.17)",
+    eq: "θ ← θ + η(r − β∇U(θ)) + √(2βη) ξ,  r ← r − η(αr + ∇U(θ)) + √(2αη) ξ′", params: ["alpha", "beta"] },
 ];
+const SBY = Object.fromEntries(SAMPLERS.map(s => [s.id, s]));
+const PNAME = { gamma: "γ", alpha: "α", beta: "β", a: "a", eta: "η" };
 
-// ---------------------------------------------------------------- state
-const GF = 120;            // fine grid for display histograms / densities
-const GS = 40;             // coarse grid for TV (GF must be a multiple of GS)
-const st = {
-  target: "disk", h: 0.01, lam: 0.02, spf: 5, N: 1000, burn: 200, init: "spread",
-  bg: "target", trace: true, crn: true, running: true, iter: 0, enabled: new Set(SAMPLERS.map(s => s.id)),
+// One Euler–Maruyama step of dynamics `id` for one chain.
+// TH, P, Q: state arrays (θ and up to two auxiliary blocks) starting at offset o, dimension d.
+// G: gradient ∇U(θ) (length d). X1, X2: standard normals starting at offset xo. jg(G, out): writes J∇U into out.
+function emStep(id, TH, P, Q, o, d, G, eta, par, X1, X2, xo, jg, scratch) {
+  if (id === "od") {
+    const s = Math.sqrt(2 * eta);
+    for (let i = 0; i < d; i++) TH[o + i] += -eta * G[i] + s * X1[xo + i];
+  } else if (id === "ud") {
+    const gm = par.gamma, s = Math.sqrt(2 * gm * eta);
+    for (let i = 0; i < d; i++) {
+      const th = TH[o + i], r = P[o + i];
+      TH[o + i] = th + eta * r;
+      P[o + i] = r - eta * (gm * r + G[i]) + s * X1[xo + i];
+    }
+  } else if (id === "nr") {
+    const s = Math.sqrt(2 * eta);
+    jg(G, scratch);
+    for (let i = 0; i < d; i++) TH[o + i] += -eta * (G[i] + scratch[i]) + s * X1[xo + i];
+  } else if (id === "mir") {
+    const s = Math.sqrt(6 * eta);
+    for (let i = 0; i < d; i++) {
+      const th = TH[o + i];
+      TH[o + i] = Math.cbrt(th * th * th - eta * G[i] + s * Math.abs(th) * X1[xo + i]);
+    }
+  } else if (id === "ho") {
+    const gm = par.gamma, al = par.alpha, s = Math.sqrt(2 * al * eta);
+    for (let i = 0; i < d; i++) {
+      const th = TH[o + i], p = P[o + i], r = Q[o + i];
+      TH[o + i] = th + eta * p;
+      P[o + i] = p + eta * (gm * r - G[i]);
+      Q[o + i] = r - eta * (gm * p + al * r) + s * X1[xo + i];
+    }
+  } else if (id === "hf") {
+    const al = par.alpha, be = par.beta, sb = Math.sqrt(2 * be * eta), sa = Math.sqrt(2 * al * eta);
+    for (let i = 0; i < d; i++) {
+      const th = TH[o + i], r = P[o + i];
+      TH[o + i] = th + eta * (r - be * G[i]) + sb * X1[xo + i];
+      P[o + i] = r - eta * (al * r + G[i]) + sa * X2[xo + i];
+    }
+  }
+}
+
+const $ = id => document.getElementById(id);
+const fmt = v => (!isFinite(v) ? "n/a" : v === 0 ? "0" : Math.abs(v) >= 1000 || Math.abs(v) < 0.01 ? v.toExponential(2) : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(3));
+const nice2 = v => { if (!(v > 0)) return v; const e = Math.floor(Math.log10(v)); const m = v / 10 ** e; return Math.round(m * 10) / 10 * 10 ** e; };
+
+function fitCanvas(cv) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return [ctx, w, h];
+}
+function legendHTML(list) {
+  return list.map(s => `<span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="${s.color}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${s.dash.join(" ")}"/></svg>${s.name}</span>`).join("");
+}
+
+// ================================================================ TAB 1: 2D posteriors
+// Fixed small data sets, generated once with the paper's recipes (see the target descriptions).
+const LIN_DATA = {"x":[1.207,2.241,0.104,3.396,2.638,1.708,1.688,2.304,1.732,1.774,2.72,2.515,1.936,1.915,2.161,1.386,1.596,2.548,1.87,0.626],"y":[-0.081,0.536,0.716,-0.847,0.323,1.971,-0.557,1.196,-1.096,0.288,-1.53,1.094,0.866,1.18,-0.966,0.992,-0.317,-0.732,0.572,1.564]};
+const LOGI_DATA = {"X":[[-4.42,-3.807],[-4.118,-1.969],[4.577,-5.064],[2.985,3.992],[-1.124,-2.217],[1.493,3.841],[6.816,2.82],[5.04,-1.424],[-2.765,-5.438],[-3.648,-1.149],[0.61,-4.152],[2.581,-0.326],[-2.031,-2.42],[6.39,0.535],[-2.839,-3.017],[5.812,-1.829],[3.759,4.501],[-7.35,4.272],[-0.659,-3.428],[-1.72,1.774],[1.183,1.346],[-2.292,4.045],[4.75,5.8],[3.164,5.99],[6.622,2.227],[2.786,1.841],[1.744,2.73],[-5.404,-1.024],[1.543,-6.664],[-4.56,5.011],[-3.349,-1.468],[1.186,-1.505],[-2.722,-1.632],[-1.354,-1.834],[0.577,5.091],[1.127,5.138],[2.339,2.644],[1.855,-0.945],[1.333,0.958],[-3.517,2.366]],"y":[0,0,1,1,0,1,1,1,0,0,0,1,0,1,0,1,1,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,0]};
+
+function linearTarget2D(lam) {
+  const { x, y } = LIN_DATA, n = x.length;
+  let sxx = 0, sx = 0, sy = 0, sxy = 0, syy = 0;
+  for (let j = 0; j < n; j++) { sx += x[j]; sxx += x[j] * x[j]; sy += y[j]; sxy += x[j] * y[j]; syy += y[j] * y[j]; }
+  const A00 = n + lam, A01 = sx, A11 = sxx + lam;
+  return {
+    U: (a, b) => 0.5 * (A00 * a * a + 2 * A01 * a * b + A11 * b * b) - (sy * a + sxy * b) + 0.5 * syy,
+    grad: (a, b, out) => { out[0] = A00 * a + A01 * b - sy; out[1] = A01 * a + A11 * b - sxy; },
+    cost: 1,
+  };
+}
+function logisticTarget2D(x1, x2, yv, lam) {
+  const n = yv.length;
+  return {
+    U: (a, b) => { let s = 0; for (let j = 0; j < n; j++) { const t = a * x1[j] + b * x2[j]; s += softplus(t) - yv[j] * t; } return s + 0.5 * lam * (a * a + b * b); },
+    grad: (a, b, out) => {
+      let g0 = 0, g1 = 0;
+      for (let j = 0; j < n; j++) { const w = sigmoid(a * x1[j] + b * x2[j]) - yv[j]; g0 += w * x1[j]; g1 += w * x2[j]; }
+      out[0] = g0 + lam * a; out[1] = g1 + lam * b;
+    },
+    cost: n,
+  };
+}
+function wdbcFeature(f) {
+  const rows = window.WDBC.rows, n = rows.length;
+  let m = 0; for (const r of rows) m += r[f]; m /= n;
+  let v = 0; for (const r of rows) v += (r[f] - m) ** 2; const sd = Math.sqrt(v / n);
+  return { z: Float64Array.from(rows, r => (r[f] - m) / sd), y: Float64Array.from(rows, r => r[30]) };
+}
+
+const TARGETS = {
+  lin: {
+    name: "Bayesian linear regression (2 coefficients)", lam: 1, axes: ["θ₁ intercept", "θ₂ slope"],
+    desc: lam => `<b>Bayesian linear regression (Section 4.1) with an intercept and one feature.</b> y<sub>j</sub> = θ₁ + θ₂x<sub>j</sub> + N(0, 1) noise for n = 20 points, Gaussian prior: U(θ) = ½Σ(y<sub>j</sub> − θ₁ − θ₂x<sub>j</sub>)² + (λ/2)|θ|², λ = ${lam}. The feature x<sub>j</sub> ~ N(2, 1) is not centred, so intercept and slope are strongly correlated and the Gaussian posterior is ill-conditioned.`,
+    make: lam => linearTarget2D(lam),
+  },
+  logi: {
+    name: "Bayesian logistic regression, synthetic (2 coefficients)", lam: 1, axes: ["θ₁", "θ₂"],
+    desc: lam => `<b>Bayesian logistic regression (Section 4.2) with the paper's synthetic recipe in d = 2.</b> X<sub>j</sub> ~ N(0, 10I), θ<sub>true</sub> ~ N(0, 10I) (here (1.83, 1.17)), y<sub>j</sub> ~ Bernoulli(σ(θ<sub>true</sub>ᵀX<sub>j</sub>)), n = 40. U(θ) = Σ[log(1 + e<sup>θᵀX<sub>j</sub></sup>) − y<sub>j</sub>θᵀX<sub>j</sub>] + (λ/2)|θ|², λ = ${lam}. ${lam < 5 ? "With this weak prior the posterior is skewed and correlated." : "The strong prior makes the posterior close to Gaussian."}`,
+    make: lam => logisticTarget2D(LOGI_DATA.X.map(r => r[0]), LOGI_DATA.X.map(r => r[1]), LOGI_DATA.y, lam),
+  },
+  wdbc: {
+    name: "Bayesian logistic regression, breast cancer data (2 coefficients)", lam: 10, axes: ["θ₁ intercept", "θ₂ mean radius"],
+    desc: lam => `<b>Bayesian logistic regression on the breast cancer data (Section 4.3), reduced to two coefficients.</b> All 569 cases, an intercept and the standardized "mean radius" feature, label 1 = benign. U(θ) as for logistic regression with λ = ${lam} (the paper uses λ = 10). Every gradient sums over 569 cases, so this target runs fewer particles per frame.`,
+    make: lam => { const { z, y } = wdbcFeature(0); return logisticTarget2D(new Float64Array(z.length).fill(1), z, y, lam); },
+  },
 };
-let T = TARGETS[st.target];
-let truth = null;          // {fine: Float64Array GF*GF probs, coarse: GS*GS probs, marg: GF density in x1, img: canvas}
-let chains = {};           // id -> chain state
-let noiseSeed = 12345;
+
+const GF = 120, GS = 40;
+const st = {
+  target: "lin", lam: 1, spf: 5, N: 1000, burn: 0, init: "corner", bg: "target", trace: true, crn: true,
+  running: true, iter: 0, statStart: 0, enabled: new Set(SAMPLERS.map(s => s.id)), tab: "lab",
+};
+let T = null;          // current target: {U, grad, cost, box, L, m, mode}
+let truth = null;      // exact cell probabilities
+let chains = {};       // id -> chain state
+let par = {};          // id -> {eta, gamma, alpha, beta, a}
+let noiseSeed = 12345, rng = null;
+
+// Mode, Hessian and a view box that holds the posterior mass.
+function geometry(tg) {
+  const g = [0, 0], gp = [0, 0], gm = [0, 0];
+  let th = [0, 0];
+  const hess = (a, b) => {
+    const e = 1e-5 * (1 + Math.abs(a) + Math.abs(b));
+    tg.grad(a + e, b, gp); tg.grad(a - e, b, gm); const h00 = (gp[0] - gm[0]) / (2 * e), h01a = (gp[1] - gm[1]) / (2 * e);
+    tg.grad(a, b + e, gp); tg.grad(a, b - e, gm); const h11 = (gp[1] - gm[1]) / (2 * e), h01b = (gp[0] - gm[0]) / (2 * e);
+    const h01 = (h01a + h01b) / 2; return [h00, h01, h11];
+  };
+  for (let it = 0; it < 100; it++) {         // damped Newton (U is strictly convex for every target here)
+    tg.grad(th[0], th[1], g);
+    const [a, b, c] = hess(th[0], th[1]), det = a * c - b * b;
+    let dx = (c * g[0] - b * g[1]) / det, dy = (a * g[1] - b * g[0]) / det, t = 1;
+    const U0 = tg.U(th[0], th[1]);
+    while (t > 1e-6 && !(tg.U(th[0] - t * dx, th[1] - t * dy) <= U0)) t /= 2;
+    th = [th[0] - t * dx, th[1] - t * dy];
+    if (Math.hypot(dx, dy) * t < 1e-12) break;
+  }
+  const [a, b, c] = hess(th[0], th[1]), tr = a + c, dd = Math.sqrt(((a - c) / 2) ** 2 + b * b);
+  const L = tr / 2 + dd, m = tr / 2 - dd, det = a * c - b * b;
+  const sd = [Math.sqrt(c / det), Math.sqrt(a / det)];
+  // marginal quantiles on a wide grid
+  const W = 160, lo = [th[0] - 9 * sd[0], th[1] - 9 * sd[1]], step = [18 * sd[0] / W, 18 * sd[1] / W];
+  const vals = new Float64Array(W * W); let mn = Infinity;
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+    const u = tg.U(lo[0] + (i + 0.5) * step[0], lo[1] + (j + 0.5) * step[1]); vals[j * W + i] = u; if (u < mn) mn = u;
+  }
+  const mx = new Float64Array(W), my = new Float64Array(W); let tot = 0;
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const p = Math.exp(mn - vals[j * W + i]); mx[i] += p; my[j] += p; tot += p; }
+  const q = (marg, k, a0) => { let s = 0; for (let i = 0; i < W; i++) { s += marg[i] / tot; if (s >= a0) return lo[k] + (i + 0.5) * step[k]; } return lo[k] + W * step[k]; };
+  const x0 = q(mx, 0, 0.0005), x1 = q(mx, 0, 0.9995), y0 = q(my, 1, 0.0005), y1 = q(my, 1, 0.9995);
+  const wx = x1 - x0, wy = y1 - y0;
+  return { mode: th, L, m, box: [x0 - 0.25 * wx, x1 + 0.25 * wx, y0 - 0.25 * wy, y1 + 0.25 * wy] };
+}
 
 function computeTruth() {
   const [x0, x1, y0, y1] = T.box, dx = (x1 - x0) / GF, dy = (y1 - y0) / GF, SUB = 3;
-  const logp = new Float64Array(GF * GF);
-  // log-sum over sub-samples inside each cell, done via max-shift
   const vals = new Float64Array(GF * GF * SUB * SUB);
-  let mx = -Infinity;
+  let mn = Infinity;
   for (let j = 0; j < GF; j++) for (let i = 0; i < GF; i++) for (let a = 0; a < SUB; a++) for (let b = 0; b < SUB; b++) {
-    const x = x0 + (i + (a + 0.5) / SUB) * dx, y = y0 + (j + (b + 0.5) / SUB) * dy;
-    const u = -(T.f(x, y) + T.g(x, y));
-    vals[((j * GF + i) * SUB + a) * SUB + b] = u;
-    if (u > mx) mx = u;
+    const u = T.U(x0 + (i + (a + 0.5) / SUB) * dx, y0 + (j + (b + 0.5) / SUB) * dy);
+    vals[((j * GF + i) * SUB + a) * SUB + b] = u; if (u < mn) mn = u;
   }
-  const fine = new Float64Array(GF * GF);
-  let tot = 0;
+  const fine = new Float64Array(GF * GF); let tot = 0;
   for (let k = 0; k < GF * GF; k++) {
-    let s = 0;
-    for (let q = 0; q < SUB * SUB; q++) s += Math.exp(vals[k * SUB * SUB + q] - mx);
+    let s = 0; for (let qq = 0; qq < SUB * SUB; qq++) s += Math.exp(mn - vals[k * SUB * SUB + qq]);
     fine[k] = s; tot += s;
   }
   for (let k = 0; k < fine.length; k++) fine[k] /= tot;
-  const coarse = toCoarse(fine, 1);
   const marg = new Float64Array(GF);
   for (let j = 0; j < GF; j++) for (let i = 0; i < GF; i++) marg[i] += fine[j * GF + i];
   for (let i = 0; i < GF; i++) marg[i] /= dx;
-  truth = { fine, coarse, marg, img: densityImage(fine) };
+  truth = { fine, coarse: toCoarse(fine, 1), marg, img: densityImage(fine) };
 }
-
 function toCoarse(fine, total) {
   const r = GF / GS, c = new Float64Array(GS * GS);
   for (let j = 0; j < GF; j++) for (let i = 0; i < GF; i++) c[((j / r) | 0) * GS + ((i / r) | 0)] += fine[j * GF + i];
   if (total !== 1) for (let k = 0; k < c.length; k++) c[k] /= total;
   return c;
 }
-
-// sequential ramp: one hue (blue-grey), dark -> light, gamma for visibility of tails
+// Sequential single-hue ramp (white to slate), square-root scaled so the tails stay visible.
 function densityImage(arr) {
   const cv = document.createElement("canvas"); cv.width = GF; cv.height = GF;
   const ctx = cv.getContext("2d"), im = ctx.createImageData(GF, GF);
   let mx = 0; for (let k = 0; k < arr.length; k++) if (arr[k] > mx) mx = arr[k];
-  const c0 = [17, 19, 22], c1 = [52, 88, 140];
+  const c0 = [255, 255, 255], c1 = [126, 143, 170];
   for (let j = 0; j < GF; j++) for (let i = 0; i < GF; i++) {
-    const v = mx > 0 ? Math.pow(arr[j * GF + i] / mx, 0.5) : 0;
-    const p = ((GF - 1 - j) * GF + i) * 4;   // flip y
-    im.data[p] = c0[0] + (c1[0] - c0[0]) * v;
-    im.data[p + 1] = c0[1] + (c1[1] - c0[1]) * v;
-    im.data[p + 2] = c0[2] + (c1[2] - c0[2]) * v;
+    const v = mx > 0 ? Math.pow(arr[j * GF + i] / mx, 0.5) : 0, p = ((GF - 1 - j) * GF + i) * 4;
+    for (let c = 0; c < 3; c++) im.data[p + c] = c0[c] + (c1[c] - c0[c]) * v;
     im.data[p + 3] = 255;
   }
   ctx.putImageData(im, 0, 0);
   return cv;
 }
 
-function newChain(id) {
+function defaultParams(L) {
+  const r = nice2, sL = Math.sqrt(L);
   return {
-    id, X: new Float64Array(2 * st.N), acc: 0, prop: 0, div: 0,
-    hist: new Float64Array(GF * GF), inView: 0, total: 0, tv: [], trace: [], histImg: null, histDirty: true,
+    od: { eta: r(0.5 / L) }, ud: { eta: r(1 / L), gamma: r(sL) }, nr: { eta: r(0.5 / L), a: 1 },
+    mir: { eta: r(0.5 / L) }, ho: { eta: r(0.5 / L), gamma: r(sL), alpha: r(sL) }, hf: { eta: r(0.5 / L), alpha: 2, beta: 1 },
   };
 }
+function etaRange() { return [Math.log10(0.003 / T.L), Math.log10(5 / T.L)]; }
 
+function loadTarget() {
+  const def = TARGETS[st.target];
+  const tg = def.make(st.lam), geo = geometry(tg);
+  T = Object.assign(tg, geo, { def });
+  par = defaultParams(T.L);
+  computeTruth();
+  if (T.cost > 100 && st.N > 500) { st.N = 500; $("nPart").value = "500"; }
+  if (T.cost > 100 && st.spf > 2) { st.spf = 2; $("spf").value = 2; $("spfVal").textContent = 2; }
+  const [lo, hi] = etaRange(), sl = $("etaAll");
+  sl.min = lo; sl.max = hi; sl.value = Math.log10(par.od.eta); $("etaAllVal").textContent = fmt(par.od.eta);
+  resetAll();
+}
+
+function newChain(id) {
+  return { id, X: new Float64Array(2 * st.N), P: new Float64Array(2 * st.N), Q: new Float64Array(2 * st.N), div: 0,
+           hist: new Float64Array(GF * GF), inView: 0, total: 0, tv: [], trace: [], histImg: null, histDirty: true };
+}
 function initPositions() {
-  const rng = makeGauss(777);
-  const [x0, x1, y0, y1] = T.box;
-  const X = new Float64Array(2 * st.N);
+  const r = makeGauss(777), [x0, x1, y0, y1] = T.box, X = new Float64Array(2 * st.N);
   for (let n = 0; n < st.N; n++) {
     let x, y;
-    if (st.init === "spread") { x = x0 + (x1 - x0) * rng.uniform(); y = y0 + (y1 - y0) * rng.uniform(); }
+    if (st.init === "spread") { x = x0 + (x1 - x0) * r.uniform(); y = y0 + (y1 - y0) * r.uniform(); }
     else if (st.init === "corner") { x = x0 + 0.08 * (x1 - x0); y = y0 + 0.08 * (y1 - y0); }
     else { x = (x0 + x1) / 2; y = (y0 + y1) / 2; }
-    // start every sampler inside the support so the comparison is fair
-    if (!isFinite(T.g(x, y))) [x, y] = T.prox(x, y, 1e-12);
     X[2 * n] = x; X[2 * n + 1] = y;
   }
   return X;
 }
-
 function resetAll() {
-  T = TARGETS[st.target];
-  computeTruth();
   const X0 = initPositions();
   chains = {};
   for (const s of SAMPLERS) { const c = newChain(s.id); c.X.set(X0); chains[s.id] = c; }
-  st.iter = 0; st.statStart = st.burn; noiseSeed = (noiseSeed * 1103515245 + 12345) >>> 0;
-  rngs = {}; for (const s of SAMPLERS) rngs[s.id] = makeGauss(noiseSeed + (st.crn ? 0 : SAMPLERS.indexOf(s) * 7919));
-  renderDesc(); updateHint(); buildPanels(); drawAll();
+  st.iter = 0; st.statStart = st.burn;
+  noiseSeed = (noiseSeed * 1103515245 + 12345) >>> 0;
+  rng = makeGauss(noiseSeed);
+  $("targetDesc").innerHTML = T.def.desc(st.lam);
+  $("geomHint").innerHTML = `Largest and smallest curvature of U at the mode: L = ${fmt(T.L)}, m = ${fmt(T.m)} (condition number ${fmt(T.L / T.m)}). Overdamped Euler–Maruyama is unstable once ηL &gt; 2.`;
+  buildPanels(); drawAll();
 }
-
 function resetStats() {
-  for (const c of Object.values(chains)) {
-    c.hist.fill(0); c.inView = 0; c.total = 0; c.tv = []; c.acc = 0; c.prop = 0; c.histDirty = true;
-  }
+  for (const c of Object.values(chains)) { c.hist.fill(0); c.inView = 0; c.total = 0; c.tv = []; c.histDirty = true; }
   st.statStart = st.iter + st.burn;
 }
 
-let rngs = {};
-
-// one iteration of sampler `id` for all particles
-function stepChain(c, h, lam, noise) {
-  const X = c.X, N = X.length / 2, sq = Math.sqrt(2 * h), id = c.id;
+const G2 = new Float64Array(2), JG2 = new Float64Array(2);
+function stepChain(c, X1, X2) {
+  const id = c.id, p = par[id], N = st.N, X = c.X;
+  const jg = (G, out) => { out[0] = p.a * G[1]; out[1] = -p.a * G[0]; };
   for (let n = 0; n < N; n++) {
-    const e1 = noise[2 * n], e2 = noise[2 * n + 1], u = noise[2 * N + n];
-    let x = X[2 * n], y = X[2 * n + 1];
-    if (x !== x) continue; // diverged (NaN)
-    let nx, ny;
-    if (id === "ula") {
-      const gf = T.gf(x, y), sg = T.sg(x, y);
-      nx = x - h * (gf[0] + sg[0]) + sq * e1; ny = y - h * (gf[1] + sg[1]) + sq * e2;
-    } else if (id === "myula") {
-      const gf = T.gf(x, y), p = T.prox(x, y, lam);
-      nx = x - h * gf[0] - (h / lam) * (x - p[0]) + sq * e1;
-      ny = y - h * gf[1] - (h / lam) * (y - p[1]) + sq * e2;
-    } else if (id === "prox") {
-      const gf = T.gf(x, y);
-      const p = T.prox(x - h * gf[0] + sq * e1, y - h * gf[1] + sq * e2, h);
-      nx = p[0]; ny = p[1];
-    } else { // mala, mymala
-      const my = id === "mymala";
-      const U = my ? (a, b) => { const p = T.prox(a, b, lam), g = T.g(p[0], p[1]);
-                                  return T.f(a, b) + g + ((a - p[0]) ** 2 + (b - p[1]) ** 2) / (2 * lam); }
-                   : (a, b) => T.f(a, b) + T.g(a, b);
-      const G = my ? (a, b) => { const gf = T.gf(a, b), p = T.prox(a, b, lam); return [gf[0] + (a - p[0]) / lam, gf[1] + (b - p[1]) / lam]; }
-                   : (a, b) => { const gf = T.gf(a, b), sg = T.sg(a, b); return [gf[0] + sg[0], gf[1] + sg[1]]; };
-      const g0 = G(x, y), U0 = U(x, y);
-      const px = x - h * g0[0] + sq * e1, py = y - h * g0[1] + sq * e2;
-      c.prop++;
-      const U1 = U(px, py);
-      if (isFinite(U1)) {
-        const g1 = G(px, py);
-        const fw = ((px - x + h * g0[0]) ** 2 + (py - y + h * g0[1]) ** 2) / (4 * h);
-        const bw = ((x - px + h * g1[0]) ** 2 + (y - py + h * g1[1]) ** 2) / (4 * h);
-        const logA = -U1 + U0 - bw + fw;
-        if (Math.log(u) < logA) { nx = px; ny = py; c.acc++; } else { nx = x; ny = y; }
-      } else { nx = x; ny = y; }
-    }
-    if (!(Math.abs(nx) < 1e8 && Math.abs(ny) < 1e8)) { nx = NaN; ny = NaN; c.div++; }
-    X[2 * n] = nx; X[2 * n + 1] = ny;
+    const o = 2 * n;
+    if (X[o] !== X[o]) continue;  // diverged
+    T.grad(X[o], X[o + 1], G2);
+    emStep(id, X, c.P, c.Q, o, 2, G2, p.eta, p, X1, X2, o, jg, JG2);
+    if (!(Math.abs(X[o]) < 1e8 && Math.abs(X[o + 1]) < 1e8)) { X[o] = NaN; X[o + 1] = NaN; c.div++; }
   }
 }
-
 function accumulate(c) {
-  const X = c.X, N = X.length / 2, [x0, x1, y0, y1] = T.box;
-  const sx = GF / (x1 - x0), sy = GF / (y1 - y0);
+  const X = c.X, N = st.N, [x0, x1, y0, y1] = T.box, sx = GF / (x1 - x0), sy = GF / (y1 - y0);
   for (let n = 0; n < N; n++) {
     const x = X[2 * n], y = X[2 * n + 1];
     c.total++;
     if (x !== x) continue;
     const i = Math.floor((x - x0) * sx), j = Math.floor((y - y0) * sy);
     if (i < 0 || j < 0 || i >= GF || j >= GF) continue;
-    if (!isFinite(T.g(x, y))) continue; // outside the constraint set: counts as wrong mass
     c.hist[j * GF + i]++; c.inView++;
   }
   c.histDirty = true;
 }
-
 function tvDistance(c) {
   if (c.total === 0) return NaN;
   const emp = toCoarse(c.hist, c.total);
   let s = 0;
   for (let k = 0; k < emp.length; k++) s += Math.abs(emp[k] - truth.coarse[k]);
-  s += (c.total - c.inView) / c.total; // mass outside view / outside K
-  return 0.5 * s;
+  return 0.5 * (s + (c.total - c.inView) / c.total);
 }
-
+function noiseArray() {
+  const a = new Float64Array(2 * st.N);
+  for (let k = 0; k < a.length; k++) a[k] = rng();
+  return a;
+}
 function iterate() {
-  const N = st.N;
   const active = SAMPLERS.filter(s => st.enabled.has(s.id));
   let shared = null;
   for (const s of active) {
+    const pair = st.crn && shared ? shared : [noiseArray(), noiseArray()];
+    if (st.crn) shared = pair;
     const c = chains[s.id];
-    let noise;
-    if (st.crn && shared) noise = shared;
-    else {
-      const r = rngs[s.id];
-      noise = new Float64Array(3 * N);
-      for (let k = 0; k < 2 * N; k++) noise[k] = r();
-      for (let k = 0; k < N; k++) noise[2 * N + k] = r.uniform();
-      if (st.crn) shared = noise;
-    }
-    stepChain(c, st.h, st.lam, noise);
+    stepChain(c, pair[0], pair[1]);
     if (st.trace) { c.trace.push(c.X[0], c.X[1]); if (c.trace.length > 160) c.trace.splice(0, 2); }
   }
-  // keep the shared stream advancing even if MALA etc. are disabled
   st.iter++;
   if (st.iter > st.statStart) {
     for (const s of active) accumulate(chains[s.id]);
@@ -537,33 +653,32 @@ function iterate() {
   }
 }
 
-// ---------------------------------------------------------------- UI
-const $ = id => document.getElementById(id);
-const fmt = v => (v >= 0.1 ? v.toFixed(3) : v.toExponential(2));
-
+// ---------------------------------------------------------------- 2D UI
+const PRANGE = { gamma: [-1, 3], alpha: [-1, 3], beta: [-1, 1] };
 function buildControls() {
   const sel = $("target");
   for (const [k, t] of Object.entries(TARGETS)) { const o = document.createElement("option"); o.value = k; o.textContent = t.name; sel.appendChild(o); }
   sel.value = st.target;
-  sel.onchange = () => { st.target = sel.value; resetAll(); };
+  sel.onchange = () => { st.target = sel.value; st.lam = TARGETS[st.target].lam; $("lam").value = String(st.lam); loadTarget(); };
+  $("lam").value = String(st.lam);
+  $("lam").onchange = e => { st.lam = +e.target.value; loadTarget(); };
   const box = $("samplerToggles");
   for (const s of SAMPLERS) {
     const l = document.createElement("label");
-    l.innerHTML = `<input type="checkbox" checked data-id="${s.id}"><span class="swatch" style="background:${s.color}"></span>${s.name}`;
+    l.innerHTML = `<input type="checkbox" checked data-id="${s.id}"><span class="swatch" style="background:${s.color}"></span>${s.long}`;
     l.querySelector("input").onchange = e => {
       if (e.target.checked) st.enabled.add(s.id); else st.enabled.delete(s.id);
       buildPanels(); drawAll();
     };
     box.appendChild(l);
   }
-  const hS = $("h"), lS = $("lam");
-  const syncH = () => { st.h = Math.pow(10, +hS.value); $("hVal").textContent = fmt(st.h);
-    if ($("lamTie").checked) { lS.value = hS.value; syncL(false); } updateHint(); };
-  const syncL = (alsoReset = true) => { st.lam = Math.pow(10, +lS.value); $("lamVal").textContent = fmt(st.lam); updateHint(); };
-  hS.oninput = syncH; lS.oninput = () => { $("lamTie").checked = false; syncL(); };
-  hS.onchange = resetStats; lS.onchange = resetStats;
-  $("lamTie").onchange = () => { if ($("lamTie").checked) { lS.value = hS.value; syncL(); resetStats(); } };
-  syncH(); syncL();
+  const ea = $("etaAll");
+  ea.oninput = () => {
+    const v = nice2(10 ** +ea.value); $("etaAllVal").textContent = fmt(v);
+    for (const s of SAMPLERS) par[s.id].eta = v;
+    for (const s of SAMPLERS) syncPanelParams(s.id);
+  };
+  ea.onchange = resetStats;
   const spf = $("spf"); spf.oninput = () => { st.spf = +spf.value; $("spfVal").textContent = st.spf; }; spf.oninput();
   $("nPart").onchange = e => { st.N = +e.target.value; resetAll(); };
   $("burn").onchange = e => { st.burn = Math.max(0, +e.target.value || 0); resetStats(); };
@@ -576,69 +691,86 @@ function buildControls() {
   $("reset").onclick = resetAll;
 }
 
-function renderDesc() { $("targetDesc").innerHTML = T.desc; }
-
-function updateHint() {
-  const el = $("stabHint");
-  if (T.L === null) { el.textContent = "∇f has no global Lipschitz constant here (banana tails): ULA-type steps can blow up far out."; el.className = "hint"; return; }
-  const isNonSmooth = T.g(0.3, 0.2) !== 0 || T.prox(5, 5, 1)[0] !== 5;
-  const Lmy = T.L + (isNonSmooth ? 1 / st.lam : 0);
-  const r1 = st.h * T.L, r2 = st.h * Lmy;
-  el.innerHTML = `h·L<sub>f</sub> = ${r1.toFixed(2)}` + (isNonSmooth ? ` · MY: h·(L<sub>f</sub> + 1/λ) = ${r2.toFixed(2)}` : "") +
-    (Math.max(r1, r2) > 1 ? " (above ~1: expect large bias or blow-up)" : "");
-  el.className = Math.max(r1, r2) > 1 ? "hint warn" : "hint";
+function paramSlider(id, key) {
+  const row = document.createElement("div"); row.className = "prow";
+  const isLog = key !== "a";
+  const [lo, hi] = key === "eta" ? etaRange() : key === "a" ? [-4, 4] : PRANGE[key];
+  row.innerHTML = `<span class="pn">${PNAME[key]}</span><input type="range" min="${lo}" max="${hi}" step="${isLog ? 0.01 : 0.05}"><span class="pv"></span>`;
+  const inp = row.querySelector("input"), out = row.querySelector(".pv");
+  inp.dataset.key = key;
+  inp.value = isLog ? Math.log10(par[id][key]) : par[id][key];
+  out.textContent = fmt(par[id][key]);
+  inp.oninput = () => {
+    const v = isLog ? nice2(10 ** +inp.value) : Math.round(+inp.value * 20) / 20;
+    par[id][key] = v; out.textContent = fmt(v); updateNote(id);
+  };
+  inp.onchange = resetStats;
+  return row;
 }
-
+function syncPanelParams(id) {
+  const c = chains[id]; if (!c || !c.el) return;
+  for (const inp of c.el.querySelectorAll("input[type=range]")) {
+    const key = inp.dataset.key, isLog = key !== "a";
+    inp.value = isLog ? Math.log10(par[id][key]) : par[id][key];
+    inp.nextElementSibling.textContent = fmt(par[id][key]);
+  }
+  updateNote(id);
+}
+function updateNote(id) {
+  const c = chains[id]; if (!c || !c.el) return;
+  const p = par[id], el = c.el.querySelector(".pnote"), eL = p.eta * T.L;
+  let txt = `ηL = ${fmt(eL)}`, warn = false;
+  if (id === "od" || id === "mir") { warn = id === "od" && eL > 2; }
+  if (id === "nr") { const r = eL * (1 + p.a * p.a); txt += ` · ηL(1 + a²) = ${fmt(r)}`; warn = r > 2; }
+  if (id === "ud") { txt += ` · paper's condition γ ≥ 1: ${p.gamma >= 1 ? "yes" : "no"}`; warn = eL > p.gamma; if (warn) txt += " · ηL > γ: unstable"; }
+  if (id === "ho") txt += ` · paper's condition α ≥ 1: ${p.alpha >= 1 ? "yes" : "no"}`;
+  if (id === "hf") { txt += ` · min(α, β) ≥ 1: ${Math.min(p.alpha, p.beta) >= 1 ? "yes" : "no"}`; warn = eL * p.beta > 2; }
+  if (id === "mir") txt += " · dashed box: |θᵢ| ≤ 1/√3, where [∇²φ]⁻¹ ⪰ I";
+  el.textContent = txt; el.className = "pnote" + (warn ? " warn" : "");
+}
 function buildPanels() {
   const wrap = $("panels"); wrap.innerHTML = "";
   for (const s of SAMPLERS) {
     if (!st.enabled.has(s.id)) continue;
     const p = document.createElement("div"); p.className = "panel";
-    p.innerHTML = `<h3><span class="swatch" style="background:${s.color}"></span>${s.name}</h3>
-      <div class="eq">${s.eq}</div>
+    p.innerHTML = `<h3><span class="swatch" style="background:${s.color}"></span>${s.long}<span class="ref">eq. ${s.ref}</span></h3>
+      <div class="eq">${s.eq}</div><div class="params"></div><div class="pnote"></div>
       <canvas class="main" data-role="main"></canvas>
       <canvas class="marg" data-role="marg"></canvas>
-      <div class="stats"><div>iteration<b data-role="it">0</b></div><div data-role="acclbl">acceptance<b data-role="acc">n/a</b></div><div>TV to π<b data-role="tv">n/a</b></div></div>`;
+      <div class="stats"><div>iteration k<b data-role="it">0</b></div><div>time t = kη<b data-role="t">0</b></div><div>TV(π<sub>k</sub>, µ)<b data-role="tv">n/a</b></div></div>`;
+    const pp = p.querySelector(".params");
+    pp.appendChild(paramSlider(s.id, "eta"));
+    for (const k of s.params) pp.appendChild(paramSlider(s.id, k));
     wrap.appendChild(p);
     chains[s.id].el = p;
+    updateNote(s.id);
   }
-  buildLegend();
-}
-
-function buildLegend() {
-  const lg = $("legend"); lg.innerHTML = "";
-  for (const s of SAMPLERS) {
-    if (!st.enabled.has(s.id)) continue;
-    const span = document.createElement("span");
-    span.innerHTML = `<svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="${s.color}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${s.dash.join(" ")}"/></svg>${s.name}`;
-    lg.appendChild(span);
-  }
-}
-
-function fitCanvas(cv) {
-  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
-  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return [ctx, w, h];
+  $("legend").innerHTML = legendHTML(SAMPLERS.filter(s => st.enabled.has(s.id)));
 }
 
 function drawMain(s, c, cv) {
   const [ctx, W, H] = fitCanvas(cv), [x0, x1, y0, y1] = T.box;
   const P = (x, y) => [(x - x0) / (x1 - x0) * W, H - (y - y0) / (y1 - y0) * H];
-  ctx.fillStyle = "#111316"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
   ctx.imageSmoothingEnabled = true;
   if (st.bg === "target") ctx.drawImage(truth.img, 0, 0, W, H);
   else if (st.bg === "hist" && c.total > 0) {
     if (c.histDirty || !c.histImg) { c.histImg = densityImage(c.hist); c.histDirty = false; }
     ctx.drawImage(c.histImg, 0, 0, W, H);
   }
-  // axes
-  ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1;
-  const o = P(0, 0); ctx.beginPath(); ctx.moveTo(0, o[1]); ctx.lineTo(W, o[1]); ctx.moveTo(o[0], 0); ctx.lineTo(o[0], H); ctx.stroke();
-  // domain / non-smooth set
-  if (T.domain) { ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.2; T.domain(ctx, P); }
-  // particles
-  const X = c.X, N = X.length / 2, r = N > 2000 ? 1.2 : N > 500 ? 1.6 : 2.2;
+  ctx.strokeStyle = "rgba(0,0,0,0.12)"; ctx.lineWidth = 1;
+  const o = P(0, 0); ctx.beginPath();
+  if (y0 < 0 && y1 > 0) { ctx.moveTo(0, o[1]); ctx.lineTo(W, o[1]); }
+  if (x0 < 0 && x1 > 0) { ctx.moveTo(o[0], 0); ctx.lineTo(o[0], H); }
+  ctx.stroke();
+  // posterior mode
+  const md = P(T.mode[0], T.mode[1]);
+  ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.moveTo(md[0] - 5, md[1]); ctx.lineTo(md[0] + 5, md[1]); ctx.moveTo(md[0], md[1] - 5); ctx.lineTo(md[0], md[1] + 5); ctx.stroke();
+  if (s.id === "mir") {   // region where Corollary 3.2's condition holds
+    const r = 1 / Math.sqrt(3), a = P(-r, r), b = P(r, -r);
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(0,0,0,0.5)"; ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.setLineDash([]);
+  }
+  const X = c.X, N = st.N, r = N > 2000 ? 1.4 : N > 500 ? 1.8 : 2.4;
   ctx.fillStyle = s.color; ctx.globalAlpha = N > 2000 ? 0.55 : 0.8;
   for (let n = 0; n < N; n++) {
     const x = X[2 * n], y = X[2 * n + 1]; if (x !== x) continue;
@@ -646,18 +778,17 @@ function drawMain(s, c, cv) {
   }
   ctx.globalAlpha = 1;
   if (st.trace && c.trace.length > 3) {
-    ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.strokeStyle = "rgba(25,25,25,0.85)"; ctx.lineWidth = 1; ctx.beginPath();
     for (let k = 0; k < c.trace.length; k += 2) { const p = P(c.trace[k], c.trace[k + 1]); k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
     ctx.stroke();
     const p = P(c.trace[c.trace.length - 2], c.trace[c.trace.length - 1]);
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = "#191919"; ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, 2 * Math.PI); ctx.fill();
   }
-  // corner labels
-  ctx.fillStyle = "#9c9c9c"; ctx.font = "11px system-ui, sans-serif";
-  ctx.fillText(`x₁ ∈ [${x0}, ${x1}]`, 6, H - 6);
-  if (c.div) { ctx.fillStyle = "#f2a600"; ctx.fillText(`${(100 * c.div / N).toFixed(0)}% chains diverged`, 6, 14); }
+  ctx.fillStyle = "#5f6368"; ctx.font = "11px system-ui, sans-serif";
+  ctx.fillText(`${T.def.axes[0]} ∈ [${fmt(x0)}, ${fmt(x1)}]`, 6, H - 6);
+  ctx.fillText(`${T.def.axes[1]} ∈ [${fmt(y0)}, ${fmt(y1)}]`, 6, 14);
+  if (c.div) { ctx.fillStyle = "#a65f00"; const t = `${(100 * c.div / N).toFixed(0)}% of chains diverged`; ctx.fillText(t, W - ctx.measureText(t).width - 6, 14); }
 }
-
 function drawMarg(s, c, cv) {
   const [ctx, W, H] = fitCanvas(cv), [x0, x1] = T.box, B = 60, r = GF / B, dx = (x1 - x0) / GF;
   ctx.clearRect(0, 0, W, H);
@@ -667,52 +798,51 @@ function drawMarg(s, c, cv) {
   let mx = 0; for (let i = 0; i < GF; i++) mx = Math.max(mx, truth.marg[i]);
   for (let b = 0; b < B; b++) mx = Math.max(mx, emp[b]);
   mx = mx * 1.08 || 1;
-  const base = H - 12, top = 4, sy = v => base - (base - top) * v / mx;
-  const bw = W / B;
+  const base = H - 12, top = 4, sy = v => base - (base - top) * v / mx, bw = W / B;
   ctx.fillStyle = s.color; ctx.globalAlpha = 0.75;
-  for (let b = 0; b < B; b++) if (emp[b] > 0) {
-    const yv = sy(emp[b]); ctx.fillRect(b * bw + 1, yv, Math.max(1, bw - 2), base - yv);
-  }
+  for (let b = 0; b < B; b++) if (emp[b] > 0) { const yv = sy(emp[b]); ctx.fillRect(b * bw + 1, yv, Math.max(1, bw - 2), base - yv); }
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = "#efefef"; ctx.lineWidth = 1.5; ctx.beginPath();
-  for (let i = 0; i < GF; i++) { const X = (i + 0.5) / GF * W, Y = sy(truth.marg[i]); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+  ctx.strokeStyle = "#191919"; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = 0; i < GF; i++) { const Xp = (i + 0.5) / GF * W, Yp = sy(truth.marg[i]); i ? ctx.lineTo(Xp, Yp) : ctx.moveTo(Xp, Yp); }
   ctx.stroke();
-  ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, base + 0.5); ctx.lineTo(W, base + 0.5); ctx.stroke();
-  ctx.fillStyle = "#9c9c9c"; ctx.font = "10.5px system-ui, sans-serif";
-  ctx.fillText("x₁ marginal: bars = samples, line = exact", 2, H - 1);
+  ctx.strokeStyle = "#c2c2c2"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, base + 0.5); ctx.lineTo(W, base + 0.5); ctx.stroke();
+  ctx.fillStyle = "#5f6368"; ctx.font = "10.5px system-ui, sans-serif";
+  ctx.fillText(`${T.def.axes[0]} marginal: bars = π_k, line = exact`, 2, H - 1);
 }
 
-let tvGeom = null;
+let tvGeom = null, hover = null;
 function drawTV(hoverIt) {
   const cv = $("tvchart"), [ctx, W, H] = fitCanvas(cv);
   ctx.clearRect(0, 0, W, H);
   const active = SAMPLERS.filter(s => st.enabled.has(s.id));
-  let maxIt = Math.max(st.statStart + 50, st.iter), minIt = st.statStart, lo = 1;
-  for (const s of active) for (const [, v] of chains[s.id].tv) if (v > 0 && v < lo) lo = v;
+  const maxIt = Math.max(st.statStart + 50, st.iter), minIt = st.statStart;
+  let lo = 1; for (const s of active) for (const [, v] of chains[s.id].tv) if (v > 0 && v < lo) lo = v;
   const lmin = Math.floor(Math.log10(Math.max(lo, 1e-4))), lmax = 0;
   const L = 44, R = 12, Tp = 8, Bt = 24, pw = W - L - R, ph = H - Tp - Bt;
   const X = it => L + (it - minIt) / Math.max(1, maxIt - minIt) * pw;
   const Y = v => Tp + (lmax - Math.log10(Math.max(v, 1e-6))) / (lmax - lmin) * ph;
-  tvGeom = { X, Y, L, R, W, minIt, maxIt, pw };
-  ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = "#9c9c9c"; ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
+  tvGeom = { L, R, W, minIt, maxIt, pw };
+  ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = "#5f6368"; ctx.lineWidth = 1;
   for (let e = lmin; e <= lmax; e++) {
-    const y = Math.round(Y(10 ** e)) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
+    const y = Math.round(Y(10 ** e)) + 0.5; ctx.strokeStyle = "#e7e7e7"; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
     ctx.fillText(e === 0 ? "1" : `1e${e}`, 6, y + 4);
   }
+  ctx.strokeStyle = "#c2c2c2"; ctx.beginPath(); ctx.moveTo(L, Tp + ph + 0.5); ctx.lineTo(W - R, Tp + ph + 0.5); ctx.stroke();
   ctx.fillText(`iteration ${minIt}`, L, H - 6);
   const lbl = `${maxIt}`; ctx.fillText(lbl, W - R - ctx.measureText(lbl).width, H - 6);
   for (const s of active) {
     const d = chains[s.id].tv; if (d.length < 2) continue;
     ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.setLineDash(s.dash); ctx.lineJoin = "round"; ctx.beginPath();
-    d.forEach(([it, v], k) => { const x = X(it), y = Y(v); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    let pen = false;
+    for (const [it, v] of d) { if (!isFinite(v)) { pen = false; continue; } const x = X(it), y = Y(v); pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; }
     ctx.stroke(); ctx.setLineDash([]);
   }
   if (hoverIt != null) {
     const x = Math.round(X(hoverIt)) + 0.5;
-    ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.beginPath(); ctx.moveTo(x, Tp); ctx.lineTo(x, Tp + ph); ctx.stroke();
+    ctx.strokeStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.moveTo(x, Tp); ctx.lineTo(x, Tp + ph); ctx.stroke();
     for (const s of active) {
-      const d = chains[s.id].tv; const pt = nearest(d, hoverIt); if (!pt) continue;
-      ctx.fillStyle = s.color; ctx.strokeStyle = "#191919"; ctx.lineWidth = 2;
+      const pt = nearest(chains[s.id].tv, hoverIt); if (!pt || !isFinite(pt[1])) continue;
+      ctx.fillStyle = s.color; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(X(pt[0]), Y(pt[1]), 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
     }
   }
@@ -721,8 +851,6 @@ function nearest(d, it) {
   if (!d.length) return null;
   let best = d[0]; for (const p of d) if (Math.abs(p[0] - it) < Math.abs(best[0] - it)) best = p; return best;
 }
-
-let hover = null;
 function setupTooltip() {
   const cv = $("tvchart"), tip = $("tooltip");
   cv.addEventListener("mousemove", e => {
@@ -736,7 +864,7 @@ function setupTooltip() {
 }
 function updateTip(e) {
   const tip = $("tooltip");
-  const rows = SAMPLERS.filter(s => st.enabled.has(s.id)).map(s => [s, nearest(chains[s.id].tv, hover)]).filter(r => r[1]);
+  const rows = SAMPLERS.filter(s => st.enabled.has(s.id)).map(s => [s, nearest(chains[s.id].tv, hover)]).filter(r => r[1] && isFinite(r[1][1]));
   if (!rows.length) { tip.style.display = "none"; return; }
   rows.sort((a, b) => a[1][1] - b[1][1]);
   tip.innerHTML = `<div class="t">iteration ${rows[0][1][0]}</div>` + rows.map(([s, p]) =>
@@ -744,12 +872,11 @@ function updateTip(e) {
   tip.style.display = "block";
   if (e) {
     const wrap = tip.parentElement.getBoundingClientRect();
-    let left = e.clientX - wrap.left + 14; if (left + 220 > wrap.width) left = e.clientX - wrap.left - 230;
+    let left = e.clientX - wrap.left + 14; if (left + 230 > wrap.width) left = e.clientX - wrap.left - 240;
     tip.style.left = left + "px"; tip.style.top = (e.clientY - wrap.top - 10) + "px";
   }
   drawTV(hover);
 }
-
 function drawAll() {
   for (const s of SAMPLERS) {
     if (!st.enabled.has(s.id)) continue;
@@ -757,23 +884,403 @@ function drawAll() {
     drawMain(s, c, c.el.querySelector('[data-role="main"]'));
     drawMarg(s, c, c.el.querySelector('[data-role="marg"]'));
     c.el.querySelector('[data-role="it"]').textContent = st.iter;
-    const isMH = s.id === "mala" || s.id === "mymala";
-    c.el.querySelector('[data-role="acc"]').textContent = isMH ? (c.prop ? (100 * c.acc / c.prop).toFixed(1) + "%" : "n/a") : "no MH step";
+    c.el.querySelector('[data-role="t"]').textContent = fmt(st.iter * par[s.id].eta);
     const last = c.tv[c.tv.length - 1];
-    c.el.querySelector('[data-role="tv"]').textContent = st.iter <= st.statStart ? `burn-in` : last ? last[1].toFixed(3) : "n/a";
+    c.el.querySelector('[data-role="tv"]').textContent = st.iter <= st.statStart ? "burn-in" : last ? fmt(last[1]) : "n/a";
   }
   if (hover != null) updateTip(null); else drawTV(null);
 }
 
+// ================================================================ TAB 2: the paper's Section 4 experiments
+const PAPER = {
+  lin:  { od: { eta: 3e-4 }, ud: { eta: 5e-3, gamma: 75 }, nr: { eta: 1e-4, c: 0.3 }, mir: { eta: 3e-5 }, ho: { eta: 5e-3, gamma: 150, alpha: 220 }, hf: { eta: 1e-4, beta: 0.5, alpha: 10 } },
+  syn:  { od: { eta: 3e-4 }, ud: { eta: 3e-3, gamma: 4 },  nr: { eta: 3e-4, c: 1 },   mir: { eta: 3e-4 }, ho: { eta: 3e-3, gamma: 20, alpha: 15 },   hf: { eta: 3e-4, beta: 1, alpha: 30 } },
+  wdbc: { od: { eta: 3e-4 }, ud: { eta: 3e-3, gamma: 35 }, nr: { eta: 3e-4, c: 1 },   mir: { eta: 3e-4 }, ho: { eta: 3e-3, gamma: 35, alpha: 35 },   hf: { eta: 3e-4, beta: 1, alpha: 30 } },
+};
+const PX_COLS = ["eta", "gamma", "alpha", "beta", "c"];
+const PX_COLNAME = { eta: "step η", gamma: "γ", alpha: "α", beta: "β", c: "J scale c" };
+const PX_DESC = {
+  lin: "<b>Figure 1: Bayesian linear regression on synthetic data</b>, N = 5000 observations, d = 100 coefficients (intercept plus 99 Gaussian features), noise σ = 1. The paper reports the MSE of β and the MSE of the outputs over 20 iterations.",
+  syn: "<b>Figure 2: Bayesian logistic regression on synthetic data</b>, 5000 points with 31 features drawn from N(0, 10I), labels drawn from the logistic model, prior precision λ = 10. The paper reports test accuracy, mean ± standard deviation, over 20 iterations.",
+  wdbc: "<b>Figure 4: Bayesian logistic regression on the breast cancer data</b> (UCI Wisconsin Diagnostic, 569 cases, 30 features plus an intercept), prior precision λ = 10. The paper reports test accuracy, mean ± standard deviation, over 20 iterations.",
+};
+const px = { exp: "lin", K: 20, M: 10, seed: 1, par: null, enabled: new Set(SAMPLERS.map(s => s.id)), metric: null, log: false, run: null, prob: null, probKey: "" };
+
+function specNorm(J, d) {   // |J|_2 by power iteration on JᵀJ
+  let v = new Float64Array(d).fill(1 / Math.sqrt(d)), lam = 0;
+  const w = new Float64Array(d), u = new Float64Array(d);
+  for (let it = 0; it < 200; it++) {
+    for (let i = 0; i < d; i++) { let s = 0; for (let j = 0; j < d; j++) s += J[i * d + j] * v[j]; w[i] = s; }
+    for (let i = 0; i < d; i++) { let s = 0; for (let j = 0; j < d; j++) s += J[j * d + i] * w[j]; u[i] = s; }
+    let n = 0; for (let i = 0; i < d; i++) n += u[i] * u[i]; n = Math.sqrt(n);
+    if (n === 0) return 0;
+    lam = n; for (let i = 0; i < d; i++) v[i] = u[i] / n;
+  }
+  return Math.sqrt(lam);
+}
+function randomJ(d, density, g) {
+  const A = new Float64Array(d * d);
+  for (let k = 0; k < d * d; k++) { const val = g(); if (g.uniform() < density) A[k] = val; }
+  const J = new Float64Array(d * d);
+  for (let i = 0; i < d; i++) for (let j = 0; j < d; j++) J[i * d + j] = A[i * d + j] - A[j * d + i];
+  return J;
+}
+
+function buildLinear(seed) {
+  const d = 100, N = 5000, lam = 1, g = makeGauss(seed * 7919 + 11);
+  const beta = new Float64Array(d); for (let i = 0; i < d; i++) beta[i] = g();
+  const A0 = new Float64Array(d * d), b = new Float64Array(d), x = new Float64Array(d);
+  let yy = 0;
+  for (let n = 0; n < N; n++) {
+    x[0] = 1; for (let i = 1; i < d; i++) x[i] = g();
+    let y = g(); for (let i = 0; i < d; i++) y += x[i] * beta[i];
+    yy += y * y;
+    for (let i = 0; i < d; i++) { const xi = x[i], row = i * d; b[i] += y * xi; for (let j = i; j < d; j++) A0[row + j] += xi * x[j]; }
+  }
+  for (let i = 0; i < d; i++) for (let j = 0; j < i; j++) A0[i * d + j] = A0[j * d + i];
+  const Ath = new Float64Array(d);
+  const mulA = (th, o) => { for (let i = 0; i < d; i++) { let s = 0; const row = i * d; for (let j = 0; j < d; j++) s += A0[row + j] * th[o + j]; Ath[i] = s; } };
+  return {
+    d, J: randomJ(d, 0.01, makeGauss(seed * 7919 + 13)),
+    grad(th, o, out) { mulA(th, o); for (let i = 0; i < d; i++) out[i] = Ath[i] - b[i] + lam * th[o + i]; },
+    metrics: [
+      { id: "mseb", name: "MSE of β parameters", short: "MSE of β", f(th, o) { let s = 0; for (let i = 0; i < d; i++) s += (th[o + i] - beta[i]) ** 2; return s / d; } },
+      { id: "msey", name: "MSE of outputs", short: "MSE of outputs", f(th, o) { mulA(th, o); let q = 0, l = 0; for (let i = 0; i < d; i++) { q += th[o + i] * Ath[i]; l += b[i] * th[o + i]; } return (q - 2 * l + yy) / N; } },
+    ],
+    note: "",
+  };
+}
+function logisticProblem(Xtr, ytr, Xte, yte, d, lam) {
+  const ntr = ytr.length, nte = yte.length;
+  return {
+    d,
+    grad(th, o, out) {
+      for (let i = 0; i < d; i++) out[i] = lam * th[o + i];
+      for (let j = 0; j < ntr; j++) {
+        const row = j * d; let s = 0;
+        for (let i = 0; i < d; i++) s += th[o + i] * Xtr[row + i];
+        const w = sigmoid(s) - ytr[j];
+        for (let i = 0; i < d; i++) out[i] += w * Xtr[row + i];
+      }
+    },
+    metrics: [
+      { id: "acc", name: "Test accuracy", short: "Test accuracy", f(th, o) {
+        let ok = 0;
+        for (let j = 0; j < nte; j++) { const row = j * d; let s = 0; for (let i = 0; i < d; i++) s += th[o + i] * Xte[row + i]; if ((s > 0 ? 1 : 0) === yte[j]) ok++; }
+        return ok / nte;
+      } },
+    ],
+  };
+}
+function shuffled(n, g) { const idx = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(g.uniform() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx; }
+function split(X, y, d, idx, ntr) {
+  const n = idx.length, Xtr = new Float64Array(ntr * d), Xte = new Float64Array((n - ntr) * d), ytr = new Uint8Array(ntr), yte = new Uint8Array(n - ntr);
+  idx.forEach((src, k) => {
+    if (k < ntr) { Xtr.set(X.subarray(src * d, src * d + d), k * d); ytr[k] = y[src]; }
+    else { Xte.set(X.subarray(src * d, src * d + d), (k - ntr) * d); yte[k - ntr] = y[src]; }
+  });
+  return [Xtr, ytr, Xte, yte];
+}
+function buildSynthetic(seed) {
+  const d = 31, N = 5000, g = makeGauss(seed * 7919 + 21), s10 = Math.sqrt(10);
+  const tt = new Float64Array(d); for (let i = 0; i < d; i++) tt[i] = s10 * g();
+  const X = new Float64Array(N * d), y = new Uint8Array(N);
+  for (let n = 0; n < N; n++) {
+    let s = 0; for (let i = 0; i < d; i++) { const v = s10 * g(); X[n * d + i] = v; s += v * tt[i]; }
+    y[n] = g.uniform() <= sigmoid(s) ? 1 : 0;
+  }
+  const P = logisticProblem(...split(X, y, d, shuffled(N, g), 4000), d, 10);
+  P.J = randomJ(d, 1, makeGauss(seed * 7919 + 23));
+  return P;
+}
+function buildWdbc(seed) {
+  const rows = window.WDBC.rows, n = rows.length, f = 30, d = f + 1, g = makeGauss(seed * 7919 + 31);
+  const mean = new Float64Array(f), sd = new Float64Array(f);
+  for (const r of rows) for (let i = 0; i < f; i++) mean[i] += r[i] / n;
+  for (const r of rows) for (let i = 0; i < f; i++) sd[i] += (r[i] - mean[i]) ** 2 / n;
+  for (let i = 0; i < f; i++) sd[i] = Math.sqrt(sd[i]);
+  const X = new Float64Array(n * d), y = new Uint8Array(n);
+  rows.forEach((r, k) => { X[k * d] = 1; for (let i = 0; i < f; i++) X[k * d + 1 + i] = (r[i] - mean[i]) / sd[i]; y[k] = r[30]; });
+  const P = logisticProblem(...split(X, y, d, shuffled(n, g), 455), d, 10);
+  P.J = randomJ(d, 1, makeGauss(seed * 7919 + 33));
+  return P;
+}
+const BUILD = { lin: buildLinear, syn: buildSynthetic, wdbc: buildWdbc };
+
+function pxProblem() {
+  const key = px.exp + ":" + px.seed;
+  if (px.probKey !== key) { px.prob = BUILD[px.exp](px.seed); px.prob.Jnorm = specNorm(px.prob.J, px.prob.d); px.probKey = key; }
+  return px.prob;
+}
+function pxLoadPaper() {
+  px.par = JSON.parse(JSON.stringify(PAPER[px.exp]));
+  buildParamTable();
+}
+function buildParamTable() {
+  const tb = $("pxParams"), prob = pxProblem();
+  let h = `<tr><th>Run</th><th>Dynamics</th>${PX_COLS.map(c => `<th>${PX_COLNAME[c]}</th>`).join("")}</tr>`;
+  for (const s of SAMPLERS) {
+    h += `<tr><td><input type="checkbox" data-run="${s.id}" ${px.enabled.has(s.id) ? "checked" : ""}></td><td><span class="swatch" style="background:${s.color}"></span> ${s.long}</td>`;
+    for (const c of PX_COLS) {
+      const v = px.par[s.id][c];
+      if (v === undefined) h += `<td class="na">–</td>`;
+      else h += `<td><input type="number" step="any" min="0" data-s="${s.id}" data-c="${c}" value="${v}">${c === "c" ? ` <span class="mono" data-jn>|J|₂ = ${fmt(v * prob.Jnorm)}</span>` : ""}</td>`;
+    }
+    h += "</tr>";
+  }
+  tb.innerHTML = h;
+  for (const inp of tb.querySelectorAll("input[data-c]")) inp.onchange = () => {
+    const v = +inp.value; if (!(v >= 0)) { inp.value = px.par[inp.dataset.s][inp.dataset.c]; return; }
+    px.par[inp.dataset.s][inp.dataset.c] = v;
+    if (inp.dataset.c === "c") inp.parentElement.querySelector("[data-jn]").textContent = `|J|₂ = ${fmt(v * pxProblem().Jnorm)}`;
+    pxStart();
+  };
+  for (const inp of tb.querySelectorAll("input[data-run]")) inp.onchange = () => {
+    if (inp.checked) px.enabled.add(inp.dataset.run); else px.enabled.delete(inp.dataset.run);
+    pxStart();
+  };
+  $("pxParamNote").textContent = `Defaults are the step sizes and frictions stated in Section 4 for this figure. J = c(A − Aᵀ) with A random (${px.exp === "lin" ? "1% sparse" : "dense"}); at c = 1 here |J|₂ = ${fmt(prob.Jnorm)}. Edits rerun the experiment.`;
+}
+
+function pxStart() {
+  const prob = pxProblem(), d = prob.d, M = px.M, K = px.K;
+  const ids = SAMPLERS.filter(s => px.enabled.has(s.id)).map(s => s.id);
+  const R = { prob, ids, K, M, k: 0, t0: performance.now(), state: {}, res: {}, chainRng: [], div: {}, G: new Float64Array(d), JG: new Float64Array(d), X1: new Float64Array(d), X2: new Float64Array(d) };
+  const init = new Float64Array(M * d);
+  for (let c = 0; c < M; c++) {
+    const g = makeGauss(px.seed * 104729 + 7 * c + 1);
+    for (let i = 0; i < d; i++) init[c * d + i] = g();
+    R.chainRng.push(makeGauss(px.seed * 104729 + 7 * c + 3));
+  }
+  for (const id of ids) {
+    R.state[id] = { TH: init.slice(), P: new Float64Array(M * d), Q: new Float64Array(M * d) };
+    R.res[id] = {}; for (const m of prob.metrics) R.res[id][m.id] = new Float64Array((K + 1) * M).fill(NaN);
+    R.div[id] = 0;
+    record(R, id, 0);
+  }
+  px.run = R;
+  $("pxProgress").textContent = `Running: iteration 0 of ${K}`;
+  pxDrawAll();
+}
+function record(R, id, k) {
+  const S = R.state[id], d = R.prob.d;
+  for (let c = 0; c < R.M; c++) {
+    const ok = isFinite(S.TH[c * d]);
+    for (const m of R.prob.metrics) R.res[id][m.id][k * R.M + c] = ok ? m.f(S.TH, c * d) : NaN;
+  }
+}
+function pxAdvance(R) {   // one iteration of every method on every chain
+  const d = R.prob.d, k = R.k + 1;
+  for (let c = 0; c < R.M; c++) {
+    const g = R.chainRng[c];
+    for (let i = 0; i < d; i++) R.X1[i] = g();
+    for (let i = 0; i < d; i++) R.X2[i] = g();
+    for (const id of R.ids) {
+      const S = R.state[id], o = c * d, p = Object.assign({}, px.par[id]);
+      if (!isFinite(S.TH[o])) continue;
+      R.prob.grad(S.TH, o, R.G);
+      const J = R.prob.J, cs = p.c || 0;
+      const jg = (G, out) => { for (let i = 0; i < d; i++) { let s = 0; const row = i * d; for (let j = 0; j < d; j++) s += J[row + j] * G[j]; out[i] = cs * s; } };
+      emStep(id, S.TH, S.P, S.Q, o, d, R.G, p.eta, p, R.X1, R.X2, 0, jg, R.JG);
+      let bad = false; for (let i = 0; i < d; i++) if (!(Math.abs(S.TH[o + i]) < 1e12)) { bad = true; break; }
+      if (bad) { S.TH[o] = NaN; R.div[id]++; }
+    }
+  }
+  R.k = k;
+  for (const id of R.ids) record(R, id, k);
+}
+function pxTick() {
+  const R = px.run;
+  if (!R || R.k >= R.K) return;
+  const t = performance.now();
+  do pxAdvance(R); while (R.k < R.K && performance.now() - t < 24);
+  $("pxProgress").textContent = R.k < R.K ? `Running: iteration ${R.k} of ${R.K}` : `Done: ${R.K} iterations × ${R.M} chains × ${R.ids.length} dynamics in ${((performance.now() - R.t0) / 1000).toFixed(1)} s.`;
+  pxDrawAll();
+}
+
+function summary(R, id, mid) {     // mean and sd over chains, per iteration
+  const arr = R.res[id][mid], M = R.M, mean = new Float64Array(R.K + 1), sd = new Float64Array(R.K + 1);
+  for (let k = 0; k <= R.K; k++) {
+    if (k > R.k) { mean[k] = NaN; sd[k] = NaN; continue; }
+    let s = 0, n = 0; for (let c = 0; c < M; c++) { const v = arr[k * M + c]; if (isFinite(v)) { s += v; n++; } }
+    if (n < M) { mean[k] = NaN; sd[k] = NaN; continue; }   // a diverged chain ends the curve
+    const mu = s / n; let v2 = 0; for (let c = 0; c < M; c++) v2 += (arr[k * M + c] - mu) ** 2;
+    mean[k] = mu; sd[k] = M > 1 ? Math.sqrt(v2 / (M - 1)) : 0;
+  }
+  return { mean, sd };
+}
+function niceTicks(lo, hi, n) {
+  const span = hi - lo || 1, step0 = span / n, e = 10 ** Math.floor(Math.log10(step0)), m = step0 / e;
+  const step = (m >= 5 ? 10 : m >= 2 ? 5 : m >= 1 ? 2 : 1) * e, out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9 * step; v += step) out.push(Math.abs(v) < 1e-12 ? 0 : v);
+  return out;
+}
+// Line chart: series [{s, mean, sd}], optional ±sd bands; returns geometry for hover.
+function lineChart(cv, series, K, opt) {
+  const [ctx, W, H] = fitCanvas(cv);
+  ctx.clearRect(0, 0, W, H);
+  const L = 52, R = 12, Tp = 8, Bt = 26, pw = W - L - R, ph = H - Tp - Bt;
+  let lo = Infinity, hi = -Infinity;
+  for (const { mean, sd } of series) for (let k = 0; k <= K; k++) {
+    if (!isFinite(mean[k])) continue;
+    const a = opt.band ? mean[k] - sd[k] : mean[k], b = opt.band ? mean[k] + sd[k] : mean[k];
+    if (a < lo) lo = a; if (b > hi) hi = b;
+  }
+  if (opt.yRange) { lo = opt.yRange[0]; hi = opt.yRange[1]; }
+  if (!isFinite(lo)) { lo = 0; hi = 1; }
+  const logy = opt.log;
+  let tf = v => v, ticks;
+  if (logy) {
+    lo = Math.max(lo, 1e-8); hi = Math.max(hi, lo * 10);
+    const a = Math.floor(Math.log10(lo)), b = Math.ceil(Math.log10(hi)); lo = 10 ** a; hi = 10 ** b;
+    tf = v => Math.log10(Math.max(v, 1e-12)); ticks = []; for (let e = a; e <= b; e++) ticks.push(10 ** e);
+  } else {
+    if (opt.clamp01) { lo = Math.max(0, lo); hi = Math.min(1, hi); }
+    const pad = (hi - lo) * 0.06 || 0.05; lo -= pad; hi += pad;
+    if (opt.clamp01) { lo = Math.max(0, lo); hi = Math.min(1, hi); }
+    if (opt.fromZero && lo > 0) lo = 0;
+    ticks = niceTicks(lo, hi, 5);
+  }
+  const X = k => L + k / Math.max(1, K) * pw, Y = v => Tp + (tf(hi) - tf(v)) / (tf(hi) - tf(lo)) * ph;
+  ctx.font = "11px system-ui, sans-serif"; ctx.lineWidth = 1;
+  for (const t of ticks) {
+    const y = Math.round(Y(t)) + 0.5; if (y < Tp - 1 || y > Tp + ph + 1) continue;
+    ctx.strokeStyle = "#e7e7e7"; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
+    ctx.fillStyle = "#5f6368"; const s = logy ? `1e${Math.round(Math.log10(t))}` : fmtTick(t); ctx.fillText(s, L - 6 - ctx.measureText(s).width, y + 4);
+  }
+  ctx.strokeStyle = "#c2c2c2"; ctx.beginPath(); ctx.moveTo(L, Tp + ph + 0.5); ctx.lineTo(W - R, Tp + ph + 0.5); ctx.stroke();
+  ctx.fillStyle = "#5f6368";
+  for (const t of niceTicks(0, K, Math.min(K, 6))) { if (t !== Math.round(t)) continue; const x = X(t), s = String(t); ctx.fillText(s, x - ctx.measureText(s).width / 2, Tp + ph + 15); }
+  const xl = "iteration k"; ctx.fillText(xl, W - R - ctx.measureText(xl).width, H - 1);
+  ctx.save(); ctx.beginPath(); ctx.rect(L, Tp - 2, pw, ph + 4); ctx.clip();
+  for (const { s, mean, sd } of series) {
+    if (opt.band) {
+      ctx.fillStyle = s.color; ctx.globalAlpha = 0.18; ctx.beginPath(); let started = false; const up = [];
+      for (let k = 0; k <= K; k++) { if (!isFinite(mean[k])) break; const x = X(k), y = Y(mean[k] + sd[k]); started ? ctx.lineTo(x, y) : ctx.moveTo(x, y); started = true; up.push(k); }
+      for (let q = up.length - 1; q >= 0; q--) { const k = up[q]; ctx.lineTo(X(k), Y(logy ? Math.max(mean[k] - sd[k], lo) : mean[k] - sd[k])); }
+      if (started) ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.setLineDash(opt.band ? [] : s.dash); ctx.lineJoin = "round"; ctx.beginPath();
+    let pen = false;
+    for (let k = 0; k <= K; k++) { if (!isFinite(mean[k])) { pen = false; continue; } const x = X(k), y = Y(mean[k]); pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (opt.hoverK != null) {
+    const x = Math.round(X(opt.hoverK)) + 0.5;
+    ctx.strokeStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.moveTo(x, Tp); ctx.lineTo(x, Tp + ph); ctx.stroke();
+    for (const { s, mean } of series) {
+      const v = mean[opt.hoverK]; if (!isFinite(v)) continue;
+      ctx.fillStyle = s.color; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(X(opt.hoverK), Y(v), 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  return { L, R, W, pw, K };
+}
+function fmtTick(v) { const a = Math.abs(v); return a === 0 ? "0" : a >= 1000 || a < 0.001 ? v.toExponential(0) : +v.toPrecision(4) + ""; }
+
+let pxGeom = null, pxHover = null;
+function pxCurrentSeries() {
+  const R = px.run; if (!R) return [];
+  const mid = px.metric;
+  return SAMPLERS.filter(s => R.ids.includes(s.id)).map(s => Object.assign({ s }, summary(R, s.id, mid)));
+}
+function pxDrawAll() {
+  const R = px.run; if (!R) return;
+  const m = R.prob.metrics.find(q => q.id === px.metric) || R.prob.metrics[0];
+  const series = pxCurrentSeries(), isAcc = m.id === "acc";
+  $("pxTitle").textContent = `${m.name}: mean over ${R.M} chains`;
+  $("pxLegend").innerHTML = legendHTML(series.map(q => q.s));
+  pxGeom = lineChart($("pxchart"), series, R.K, { log: px.log, clamp01: isAcc, fromZero: !px.log && !isAcc, hoverK: pxHover });
+  // small multiples share one y-range so they can be compared
+  let lo = Infinity, hi = -Infinity;
+  for (const { mean, sd } of series) for (let k = 0; k <= R.K; k++) if (isFinite(mean[k])) { lo = Math.min(lo, mean[k] - sd[k]); hi = Math.max(hi, mean[k] + sd[k]); }
+  const mult = $("pxMult");
+  if (mult.dataset.key !== R.ids.join()) {
+    mult.innerHTML = series.map(q => `<div class="cell"><h4><span class="swatch" style="background:${q.s.color}"></span>${q.s.long}: mean ± sd</h4><canvas data-id="${q.s.id}"></canvas><div class="hint" data-note="${q.s.id}" style="margin:2px 0 0"></div></div>`).join("");
+    mult.dataset.key = R.ids.join();
+  }
+  for (const q of series) {
+    const cv = mult.querySelector(`canvas[data-id="${q.s.id}"]`);
+    lineChart(cv, [q], R.K, { band: true, log: px.log, clamp01: isAcc, fromZero: !px.log && !isAcc, yRange: isFinite(lo) && !px.log ? [isAcc ? Math.max(0, lo) : lo, isAcc ? Math.min(1, hi) : hi] : null });
+    mult.querySelector(`[data-note="${q.s.id}"]`).textContent = R.div[q.s.id] ? `${R.div[q.s.id]} of ${R.M} chains diverged: the curve stops there.` : "";
+  }
+  // table view
+  const kMid = Math.min(5, R.K), fv = (mu, sd) => isFinite(mu) ? `${fmt(mu)} ± ${fmt(sd)}` : "diverged";
+  let h = `<tr><th>Dynamics</th><th>${m.short} at k = 0</th><th>at k = ${kMid}</th><th>at k = ${R.K}</th><th>Diverged chains</th></tr>`;
+  for (const q of series) h += `<tr><td><span class="swatch" style="background:${q.s.color}"></span> ${q.s.long}</td><td class="mono">${fv(q.mean[0], q.sd[0])}</td><td class="mono">${R.k >= kMid ? fv(q.mean[kMid], q.sd[kMid]) : "…"}</td><td class="mono">${R.k >= R.K ? fv(q.mean[R.K], q.sd[R.K]) : "…"}</td><td class="mono">${R.div[q.s.id]}</td></tr>`;
+  $("pxResults").innerHTML = h;
+  if (pxHover != null) pxTipUpdate(null);
+}
+function pxSetupTip() {
+  const cv = $("pxchart"), tip = $("pxTip");
+  cv.addEventListener("mousemove", e => {
+    if (!pxGeom) return;
+    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left;
+    if (mx < pxGeom.L - 4 || mx > pxGeom.W - pxGeom.R + 4) { pxHover = null; tip.style.display = "none"; pxDrawAll(); return; }
+    pxHover = Math.max(0, Math.min(pxGeom.K, Math.round((mx - pxGeom.L) / pxGeom.pw * pxGeom.K)));
+    pxDrawAll(); pxTipUpdate(e);
+  });
+  cv.addEventListener("mouseleave", () => { pxHover = null; tip.style.display = "none"; pxDrawAll(); });
+}
+function pxTipUpdate(e) {
+  const tip = $("pxTip"), isAcc = px.metric === "acc";
+  const rows = pxCurrentSeries().map(q => [q.s, q.mean[pxHover], q.sd[pxHover]]).filter(r => isFinite(r[1]));
+  if (!rows.length) { tip.style.display = "none"; return; }
+  rows.sort((a, b) => isAcc ? b[1] - a[1] : a[1] - b[1]);
+  tip.innerHTML = `<div class="t">iteration ${pxHover}</div>` + rows.map(([s, mu, sd]) => `<div class="r"><span class="swatch" style="background:${s.color}"></span>${s.name}: ${fmt(mu)} ± ${fmt(sd)}</div>`).join("");
+  tip.style.display = "block";
+  if (e) {
+    const wrap = tip.parentElement.getBoundingClientRect();
+    let left = e.clientX - wrap.left + 14; if (left + 250 > wrap.width) left = e.clientX - wrap.left - 260;
+    tip.style.left = left + "px"; tip.style.top = (e.clientY - wrap.top - 10) + "px";
+  }
+}
+function pxSetExperiment() {
+  $("pxDesc").innerHTML = PX_DESC[px.exp];
+  const prob = pxProblem(), sel = $("pxMetric");
+  sel.innerHTML = prob.metrics.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+  px.metric = prob.metrics[0].id; sel.value = px.metric;
+  $("pxMetricWrap").style.display = prob.metrics.length > 1 ? "" : "none";
+  pxLoadPaper();
+  pxStart();
+}
+function pxControls() {
+  $("pxExp").onchange = e => { px.exp = e.target.value; pxSetExperiment(); };
+  $("pxK").onchange = e => { px.K = Math.max(1, Math.min(2000, Math.round(+e.target.value) || 20)); e.target.value = px.K; pxStart(); };
+  $("pxM").onchange = e => { px.M = Math.max(1, Math.min(100, Math.round(+e.target.value) || 10)); e.target.value = px.M; $("pxMult").dataset.key = ""; pxStart(); };
+  $("pxSeed").onchange = e => { px.seed = Math.max(1, Math.round(+e.target.value) || 1); e.target.value = px.seed; buildParamTable(); pxStart(); };
+  $("pxRun").onclick = pxStart;
+  $("pxPaper").onclick = () => { pxLoadPaper(); pxStart(); };
+  $("pxMetric").onchange = e => { px.metric = e.target.value; pxDrawAll(); };
+  $("pxLog").onchange = e => { px.log = e.target.checked; pxDrawAll(); };
+  pxSetupTip();
+}
+
+// ================================================================ tabs and main loop
+function setTab(tab) {
+  st.tab = tab;
+  for (const b of document.querySelectorAll(".tabs button")) b.classList.toggle("on", b.dataset.tab === tab);
+  $("tab-lab").hidden = tab !== "lab"; $("tab-paper").hidden = tab !== "paper";
+  if (tab === "paper" && !px.run) pxSetExperiment();
+  if (tab === "paper") pxDrawAll(); else drawAll();
+  history.replaceState(null, "", tab === "paper" ? "#paper" : location.pathname + location.search);
+}
+for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => setTab(b.dataset.tab);
+
 function loop() {
-  if (st.running) { for (let k = 0; k < st.spf; k++) iterate(); drawAll(); }
+  if (st.tab === "lab") { if (st.running) { for (let k = 0; k < st.spf; k++) iterate(); drawAll(); } }
+  else pxTick();
   requestAnimationFrame(loop);
 }
 
 buildControls();
 setupTooltip();
-resetAll();
-window.addEventListener("resize", drawAll);
+pxControls();
+loadTarget();
+if (location.hash === "#paper") setTab("paper");
+window.addEventListener("resize", () => { if (st.tab === "lab") drawAll(); else pxDrawAll(); });
 requestAnimationFrame(loop);
 </script>
 </body>
