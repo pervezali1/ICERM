@@ -100,12 +100,18 @@
   a { color: #7fb4f5; }
   footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
   [hidden] { display: none !important; }
+  .drag-row { display: flex; align-items: center; gap: 8px; margin: 4px 0 4px; }
+  .drag-row label { color: var(--text-secondary); font-size: 13px; white-space: nowrap; }
+  .drag-row select {
+    flex: 1; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 6px; font: inherit; font-size: 13px;
+  }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="stage" id="stage">
-    <canvas id="disk" aria-label="Poincaré disk. Click to place points or move the nearest one, drag a point to move it, drag empty space to glide the whole picture by a hyperbolic isometry."></canvas>
+    <canvas id="disk" aria-label="Poincaré disk. Click to place points or move the nearest one, drag anywhere to move the nearest point, Shift-drag to glide the whole picture by a hyperbolic isometry."></canvas>
     <div id="stageHint"></div>
     <div id="cursorInfo"></div>
   </div>
@@ -131,6 +137,12 @@
     <div class="buttons" id="presets"></div>
 
     <h2>Display</h2>
+    <div class="drag-row"><label for="optDrag">Dragging empty space</label>
+      <select id="optDrag">
+        <option value="nearest" selected>moves the nearest point</option>
+        <option value="glide">glides the whole plane</option>
+      </select></div>
+    <p class="hint" style="margin: 2px 0 8px">Shift-drag always glides. Gliding is a hyperbolic translation: the picture changes, every length and angle stays the same.</p>
     <label class="check"><input type="checkbox" id="optSnap" checked> <span>Snap to the centre and to diameters through the other points (hold Alt to drag freely)</span></label>
     <label class="check" data-mode="geo"><input type="checkbox" id="optCircle" checked> <span>Show the whole Euclidean circle that carries the geodesic</span></label>
     <label class="check" data-mode="geo"><input type="checkbox" id="optTicks" checked> <span>Marks every 0.5 units of hyperbolic length along the geodesic</span></label>
@@ -150,12 +162,12 @@
       <p><b>Controls.</b></p>
       <ul>
         <li>Click inside the disk to place the next point. Once all points are placed, a click moves the nearest point there. "Clear points" starts over.</li>
-        <li>Drag a point to move it. It snaps onto the centre and onto the diameter through another point.</li>
-        <li>Drag empty space to glide everything by a hyperbolic translation. Every length and angle in the panel stays the same.</li>
+        <li>Drag anywhere to move the nearest point; it does not jump to the cursor. It snaps onto the centre and onto the diameter through another point (hold Alt to drag freely).</li>
+        <li>Shift-drag (or switch "Dragging empty space" to glide) to glide everything by a hyperbolic translation. Every length and angle in the panel stays the same.</li>
       </ul>
       <p><a href="../">← All apps</a> · Also here: <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../langevin/">Langevin Sampling Lab</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript and Canvas, no dependencies.</footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript and Canvas, no dependencies. <span id="version">Version 3 (Dec 11, 2026).</span></footer>
   </aside>
 </div>
 
@@ -385,10 +397,11 @@ const DEFAULTS = {
 const state = {
   mode: "geo",
   pts: { geo: DEFAULTS.geo.map(p => p.slice()), tri: DEFAULTS.tri.map(p => p.slice()) },
-  drag: null,          // { kind: "point", i } | { kind: "pending", x, y, z } | { kind: "glide", px }
+  drag: null,          // { kind: "point", i, off } | { kind: "pending", x, y, z, shift } | { kind: "glide", px }
   snapped: null,       // { type: "origin" } | { type: "diam", j }
   altKey: false,
   hover: null,
+  hoverIdx: -1,        // point under the cursor (highlighted)
   anim: null,
 };
 const pts = () => state.pts[state.mode];
@@ -430,6 +443,11 @@ function label(text, x, y, color, align = "center", size = 13) {
 // Label at distance `dist` from pixel point p in unit direction d (pixel coords), aligned so the text grows away from p.
 function labelDir(text, p, d, dist, color, size = 12) {
   const align = d[0] > 0.35 ? "left" : d[0] < -0.35 ? "right" : "center";
+  if (align === "center") {
+    // a centred label next to a sloping curve: push it out far enough that its ends clear the curve
+    ctx.font = `600 ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    dist += Math.min(60, ctx.measureText(text).width / 2 * Math.abs(d[0]) / Math.max(Math.abs(d[1]), 0.35));
+  }
   label(text, p[0] + dist * d[0], p[1] + dist * d[1], color, align, size);
 }
 const unit = (v, fallback) => { const L = abs(v); return L > 1e-9 ? scale(v, 1 / L) : fallback; };
@@ -475,7 +493,12 @@ function rightAngleMark(rc, color) {
 }
 function drawPoint(z, i, name) {
   const p = toPx(z);
-  ctx.beginPath(); ctx.arc(p[0], p[1], 6.5, 0, 2 * Math.PI);
+  if (state.hoverIdx === i || (state.drag && state.drag.kind === "point" && state.drag.i === i)) {
+    ctx.beginPath(); ctx.arc(p[0], p[1], 15, 0, 2 * Math.PI);
+    ctx.fillStyle = COLORS[i] + "33"; ctx.fill();
+    ctx.strokeStyle = COLORS[i]; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(p[0], p[1], 7.5, 0, 2 * Math.PI);
   ctx.fillStyle = COLORS[i]; ctx.fill();
   ctx.lineWidth = 2; ctx.strokeStyle = "#0c0e12"; ctx.stroke();
   return p;
@@ -777,7 +800,10 @@ function updateHint() {
   }
   if (state.drag && state.drag.kind === "glide") { h.textContent = "Gliding: a hyperbolic translation. Lengths and angles do not change."; return; }
   if (P.length < need()) { h.textContent = `Click inside the disk to place ${NAMES[P.length]}`; return; }
-  h.textContent = W < 560 ? "Drag points · drag elsewhere to glide" : "Drag a point, or click to move the nearest one · drag empty space to glide";
+  const glide = $("optDrag").value === "glide";
+  h.textContent = W < 560 ? (glide ? "Drag points · drag elsewhere to glide" : "Drag anywhere to move the nearest point")
+    : glide ? "Drag a point, or click to move the nearest one · drag empty space to glide"
+    : "Drag anywhere to move the nearest point · Shift-drag to glide the plane";
 }
 
 // ------------------------------------------------------------------ interaction
@@ -791,12 +817,12 @@ function clampDisk(z) { const r = abs(z); return r > MAX_R ? scale(z, MAX_R / r)
 function snap(z, i) {
   state.snapped = null;
   if (!opt("optSnap") || state.altKey) return z;
-  if (abs(z) * R < 8) { state.snapped = { type: "origin" }; return [0, 0]; }
+  if (abs(z) * R < 6) { state.snapped = { type: "origin" }; return [0, 0]; }
   let best = null;
   pts().forEach((p, j) => {
     if (j === i || abs(p) < 1e-9) return;
     const u = scale(p, 1 / abs(p)), proj = scale(u, dot(z, u)), dpx = abs(sub(z, proj)) * R;
-    if (dpx < 8 && (!best || dpx < best.dpx)) best = { dpx, z: proj, j };
+    if (dpx < 6 && (!best || dpx < best.dpx)) best = { dpx, z: proj, j };
   });
   if (best) { state.snapped = { type: "diam", j: best.j }; return best.z; }
   return z;
@@ -805,13 +831,31 @@ function snap(z, i) {
 let raf = 0;
 function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
 
+const grabSlop = e => (e.pointerType === "mouse" ? 22 : 32);   // px around a point that grabs it
+function nearestPoint(z) {
+  let i = -1;
+  pts().forEach((p, j) => { if (i < 0 || pxDist(p, z) < pxDist(pts()[i], z)) i = j; });
+  return i;
+}
+function startPointDrag(i, z) {
+  // keep the offset between cursor and point, so the point does not jump when grabbed
+  state.drag = { kind: "point", i, off: sub(pts()[i], z) };
+  state.hoverIdx = i;
+  cv.classList.add("grabbing");
+}
 cv.addEventListener("pointerdown", e => {
   if (state.anim) return;
+  if (e.button !== undefined && e.button > 0) return;
   state.altKey = e.altKey;
-  const z = eventZ(e), i = hitPoint(z, e.pointerType === "touch" ? 24 : 14);
+  const z = eventZ(e), i = hitPoint(z, grabSlop(e));
   cv.setPointerCapture(e.pointerId);
-  if (i >= 0) { state.drag = { kind: "point", i }; cv.classList.add("grabbing"); }
-  else state.drag = { kind: "pending", x: e.clientX, y: e.clientY, z };
+  if (i >= 0 && !e.shiftKey) startPointDrag(i, z);
+  else if (abs(z) < 1 && pts().length < need() && !e.shiftKey) {
+    // the next point is placed at once and can be dragged into position
+    const P = pts();
+    P.push(clampDisk(snap(clampDisk(z), P.length)));
+    startPointDrag(P.length - 1, z);
+  } else state.drag = { kind: "pending", x: e.clientX, y: e.clientY, z, shift: e.shiftKey };
   schedule();
 });
 cv.addEventListener("pointermove", e => {
@@ -819,15 +863,20 @@ cv.addEventListener("pointermove", e => {
   const z = eventZ(e), d = state.drag;
   if (!d) {
     state.hover = z;
-    cv.classList.toggle("over-point", hitPoint(z, 14) >= 0);
+    const h = hitPoint(z, grabSlop(e));
+    cv.classList.toggle("over-point", h >= 0);
+    if (h !== state.hoverIdx) { state.hoverIdx = h; schedule(); }
     if (e.pointerType === "mouse") showCursor(z);
     return;
   }
-  if (d.kind === "pending" && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5 && pts().length && abs(d.z) < 1) {
-    state.drag = { kind: "glide", px: [d.x, d.y] }; cv.classList.add("grabbing");
+  if (d.kind === "pending" && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4 && pts().length) {
+    const glide = d.shift || $("optDrag").value === "glide";
+    if (glide) { state.drag = { kind: "glide", px: [d.x, d.y] }; cv.classList.add("grabbing"); }
+    else startPointDrag(nearestPoint(d.z), d.z);
   }
   if (state.drag.kind === "point") {
-    pts()[d.i] = clampDisk(snap(clampDisk(z), d.i));
+    const dd = state.drag;
+    pts()[dd.i] = clampDisk(snap(clampDisk(add(z, dd.off)), dd.i));
     schedule();
   } else if (state.drag.kind === "glide") {
     // Translate along the drag direction by the hyperbolic length the drag would have at the
@@ -856,12 +905,13 @@ function endDrag(e) {
     }
   }
   state.drag = null; state.snapped = null;
+  if (e && e.pointerType !== "mouse") state.hoverIdx = -1;
   cv.classList.remove("grabbing");
   schedule();
 }
 cv.addEventListener("pointerup", endDrag);
 cv.addEventListener("pointercancel", endDrag);
-cv.addEventListener("pointerleave", () => { if (!state.drag) { state.hover = null; $("cursorInfo").textContent = ""; } });
+cv.addEventListener("pointerleave", () => { if (!state.drag) { state.hover = null; state.hoverIdx = -1; $("cursorInfo").textContent = ""; schedule(); } });
 window.addEventListener("keydown", e => { if (e.key === "Alt") state.altKey = true; });
 window.addEventListener("keyup", e => { if (e.key === "Alt") state.altKey = false; });
 
@@ -930,7 +980,7 @@ function setMode(m) {
 }
 $("modeGeo").addEventListener("click", () => setMode("geo"));
 $("modeTri").addEventListener("click", () => setMode("tri"));
-document.querySelectorAll("aside input[type=checkbox]").forEach(el => el.addEventListener("change", render));
+document.querySelectorAll("aside input[type=checkbox], aside select").forEach(el => el.addEventListener("change", render));
 
 // ------------------------------------------------------------------ batch verification
 function mulberry32(seed) {
