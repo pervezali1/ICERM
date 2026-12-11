@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Langevin Sampling Lab: smooth, non-smooth and constrained targets</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --surface-0: #111316;
+    --surface-1: #191919;
+    --surface-2: #22252a;
+    --border: #33373e;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --accent: #338ced;
+    --s-ula: #338ced;
+    --s-mala: #e76624;
+    --s-myula: #00a888;
+    --s-mymala: #d28e05;
+    --s-prox: #e24d8b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--surface-0); color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header { padding: 18px 24px 10px; border-bottom: 1px solid var(--border); }
+  header h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: var(--text-secondary); }
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 0; min-height: calc(100vh - 70px); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  aside {
+    padding: 16px 18px; border-right: 1px solid var(--border); background: var(--surface-1);
+  }
+  aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); margin: 18px 0 8px; font-weight: 600; }
+  aside h2:first-child { margin-top: 0; }
+  label { display: block; }
+  select, input[type=number] {
+    width: 100%; background: var(--surface-2); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font: inherit;
+  }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .row .val { font-variant-numeric: tabular-nums; color: var(--text-primary); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+  .ctl { margin-bottom: 10px; }
+  .ctl .lbl { color: var(--text-secondary); font-size: 13px; }
+  .hint { color: var(--text-secondary); font-size: 12.5px; margin: 6px 0 0; }
+  .hint.warn { color: #f2a600; }
+  .samplers label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+  .buttons { display: flex; gap: 6px; margin-top: 6px; }
+  button {
+    flex: 1; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 8px; font: inherit; cursor: pointer;
+  }
+  button:hover { border-color: #555b66; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .checkline { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); margin: 4px 0; cursor: pointer; }
+  main { padding: 16px 20px 40px; min-width: 0; }
+  .target-desc { color: var(--text-secondary); margin: 0 0 14px; max-width: 900px; }
+  .target-desc b { color: var(--text-primary); font-weight: 600; }
+  .panels { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px 12px; }
+  .panel h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .panel .eq { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--text-secondary); margin: 3px 0 8px; min-height: 2.6em; }
+  .panel canvas { display: block; width: 100%; border-radius: 6px; }
+  .panel canvas.main { aspect-ratio: 1 / 1; background: var(--surface-0); }
+  .panel canvas.marg { height: 82px; margin-top: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+  .stats b { display: block; color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px; }
+  .chartwrap { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 16px; position: relative; }
+  .chartwrap h3 { margin: 0 0 2px; font-size: 15px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0 6px; font-size: 13px; color: var(--text-primary); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend svg { flex: none; }
+  #tvchart { width: 100%; height: 230px; display: block; }
+  #tooltip {
+    position: absolute; pointer-events: none; background: #0b0c0e; border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 9px; font-size: 12px; display: none; white-space: nowrap; z-index: 5;
+  }
+  #tooltip .t { color: var(--text-secondary); margin-bottom: 2px; }
+  #tooltip .r { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+  .about { margin-top: 22px; max-width: 980px; color: var(--text-secondary); }
+  .about h3 { color: var(--text-primary); font-size: 16px; margin: 18px 0 6px; }
+  .about code { font-family: ui-monospace, Menlo, monospace; color: var(--text-primary); font-size: 12.5px; }
+  .about table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .about td, .about th { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .about th { color: var(--text-primary); font-weight: 600; }
+  .about li { margin: 3px 0; }
+  footer { color: var(--text-secondary); font-size: 12px; margin-top: 24px; }
+  a { color: #6fb0f5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Langevin Sampling Lab</h1>
+  <p>Watch ULA, MALA, MYULA, MYMALA and proximal / projected Langevin sample smooth, non-smooth and constrained 2D targets, side by side.</p>
+</header>
+
+<div class="layout">
+<aside>
+  <h2>Target π(x) ∝ exp(−f(x) − g(x))</h2>
+  <div class="ctl"><select id="target"></select></div>
+
+  <h2>Samplers</h2>
+  <div class="samplers" id="samplerToggles"></div>
+
+  <h2>Parameters</h2>
+  <div class="ctl">
+    <div class="row"><span class="lbl">Step size h</span><span class="val" id="hVal"></span></div>
+    <input type="range" id="h" min="-3.5" max="0.3" step="0.01" value="-2">
+  </div>
+  <div class="ctl">
+    <div class="row"><span class="lbl">Moreau–Yosida λ</span><span class="val" id="lamVal"></span></div>
+    <input type="range" id="lam" min="-3.5" max="1" step="0.01" value="-1.7">
+    <label class="checkline"><input type="checkbox" id="lamTie"> tie λ = h</label>
+    <p class="hint" id="stabHint"></p>
+  </div>
+  <div class="ctl">
+    <div class="row"><span class="lbl">Iterations per frame</span><span class="val" id="spfVal"></span></div>
+    <input type="range" id="spf" min="1" max="50" step="1" value="5">
+  </div>
+  <div class="ctl">
+    <div class="row"><span class="lbl">Particles (parallel chains)</span></div>
+    <select id="nPart">
+      <option>200</option><option selected>1000</option><option>2000</option><option>5000</option>
+    </select>
+  </div>
+  <div class="ctl">
+    <div class="row"><span class="lbl">Burn-in (iterations ignored in stats)</span></div>
+    <input type="number" id="burn" value="200" min="0" step="50">
+  </div>
+  <div class="ctl">
+    <div class="row"><span class="lbl">Initialization</span></div>
+    <select id="init">
+      <option value="spread">Spread uniformly over the view</option>
+      <option value="corner">All at one point (bottom-left)</option>
+      <option value="center">All at one point (centre)</option>
+    </select>
+  </div>
+
+  <h2>Display</h2>
+  <div class="ctl">
+    <select id="bg">
+      <option value="target">Background: true target density</option>
+      <option value="hist">Background: sampler histogram</option>
+      <option value="none">Background: none</option>
+    </select>
+  </div>
+  <label class="checkline"><input type="checkbox" id="trace" checked> trace one chain</label>
+  <label class="checkline"><input type="checkbox" id="crn" checked> common random numbers across samplers</label>
+
+  <div class="buttons">
+    <button class="primary" id="play">Pause</button>
+    <button id="stepBtn">Step</button>
+    <button id="reset">Reset</button>
+  </div>
+  <p class="hint">Changing h or λ restarts the statistics (the stationary law changes) but keeps the particles where they are.</p>
+</aside>
+
+<main>
+  <p class="target-desc" id="targetDesc"></p>
+  <div class="panels" id="panels"></div>
+
+  <div class="chartwrap">
+    <h3>Total-variation distance to the target, over iterations</h3>
+    <div class="hint" style="margin:0">TV between the post-burn-in 2D histogram (40×40 cells over the view) and the exact cell probabilities. Mass outside the view or outside the constraint set counts fully. It levels off at the sampler's bias plus Monte Carlo noise.</div>
+    <div class="legend" id="legend"></div>
+    <canvas id="tvchart"></canvas>
+    <div id="tooltip"></div>
+  </div>
+
+  <section class="about">
+    <h3>The samplers</h3>
+    <p>Write the potential as <code>U = f + g</code>, with <code>f</code> smooth (gradient ∇f) and <code>g</code> possibly non-smooth or an indicator of a convex set <code>K</code> (g = 0 on K, +∞ outside). <code>ξ ~ N(0, I)</code>, <code>prox<sub>γg</sub>(x) = argmin<sub>u</sub> g(u) + |u − x|²/(2γ)</code>, which is the projection Π<sub>K</sub> when g is an indicator.</p>
+    <table>
+      <tr><th>Sampler</th><th>Update</th><th>Notes</th></tr>
+      <tr><td>ULA</td><td><code>x ← x − h(∇f + ∂g)(x) + √(2h) ξ</code></td><td>Uses a subgradient of g. For an indicator, ∂g = 0 inside K and ULA does not see the constraint at all, so chains leave K.</td></tr>
+      <tr><td>MALA</td><td>ULA proposal + Metropolis–Hastings accept/reject</td><td>Exact target in the limit. Proposals outside K have π = 0 and are rejected. Subgradient drift near kinks lowers acceptance.</td></tr>
+      <tr><td>MYULA</td><td><code>x ← x − h∇f(x) − (h/λ)(x − prox<sub>λg</sub>(x)) + √(2h) ξ</code></td><td>ULA on the Moreau–Yosida envelope g<sup>λ</sup>. Targets π<sub>λ</sub> ∝ exp(−f − g<sup>λ</sup>): bias from both h and λ. Mass leaks a distance ~√λ outside K.</td></tr>
+      <tr><td>MYMALA</td><td>MALA on U<sub>λ</sub> = f + g<sup>λ</sup></td><td>Removes the h-bias but keeps the λ-bias: it samples π<sub>λ</sub> exactly, not π.</td></tr>
+      <tr><td>Prox / projected LA</td><td><code>x ← prox<sub>hg</sub>(x − h∇f(x) + √(2h) ξ)</code></td><td>Forward–backward Langevin. With g an indicator this is projected Langevin (x ← Π<sub>K</sub>(…)), which stays in K but puts spurious mass on ∂K. With g = α‖x‖₁ it is soft-thresholding, which creates spurious mass exactly on the axes.</td></tr>
+    </table>
+
+    <h3>Things to try</h3>
+    <ul>
+      <li><b>Disk</b>: ULA ignores the boundary. Projected Langevin piles samples on the circle; shrink h and the pile thins. MYULA leaks outside; shrink λ to tighten it (and watch the stability hint).</li>
+      <li><b>Laplace / Bayesian lasso</b>: prox Langevin creates lines of samples on the axes (soft-thresholding sets coordinates to exactly zero), a point mass the true density does not have.</li>
+      <li><b>Correlated Gaussian</b>: push h up until ULA blows up (h ≳ 2/L = 0.4) while MALA stays stable and only its acceptance drops.</li>
+      <li><b>Mixture</b>: every sampler is local. Start "at one point" and see how long the second mode takes to be found.</li>
+      <li>Turn off "common random numbers" to see independent noise per sampler; keep it on for a cleaner comparison.</li>
+    </ul>
+
+    <h3>References</h3>
+    <ul>
+      <li>G. O. Roberts and R. L. Tweedie (1996). Exponential convergence of Langevin distributions and their discrete approximations. <i>Bernoulli</i> 2(4).</li>
+      <li>M. Pereyra (2016). Proximal Markov chain Monte Carlo algorithms. <i>Statistics and Computing</i> 26.</li>
+      <li>A. Durmus, É. Moulines and M. Pereyra (2018). Efficient Bayesian computation by proximal MCMC: when Langevin meets Moreau. <i>SIAM J. Imaging Sciences</i> 11(1).</li>
+      <li>S. Bubeck, R. Eldan and J. Lehec (2018). Sampling from a log-concave distribution with projected Langevin Monte Carlo. <i>Discrete &amp; Computational Geometry</i> 59.</li>
+    </ul>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). Single static page, no dependencies.</footer>
+  </section>
+</main>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- RNG
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function makeGauss(seed) {
+  const u = mulberry32(seed);
+  let spare = null;
+  const g = () => {
+    if (spare !== null) { const s = spare; spare = null; return s; }
+    let a, b, r;
+    do { a = 2 * u() - 1; b = 2 * u() - 1; r = a * a + b * b; } while (r >= 1 || r === 0);
+    const m = Math.sqrt(-2 * Math.log(r) / r);
+    spare = b * m; return a * m;
+  };
+  g.uniform = u;
+  return g;
+}
+
+// ---------------------------------------------------------------- helpers
+const sgn = v => (v > 0 ? 1 : v < 0 ? -1 : 0);
+const soft = (v, t) => (v > t ? v - t : v < -t ? v + t : 0);
+const ZERO = () => [0, 0];
+
+// ---------------------------------------------------------------- targets
+// Each target: f, gf (gradient of f), g (may be Infinity), sg (a subgradient of g; 0 for indicators),
+// prox(x, y, gamma), view box, L (approx Lipschitz constant of grad f), optional domain drawing.
+const TARGETS = {
+  disk: {
+    name: "Truncated Gaussian on the unit disk",
+    desc: "<b>Constrained.</b> f(x) = |x − (0.9, 0.6)|² / (2·0.6²), g = indicator of the unit disk. The Gaussian centre sits outside the disk, so the mass presses against the boundary.",
+    box: [-1.6, 1.6, -1.6, 1.6], L: 1 / 0.36,
+    f: (x, y) => ((x - 0.9) ** 2 + (y - 0.6) ** 2) / 0.72,
+    gf: (x, y) => [(x - 0.9) / 0.36, (y - 0.6) / 0.36],
+    g: (x, y) => (x * x + y * y <= 1 ? 0 : Infinity),
+    sg: ZERO,
+    prox: (x, y) => { const r = Math.hypot(x, y); return r <= 1 ? [x, y] : [x / r, y / r]; },
+    domain: (ctx, P) => { const c = P(0, 0), e = P(1, 0); ctx.beginPath(); ctx.arc(c[0], c[1], e[0] - c[0], 0, 2 * Math.PI); ctx.stroke(); },
+  },
+  square: {
+    name: "Uniform on the square [−1, 1]²",
+    desc: "<b>Constrained, flat.</b> f = 0, g = indicator of [−1, 1]². There is no drift at all inside the set, so every sampler is Brownian motion until it meets the boundary.",
+    box: [-1.6, 1.6, -1.6, 1.6], L: 0,
+    f: () => 0, gf: ZERO,
+    g: (x, y) => (Math.abs(x) <= 1 && Math.abs(y) <= 1 ? 0 : Infinity),
+    sg: ZERO,
+    prox: (x, y) => [Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))],
+    domain: (ctx, P) => { const a = P(-1, 1), b = P(1, -1); ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); },
+  },
+  laplace: {
+    name: "Laplace (ℓ1) density",
+    desc: "<b>Non-smooth.</b> f = 0, g(x) = 1.5‖x‖₁. A kink along both axes; prox<sub>γg</sub> is soft-thresholding.",
+    box: [-4, 4, -4, 4], L: 0,
+    f: () => 0, gf: ZERO,
+    g: (x, y) => 1.5 * (Math.abs(x) + Math.abs(y)),
+    sg: (x, y) => [1.5 * sgn(x), 1.5 * sgn(y)],
+    prox: (x, y, t) => [soft(x, 1.5 * t), soft(y, 1.5 * t)],
+  },
+  lasso: {
+    name: "Bayesian lasso posterior (Gaussian × ℓ1)",
+    desc: "<b>Non-smooth.</b> f(x) = |x − (1.2, 0.3)|² / (2·0.8²), g(x) = 2‖x‖₁. The ℓ1 prior pulls the second coordinate towards 0, giving a sharp ridge on the x₁-axis.",
+    box: [-2.2, 3.2, -2.7, 2.7], L: 1 / 0.64,
+    f: (x, y) => ((x - 1.2) ** 2 + (y - 0.3) ** 2) / 1.28,
+    gf: (x, y) => [(x - 1.2) / 0.64, (y - 0.3) / 0.64],
+    g: (x, y) => 2 * (Math.abs(x) + Math.abs(y)),
+    sg: (x, y) => [2 * sgn(x), 2 * sgn(y)],
+    prox: (x, y, t) => [soft(x, 2 * t), soft(y, 2 * t)],
+  },
+  tv: {
+    name: "Gaussian × total-variation-type prior",
+    desc: "<b>Non-smooth.</b> f(x) = |x − (1.5, −1)|² / 2, g(x) = 2|x₁ − x₂| (a 2-pixel 1D TV prior). Non-smooth along the diagonal x₁ = x₂; prox soft-thresholds x₁ − x₂ by 2γ·2 and keeps x₁ + x₂.",
+    box: [-2.75, 3.25, -3.25, 2.75], L: 1,
+    f: (x, y) => ((x - 1.5) ** 2 + (y + 1) ** 2) / 2,
+    gf: (x, y) => [x - 1.5, y + 1],
+    g: (x, y) => 2 * Math.abs(x - y),
+    sg: (x, y) => { const s = 2 * sgn(x - y); return [s, -s]; },
+    prox: (x, y, t) => { const d = soft(x - y, 4 * t), s = x + y; return [(s + d) / 2, (s - d) / 2]; },
+    domain: (ctx, P) => { ctx.setLineDash([3, 4]); const a = P(-4, -4), b = P(4, 4); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]); },
+  },
+  gauss: {
+    name: "Correlated Gaussian (smooth)",
+    desc: "<b>Smooth, ill-conditioned.</b> Σ = [[1, 0.8], [0.8, 1]], so ∇f has Lipschitz constant L = 5 and condition number 9. Baseline for the step-size bias of ULA vs the exactness of MALA.",
+    box: [-3.5, 3.5, -3.5, 3.5], L: 5,
+    f: (x, y) => (x * x - 1.6 * x * y + y * y) / 0.72,
+    gf: (x, y) => [(x - 0.8 * y) / 0.36, (y - 0.8 * x) / 0.36],
+    g: () => 0, sg: ZERO, prox: (x, y) => [x, y],
+  },
+  banana: {
+    name: "Banana (smooth, non-convex)",
+    desc: "<b>Smooth, curved.</b> f(x) = x₁²/(2·1.2²) + (x₂ − 0.6x₁² + 1)² / (2·0.5²). Curvature changes along the ridge, so a single step size is too big in the tails and too small in the middle.",
+    box: [-3.2, 3.2, -2.6, 3.8], L: null,
+    f: (x, y) => x * x / 2.88 + (y - 0.6 * x * x + 1) ** 2 / 0.5,
+    gf: (x, y) => { const r = (y - 0.6 * x * x + 1) / 0.25; return [x / 1.44 - 1.2 * x * r, r]; },
+    g: () => 0, sg: ZERO, prox: (x, y) => [x, y],
+  },
+  mixture: {
+    name: "Two-component Gaussian mixture",
+    desc: "<b>Smooth, multimodal.</b> Equal-weight mixture of N((−2, 0), 0.6²I) and N((2, 0.5), 0.6²I). Langevin moves are local, so the barrier between modes is hard to cross.",
+    box: [-4, 4, -4, 4], L: 1 / 0.36,
+    f: (x, y) => {
+      const a = -((x + 2) ** 2 + y * y) / 0.72, b = -((x - 2) ** 2 + (y - 0.5) ** 2) / 0.72;
+      const m = Math.max(a, b);
+      return -(m + Math.log(Math.exp(a - m) + Math.exp(b - m)));
+    },
+    gf: (x, y) => {
+      const a = -((x + 2) ** 2 + y * y) / 0.72, b = -((x - 2) ** 2 + (y - 0.5) ** 2) / 0.72;
+      const m = Math.max(a, b), ea = Math.exp(a - m), eb = Math.exp(b - m), ra = ea / (ea + eb), rb = 1 - ra;
+      return [(ra * (x + 2) + rb * (x - 2)) / 0.36, (ra * y + rb * (y - 0.5)) / 0.36];
+    },
+    g: () => 0, sg: ZERO, prox: (x, y) => [x, y],
+  },
+};
+
+// ---------------------------------------------------------------- samplers
+const SAMPLERS = [
+  { id: "ula",    name: "ULA",    color: "#338ced", dash: [],        eq: "x ← x − h(∇f + ∂g)(x) + √(2h)ξ" },
+  { id: "mala",   name: "MALA",   color: "#e76624", dash: [7, 4],    eq: "ULA proposal, then Metropolis–Hastings accept/reject on π" },
+  { id: "myula",  name: "MYULA",  color: "#00a888", dash: [2, 3],    eq: "x ← x − h∇f − (h/λ)(x − prox_λg(x)) + √(2h)ξ" },
+  { id: "mymala", name: "MYMALA", color: "#d28e05", dash: [9, 3, 2, 3], eq: "MALA on the Moreau–Yosida potential f + g^λ" },
+  { id: "prox",   name: "Prox / projected LA", color: "#e24d8b", dash: [1, 2], eq: "x ← prox_hg(x − h∇f(x) + √(2h)ξ)   (= Π_K for constraints)" },
+];
+
+// ---------------------------------------------------------------- state
+const GF = 120;            // fine grid for display histograms / densities
+const GS = 40;             // coarse grid for TV (GF must be a multiple of GS)
+const st = {
+  target: "disk", h: 0.01, lam: 0.02, spf: 5, N: 1000, burn: 200, init: "spread",
+  bg: "target", trace: true, crn: true, running: true, iter: 0, enabled: new Set(SAMPLERS.map(s => s.id)),
+};
+let T = TARGETS[st.target];
+let truth = null;          // {fine: Float64Array GF*GF probs, coarse: GS*GS probs, marg: GF density in x1, img: canvas}
+let chains = {};           // id -> chain state
+let noiseSeed = 12345;
+
+function computeTruth() {
+  const [x0, x1, y0, y1] = T.box, dx = (x1 - x0) / GF, dy = (y1 - y0) / GF, SUB = 3;
+  const logp = new Float64Array(GF * GF);
+  // log-sum over sub-samples inside each cell, done via max-shift
+  const vals = new Float64Array(GF * GF * SUB * SUB);
+  let mx = -Infinity;
+  for (let j = 0; j < GF; j++) for (let i = 0; i < GF; i++) for (let a = 0; a < SUB; a++) for (let b = 0; b < SUB; b++) {
+    const x = x0 + (i + (a + 0.5) / SUB) * dx, y = y0 + (j + (b + 0.5) / SUB) * dy;
+    const u = -(T.f(x, y) + T.g(x, y));
+    vals[((j * GF + i) * SUB + a) * SUB + b] = u;
+    if (u > mx) mx = u;
+  }
+  const fine = new Float64Array(GF * GF);
+  let tot = 0;
+  for (let k = 0; k < GF * GF; k++) {
+    let s = 0;
+    for (let q = 0; q < SUB * SUB; q++) s += Math.exp(vals[k * SUB * SUB + q] - mx);
+    fine[k] = s; tot += s;
+  }
+  for (let k = 0; k < fine.length; k++) fine[k] /= tot;
+  const coarse = toCoarse(fine, 1);
+  const marg = new Float64Array(GF);
+  for (let j = 0; j < GF; j++) for (let i = 0; i < GF; i++) marg[i] += fine[j * GF + i];
+  for (let i = 0; i < GF; i++) marg[i] /= dx;
+  truth = { fine, coarse, marg, img: densityImage(fine) };
+}
+
+function toCoarse(fine, total) {
+  const r = GF / GS, c = new Float64Array(GS * GS);
+  for (let j = 0; j < GF; j++) for (let i = 0; i < GF; i++) c[((j / r) | 0) * GS + ((i / r) | 0)] += fine[j * GF + i];
+  if (total !== 1) for (let k = 0; k < c.length; k++) c[k] /= total;
+  return c;
+}
+
+// sequential ramp: one hue (blue-grey), dark -> light, gamma for visibility of tails
+function densityImage(arr) {
+  const cv = document.createElement("canvas"); cv.width = GF; cv.height = GF;
+  const ctx = cv.getContext("2d"), im = ctx.createImageData(GF, GF);
+  let mx = 0; for (let k = 0; k < arr.length; k++) if (arr[k] > mx) mx = arr[k];
+  const c0 = [17, 19, 22], c1 = [52, 88, 140];
+  for (let j = 0; j < GF; j++) for (let i = 0; i < GF; i++) {
+    const v = mx > 0 ? Math.pow(arr[j * GF + i] / mx, 0.5) : 0;
+    const p = ((GF - 1 - j) * GF + i) * 4;   // flip y
+    im.data[p] = c0[0] + (c1[0] - c0[0]) * v;
+    im.data[p + 1] = c0[1] + (c1[1] - c0[1]) * v;
+    im.data[p + 2] = c0[2] + (c1[2] - c0[2]) * v;
+    im.data[p + 3] = 255;
+  }
+  ctx.putImageData(im, 0, 0);
+  return cv;
+}
+
+function newChain(id) {
+  return {
+    id, X: new Float64Array(2 * st.N), acc: 0, prop: 0, div: 0,
+    hist: new Float64Array(GF * GF), inView: 0, total: 0, tv: [], trace: [], histImg: null, histDirty: true,
+  };
+}
+
+function initPositions() {
+  const rng = makeGauss(777);
+  const [x0, x1, y0, y1] = T.box;
+  const X = new Float64Array(2 * st.N);
+  for (let n = 0; n < st.N; n++) {
+    let x, y;
+    if (st.init === "spread") { x = x0 + (x1 - x0) * rng.uniform(); y = y0 + (y1 - y0) * rng.uniform(); }
+    else if (st.init === "corner") { x = x0 + 0.08 * (x1 - x0); y = y0 + 0.08 * (y1 - y0); }
+    else { x = (x0 + x1) / 2; y = (y0 + y1) / 2; }
+    // start every sampler inside the support so the comparison is fair
+    if (!isFinite(T.g(x, y))) [x, y] = T.prox(x, y, 1e-12);
+    X[2 * n] = x; X[2 * n + 1] = y;
+  }
+  return X;
+}
+
+function resetAll() {
+  T = TARGETS[st.target];
+  computeTruth();
+  const X0 = initPositions();
+  chains = {};
+  for (const s of SAMPLERS) { const c = newChain(s.id); c.X.set(X0); chains[s.id] = c; }
+  st.iter = 0; st.statStart = st.burn; noiseSeed = (noiseSeed * 1103515245 + 12345) >>> 0;
+  rngs = {}; for (const s of SAMPLERS) rngs[s.id] = makeGauss(noiseSeed + (st.crn ? 0 : SAMPLERS.indexOf(s) * 7919));
+  renderDesc(); updateHint(); buildPanels(); drawAll();
+}
+
+function resetStats() {
+  for (const c of Object.values(chains)) {
+    c.hist.fill(0); c.inView = 0; c.total = 0; c.tv = []; c.acc = 0; c.prop = 0; c.histDirty = true;
+  }
+  st.statStart = st.iter + st.burn;
+}
+
+let rngs = {};
+
+// one iteration of sampler `id` for all particles
+function stepChain(c, h, lam, noise) {
+  const X = c.X, N = X.length / 2, sq = Math.sqrt(2 * h), id = c.id;
+  for (let n = 0; n < N; n++) {
+    const e1 = noise[2 * n], e2 = noise[2 * n + 1], u = noise[2 * N + n];
+    let x = X[2 * n], y = X[2 * n + 1];
+    if (x !== x) continue; // diverged (NaN)
+    let nx, ny;
+    if (id === "ula") {
+      const gf = T.gf(x, y), sg = T.sg(x, y);
+      nx = x - h * (gf[0] + sg[0]) + sq * e1; ny = y - h * (gf[1] + sg[1]) + sq * e2;
+    } else if (id === "myula") {
+      const gf = T.gf(x, y), p = T.prox(x, y, lam);
+      nx = x - h * gf[0] - (h / lam) * (x - p[0]) + sq * e1;
+      ny = y - h * gf[1] - (h / lam) * (y - p[1]) + sq * e2;
+    } else if (id === "prox") {
+      const gf = T.gf(x, y);
+      const p = T.prox(x - h * gf[0] + sq * e1, y - h * gf[1] + sq * e2, h);
+      nx = p[0]; ny = p[1];
+    } else { // mala, mymala
+      const my = id === "mymala";
+      const U = my ? (a, b) => { const p = T.prox(a, b, lam), g = T.g(p[0], p[1]);
+                                  return T.f(a, b) + g + ((a - p[0]) ** 2 + (b - p[1]) ** 2) / (2 * lam); }
+                   : (a, b) => T.f(a, b) + T.g(a, b);
+      const G = my ? (a, b) => { const gf = T.gf(a, b), p = T.prox(a, b, lam); return [gf[0] + (a - p[0]) / lam, gf[1] + (b - p[1]) / lam]; }
+                   : (a, b) => { const gf = T.gf(a, b), sg = T.sg(a, b); return [gf[0] + sg[0], gf[1] + sg[1]]; };
+      const g0 = G(x, y), U0 = U(x, y);
+      const px = x - h * g0[0] + sq * e1, py = y - h * g0[1] + sq * e2;
+      c.prop++;
+      const U1 = U(px, py);
+      if (isFinite(U1)) {
+        const g1 = G(px, py);
+        const fw = ((px - x + h * g0[0]) ** 2 + (py - y + h * g0[1]) ** 2) / (4 * h);
+        const bw = ((x - px + h * g1[0]) ** 2 + (y - py + h * g1[1]) ** 2) / (4 * h);
+        const logA = -U1 + U0 - bw + fw;
+        if (Math.log(u) < logA) { nx = px; ny = py; c.acc++; } else { nx = x; ny = y; }
+      } else { nx = x; ny = y; }
+    }
+    if (!(Math.abs(nx) < 1e8 && Math.abs(ny) < 1e8)) { nx = NaN; ny = NaN; c.div++; }
+    X[2 * n] = nx; X[2 * n + 1] = ny;
+  }
+}
+
+function accumulate(c) {
+  const X = c.X, N = X.length / 2, [x0, x1, y0, y1] = T.box;
+  const sx = GF / (x1 - x0), sy = GF / (y1 - y0);
+  for (let n = 0; n < N; n++) {
+    const x = X[2 * n], y = X[2 * n + 1];
+    c.total++;
+    if (x !== x) continue;
+    const i = Math.floor((x - x0) * sx), j = Math.floor((y - y0) * sy);
+    if (i < 0 || j < 0 || i >= GF || j >= GF) continue;
+    if (!isFinite(T.g(x, y))) continue; // outside the constraint set: counts as wrong mass
+    c.hist[j * GF + i]++; c.inView++;
+  }
+  c.histDirty = true;
+}
+
+function tvDistance(c) {
+  if (c.total === 0) return NaN;
+  const emp = toCoarse(c.hist, c.total);
+  let s = 0;
+  for (let k = 0; k < emp.length; k++) s += Math.abs(emp[k] - truth.coarse[k]);
+  s += (c.total - c.inView) / c.total; // mass outside view / outside K
+  return 0.5 * s;
+}
+
+function iterate() {
+  const N = st.N;
+  const active = SAMPLERS.filter(s => st.enabled.has(s.id));
+  let shared = null;
+  for (const s of active) {
+    const c = chains[s.id];
+    let noise;
+    if (st.crn && shared) noise = shared;
+    else {
+      const r = rngs[s.id];
+      noise = new Float64Array(3 * N);
+      for (let k = 0; k < 2 * N; k++) noise[k] = r();
+      for (let k = 0; k < N; k++) noise[2 * N + k] = r.uniform();
+      if (st.crn) shared = noise;
+    }
+    stepChain(c, st.h, st.lam, noise);
+    if (st.trace) { c.trace.push(c.X[0], c.X[1]); if (c.trace.length > 160) c.trace.splice(0, 2); }
+  }
+  // keep the shared stream advancing even if MALA etc. are disabled
+  st.iter++;
+  if (st.iter > st.statStart) {
+    for (const s of active) accumulate(chains[s.id]);
+    if (st.iter % 5 === 0) for (const s of active) {
+      const c = chains[s.id]; c.tv.push([st.iter, tvDistance(c)]);
+      if (c.tv.length > 1500) c.tv = c.tv.filter((_, k) => k % 2 === 0);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- UI
+const $ = id => document.getElementById(id);
+const fmt = v => (v >= 0.1 ? v.toFixed(3) : v.toExponential(2));
+
+function buildControls() {
+  const sel = $("target");
+  for (const [k, t] of Object.entries(TARGETS)) { const o = document.createElement("option"); o.value = k; o.textContent = t.name; sel.appendChild(o); }
+  sel.value = st.target;
+  sel.onchange = () => { st.target = sel.value; resetAll(); };
+  const box = $("samplerToggles");
+  for (const s of SAMPLERS) {
+    const l = document.createElement("label");
+    l.innerHTML = `<input type="checkbox" checked data-id="${s.id}"><span class="swatch" style="background:${s.color}"></span>${s.name}`;
+    l.querySelector("input").onchange = e => {
+      if (e.target.checked) st.enabled.add(s.id); else st.enabled.delete(s.id);
+      buildPanels(); drawAll();
+    };
+    box.appendChild(l);
+  }
+  const hS = $("h"), lS = $("lam");
+  const syncH = () => { st.h = Math.pow(10, +hS.value); $("hVal").textContent = fmt(st.h);
+    if ($("lamTie").checked) { lS.value = hS.value; syncL(false); } updateHint(); };
+  const syncL = (alsoReset = true) => { st.lam = Math.pow(10, +lS.value); $("lamVal").textContent = fmt(st.lam); updateHint(); };
+  hS.oninput = syncH; lS.oninput = () => { $("lamTie").checked = false; syncL(); };
+  hS.onchange = resetStats; lS.onchange = resetStats;
+  $("lamTie").onchange = () => { if ($("lamTie").checked) { lS.value = hS.value; syncL(); resetStats(); } };
+  syncH(); syncL();
+  const spf = $("spf"); spf.oninput = () => { st.spf = +spf.value; $("spfVal").textContent = st.spf; }; spf.oninput();
+  $("nPart").onchange = e => { st.N = +e.target.value; resetAll(); };
+  $("burn").onchange = e => { st.burn = Math.max(0, +e.target.value || 0); resetStats(); };
+  $("init").onchange = e => { st.init = e.target.value; resetAll(); };
+  $("bg").onchange = e => { st.bg = e.target.value; drawAll(); };
+  $("trace").onchange = e => { st.trace = e.target.checked; for (const c of Object.values(chains)) c.trace = []; drawAll(); };
+  $("crn").onchange = e => { st.crn = e.target.checked; resetAll(); };
+  $("play").onclick = () => { st.running = !st.running; $("play").textContent = st.running ? "Pause" : "Play"; };
+  $("stepBtn").onclick = () => { st.running = false; $("play").textContent = "Play"; iterate(); drawAll(); };
+  $("reset").onclick = resetAll;
+}
+
+function renderDesc() { $("targetDesc").innerHTML = T.desc; }
+
+function updateHint() {
+  const el = $("stabHint");
+  if (T.L === null) { el.textContent = "∇f has no global Lipschitz constant here (banana tails): ULA-type steps can blow up far out."; el.className = "hint"; return; }
+  const isNonSmooth = T.g(0.3, 0.2) !== 0 || T.prox(5, 5, 1)[0] !== 5;
+  const Lmy = T.L + (isNonSmooth ? 1 / st.lam : 0);
+  const r1 = st.h * T.L, r2 = st.h * Lmy;
+  el.innerHTML = `h·L<sub>f</sub> = ${r1.toFixed(2)}` + (isNonSmooth ? ` · MY: h·(L<sub>f</sub> + 1/λ) = ${r2.toFixed(2)}` : "") +
+    (Math.max(r1, r2) > 1 ? " (above ~1: expect large bias or blow-up)" : "");
+  el.className = Math.max(r1, r2) > 1 ? "hint warn" : "hint";
+}
+
+function buildPanels() {
+  const wrap = $("panels"); wrap.innerHTML = "";
+  for (const s of SAMPLERS) {
+    if (!st.enabled.has(s.id)) continue;
+    const p = document.createElement("div"); p.className = "panel";
+    p.innerHTML = `<h3><span class="swatch" style="background:${s.color}"></span>${s.name}</h3>
+      <div class="eq">${s.eq}</div>
+      <canvas class="main" data-role="main"></canvas>
+      <canvas class="marg" data-role="marg"></canvas>
+      <div class="stats"><div>iteration<b data-role="it">0</b></div><div data-role="acclbl">acceptance<b data-role="acc">n/a</b></div><div>TV to π<b data-role="tv">n/a</b></div></div>`;
+    wrap.appendChild(p);
+    chains[s.id].el = p;
+  }
+  buildLegend();
+}
+
+function buildLegend() {
+  const lg = $("legend"); lg.innerHTML = "";
+  for (const s of SAMPLERS) {
+    if (!st.enabled.has(s.id)) continue;
+    const span = document.createElement("span");
+    span.innerHTML = `<svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="${s.color}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${s.dash.join(" ")}"/></svg>${s.name}`;
+    lg.appendChild(span);
+  }
+}
+
+function fitCanvas(cv) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return [ctx, w, h];
+}
+
+function drawMain(s, c, cv) {
+  const [ctx, W, H] = fitCanvas(cv), [x0, x1, y0, y1] = T.box;
+  const P = (x, y) => [(x - x0) / (x1 - x0) * W, H - (y - y0) / (y1 - y0) * H];
+  ctx.fillStyle = "#111316"; ctx.fillRect(0, 0, W, H);
+  ctx.imageSmoothingEnabled = true;
+  if (st.bg === "target") ctx.drawImage(truth.img, 0, 0, W, H);
+  else if (st.bg === "hist" && c.total > 0) {
+    if (c.histDirty || !c.histImg) { c.histImg = densityImage(c.hist); c.histDirty = false; }
+    ctx.drawImage(c.histImg, 0, 0, W, H);
+  }
+  // axes
+  ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1;
+  const o = P(0, 0); ctx.beginPath(); ctx.moveTo(0, o[1]); ctx.lineTo(W, o[1]); ctx.moveTo(o[0], 0); ctx.lineTo(o[0], H); ctx.stroke();
+  // domain / non-smooth set
+  if (T.domain) { ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.2; T.domain(ctx, P); }
+  // particles
+  const X = c.X, N = X.length / 2, r = N > 2000 ? 1.2 : N > 500 ? 1.6 : 2.2;
+  ctx.fillStyle = s.color; ctx.globalAlpha = N > 2000 ? 0.55 : 0.8;
+  for (let n = 0; n < N; n++) {
+    const x = X[2 * n], y = X[2 * n + 1]; if (x !== x) continue;
+    const p = P(x, y); ctx.fillRect(p[0] - r / 2, p[1] - r / 2, r, r);
+  }
+  ctx.globalAlpha = 1;
+  if (st.trace && c.trace.length > 3) {
+    ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1; ctx.beginPath();
+    for (let k = 0; k < c.trace.length; k += 2) { const p = P(c.trace[k], c.trace[k + 1]); k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+    ctx.stroke();
+    const p = P(c.trace[c.trace.length - 2], c.trace[c.trace.length - 1]);
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, 2 * Math.PI); ctx.fill();
+  }
+  // corner labels
+  ctx.fillStyle = "#9c9c9c"; ctx.font = "11px system-ui, sans-serif";
+  ctx.fillText(`x₁ ∈ [${x0}, ${x1}]`, 6, H - 6);
+  if (c.div) { ctx.fillStyle = "#f2a600"; ctx.fillText(`${(100 * c.div / N).toFixed(0)}% chains diverged`, 6, 14); }
+}
+
+function drawMarg(s, c, cv) {
+  const [ctx, W, H] = fitCanvas(cv), [x0, x1] = T.box, B = 60, r = GF / B, dx = (x1 - x0) / GF;
+  ctx.clearRect(0, 0, W, H);
+  const emp = new Float64Array(B);
+  if (c.total > 0) for (let j = 0; j < GF; j++) for (let i = 0; i < GF; i++) emp[(i / r) | 0] += c.hist[j * GF + i];
+  for (let b = 0; b < B; b++) emp[b] = c.total ? emp[b] / (c.total * dx * r) : 0;
+  let mx = 0; for (let i = 0; i < GF; i++) mx = Math.max(mx, truth.marg[i]);
+  for (let b = 0; b < B; b++) mx = Math.max(mx, emp[b]);
+  mx = mx * 1.08 || 1;
+  const base = H - 12, top = 4, sy = v => base - (base - top) * v / mx;
+  const bw = W / B;
+  ctx.fillStyle = s.color; ctx.globalAlpha = 0.75;
+  for (let b = 0; b < B; b++) if (emp[b] > 0) {
+    const yv = sy(emp[b]); ctx.fillRect(b * bw + 1, yv, Math.max(1, bw - 2), base - yv);
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = "#efefef"; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = 0; i < GF; i++) { const X = (i + 0.5) / GF * W, Y = sy(truth.marg[i]); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, base + 0.5); ctx.lineTo(W, base + 0.5); ctx.stroke();
+  ctx.fillStyle = "#9c9c9c"; ctx.font = "10.5px system-ui, sans-serif";
+  ctx.fillText("x₁ marginal: bars = samples, line = exact", 2, H - 1);
+}
+
+let tvGeom = null;
+function drawTV(hoverIt) {
+  const cv = $("tvchart"), [ctx, W, H] = fitCanvas(cv);
+  ctx.clearRect(0, 0, W, H);
+  const active = SAMPLERS.filter(s => st.enabled.has(s.id));
+  let maxIt = Math.max(st.statStart + 50, st.iter), minIt = st.statStart, lo = 1;
+  for (const s of active) for (const [, v] of chains[s.id].tv) if (v > 0 && v < lo) lo = v;
+  const lmin = Math.floor(Math.log10(Math.max(lo, 1e-4))), lmax = 0;
+  const L = 44, R = 12, Tp = 8, Bt = 24, pw = W - L - R, ph = H - Tp - Bt;
+  const X = it => L + (it - minIt) / Math.max(1, maxIt - minIt) * pw;
+  const Y = v => Tp + (lmax - Math.log10(Math.max(v, 1e-6))) / (lmax - lmin) * ph;
+  tvGeom = { X, Y, L, R, W, minIt, maxIt, pw };
+  ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = "#9c9c9c"; ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
+  for (let e = lmin; e <= lmax; e++) {
+    const y = Math.round(Y(10 ** e)) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
+    ctx.fillText(e === 0 ? "1" : `1e${e}`, 6, y + 4);
+  }
+  ctx.fillText(`iteration ${minIt}`, L, H - 6);
+  const lbl = `${maxIt}`; ctx.fillText(lbl, W - R - ctx.measureText(lbl).width, H - 6);
+  for (const s of active) {
+    const d = chains[s.id].tv; if (d.length < 2) continue;
+    ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.setLineDash(s.dash); ctx.lineJoin = "round"; ctx.beginPath();
+    d.forEach(([it, v], k) => { const x = X(it), y = Y(v); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (hoverIt != null) {
+    const x = Math.round(X(hoverIt)) + 0.5;
+    ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.beginPath(); ctx.moveTo(x, Tp); ctx.lineTo(x, Tp + ph); ctx.stroke();
+    for (const s of active) {
+      const d = chains[s.id].tv; const pt = nearest(d, hoverIt); if (!pt) continue;
+      ctx.fillStyle = s.color; ctx.strokeStyle = "#191919"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(X(pt[0]), Y(pt[1]), 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    }
+  }
+}
+function nearest(d, it) {
+  if (!d.length) return null;
+  let best = d[0]; for (const p of d) if (Math.abs(p[0] - it) < Math.abs(best[0] - it)) best = p; return best;
+}
+
+let hover = null;
+function setupTooltip() {
+  const cv = $("tvchart"), tip = $("tooltip");
+  cv.addEventListener("mousemove", e => {
+    if (!tvGeom) return;
+    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left;
+    if (mx < tvGeom.L || mx > tvGeom.W - tvGeom.R) { hover = null; tip.style.display = "none"; return; }
+    hover = Math.round(tvGeom.minIt + (mx - tvGeom.L) / tvGeom.pw * (tvGeom.maxIt - tvGeom.minIt));
+    updateTip(e);
+  });
+  cv.addEventListener("mouseleave", () => { hover = null; tip.style.display = "none"; drawTV(null); });
+}
+function updateTip(e) {
+  const tip = $("tooltip");
+  const rows = SAMPLERS.filter(s => st.enabled.has(s.id)).map(s => [s, nearest(chains[s.id].tv, hover)]).filter(r => r[1]);
+  if (!rows.length) { tip.style.display = "none"; return; }
+  rows.sort((a, b) => a[1][1] - b[1][1]);
+  tip.innerHTML = `<div class="t">iteration ${rows[0][1][0]}</div>` + rows.map(([s, p]) =>
+    `<div class="r"><span class="swatch" style="background:${s.color}"></span>${s.name}: ${p[1].toFixed(4)}</div>`).join("");
+  tip.style.display = "block";
+  if (e) {
+    const wrap = tip.parentElement.getBoundingClientRect();
+    let left = e.clientX - wrap.left + 14; if (left + 220 > wrap.width) left = e.clientX - wrap.left - 230;
+    tip.style.left = left + "px"; tip.style.top = (e.clientY - wrap.top - 10) + "px";
+  }
+  drawTV(hover);
+}
+
+function drawAll() {
+  for (const s of SAMPLERS) {
+    if (!st.enabled.has(s.id)) continue;
+    const c = chains[s.id]; if (!c.el) continue;
+    drawMain(s, c, c.el.querySelector('[data-role="main"]'));
+    drawMarg(s, c, c.el.querySelector('[data-role="marg"]'));
+    c.el.querySelector('[data-role="it"]').textContent = st.iter;
+    const isMH = s.id === "mala" || s.id === "mymala";
+    c.el.querySelector('[data-role="acc"]').textContent = isMH ? (c.prop ? (100 * c.acc / c.prop).toFixed(1) + "%" : "n/a") : "no MH step";
+    const last = c.tv[c.tv.length - 1];
+    c.el.querySelector('[data-role="tv"]').textContent = st.iter <= st.statStart ? `burn-in` : last ? last[1].toFixed(3) : "n/a";
+  }
+  if (hover != null) updateTip(null); else drawTV(null);
+}
+
+function loop() {
+  if (st.running) { for (let k = 0; k < st.spf; k++) iterate(); drawAll(); }
+  requestAnimationFrame(loop);
+}
+
+buildControls();
+setupTooltip();
+resetAll();
+window.addEventListener("resize", drawAll);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
