@@ -91,6 +91,12 @@
   .about li { margin: 3px 0; }
   a { color: #7fb4f5; }
   footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
+  #exportBox {
+    position: fixed; inset: 0; background: rgba(5, 6, 9, .82); display: none; z-index: 10;
+    align-items: center; justify-content: center; flex-direction: column; gap: 12px; padding: 20px;
+  }
+  #exportBox img { max-width: min(88vw, 88vh); max-height: 78vh; border-radius: 8px; border: 1px solid var(--border); }
+  #exportBox p { margin: 0; color: var(--text-primary); text-align: center; }
 </style>
 </head>
 <body>
@@ -181,6 +187,12 @@
     </div>
     <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript and Canvas, no dependencies.</footer>
   </aside>
+</div>
+
+<div id="exportBox" role="dialog" aria-label="Exported image">
+  <img id="exportImg" alt="Exported tiling">
+  <p>Downloads are blocked in this embedded view. Right-click (or long-press) the image to save it.</p>
+  <button id="exportClose">Close</button>
 </div>
 
 <script>
@@ -1046,6 +1058,15 @@ $('btnChecker').onclick = () => {
 $('btnClear').onclick = () => { S.paint = []; S.base = 'none'; rebuildColors(); requestDraw(); };
 $('btnExport').onclick = () => {
   draw({ clean: true });
+  let embedded = true;
+  try { embedded = window.self !== window.top; } catch (e) { /* cross-origin parent: embedded */ }
+  if (embedded) {
+    // sandboxed frames refuse downloads: show the image so it can be saved by hand
+    $('exportImg').src = canvas.toDataURL('image/png');
+    $('exportBox').style.display = 'flex';
+    draw();
+    return;
+  }
   canvas.toBlob(blob => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1055,6 +1076,9 @@ $('btnExport').onclick = () => {
     draw();
   }, 'image/png');
 };
+
+$('exportClose').onclick = () => { $('exportBox').style.display = 'none'; };
+$('exportBox').addEventListener('click', e => { if (e.target.id === 'exportBox') e.target.style.display = 'none'; });
 
 // ------------------------------------------------------------------ start
 buildSwatches();
