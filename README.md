@@ -1,10 +1,20 @@
-# Langevin Sampling Lab
+# ICERM showcase apps
+
+Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted coding for Mathematical Exploration* (Brown University, December 2026). Each app is one HTML file with no build step and no dependency.
+
+| Path | App |
+|---|---|
+| `index.html` | Home page linking the apps |
+| `langevin/index.html` | Langevin Sampling Lab |
+| `hyperbolic/index.html` | Hyperbolic Tiling Painter |
+
+## Langevin Sampling Lab
 
 An interactive, single-page visualizer for Langevin-type MCMC on 2D targets that are smooth, non-smooth or constrained. Built for the showcase at the ICERM Hot Topics workshop *AI-assisted coding for Mathematical Exploration* (Brown University, December 2026).
 
-Open `index.html` in any browser. There is no build step and no dependency.
+Open `langevin/index.html` in any browser.
 
-## What it shows
+### What it shows
 
 Targets have the form π(x) ∝ exp(−f(x) − g(x)), with f smooth and g non-smooth or the indicator of a convex set.
 
@@ -33,4 +43,8 @@ Each panel shows the particle cloud over the exact density, one traced chain, an
 
 ## Deploying on GitHub Pages
 
-`.github/workflows/pages.yml` publishes the repository root on every push to `main`. Enable it once under **Settings → Pages → Build and deployment → Source: GitHub Actions**. (Pages on a private repository needs a paid or education GitHub plan; otherwise make the repository public.)
+The site is served from the repository root of the default branch, so every merge into it updates the site.
+
+Set it up once under **Settings → Pages → Build and deployment**: Source **Deploy from a branch**, branch `claude/project-thread-6wsyj4`, folder `/ (root)`. The site is then at https://pervezali1.github.io/ICERM/.
+
+(`.github/workflows/pages.yml` is an alternative that deploys with GitHub Actions on pushes to `main`; it is unused while Pages deploys from the branch above.)
