@@ -7,15 +7,15 @@
 <meta name="claude:search" content="Hyperbolic Tiling Painter: draw any regular tiling {p,q} of the Poincaré disk, glide it with Möbius transformations by dragging, and paint tiles one at a time or by symmetry orbit. Built from the fundamental triangle with angles π/p, π/q, π/2 and reflections in geodesics. Checkerboard two-coloring, random coloring, PNG export, animated hyperbolic translation. Dark single-page canvas app.">
 <style>
   :root {
-    color-scheme: dark;
-    --bg: #0c0e12;
-    --surface-1: #15181e;
-    --surface-2: #1e222a;
-    --border: #2f343d;
-    --text-primary: #eceff3;
-    --text-secondary: #9aa1ab;
-    --accent: #5b9df0;
-    --warn: #f2a93b;
+    color-scheme: light;
+    --bg: #f5f6f8;
+    --surface-1: #ffffff;
+    --surface-2: #eef1f5;
+    --border: #d6dbe2;
+    --text-primary: #1b1f24;
+    --text-secondary: #5a636e;
+    --accent: #2f6fd0;
+    --warn: #a35f00;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -30,7 +30,7 @@
   #disk.grabbing { cursor: grabbing; }
   #stageNote {
     position: absolute; left: 50%; top: 18px; transform: translateX(-50%);
-    background: rgba(12, 14, 18, .88); border: 1px solid var(--warn); color: var(--warn);
+    background: rgba(255, 255, 255, .94); border: 1px solid var(--warn); color: var(--warn);
     border-radius: 8px; padding: 7px 12px; font-size: 13px; display: none; max-width: 90%; text-align: center;
   }
   aside {
@@ -60,12 +60,12 @@
   .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
   .sw {
     width: 28px; height: 28px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; padding: 0;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.14);
   }
-  .sw.sel { border-color: #fff; }
+  .sw.sel { border-color: var(--text-primary); }
   .sw.eraser {
-    background: repeating-linear-gradient(45deg, #2a2f38 0 5px, #3a404b 5px 10px);
-    color: #cfd5dd; font-size: 14px; line-height: 24px;
+    background: repeating-linear-gradient(45deg, #e6e9ee 0 5px, #d3d8df 5px 10px);
+    color: #3d4550; font-size: 14px; line-height: 24px;
   }
   .sw.custom { position: relative; overflow: hidden; }
   .sw.custom input { position: absolute; inset: -8px; width: 44px; height: 44px; border: 0; padding: 0; cursor: pointer; opacity: 0; }
@@ -76,7 +76,7 @@
     background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border);
     border-radius: 6px; padding: 7px 8px; font: inherit; cursor: pointer;
   }
-  button:hover { border-color: #59606c; }
+  button:hover { border-color: #98a1ad; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   select {
     width: 100%; background: var(--surface-2); color: var(--text-primary);
@@ -89,10 +89,10 @@
   .about code { font-family: ui-monospace, Menlo, monospace; color: var(--text-primary); font-size: 12px; }
   .about ul { margin: 6px 0; padding-left: 18px; }
   .about li { margin: 3px 0; }
-  a { color: #7fb4f5; }
+  a { color: #1f5fbf; }
   footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
   #exportBox {
-    position: fixed; inset: 0; background: rgba(5, 6, 9, .82); display: none; z-index: 10;
+    position: fixed; inset: 0; background: rgba(245, 246, 248, .94); display: none; z-index: 10;
     align-items: center; justify-content: center; flex-direction: column; gap: 12px; padding: 20px;
   }
   #exportBox img { max-width: min(88vw, 88vh); max-height: 78vh; border-radius: 8px; border: 1px solid var(--border); }
@@ -166,8 +166,8 @@
     <div class="ctl">
       <div class="row"><span class="lbl">Edges</span></div>
       <select id="edges">
-        <option value="light">Light edges</option>
         <option value="dark">Dark edges</option>
+        <option value="light">Light edges</option>
         <option value="none">No edges</option>
       </select>
     </div>
@@ -450,8 +450,8 @@ function buildTiling(p, q, maxDepth, minSize, maxTiles) {
 // ------------------------------------------------------------------ colors
 const PALETTE = ['#ece3cf', '#151a23', '#c4553c', '#e0a83e', '#2f8f86', '#4f78b8', '#86599a', '#e0939a', '#93bd6f', '#63c3dd'];
 const CHECKER = ['#ece3cf', '#151a23'];
-const BASE_FILL = '#1d2431';   // unpainted tiles
-const EDGE_COLORS = { light: 'rgba(228,234,243,0.78)', dark: 'rgba(6,8,12,0.9)' };
+const BASE_FILL = '#ffffff';   // unpainted tiles
+const EDGE_COLORS = { light: 'rgba(240,243,247,0.85)', dark: 'rgba(24,28,36,0.85)' };
 
 // ------------------------------------------------------------------ state
 const S = {
@@ -462,7 +462,7 @@ const S = {
   color: PALETTE[2], erase: false,
   symmetric: false, mirrors: true,
   animate: false, speed: 0.3, driftDir: 0,
-  showTri: false, edges: 'light',
+  showTri: false, edges: 'dark',
   // paint store: one entry per painted tile, at the tile centre in hyperboloid
   // coordinates of the current model frame. c is a color or null (erased).
   paint: [], byTile: null, colorOf: null,
@@ -710,7 +710,7 @@ function draw(opts = {}) {
   const T = S.T, p = T.p, M = S.M;
   const W = canvas.width;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#0c0e12';
+  ctx.fillStyle = '#f5f6f8';
   ctx.fillRect(0, 0, W, W);
 
   // 0. Distance culling. A tile whose centre is at hyperbolic distance s from the view
@@ -828,7 +828,7 @@ function draw(opts = {}) {
     if (triMode) { ctx.fillStyle = CHECKER[1]; ctx.fill(solid); }
     if (S.showTri) {
       ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.fill(shade);
-      ctx.strokeStyle = 'rgba(228,234,243,0.28)'; ctx.lineWidth = 0.8 * dpr; ctx.stroke(lines);
+      ctx.strokeStyle = 'rgba(24,28,36,0.3)'; ctx.lineWidth = 0.8 * dpr; ctx.stroke(lines);
     }
   }
 
@@ -837,7 +837,8 @@ function draw(opts = {}) {
     const P = new Path2D();
     for (const i of S.hover) tilePath(P, i);
     if (!S.erase) { ctx.globalAlpha = 0.55; ctx.fillStyle = S.color; ctx.fill(P); ctx.globalAlpha = 1; }
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * dpr; ctx.lineJoin = 'round'; ctx.stroke(P);
+    ctx.strokeStyle = '#1b1f24'; ctx.lineWidth = 4 * dpr; ctx.lineJoin = 'round'; ctx.stroke(P);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * dpr; ctx.stroke(P);
   }
 
   // 6. edges, bucketed by on-screen length so lines thin out toward the rim
@@ -864,19 +865,20 @@ function draw(opts = {}) {
     const P = new Path2D();
     P.moveTo(sx(c[0]), sy(c[1])); geodesicTo(P, c[0], c[1], m[0], m[1]);
     geodesicTo(P, m[0], m[1], v[0], v[1]); geodesicTo(P, v[0], v[1], c[0], c[1]); P.closePath();
+    ctx.strokeStyle = '#1b1f24'; ctx.lineWidth = 4 * dpr; ctx.lineJoin = 'round'; ctx.stroke(P);
     ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2 * dpr; ctx.stroke(P);
   }
   if (S.symmetric && !opts.clean) {
     const c = mob.apply(M, 0, 0);
     ctx.beginPath(); ctx.arc(sx(c[0]), sy(c[1]), 4 * dpr, 0, 2 * Math.PI);
     ctx.fillStyle = '#ffffff'; ctx.fill();
-    ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#0c0e12'; ctx.stroke();
+    ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#1b1f24'; ctx.stroke();
   }
   ctx.restore();
 
   // 8. the boundary circle: the points at infinity
   ctx.beginPath(); ctx.arc(OX, OY, R, 0, 2 * Math.PI);
-  ctx.strokeStyle = '#e9edf3'; ctx.lineWidth = 1.6 * dpr; ctx.stroke();
+  ctx.strokeStyle = '#2b313b'; ctx.lineWidth = 1.6 * dpr; ctx.stroke();
 
   lastDrawMs = performance.now() - t0;
   updateStats();
