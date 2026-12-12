@@ -45,17 +45,17 @@
   a { color: var(--link); }
   [hidden] { display: none !important; }
 
-  /* Board size: the whole game (bar, board, message, tools, pad) fits one phone screen. */
+  /* Board size: the whole game (bar, hearts, board, message, tools, pad) fits one phone screen. */
   .app {
-    --board: min(calc(100vw - 20px), max(calc(100vh - 252px), 280px), 600px);
+    --board: min(calc(100vw - 20px), max(calc(100vh - 284px), 280px), 600px);
     display: grid; justify-content: center;
     grid-template-columns: var(--board);
-    grid-template-areas: "bar" "board" "msg" "tools" "pad" "info";
+    grid-template-areas: "bar" "strip" "board" "msg" "tools" "pad" "info";
     row-gap: 8px;
     padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
   @supports (height: 100dvh) {
-    .app { --board: min(calc(100vw - 20px), max(calc(100dvh - 252px), 280px), 600px); }
+    .app { --board: min(calc(100vw - 20px), max(calc(100dvh - 284px), 280px), 600px); }
   }
 
   .bar { grid-area: bar; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 40px; }
@@ -68,6 +68,16 @@
     font-variant-numeric: tabular-nums; font-size: 15px; color: var(--text-secondary);
   }
   .timer svg { width: 14px; height: 14px; }
+
+  .strip { grid-area: strip; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 26px; }
+  .strip .tag { justify-self: start; }
+  .hearts { display: flex; gap: 6px; }
+  .hearts svg { width: 24px; height: 24px; display: block; overflow: visible; }
+  .heart-on { fill: #e0393e; }
+  .heart-off { fill: #c3cad3; }
+  .hearts .breaking { animation: heartbreak .8s ease-out; }
+  @keyframes heartbreak { 0% { transform: scale(1.45); } 25% { transform: scale(1.25) rotate(-10deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } }
+  .hint-left { justify-self: end; font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
 
   .board-wrap { grid-area: board; position: relative; width: var(--board); height: var(--board); }
   .board {
@@ -94,6 +104,7 @@
   .cell.bad { color: var(--bad); }
   .cell.bad:not(.given) { background: var(--bad-bg); }
   .cell.sel { background: var(--sel); }
+  .cell.revealed { color: #7a4fd0; font-weight: 500; }
   .cell.hinted { animation: hinted 1.6s ease-out; }
   .cell.done { animation: done 0.7s ease-out; }
   @keyframes hinted { 0%, 40% { background: rgba(26, 135, 84, .32); } }
@@ -150,7 +161,7 @@
     color: var(--text-secondary); font-size: 12px; font-weight: 550;
   }
   .tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .tool:disabled { opacity: .38; cursor: default; }
+  .tool:disabled, .tool.off { opacity: .38; cursor: default; }
   .tool[aria-pressed="true"] { color: var(--accent); background: rgba(47, 111, 208, .1); }
   .tool .badge {
     position: absolute; top: 3px; right: calc(50% - 25px); font-size: 9px; font-weight: 700; line-height: 1;
@@ -196,14 +207,14 @@
   /* Wide screens and landscape phones: board on the left, controls on the right. */
   @media (orientation: landscape) and (min-width: 700px) {
     .app {
-      --board: min(calc(100vh - 80px), calc(100vw - 420px), 640px);
+      --board: min(calc(100vh - 112px), calc(100vw - 420px), 640px);
       grid-template-columns: var(--board) minmax(280px, 360px);
-      grid-template-rows: auto auto auto auto 1fr;
-      grid-template-areas: "bar bar" "board pad" "board tools" "board msg" "board info";
+      grid-template-rows: auto auto auto auto auto 1fr;
+      grid-template-areas: "bar bar" "strip ." "board pad" "board tools" "board msg" "board info";
       column-gap: 28px; row-gap: 10px; padding-top: max(12px, env(safe-area-inset-top));
     }
     @supports (height: 100dvh) {
-      .app { --board: min(calc(100dvh - 80px), calc(100vw - 420px), 640px); }
+      .app { --board: min(calc(100dvh - 112px), calc(100vw - 420px), 640px); }
     }
     .board-wrap { position: sticky; top: 12px; align-self: start; }
     .pad { grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -212,8 +223,14 @@
     .msg { text-align: left; justify-content: flex-start; min-height: 3.2em; }
     .info { margin-top: 0; }
   }
+  /* Short phones (iPhone SE and similar): trim the controls so a three-line message still fits. */
+  @media (max-height: 620px) and (orientation: portrait) {
+    .key { height: 48px; }
+    .tool { min-height: 46px; }
+    .msg { font-size: 13px; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .cell.hinted, .cell.done, .board.won .cell { animation: none; }
+    .cell.hinted, .cell.done, .board.won .cell, .hearts .breaking { animation: none; }
     .cell.hinted { background: rgba(26, 135, 84, .2); }
     .spinner { animation-duration: 2.4s; }
   }
@@ -223,12 +240,24 @@
 <div class="app">
   <header class="bar">
     <a class="back" href="../">← All apps</a>
-    <h1>Sudoku <span class="tag" id="levelTag">Easy</span></h1>
+    <h1>Sudoku</h1>
     <button class="timer" id="timer" aria-label="Pause">
       <svg id="timerIcon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/></svg>
       <span id="timerText">0:00</span>
     </button>
   </header>
+
+  <div class="strip">
+    <span class="tag" id="levelTag">Easy</span>
+    <div class="hearts" id="hearts" role="img" aria-label="3 of 3 hearts left"></div>
+    <span class="hint-left" id="hintLeft"></span>
+  </div>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <clipPath id="heartL"><polygon points="0,0 12.6,0 12.6,6.6 10.4,10.4 13.4,12.8 11.2,16.4 12,24 0,24"/></clipPath>
+      <clipPath id="heartR"><polygon points="12.6,0 24,0 24,24 12,24 11.2,16.4 13.4,12.8 10.4,10.4 12.6,6.6"/></clipPath>
+    </defs>
+  </svg>
 
   <div class="board-wrap">
     <div class="board" id="board" role="grid" aria-label="Sudoku board" tabindex="0"></div>
@@ -238,10 +267,10 @@
         <div id="sheetChoose">
           <h2 id="sheetTitle">New game</h2>
           <div class="levels" id="levels">
-            <button data-level="easy"><b>Easy</b><span>37–40 clues</span></button>
-            <button data-level="medium"><b>Medium</b><span>30–32 clues</span></button>
-            <button data-level="hard"><b>Hard</b><span>needs pairs</span></button>
-            <button data-level="expert"><b>Expert</b><span>needs triples, X-wings</span></button>
+            <button data-level="easy"><b>Easy</b><span>37–40 clues · no hints</span></button>
+            <button data-level="medium"><b>Medium</b><span>30–32 clues · 1 hint</span></button>
+            <button data-level="hard"><b>Hard</b><span>needs pairs · 2 hints</span></button>
+            <button data-level="expert"><b>Expert</b><span>needs triples · 2 hints</span></button>
           </div>
           <div class="row2">
             <button class="btn" id="btnRestart">Restart this one</button>
@@ -273,6 +302,18 @@
         </div>
       </div>
     </div>
+
+    <div class="cover light" id="lostCover" hidden>
+      <div class="sheet">
+        <h2>Game over</h2>
+        <p id="lostText">All three hearts are broken.</p>
+        <div class="row2" style="margin-top: 0">
+          <button class="btn" id="btnLostRetry">Try again</button>
+          <button class="btn primary" id="btnLostNew">New game</button>
+        </div>
+        <button class="btn" id="btnSolution" style="width: 100%; margin-top: 8px">Show the solution</button>
+      </div>
+    </div>
   </div>
 
   <p class="msg" id="msg" aria-live="polite"></p>
@@ -294,7 +335,6 @@
 
   <section class="info">
     <h2>Settings</h2>
-    <label class="check"><input type="checkbox" id="optMistakes"> <span>Show a wrong digit in red as soon as you place it</span></label>
     <label class="check"><input type="checkbox" id="optSame"> <span>Highlight every copy of the selected digit, in the grid and in your notes</span></label>
     <label class="check"><input type="checkbox" id="optAutoNotes"> <span>When you place a digit, remove it from the notes in its row, column and box</span></label>
     <p class="stats" id="bestTimes"></p>
@@ -308,13 +348,14 @@
     <div class="about">
       <p><b>Every puzzle has exactly one solution.</b> The generator fills a random complete grid by depth-first search, always branching on the cell with the fewest possible digits, with the digits in random order. Then it removes clues in pairs that are symmetric under a half turn, and keeps a removal only if an exact solver still finds exactly one solution (it stops counting at two).</p>
       <p><b>Difficulty is graded by technique, not only by clue count.</b> A second solver works the way a person does. It uses naked and hidden singles first; then locked candidates and naked or hidden pairs; then triples, X-wings and swordfish. A clue is only removed if the level's techniques still solve the puzzle, so you never need to guess. Easy and Medium fall to singles alone (Easy keeps 37–40 clues, Medium 30–32). Hard needs a pair or locked candidates at least once, and Expert needs a triple or a fish.</p>
-      <p><b>Hints explain the next step.</b> If you have placed a wrong digit, the hint points to it first. Otherwise it looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution.</p>
+      <p><b>Hearts.</b> You start with three hearts. A wrong digit breaks one and turns red, and so does every hint you use. When all three are broken the game is over: you can try the same puzzle again, start a new one, or see the solution.</p>
+      <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. A hint looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution. Hints wait until no wrong digit is on the board, and they are not offered on your last heart, since that would end the game.</p>
       <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
       <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 1 (Dec 11, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 2 (Dec 12, 2026).</span></footer>
   </section>
 </div>
 
@@ -554,12 +595,12 @@ function logicSolve(grid, tier) {
   return { solved: true, hardest };
 }
 
-// Levels: the techniques allowed, the tier that must actually be needed, and the clue range.
+// Levels: the techniques allowed, the tier that must actually be needed, the clue range, and hints allowed.
 const LEVELS = {
-  easy:   { name: "Easy",   tier: T_SINGLES,  need: T_SINGLES,  clues: [37, 40] },
-  medium: { name: "Medium", tier: T_SINGLES,  need: T_SINGLES,  clues: [30, 32] },
-  hard:   { name: "Hard",   tier: T_BASIC,    need: T_BASIC,    clues: [17, 17] },
-  expert: { name: "Expert", tier: T_ADVANCED, need: T_ADVANCED, clues: [17, 17] },
+  easy:   { name: "Easy",   tier: T_SINGLES,  need: T_SINGLES,  clues: [37, 40], hints: 0 },
+  medium: { name: "Medium", tier: T_SINGLES,  need: T_SINGLES,  clues: [30, 32], hints: 1 },
+  hard:   { name: "Hard",   tier: T_BASIC,    need: T_BASIC,    clues: [17, 17], hints: 2 },
+  expert: { name: "Expert", tier: T_ADVANCED, need: T_ADVANCED, clues: [17, 17], hints: 2 },
 };
 
 // Remove clues in half-turn-symmetric pairs, in random order, keeping a removal only if the
@@ -608,10 +649,11 @@ const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
 };
-const settings = Object.assign({ showMistakes: true, sameDigit: true, autoNotes: true }, store.get(KEY_SETTINGS) || {});
+const settings = Object.assign({ sameDigit: true, autoNotes: true }, store.get(KEY_SETTINGS) || {});
+const HEARTS = 3;
 const best = store.get(KEY_BEST) || {};
 
-let G = null;               // the game: level, puzzle, solution, values, notes, elapsed, hints, mistakes, won
+let G = null;               // the game: level, puzzle, solution, values, notes, elapsed, hints, mistakes, broken, won, lost, revealed
 let sel = -1;               // selected cell
 let focusDigit = 0;         // digit picked on the pad with no cell selected
 let notesMode = false, paused = false, sheetOpen = false, busy = false, winShown = false;
@@ -634,15 +676,17 @@ function newGameState(level, p) {
   return {
     level, clues: p.clues, grade: p.grade,
     puzzle: Array.from(p.puzzle), solution: Array.from(p.solution), values: Array.from(p.puzzle),
-    notes: new Array(81).fill(0), elapsed: 0, hints: 0, mistakes: 0, won: false,
+    notes: new Array(81).fill(0), elapsed: 0, hints: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [],
   };
 }
 function save() { if (G) store.set(KEY, G); }
 function loadGame() {
   const g = store.get(KEY);
   const ok = g && LEVELS[g.level] && [g.puzzle, g.solution, g.values, g.notes].every(a => Array.isArray(a) && a.length === 81);
-  return ok ? g : null;
+  if (!ok) return null;
+  return Object.assign({ broken: 0, lost: false, revealed: [] }, g);   // games saved by version 1 had no hearts
 }
+const ended = () => G.won || G.lost;
 
 // ───────────────────────── Board and pad ─────────────────────────
 function buildBoard() {
@@ -680,15 +724,15 @@ function render() {
   const v = G.values, sol = G.solution, bad = conflicts();
   const sv = sel >= 0 ? v[sel] : 0;
   const hi = settings.sameDigit ? (sv || focusDigit) : 0;
-  const counts = new Array(10).fill(0);
+  const counts = new Array(10).fill(0), revealed = new Set(G.revealed);
   for (let i = 0; i < 81; i++) {
     const el = cells[i], given = G.puzzle[i] !== 0, val = v[i];
     counts[val]++;
     const peer = sel >= 0 && i !== sel && (ROW_OF[i] === ROW_OF[sel] || COL_OF[i] === COL_OF[sel] || BOX_OF[i] === BOX_OF[sel]);
-    const wrong = !given && val && (bad[i] || (settings.showMistakes && val !== sol[i]));
+    const wrong = !given && val && (bad[i] || val !== sol[i]) && !revealed.has(i);
     el.className = `cell r${ROW_OF[i]} c${COL_OF[i]}` + (given ? " given" : "") + (i === sel ? " sel" : "")
       + (peer ? " peer" : "") + (hi && val === hi && i !== sel ? " same" : "") + (wrong || (given && bad[i]) ? " bad" : "")
-      + (el.dataset.anim ? " " + el.dataset.anim : "");
+      + (revealed.has(i) ? " revealed" : "") + (el.dataset.anim ? " " + el.dataset.anim : "");
     el.firstChild.textContent = val || "";
     const m = val ? 0 : G.notes[i];
     noteSpans[i].forEach((s, k) => {
@@ -703,20 +747,40 @@ function render() {
   }
   keys.forEach((k, n) => {
     const d = n + 1, left = 9 - counts[d];
-    k.disabled = left <= 0 || G.won;
+    k.disabled = left <= 0 || ended();
     k.lastChild.textContent = left > 0 ? left : "";
     k.setAttribute("aria-label", `${notesMode ? "Note" : "Digit"} ${d}, ${left} left`);
   });
   padEl.classList.toggle("pencil", notesMode);
   $("btnNotes").setAttribute("aria-pressed", String(notesMode));
   $("notesBadge").textContent = notesMode ? "ON" : "OFF";
-  $("btnUndo").disabled = !history.length || G.won;
-  $("btnErase").disabled = G.won;
-  $("btnHint").disabled = G.won;
-  $("btnNotes").disabled = G.won;
+  $("btnUndo").disabled = !history.length || ended();
+  $("btnErase").disabled = ended();
+  $("btnNotes").disabled = ended();
+  $("btnHint").disabled = ended();
+  $("btnHint").classList.toggle("off", !!hintBlocked());
   $("levelTag").textContent = LEVELS[G.level].name;
+  const hl = LEVELS[G.level].hints - G.hints;
+  $("hintLeft").textContent = !LEVELS[G.level].hints ? "No hints" : hl > 0 ? `${hl} hint${hl === 1 ? "" : "s"} left` : "No hints left";
+  renderHearts();
   boardEl.classList.toggle("won", G.won && winShown);
   updateTimer();
+}
+
+// Hearts break from the right. A broken heart is the same heart cut along a crack, halves tilted apart.
+const HEART_D = "M12 21.2s-7-4.5-9.5-8.4C.6 9.8 1.6 5.3 5.5 4.3c2.4-.6 4.7.4 6.5 2.7 1.8-2.3 4.1-3.3 6.5-2.7 3.9 1 4.9 5.5 3 8.5-2.5 3.9-9.5 8.4-9.5 8.4Z";
+const HEART_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="heart-on" d="${HEART_D}"/></svg>`;
+const BROKEN_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><g clip-path="url(#heartL)" transform="translate(-1 .3) rotate(-11 12 21)"><path class="heart-off" d="${HEART_D}"/></g>`
+  + `<g clip-path="url(#heartR)" transform="translate(1 .3) rotate(11 12 21)"><path class="heart-off" d="${HEART_D}"/></g></svg>`;
+let heartsShown = -1;
+function renderHearts(breakingNow = false) {
+  const b = Math.min(G.broken, HEARTS);
+  if (b === heartsShown && !breakingNow) return;
+  heartsShown = b;
+  const el = $("hearts");
+  el.innerHTML = Array.from({ length: HEARTS }, (_, k) => k >= HEARTS - b ? BROKEN_SVG : HEART_SVG).join("");
+  el.setAttribute("aria-label", `${HEARTS - b} of ${HEARTS} hearts left`);
+  if (breakingNow && b > 0) el.children[HEARTS - b].classList.add("breaking");
 }
 
 function say(text, kind = "") { msgEl.textContent = text; msgEl.className = "msg" + (kind ? " " + kind : ""); }
@@ -733,6 +797,37 @@ function animate(list, name, ms) {
 // ───────────────────────── Actions ─────────────────────────
 const blocked = () => !G || paused || sheetOpen || busy;
 
+// Why a hint can't be used right now ("" if it can).
+function hintBlocked() {
+  const L = LEVELS[G.level];
+  if (!L.hints) return `${L.name} games have no hints.`;
+  if (G.hints >= L.hints) return L.hints === 1 ? "You have used the one hint for this puzzle." : `You have used both hints for this puzzle.`;
+  if (G.broken >= HEARTS - 1) return "A hint costs a heart, and you are on your last one.";
+  return "";
+}
+
+function breakHeart() {
+  G.broken++;
+  renderHearts(true);
+  if (G.broken >= HEARTS) lose();
+}
+
+function lose() {
+  G.lost = true; sel = -1; notesMode = false; history = [];
+  $("lostText").textContent = `All three hearts are broken, after ${fmtTime(G.elapsed)} on this ${LEVELS[G.level].name.toLowerCase()} puzzle.`;
+  say("Game over: all three hearts are broken.", "bad");
+  setTimeout(() => { if (G.lost && !G.revealed.length) $("lostCover").hidden = false; }, 900);
+}
+
+function showSolution() {
+  G.revealed = [];
+  for (let i = 0; i < 81; i++) if (G.values[i] !== G.solution[i]) { G.revealed.push(i); G.values[i] = G.solution[i]; }
+  G.notes = new Array(81).fill(0);
+  $("lostCover").hidden = true;
+  say("This is the solution. Purple digits were missing or wrong. Tap New for another puzzle.");
+  save(); render();
+}
+
 function pushHistory() {
   history.push({ values: G.values.slice(), notes: G.notes.slice(), sel });
   if (history.length > 500) history.shift();
@@ -745,7 +840,7 @@ function select(i) {
 }
 
 function input(d) {
-  if (blocked() || G.won) return;
+  if (blocked() || ended()) return;
   if (sel < 0) {
     focusDigit = focusDigit === d ? 0 : d;
     say(focusDigit ? `Showing every ${d}. Tap a cell, then a number.` : "");
@@ -771,7 +866,10 @@ function setValue(i, d) {
   if (d !== G.solution[i]) {
     G.mistakes++;
     const clash = PEERS[i].some(j => G.values[j] === d);
-    say(clash ? `There is already a ${d} in this row, column or box.` : settings.showMistakes ? `That ${d} doesn't match the solution.` : "", "bad");
+    const left = HEARTS - G.broken - 1;
+    say((clash ? `There is already ${d === 8 ? "an" : "a"} ${d} in this row, column or box.` : `That ${d} is wrong.`)
+      + (left > 0 ? ` One heart broken.` : ""), "bad");
+    breakHeart();
   } else {
     say("");
     const full = [];
@@ -782,7 +880,7 @@ function setValue(i, d) {
 }
 
 function erase() {
-  if (blocked() || G.won || sel < 0) return;
+  if (blocked() || ended() || sel < 0) return;
   if (G.puzzle[sel]) { say("That cell is a clue, so it can't change."); return; }
   if (!G.values[sel] && !G.notes[sel]) return;
   pushHistory();
@@ -791,29 +889,30 @@ function erase() {
 }
 
 function undo() {
-  if (blocked() || G.won || !history.length) return;
+  if (blocked() || ended() || !history.length) return;
   const h = history.pop();
   G.values = h.values; G.notes = h.notes; sel = h.sel;
   say(""); save(); render();
 }
 
 function toggleNotes() {
-  if (blocked() || G.won) return;
+  if (blocked() || ended()) return;
   notesMode = !notesMode;
   say(notesMode ? "Notes on: numbers you tap are pencilled in as candidates." : "");
   render();
 }
 
 function hint() {
-  if (blocked() || G.won) return;
+  if (blocked() || ended()) return;
+  const why = hintBlocked();
+  if (why) { say(why, "bad"); return; }
   const v = G.values, sol = G.solution;
   const wrong = [];
   for (let i = 0; i < 81; i++) if (v[i] && v[i] !== sol[i]) wrong.push(i);
-  if (wrong.length) {
-    const i = wrong.includes(sel) ? sel : wrong[0];
-    G.hints++; sel = i;
-    say(`The ${v[i]} at ${cellName(i)} is not right. Erase it and try again.`, "bad");
-    animate([i], "hinted", 1600); save(); render(); return;
+  if (wrong.length) {             // no charge: the red digit is already visible
+    sel = wrong.includes(sel) ? sel : wrong[0];
+    say(`Erase the red ${v[sel]} first: hints need a grid with no wrong digits.`, "bad");
+    render(); return;
   }
   const cand = candidates(v);
   const empties = [];
@@ -823,7 +922,7 @@ function hint() {
   // 1. naked single
   for (const i of order) if (POP[cand[i]] === 1) {
     const d = LOW[cand[i]];
-    return applyHint(i, d, `Only ${d} fits at ${cellName(i)}: its row, column and box already hold the other eight digits.`);
+    return applyHint(i, d, `Only ${d} fits at ${cellName(i)}: its row, column and box hold the other eight.`);
   }
   // 2. hidden single, looking first in the selected cell's units
   const units = sel >= 0 ? [...UNITS_OF[sel], ...UNITS.keys()] : [...UNITS.keys()];
@@ -835,7 +934,7 @@ function hint() {
   }
   // 3. no single: reveal the selected cell, or the cell with the fewest candidates
   const i = order[0] === sel ? sel : empties.reduce((a, b) => POP[cand[b]] < POP[cand[a]] ? b : a);
-  applyHint(i, sol[i], `No single is available here (the next step needs a pair or a subtler pattern), so this is ${cellName(i)} from the solution.`);
+  applyHint(i, sol[i], `No single is available, so here is ${cellName(i)} from the solution.`);
 }
 
 function applyHint(i, d, text) {
@@ -843,8 +942,10 @@ function applyHint(i, d, text) {
   G.hints++; sel = i;
   G.values[i] = d; G.notes[i] = 0;
   if (settings.autoNotes) for (const j of PEERS[i]) G.notes[j] &= ~(1 << (d - 1));
-  tipDone(); say(text, "ok");
+  tipDone();
+  say(`${text} (Hint: −1 heart.)`, "ok");
   animate([i], "hinted", 1600);
+  breakHeart();
   checkWin(); save(); render();
 }
 
@@ -873,10 +974,10 @@ function tipDone() { firstTip = false; }
 function openSheet() {
   if (busy) return;
   sheetOpen = true;
-  $("winCover").hidden = true;
+  $("winCover").hidden = true; $("lostCover").hidden = true;
   $("sheet").hidden = false; $("sheetChoose").hidden = false; $("sheetBusy").hidden = true;
   $("btnRestart").hidden = !G || G.won;
-  $("btnCancel").textContent = G && !G.won ? "Keep playing" : "Cancel";
+  $("btnCancel").textContent = G && !ended() ? "Keep playing" : "Cancel";
   document.querySelectorAll("#levels button").forEach(b => b.classList.toggle("current", !!G && b.dataset.level === G.level));
   const first = document.querySelector("#levels button.current") || document.querySelector("#levels button");
   first.focus({ preventScroll: true });
@@ -885,7 +986,7 @@ function closeSheet() { sheetOpen = false; $("sheet").hidden = true; lastTick = 
 
 function startNew(level) {
   busy = true; sheetOpen = true;
-  $("winCover").hidden = true; $("sheet").hidden = false; $("sheetChoose").hidden = true; $("sheetBusy").hidden = false;
+  $("winCover").hidden = true; $("lostCover").hidden = true; $("sheet").hidden = false; $("sheetChoose").hidden = true; $("sheetBusy").hidden = false;
   $("busyText").textContent = `Making ${level === "easy" || level === "expert" ? "an" : "a"} ${LEVELS[level].name.toLowerCase()} puzzle with one solution…`;
   generateAsync(level, p => {
     G = newGameState(level, p);
@@ -898,13 +999,14 @@ function startNew(level) {
 
 function restart() {
   G.values = G.puzzle.slice(); G.notes = new Array(81).fill(0);
-  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.won = false;
-  sel = -1; history = []; winShown = false;
-  closeSheet(); say("Restarted. The clues are back as they were."); save(); render();
+  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = [];
+  sel = -1; history = []; winShown = false; notesMode = false;
+  $("lostCover").hidden = true;
+  closeSheet(); say("Same puzzle, three fresh hearts."); save(); render();
 }
 
 function setPaused(p) {
-  if (!G || G.won || busy) return;
+  if (!G || ended() || busy) return;
   paused = p;
   $("pauseCover").hidden = !p;
   if (p) { $("pauseText").textContent = `${LEVELS[G.level].name} · ${fmtTime(G.elapsed)}. Your game is saved.`; save(); $("btnResume").focus({ preventScroll: true }); }
@@ -913,7 +1015,7 @@ function setPaused(p) {
 }
 
 let lastTick = performance.now(), sinceSave = 0, timerIconPaused = false;
-function running() { return G && !G.won && !paused && !sheetOpen && !busy && document.visibilityState === "visible"; }
+function running() { return G && !ended() && !paused && !sheetOpen && !busy && document.visibilityState === "visible"; }
 function tick() {
   const now = performance.now(), dt = Math.min(now - lastTick, 2000);
   lastTick = now;
@@ -957,9 +1059,12 @@ $("btnResume").addEventListener("click", () => setPaused(false));
 $("pauseCover").addEventListener("click", e => { if (e.target === $("pauseCover")) setPaused(false); });
 $("btnWinNew").addEventListener("click", openSheet);
 $("btnWinClose").addEventListener("click", () => { $("winCover").hidden = true; });
+$("btnLostRetry").addEventListener("click", restart);
+$("btnLostNew").addEventListener("click", openSheet);
+$("btnSolution").addEventListener("click", showSolution);
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") { if (G && !G.won && !sheetOpen && !busy) setPaused(true); save(); }
+  if (document.visibilityState === "hidden") { if (G && !ended() && !sheetOpen && !busy) setPaused(true); save(); }
   else lastTick = performance.now();
 });
 window.addEventListener("pagehide", save);
@@ -981,7 +1086,7 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     const d = +m[1];
     if (d === 0) return erase();
-    if (e.shiftKey && sel >= 0 && !G.puzzle[sel] && !G.won && !busy) return toggleNote(sel, d);
+    if (e.shiftKey && sel >= 0 && !G.puzzle[sel] && !ended() && !busy && !paused) return toggleNote(sel, d);
     return input(d);
   }
   if (sheetOpen || busy) return;
@@ -1000,7 +1105,7 @@ document.addEventListener("keydown", e => {
   if (k === "z" || k === "Z" || k === "u" || k === "U") return undo();
 });
 
-for (const [id, key] of [["optMistakes", "showMistakes"], ["optSame", "sameDigit"], ["optAutoNotes", "autoNotes"]]) {
+for (const [id, key] of [["optSame", "sameDigit"], ["optAutoNotes", "autoNotes"]]) {
   const box = $(id);
   box.checked = settings[key];
   box.addEventListener("change", () => { settings[key] = box.checked; store.set(KEY_SETTINGS, settings); if (G) render(); });
@@ -1013,8 +1118,14 @@ G = loadGame();
 if (G) {
   firstTip = false;
   winShown = G.won;
-  say(G.won ? "Solved! Tap New for another puzzle." : `Welcome back: your ${LEVELS[G.level].name.toLowerCase()} puzzle is where you left it.`);
+  say(G.won ? "Solved! Tap New for another puzzle."
+    : G.lost ? (G.revealed.length ? "This is the solution. Purple digits were missing or wrong. Tap New for another puzzle." : "Game over: all three hearts are broken.")
+    : `Welcome back: your ${LEVELS[G.level].name.toLowerCase()} puzzle is where you left it.`, G.lost && !G.revealed.length ? "bad" : "");
   render();
+  if (G.lost && !G.revealed.length) {
+    $("lostText").textContent = `All three hearts are broken, after ${fmtTime(G.elapsed)} on this ${LEVELS[G.level].name.toLowerCase()} puzzle.`;
+    $("lostCover").hidden = false;
+  }
 } else {
   startNew("easy");
 }
