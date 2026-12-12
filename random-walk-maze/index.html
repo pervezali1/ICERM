@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Random Walk Maze">
+<title>Random Walk Maze · ICERM showcase</title>
+<meta name="description" content="A puzzle game about overdamped Langevin dynamics: place walls, hills and wells so that particles pushed by a drift and kicked by noise reach the goal before the clock runs out.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='%23ffffff' stroke='%231b1f24' stroke-width='2'/%3E%3Crect x='3' y='23' width='26' height='6' fill='%23bfe3cf'/%3E%3Crect x='12' y='12' width='9' height='4' fill='%232f6fd0'/%3E%3Cpath d='M8 6l3 4-2 3 4 2-1 4 5 2 2 3' fill='none' stroke='%23d65414' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6f8;
+    --surface-1: #ffffff;
+    --surface-2: #eef1f5;
+    --border: #d6dbe2;
+    --text-primary: #1b1f24;
+    --text-secondary: #5a636e;
+    --accent: #2f6fd0;
+    --link: #1f5fbf;
+    --ok: #1a8754;
+    --bad: #c8322f;
+    --particle: #d65414;
+    --hill: #c27400;
+    --well: #7a4fd0;
+    --star: #e0a100;
+  }
+  * { box-sizing: border-box; }
+  html {
+    -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    touch-action: manipulation; overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0; background: var(--bg); color: var(--text-primary);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  button { font: inherit; color: inherit; touch-action: manipulation; }
+  a { color: var(--link); }
+  [hidden] { display: none !important; }
+
+  /* Phone first: everything from the title bar to the toolbar fits one screen. Board is 9 × 12 cells. */
+  .app {
+    --bw: min(calc(100vw - 20px), max(calc((100vh - 270px) * 0.75), 230px), 540px);
+    display: grid; justify-content: center; grid-template-columns: max(var(--bw), min(calc(100vw - 20px), 480px));
+    grid-template-areas: "bar" "head" "board" "meter" "msg" "tools" "info";
+    row-gap: 8px;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  @supports (height: 100dvh) {
+    .app { --bw: min(calc(100vw - 20px), max(calc((100dvh - 270px) * 0.75), 230px), 540px); }
+  }
+
+  .bar { grid-area: bar; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 40px; }
+  .back { justify-self: start; text-decoration: none; font-size: 14px; padding: 8px 4px; white-space: nowrap; }
+  .bar h1 { margin: 0; font-size: 18px; font-weight: 680; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  .pill {
+    justify-self: end; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 600;
+  }
+  .pill svg { width: 12px; height: 12px; }
+
+  .head { grid-area: head; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 10px; min-height: 22px; }
+  .head h2 { margin: 0; font-size: 15px; font-weight: 650; }
+  .head .targets { font-size: 12px; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @media (max-width: 440px) { .pill .wide { display: none; } }
+  @media (max-width: 380px) { .bar h1 { font-size: 16px; } .back { font-size: 13px; } }
+  @media (max-width: 340px) { .bar h1 { font-size: 15px; } .bar { column-gap: 4px; } .back { padding: 8px 2px; } .pill { padding: 5px 8px; } .row2 .btn { padding: 8px 6px; } }
+  .stars { color: var(--star); letter-spacing: 1px; }
+  .stars .off { color: #c9cfd8; }
+
+  .board-wrap { grid-area: board; justify-self: center; position: relative; width: var(--bw); height: calc(var(--bw) * 4 / 3); }
+  #board {
+    display: block; width: 100%; height: 100%; border-radius: 8px; background: var(--surface-1);
+    box-shadow: 0 0 0 1px var(--border), 0 1px 3px rgba(16, 24, 40, .06);
+    cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  #board:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .cover {
+    position: absolute; inset: 0; border-radius: 8px; display: grid; place-items: center; padding: 14px;
+    background: rgba(245, 246, 248, .72); backdrop-filter: blur(1.5px); -webkit-backdrop-filter: blur(1.5px);
+  }
+  .modal {
+    position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
+    padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: rgba(27, 31, 36, .28);
+  }
+  .modal .sheet { width: min(100%, 400px); max-height: 100%; }
+  .cover.clear { background: rgba(245, 246, 248, .25); backdrop-filter: none; -webkit-backdrop-filter: none; align-items: end; }
+  .sheet {
+    width: min(100%, 380px); max-height: 100%; overflow: auto; background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(16, 24, 40, .16); padding: 14px 15px;
+  }
+  .sheet h3 { margin: 0 0 6px; font-size: 17px; font-weight: 680; letter-spacing: -0.01em; }
+  .sheet .kicker { margin: 0 0 4px; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .07em; font-weight: 600; }
+  .sheet p { margin: 0 0 10px; color: var(--text-secondary); font-size: 13.5px; line-height: 1.42; }
+  .sheet p b { color: var(--text-primary); font-weight: 600; }
+  .sheet .big-stars { font-size: 22px; letter-spacing: 2px; color: var(--star); margin-left: 6px; font-weight: 400; }
+  .sheet .big-stars .off { color: #d5dae1; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .btn {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 44px; font-weight: 550;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .levels { display: grid; gap: 6px; margin: 8px 0 10px; }
+  .levels button {
+    display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 8px; text-align: left;
+    padding: 7px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; min-height: 44px;
+  }
+  .levels button .sc { text-align: right; white-space: nowrap; line-height: 1.2; }
+  .levels button .sc small { display: block; font-size: 11.5px; color: var(--text-secondary); }
+  .levels button .n { font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .levels button .nm { font-weight: 600; }
+  .levels button .nm small { display: block; font-weight: 400; font-size: 12px; color: var(--text-secondary); }
+  .levels button.current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .pieces-line { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .pieces-line span { font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; display: inline-flex; align-items: center; gap: 6px; }
+
+  .meter { grid-area: meter; }
+  .bar-track { position: relative; height: 14px; border-radius: 7px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); overflow: visible; }
+  .seg { position: absolute; top: 0; bottom: 0; border-radius: 7px; transition: width .12s linear; }
+  .seg.goal { left: 0; background: var(--ok); }
+  .seg.lost { right: 0; background: var(--bad); opacity: .8; }
+  .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text-primary); border-radius: 1px; opacity: .55; }
+  .tick.pass { opacity: .9; }
+  .meter-text { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 12.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .meter-text b { color: var(--ok); font-weight: 700; font-size: 13.5px; }
+  .meter-text .l { color: var(--bad); }
+
+  .msg { grid-area: msg; margin: 0; min-height: 2.8em; font-size: 13.5px; line-height: 1.4; color: var(--text-secondary); text-align: center; display: flex; align-items: center; justify-content: center; }
+  .msg.ok { color: var(--ok); }
+  .msg.bad { color: var(--bad); }
+
+  .tools { grid-area: tools; display: flex; gap: 6px; user-select: none; -webkit-user-select: none; }
+  .tool {
+    position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 54px; padding: 4px 2px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+    font-size: 12px; font-weight: 600; color: var(--text-secondary); box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+  }
+  .tool .ic { width: 20px; height: 20px; display: block; }
+  .tool .count {
+    position: absolute; top: 3px; right: 3px; min-width: 17px; padding: 0 4px; border-radius: 999px; font-size: 10.5px; line-height: 1.45;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-primary); font-variant-numeric: tabular-nums;
+  }
+  .tool[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); background: #f2f6fd; }
+  .tool[aria-pressed="true"] .count { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tool.empty .count { opacity: .55; }
+  .tool:disabled { opacity: .4; cursor: default; }
+  .tool.run { background: var(--accent); border-color: var(--accent); color: #fff; flex-grow: 1.25; }
+  .tool.run svg, .tool.act svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tool.run.stop { background: var(--text-primary); border-color: var(--text-primary); }
+  .sep { width: 1px; background: var(--border); margin: 6px 1px; flex: none; }
+
+  @media (hover: hover) {
+    .tool:hover:not(:disabled):not(.run), .btn:hover, .levels button:hover, .pill:hover { border-color: #98a1ad; }
+    .tool.run:hover, .btn.primary:hover { filter: brightness(1.06); }
+  }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .info { grid-area: info; margin-top: 14px; padding-top: 4px; border-top: 1px solid var(--border); font-size: 14px; }
+  .info h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); margin: 18px 0 8px; font-weight: 600; }
+  .note { margin: 6px 0; color: var(--text-primary); }
+  .check { display: flex; align-items: flex-start; gap: 10px; margin: 9px 0; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+  .about { color: var(--text-secondary); font-size: 13.5px; }
+  .about p { margin: 8px 0; }
+  .about b { color: var(--text-primary); font-weight: 600; }
+  .eq { display: block; text-align: center; margin: 8px 0; color: var(--text-primary); font-family: "Times New Roman", Times, serif; font-size: 16px; font-style: italic; }
+  .keys-help { display: none; }
+  @media (hover: hover) and (pointer: fine) { .keys-help { display: block; } }
+  kbd { font: 12px ui-monospace, Menlo, monospace; background: var(--surface-1); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--text-primary); }
+  .legend { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 13px; color: var(--text-secondary); }
+  .legend i { width: 18px; height: 18px; border-radius: 4px; display: inline-block; }
+  footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
+
+  /* Wide screens and landscape: board on the left, everything else on the right. */
+  @media (orientation: landscape) and (min-width: 720px) {
+    .app {
+      --bw: min(calc((100vh - 76px) * 0.75), calc(100vw - 440px), 600px);
+      grid-template-columns: var(--bw) minmax(300px, 380px);
+      grid-template-rows: auto auto auto auto auto 1fr;
+      grid-template-areas: "bar bar" "board head" "board meter" "board msg" "board tools" "board info";
+      column-gap: 28px; row-gap: 10px; padding-top: max(12px, env(safe-area-inset-top));
+    }
+    @supports (height: 100dvh) {
+      .app { --bw: min(calc((100dvh - 76px) * 0.75), calc(100vw - 440px), 600px); }
+    }
+    .board-wrap { position: sticky; top: 12px; align-self: start; }
+    .head { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .head h2 { font-size: 18px; white-space: normal; }
+    .msg { text-align: left; justify-content: flex-start; }
+    .info { margin-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .seg { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <a class="back" href="../">← All apps</a>
+    <h1>Random Walk Maze</h1>
+    <button class="pill" id="btnLevels" aria-haspopup="dialog" aria-label="Levels"><span><span class="wide">Level </span><span id="levelPill">1/8</span></span>
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </header>
+
+  <div class="head">
+    <h2 id="levelTitle"></h2>
+    <span class="targets" id="targets"></span>
+  </div>
+
+  <div class="board-wrap">
+    <canvas id="board" tabindex="0" role="img" aria-label="Game board"></canvas>
+
+    <div class="cover clear" id="resultCover" hidden>
+      <div class="sheet" role="dialog" aria-labelledby="resultTitle">
+        <h3><span id="resultTitle"></span><span class="big-stars" id="resultStars"></span></h3>
+        <p id="resultText"></p>
+        <div class="row2">
+          <button class="btn" id="btnResultClose">See board</button>
+          <button class="btn primary" id="btnResultNext">Next level</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="meter" aria-live="off">
+    <div class="bar-track" id="barTrack">
+      <div class="seg goal" id="segGoal" style="width: 0"></div>
+      <div class="seg lost" id="segLost" style="width: 0"></div>
+    </div>
+    <div class="meter-text">
+      <span>Goal <b id="goalPct">0%</b></span>
+      <span class="l" id="lostTxt">lost 0%</span>
+      <span id="clockTxt">t = 0 of 18</span>
+    </div>
+  </div>
+
+  <p class="msg" id="msg" aria-live="polite"></p>
+
+  <div class="tools" id="tools">
+    <button class="tool" data-kind="wall" aria-pressed="false"><canvas class="ic" data-icon="wall"></canvas>Wall<span class="count"></span></button>
+    <button class="tool" data-kind="hill" aria-pressed="false"><canvas class="ic" data-icon="hill"></canvas>Hill<span class="count"></span></button>
+    <button class="tool" data-kind="well" aria-pressed="false"><canvas class="ic" data-icon="well"></canvas>Well<span class="count"></span></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="tool act" id="btnClear">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg><span id="clearLabel">Clear</span></button>
+    <button class="tool run" id="btnRun">
+      <svg id="runIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><span id="runLabel">Run</span></button>
+  </div>
+
+  <section class="info">
+    <h2>This level</h2>
+    <p class="note" id="levelNote"></p>
+    <div class="legend">
+      <i style="background: #d65414; border-radius: 50%; width: 10px; height: 10px; margin: 4px"></i><span>Particles start at the orange ring.</span>
+      <i style="background: #c9ecd8; box-shadow: inset 0 0 0 2px #1a8754"></i><span>Goal: a particle that reaches it counts.</span>
+      <i style="background: radial-gradient(circle, #4a1311 30%, #c8322f 75%)"></i><span>Pit: a particle that falls in is lost.</span>
+      <i style="background: #3a4350"></i><span>Fixed wall. Your walls are blue.</span>
+      <i style="background: linear-gradient(180deg, #e2ceaa, #f8f7f3 55%, #cde0f6)"></i><span>Shading is the potential U, sandy where it is high and blue where it is low. Lines are level curves of the hills and wells, and arrows show the drift.</span>
+    </div>
+
+    <h2>Settings</h2>
+    <label class="check"><input type="checkbox" id="optArrows"> <span>Show the drift as arrows</span></label>
+    <label class="check"><input type="checkbox" id="optTrails"> <span>Trace the paths of three particles</span></label>
+    <label class="check"><input type="checkbox" id="optFresh"> <span>Draw fresh noise on every run (off: every run of a level uses the same random kicks, so only your design changes the score)</span></label>
+
+    <div class="keys-help">
+      <h2>Keyboard</h2>
+      <p class="about"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> choose a piece · <kbd>Space</kbd> run or stop · <kbd>F</kbd> finish the run · <kbd>C</kbd> clear · <kbd>L</kbd> levels</p>
+    </div>
+
+    <h2>How it works</h2>
+    <div class="about">
+      <p><b>Each particle follows overdamped Langevin dynamics.</b> In a potential landscape U with temperature T,</p>
+      <span class="eq">dX<sub>t</sub> = −∇U(X<sub>t</sub>) dt + √(2T) dW<sub>t</sub>,</span>
+      <p>so it slides downhill and gets random kicks from the Brownian motion W. The game steps it with Euler–Maruyama, X<sub>k+1</sub> = X<sub>k</sub> − η∇U(X<sub>k</sub>) + √(2ηT) ξ<sub>k</sub>, with η = 0.01 and ξ<sub>k</sub> standard Gaussian, the same scheme as the overdamped dynamics in the <a href="../langevin/">Langevin Sampling Lab</a>. U is a sum of simple pieces: a tilt (a constant force), and bumps a(1 − d²/r²)² within distance r of a centre, hills when a &gt; 0 and wells when a &lt; 0. Your hills and wells are bumps with a = ±2.5 and r = 1.8 squares. In the Whirlpool level the well pushes with −(I + wJ)∇U instead of −∇U, where J = [[0, 1], [−1, 0]]: the extra term runs along the level curves of U, as in non-reversible Langevin samplers.</p>
+      <p><b>Walls reflect.</b> A step that would end inside a wall is mirrored back across the wall's face (a reflected Euler scheme), one coordinate at a time. Goal and pit squares absorb a particle the moment it lands in them.</p>
+      <p><b>The score is a probability.</b> Each run releases 400 independent particles from the source, and your score is the fraction that reaches the goal before the clock runs out. It estimates p = P(τ<sub>goal</sub> &lt; min(τ<sub>pit</sub>, t<sub>max</sub>)), where τ is the first time a particle hits a set. Without the clock, p as a function of the starting point is the committor q, which solves the backward Kolmogorov equation TΔq − ∇U·∇q = 0 with q = 1 on the goal, q = 0 on the pits and zero normal derivative along the walls. The clock matters because in a closed region without pits a particle reaches the goal eventually with probability 1.</p>
+      <p><b>The scoring is fair to the design.</b> In each level, particle i always draws the same sequence of kicks ξ<sub>i,1</sub>, ξ<sub>i,2</sub>, … (common random numbers), so the same design always gets the same score, and a change in the score comes from a change in the design, not from luck. The result also gives a 95% Wilson interval for p: about ±5 points with 400 particles, which is how far a fresh batch of noise could move the score. Turn on fresh noise in the settings to see that spread.</p>
+      <p><b>Some physics in the levels.</b> Reflecting walls do not change where particles settle in the long run (the Gibbs density, proportional to e<sup>−U/T</sup> on the region the walls leave open), but they change the paths and the hitting times, which is what the clock measures. Climbing out of a well of depth ΔU takes a time of order e<sup>ΔU/T</sup> (the Arrhenius and Kramers law), which is why wells are sticky. At low temperature the dynamics is close to gradient descent and stops in the nearest local minimum.</p>
+      <p>Your designs, best scores and stars are saved in this browser.</p>
+      <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../sudoku/">Sudoku</a>.</p>
+    </div>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript and Canvas, no dependencies. <span id="version">Version 1 (Dec 11, 2026).</span></footer>
+  </section>
+</div>
+
+<div class="modal" id="introCover" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <p class="kicker" id="introKicker"></p>
+    <h3 id="introTitle"></h3>
+    <p id="introText"></p>
+    <p id="introHow" hidden>Particles leave the orange ring, drift downhill and get random kicks. Place your pieces, press <b>Run</b>, and get enough of them into the <b>green goal</b> before time runs out.</p>
+    <div class="pieces-line" id="introPieces"></div>
+    <p id="introTarget"></p>
+    <button class="btn primary" id="btnIntroGo" style="width: 100%">Start</button>
+  </div>
+</div>
+
+<div class="modal" id="levelsCover" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
+    <h3 id="levelsTitle">Levels</h3>
+    <div class="levels" id="levelList"></div>
+    <button class="btn" id="btnLevelsClose" style="width: 100%">Close</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ENGINE BEGIN */
+// Overdamped Langevin particles in a grid maze.
+//   X_{k+1} = X_k + η F(X_k) + √(2ηT) ξ_k,   F = −(I + wJ)∇U  (w = 0 except in swirl terms)
+// Cells are unit squares, x to the right, y down. Walls reflect, goal cells absorb, pits remove.
+const FREE = 0, WALL = 1, PIT = 2, GOAL = 3, SOURCE = 4, PWALL = 5;
+const PIECE = {
+  wall: { label: "Wall" },
+  hill: { label: "Hill", a: 2.5, r: 1.8 },
+  well: { label: "Well", a: -2.5, r: 1.8 },
+};
+
+function parseLevel(def) {
+  const rows = def.map.length, cols = def.map[0].length;
+  const cells = new Uint8Array(rows * cols), sources = [];
+  const code = { ".": FREE, "#": WALL, "X": PIT, "G": GOAL, "S": SOURCE };
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const t = code[def.map[r][c]];
+    if (t === undefined) throw new Error("bad map char " + def.map[r][c]);
+    cells[r * cols + c] = t;
+    if (t === SOURCE) sources.push([c + 0.5, r + 0.5]);
+  }
+  return { ...def, rows, cols, cells, sources };
+}
+
+// Terms of the potential: tilt (constant force), bump (a(1 − d²/r²)² for d < r, a < 0 is a well),
+// ridge (the same profile around a segment). swirl w adds −wJ∇U, J = [[0, 1], [−1, 0]].
+function termsFor(level, layout) {
+  const terms = level.field.slice();
+  for (const p of layout) {
+    if (p.kind === "hill" || p.kind === "well") {
+      const P = { ...PIECE[p.kind], ...(level.tune && level.tune[p.kind]) };
+      terms.push({ type: "bump", x: p.c + 0.5, y: p.r + 0.5, a: P.a, r: P.r, piece: true });
+    }
+  }
+  return terms;
+}
+
+function nearestOnTerm(t, x, y) {
+  if (t.type === "bump") return [t.x, t.y];
+  const vx = t.x2 - t.x1, vy = t.y2 - t.y1, L2 = vx * vx + vy * vy;
+  let s = L2 > 0 ? ((x - t.x1) * vx + (y - t.y1) * vy) / L2 : 0;
+  s = s < 0 ? 0 : s > 1 ? 1 : s;
+  return [t.x1 + s * vx, t.y1 + s * vy];
+}
+
+function potential(terms, x, y) {
+  let U = 0;
+  for (const t of terms) {
+    if (t.type === "tilt") { U -= t.fx * x + t.fy * y; continue; }
+    const [qx, qy] = nearestOnTerm(t, x, y), dx = x - qx, dy = y - qy, s = (dx * dx + dy * dy) / (t.r * t.r);
+    if (s < 1) U += t.a * (1 - s) * (1 - s);
+  }
+  return U;
+}
+
+// Force F = −(I + wJ)∇U written into out[0], out[1].
+function force(terms, x, y, out) {
+  let fx = 0, fy = 0;
+  for (let i = 0; i < terms.length; i++) {
+    const t = terms[i];
+    if (t.type === "tilt") { fx += t.fx; fy += t.fy; continue; }
+    let qx, qy;
+    if (t.type === "bump") { qx = t.x; qy = t.y; }
+    else {
+      const vx = t.x2 - t.x1, vy = t.y2 - t.y1, L2 = vx * vx + vy * vy;
+      let s = L2 > 0 ? ((x - t.x1) * vx + (y - t.y1) * vy) / L2 : 0;
+      s = s < 0 ? 0 : s > 1 ? 1 : s;
+      qx = t.x1 + s * vx; qy = t.y1 + s * vy;
+    }
+    const dx = x - qx, dy = y - qy, r2 = t.r * t.r, s = (dx * dx + dy * dy) / r2;
+    if (s >= 1) continue;
+    const k = -4 * t.a * (1 - s) / r2;            // ∇U = k (dx, dy)
+    const gx = k * dx, gy = k * dy, w = t.swirl || 0;
+    fx -= gx + w * gy; fy -= gy - w * gx;
+  }
+  out[0] = fx; out[1] = fy;
+}
+
+// Cell types with the player's walls added.
+function cellsWith(level, layout) {
+  const cells = level.cells.slice();
+  for (const p of layout) if (p.kind === "wall") cells[p.r * level.cols + p.c] = PWALL;
+  return cells;
+}
+
+function hash32(a, b) {
+  let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35);
+  h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
+  return h >>> 0;
+}
+
+// A batch of N particles. Particle i draws its kicks from its own generator seeded by (seed, i),
+// so with a fixed seed every try sees the same kicks (common random numbers).
+function createSim(level, layout, N, seed) {
+  const sim = {
+    level, N, seed, cols: level.cols, rows: level.rows,
+    cells: cellsWith(level, layout), terms: termsFor(level, layout),
+    x: new Float64Array(N), y: new Float64Array(N), state: new Uint8Array(N),   // 0 moving, 1 goal, 2 pit
+    tHit: new Float32Array(N), rng: new Uint32Array(N),
+    t: 0, k: 0, dt: level.dt || 0.01, T: level.T, goal: 0, lost: 0, steps: Math.round(level.tmax / (level.dt || 0.01)),
+  };
+  const S = level.sources;
+  for (let i = 0; i < N; i++) {
+    const [sx, sy] = S[i % S.length];
+    sim.x[i] = sx; sim.y[i] = sy; sim.rng[i] = hash32(seed, i) || 1;
+  }
+  return sim;
+}
+
+function isBlocked(sim, x, y) {
+  if (x < 0 || y < 0 || x >= sim.cols || y >= sim.rows) return true;
+  const t = sim.cells[(y | 0) * sim.cols + (x | 0)];
+  return t === WALL || t === PWALL;
+}
+
+// Advance n steps (or until the clock runs out). Returns true when the run is over.
+function stepSim(sim, n) {
+  const N = sim.N, X = sim.x, Y = sim.y, st = sim.state, rng = sim.rng, cells = sim.cells, cols = sim.cols;
+  const dt = sim.dt, amp = Math.sqrt(2 * dt * sim.T), terms = sim.terms, F = [0, 0], MAX = 0.45;
+  for (let s = 0; s < n && sim.k < sim.steps; s++) {
+    sim.k++; sim.t = sim.k * dt;
+    for (let i = 0; i < N; i++) {
+      if (st[i]) continue;
+      // two standard normals from this particle's generator (mulberry32 + Box–Muller)
+      let a = rng[i] = (rng[i] + 0x6D2B79F5) >>> 0;
+      let z = Math.imul(a ^ (a >>> 15), a | 1); z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+      const u1 = (((z ^ (z >>> 14)) >>> 0) + 1) / 4294967297;
+      a = rng[i] = (rng[i] + 0x6D2B79F5) >>> 0;
+      z = Math.imul(a ^ (a >>> 15), a | 1); z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+      const u2 = ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+      const R = Math.sqrt(-2 * Math.log(u1)), th = 6.283185307179586 * u2;
+      const x = X[i], y = Y[i];
+      force(terms, x, y, F);
+      let dx = dt * F[0] + amp * R * Math.cos(th), dy = dt * F[1] + amp * R * Math.sin(th);
+      dx = dx > MAX ? MAX : dx < -MAX ? -MAX : dx;
+      dy = dy > MAX ? MAX : dy < -MAX ? -MAX : dy;
+      // reflected Euler step, one axis at a time
+      let nx = x + dx;
+      if (isBlocked(sim, nx, y)) {
+        const b = dx > 0 ? Math.floor(nx) : Math.floor(nx) + 1;
+        nx = 2 * b - nx;
+        if (isBlocked(sim, nx, y)) nx = x;
+      }
+      let ny = y + dy;
+      if (isBlocked(sim, nx, ny)) {
+        const b = dy > 0 ? Math.floor(ny) : Math.floor(ny) + 1;
+        ny = 2 * b - ny;
+        if (isBlocked(sim, nx, ny)) ny = y;
+      }
+      X[i] = nx; Y[i] = ny;
+      const t = cells[(ny | 0) * cols + (nx | 0)];
+      if (t === GOAL) { st[i] = 1; sim.goal++; sim.tHit[i] = sim.t; }
+      else if (t === PIT) { st[i] = 2; sim.lost++; sim.tHit[i] = sim.t; }
+    }
+    if (sim.goal + sim.lost === N) { sim.k = sim.steps; sim.t = sim.k * dt; break; }
+  }
+  return sim.k >= sim.steps;
+}
+
+function runToEnd(level, layout, N, seed) {
+  const sim = createSim(level, layout, N, seed);
+  stepSim(sim, Infinity);
+  return sim;
+}
+
+// Wilson score interval for a binomial proportion, z = 1.96.
+function wilson(k, n, z = 1.96) {
+  const p = k / n, z2 = z * z, den = 1 + z2 / n;
+  const mid = (p + z2 / (2 * n)) / den, half = z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / den;
+  return [Math.max(0, mid - half), Math.min(1, mid + half)];
+}
+/* ENGINE END */
+
+/* LEVELS BEGIN */
+// Maps: . free, # wall, X pit, G goal, S source. Rows run top to bottom, y points down.
+// field: tilt = constant force (fx, fy); bump = a(1 − d²/r²)² around (x, y), a < 0 is a well;
+// swirl w turns the bump's drift into −(I + wJ)∇U. stars = success rates for one, two, three stars.
+const LEVELS = [
+  {
+    id: "hole", name: "Mind the hole", seed: 101,
+    intro: "Particles slide down a gentle slope to the goal, but the noise spreads them out and about half fall into the hole. Use walls to shield it.",
+    T: 0.5, tmax: 18, field: [{ type: "tilt", fx: 0, fy: 1 }],
+    pieces: { wall: 3 }, stars: [70, 80, 88],
+    map: [
+      "....S....",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      "....X....",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      "GGGGGGGGG",
+    ],
+  },
+  {
+    id: "wind", name: "Crosswind", seed: 202,
+    intro: "A steady drift pushes everything right, toward the pits, faster than the particles can fall. Build a windbreak.",
+    T: 0.5, tmax: 18, field: [{ type: "tilt", fx: 0.85, fy: 1 }],
+    pieces: { wall: 4 }, stars: [52, 60, 66],
+    map: [
+      "S.......X",
+      "........X",
+      "........X",
+      "........X",
+      "........X",
+      "........X",
+      "........X",
+      "........X",
+      "........X",
+      "........X",
+      "........X",
+      "GGGGGGGGX",
+    ],
+  },
+  {
+    id: "well", name: "Sticky well", seed: 303,
+    intro: "A deep well sits on the way down. A particle that falls in has to climb out against the drift, which takes a long time at this temperature. Keep them out.",
+    T: 0.5, tmax: 18, field: [{ type: "tilt", fx: 0, fy: 1 }, { type: "bump", x: 4.5, y: 6, a: -4.5, r: 1.5 }],
+    pieces: { wall: 4 }, stars: [58, 68, 78],
+    map: [
+      "....S....",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      "GGGGGGGGG",
+    ],
+  },
+  {
+    id: "uphill", name: "Uphill", seed: 404,
+    intro: "The goal is uphill, so only the noise can carry particles there, and the drift keeps pulling them back down. Help them keep the height they gain.",
+    T: 0.6, tmax: 20, field: [{ type: "tilt", fx: 0, fy: 0.3 }],
+    pieces: { wall: 3 }, stars: [45, 53, 60],
+    map: [
+      "###GGG###",
+      "#.......#",
+      "#.......#",
+      "#...S...#",
+      "#.......#",
+      "####.####",
+      "#.......#",
+      "#.......#",
+      "#.......#",
+      "#.......#",
+      "#.......#",
+      "#########",
+    ],
+  },
+  {
+    id: "push", name: "Push", seed: 505,
+    intro: "New piece: a hill adds a bump to the potential U, and the drift −∇U pushes particles away from it. Steer them through the gap.",
+    T: 0.4, tmax: 16, field: [{ type: "tilt", fx: 0, fy: 1 }],
+    pieces: { hill: 2 }, stars: [45, 52, 58],
+    map: [
+      "....S....",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      "XXX...XXX",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      "GGGGGGGGG",
+    ],
+  },
+  {
+    id: "pull", name: "Pull", seed: 606,
+    intro: "New piece: a well pulls particles in, and holds on to them. The goal hides in a side pocket that the drift carries everything past.",
+    T: 0.4, tmax: 16, field: [{ type: "tilt", fx: 0, fy: 1 }],
+    pieces: { well: 1, wall: 2 }, stars: [40, 52, 64],
+    map: [
+      "....S....",
+      ".........",
+      ".........",
+      ".........",
+      "##.......",
+      "GG.......",
+      "##.......",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      "XXXXXXXXX",
+    ],
+  },
+  {
+    id: "cold", name: "Cold trap", seed: 707,
+    intro: "At low temperature the noise is weak and Langevin dynamics is almost gradient descent: every dip in the landscape is a trap. Smooth them out.",
+    T: 0.12, tmax: 16, field: [{ type: "tilt", fx: 0, fy: 1 }, { type: "bump", x: 4.5, y: 3.5, a: -2, r: 1.6 }, { type: "bump", x: 4.5, y: 7.5, a: -2, r: 1.6 }],
+    pieces: { hill: 2, wall: 1 }, stars: [60, 85, 97],
+    map: [
+      "....S....",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      "GGGGGGGGG",
+    ],
+  },
+  {
+    id: "swirl", name: "Whirlpool", seed: 808,
+    intro: "A non-reversible drift −(I + 3J)∇U, as in non-reversible Langevin sampling, spins particles around a shallow well and flings them into the pits. Calm it down.",
+    T: 0.4, tmax: 16, field: [{ type: "tilt", fx: 0, fy: 0.8 }, { type: "bump", x: 4.5, y: 5.5, a: -1.5, r: 3, swirl: 3 }],
+    pieces: { wall: 4 }, stars: [50, 65, 77],
+    map: [
+      "....S....",
+      ".........",
+      ".........",
+      ".........",
+      "X.......X",
+      "X.......X",
+      "X.......X",
+      "X.......X",
+      ".........",
+      ".........",
+      ".........",
+      "GGGGGGGGG",
+    ],
+  },
+];
+/* LEVELS END */
+
+// ───────────────────────── Game ─────────────────────────
+const N_PARTICLES = 400, RUN_SECONDS = 7, TRACKED = [0, 1, 2], TRAIL_COLORS = ["#1b1f24", "#5b3fa8", "#0f6b5c"];
+const SAVE_KEY = "icerm-rwm-v1", SETTINGS_KEY = "icerm-rwm-settings";
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+};
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pct = p => Math.round(100 * p) + "%";
+
+const levels = LEVELS.map(parseLevel);
+const saved = store.get(SAVE_KEY) || {};
+const save = { level: 0, layouts: {}, best: {}, seen: {}, ...saved };
+const settings = { arrows: true, trails: true, fresh: false, ...(store.get(SETTINGS_KEY) || {}) };
+function persist() { store.set(SAVE_KEY, save); }
+
+let li = clamp(save.level | 0, 0, levels.length - 1), level, layout, tool;
+let mode = "edit";                 // edit | run | done
+let sim = null, trails = [], raf = 0, lastTs = 0, stepAcc = 0;
+let geom = { W: 0, H: 0, cell: 0, dpr: 1 }, bg = null;
+
+const board = $("board"), ctx = board.getContext("2d");
+
+function starsFor(level, rate) { return level.stars.filter(s => rate >= s / 100 - 1e-9).length; }
+function starHTML(n, of = 3) { return '<span class="stars">' + "★".repeat(n) + '<span class="off">' + "★".repeat(of - n) + "</span></span>"; }
+function used(kind) { return layout.filter(p => p.kind === kind).length; }
+function left(kind) { return (level.pieces[kind] || 0) - used(kind); }
+function cellAt(r, c) { return level.cells[r * level.cols + c]; }
+function pieceAt(r, c) { return layout.findIndex(p => p.r === r && p.c === c); }
+function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+
+function validLayout(arr) {
+  const out = [], count = {};
+  for (const p of arr || []) {
+    if (!p || !PIECE[p.kind] || !(level.pieces[p.kind] > 0)) continue;
+    if (!(p.r >= 0 && p.r < level.rows && p.c >= 0 && p.c < level.cols) || cellAt(p.r, p.c) !== FREE) continue;
+    if (out.some(q => q.r === p.r && q.c === p.c)) continue;
+    count[p.kind] = (count[p.kind] || 0) + 1;
+    if (count[p.kind] > level.pieces[p.kind]) continue;
+    out.push({ kind: p.kind, r: p.r, c: p.c });
+  }
+  return out;
+}
+
+// ── Level loading ──
+function loadLevel(i, showIntro) {
+  stopRun();
+  li = clamp(i, 0, levels.length - 1); level = levels[li];
+  save.level = li; persist();
+  layout = validLayout(save.layouts[level.id]);
+  tool = Object.keys(level.pieces)[0];
+  sim = null; trails = []; mode = "edit";
+  $("levelPill").textContent = `${li + 1}/${levels.length}`;
+  $("levelNote").textContent = level.intro;
+  for (const b of document.querySelectorAll(".tool[data-kind]")) b.hidden = !level.pieces[b.dataset.kind];
+  hideCovers();
+  renderHead(); renderTools(); layoutBoard(); resetMeter(); editMessage();
+  if (showIntro) showIntroCard();
+}
+
+function renderHead() {
+  const best = save.best[level.id];
+  const n = best === undefined ? 0 : starsFor(level, best);
+  $("levelTitle").innerHTML = `${li + 1}. ${level.name} ${starHTML(n)}`;
+  $("targets").textContent = `★ ${level.stars[0]}%  ★★ ${level.stars[1]}%  ★★★ ${level.stars[2]}%`;
+  const track = $("barTrack");
+  track.querySelectorAll(".tick").forEach(t => t.remove());
+  level.stars.forEach((s, k) => {
+    const t = document.createElement("span");
+    t.className = "tick" + (k === 0 ? " pass" : ""); t.style.left = s + "%"; t.title = "★".repeat(k + 1) + " " + s + "%";
+    track.appendChild(t);
+  });
+}
+
+function renderTools() {
+  for (const b of document.querySelectorAll(".tool[data-kind]")) {
+    const k = b.dataset.kind;
+    if (!level.pieces[k]) continue;
+    b.setAttribute("aria-pressed", String(k === tool));
+    b.querySelector(".count").textContent = left(k);
+    b.classList.toggle("empty", left(k) === 0);
+    b.setAttribute("aria-label", `${PIECE[k].label}, ${left(k)} left`);
+  }
+  const running = mode === "run";
+  $("runLabel").textContent = running ? "Stop" : "Run";
+  $("btnRun").classList.toggle("stop", running);
+  $("runIcon").innerHTML = running ? '<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>' : '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>';
+  $("clearLabel").textContent = running ? "Finish" : "Clear";
+  $("btnClear").querySelector("svg").innerHTML = running
+    ? '<path d="M5 5l7 7-7 7"/><path d="M13 5l7 7-7 7"/>'
+    : '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>';
+  $("btnClear").disabled = !running && layout.length === 0;
+}
+
+function editMessage(text, cls = "") {
+  const m = $("msg");
+  m.className = "msg " + cls;
+  if (text) { m.textContent = text; return; }
+  const k = left(tool);
+  m.textContent = k > 0
+    ? `Tap an empty square to place a ${PIECE[tool].label.toLowerCase()} (${k} left). Tap a piece to pick it up.`
+    : `No ${PIECE[tool].label.toLowerCase()}s left. Tap one on the board to pick it up, or press Run.`;
+}
+
+// ── Board geometry and the static layer ──
+function layoutBoard() {
+  const W = board.clientWidth, H = board.clientHeight;
+  if (!W || !H) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  geom = { W, H, cell: W / level.cols, dpr };
+  board.width = Math.round(W * dpr); board.height = Math.round(H * dpr);
+  renderBackground(); draw();
+}
+
+function niceStep(x) {
+  const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p;
+  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+}
+
+function renderBackground() {
+  const { W, H, cell } = geom, bdpr = Math.min(geom.dpr, 2);
+  const w = Math.round(W * bdpr), h = Math.round(H * bdpr);
+  bg = document.createElement("canvas"); bg.width = w; bg.height = h;
+  const g = bg.getContext("2d");
+  const terms = termsFor(level, layout), cells = cellsWith(level, layout);
+  const s = level.cols / w;                      // board units per background pixel
+
+  // Shading: the slope (tilt terms) as a gentle top-to-bottom wash, the hills and wells (bump terms)
+  // strongly, so that they stay visible on a steep slope. Level curves are drawn for the bumps.
+  const tilts = terms.filter(t => t.type === "tilt"), bumps = terms.filter(t => t.type !== "tilt");
+  const T0 = new Float32Array(w * h), B = new Float32Array(w * h);
+  let lo = Infinity, hi = -Infinity;
+  for (let j = 0; j < h; j++) {
+    const y = (j + 0.5) * s;
+    for (let i = 0; i < w; i++) {
+      const x = (i + 0.5) * s, k = j * w + i, u = potential(tilts, x, y);
+      T0[k] = u; B[k] = potential(bumps, x, y);
+      if (u < lo) lo = u; if (u > hi) hi = u;
+    }
+  }
+  const mid = (lo + hi) / 2, half = Math.max((hi - lo) / 2, 1e-6), step = 0.5;
+  const img = g.createImageData(w, h), d = img.data;
+  // three-stop palette: low = pale blue, middle = near white, high = sand
+  const P = [[205, 224, 246], [248, 247, 243], [226, 206, 170]];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const k = j * w + i, b = B[k];
+    const v = clamp(0.5 + (hi > lo ? 0.16 * (T0[k] - mid) / half : 0) + 0.48 * Math.tanh(b / 2.2), 0, 1);
+    const a = v < 0.5 ? P[0] : P[1], c = v < 0.5 ? P[1] : P[2], f = v < 0.5 ? v * 2 : v * 2 - 1;
+    let R = a[0] + (c[0] - a[0]) * f, G = a[1] + (c[1] - a[1]) * f, Bl = a[2] + (c[2] - a[2]) * f;
+    // level curves of the bumps: darken pixels close to a multiple of the contour step
+    const bx = i + 1 < w ? B[k + 1] - b : b - B[k - 1], by = j + 1 < h ? B[k + w] - b : b - B[k - w];
+    const gr = Math.hypot(bx, by) / step;
+    if (gr > 1e-6 && Math.abs(b) > 1e-6) {
+      const fr = b / step, dist = Math.abs(fr - Math.round(fr)) / gr;   // distance to the curve in pixels
+      const line = clamp(1 - dist / (0.7 * bdpr), 0, 1) * 0.18;
+      R *= 1 - line; G *= 1 - line; Bl *= 1 - line;
+    }
+    d[4 * k] = R; d[4 * k + 1] = G; d[4 * k + 2] = Bl; d[4 * k + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  g.scale(bdpr, bdpr);
+
+  // grid
+  g.strokeStyle = "rgba(27, 31, 36, 0.07)"; g.lineWidth = 1;
+  g.beginPath();
+  for (let c = 1; c < level.cols; c++) { const x = Math.round(c * cell) + 0.5; g.moveTo(x, 0); g.lineTo(x, H); }
+  for (let r = 1; r < level.rows; r++) { const y = Math.round(r * cell) + 0.5; g.moveTo(0, y); g.lineTo(W, y); }
+  g.stroke();
+
+  // drift arrows at cell centres
+  if (settings.arrows) {
+    const F = [0, 0];
+    let fmax = 0;
+    const field = [];
+    for (let r = 0; r < level.rows; r++) for (let c = 0; c < level.cols; c++) {
+      const t = cells[r * level.cols + c];
+      if (t === WALL || t === PWALL || t === GOAL || t === PIT) continue;
+      force(terms, c + 0.5, r + 0.5, F);
+      const m = Math.hypot(F[0], F[1]); fmax = Math.max(fmax, m);
+      field.push([c, r, F[0], F[1], m]);
+    }
+    g.strokeStyle = "rgba(27, 31, 36, 0.32)"; g.fillStyle = "rgba(27, 31, 36, 0.32)"; g.lineWidth = Math.max(1, cell * 0.035);
+    for (const [c, r, fx, fy, m] of field) {
+      if (m < 0.04 || (r === level.sources[0][1] - 0.5 && c === level.sources[0][0] - 0.5)) continue;
+      const L = cell * (0.16 + 0.22 * Math.min(1, m / Math.max(fmax, 1e-6)));
+      const ux = fx / m, uy = fy / m, cx = (c + 0.5) * cell, cy = (r + 0.5) * cell;
+      const x0 = cx - ux * L / 2, y0 = cy - uy * L / 2, x1 = cx + ux * L / 2, y1 = cy + uy * L / 2, hs = cell * 0.09;
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - ux * hs * 0.6, y1 - uy * hs * 0.6); g.stroke();
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - ux * hs - uy * hs * 0.6, y1 - uy * hs + ux * hs * 0.6);
+      g.lineTo(x1 - ux * hs + uy * hs * 0.6, y1 - uy * hs - ux * hs * 0.6); g.closePath(); g.fill();
+    }
+  }
+
+  // special cells
+  const same = (r, c, t) => r >= 0 && c >= 0 && r < level.rows && c < level.cols && level.cells[r * level.cols + c] === t;
+  function outline(t, color, width) {
+    g.strokeStyle = color; g.lineWidth = width; g.beginPath();
+    for (let r = 0; r < level.rows; r++) for (let c = 0; c < level.cols; c++) {
+      if (level.cells[r * level.cols + c] !== t) continue;
+      const x0 = c * cell, y0 = r * cell, x1 = x0 + cell, y1 = y0 + cell, o = width / 2;
+      if (!same(r - 1, c, t)) { g.moveTo(x0, y0 + o); g.lineTo(x1, y0 + o); }
+      if (!same(r + 1, c, t)) { g.moveTo(x0, y1 - o); g.lineTo(x1, y1 - o); }
+      if (!same(r, c - 1, t)) { g.moveTo(x0 + o, y0); g.lineTo(x0 + o, y1); }
+      if (!same(r, c + 1, t)) { g.moveTo(x1 - o, y0); g.lineTo(x1 - o, y1); }
+    }
+    g.stroke();
+  }
+  for (let r = 0; r < level.rows; r++) for (let c = 0; c < level.cols; c++) {
+    const t = cells[r * level.cols + c], x = c * cell, y = r * cell;
+    if (t === GOAL) { g.fillStyle = "rgba(26, 135, 84, 0.22)"; g.fillRect(x, y, cell, cell); }
+    else if (t === PIT) {
+      const grd = g.createRadialGradient(x + cell / 2, y + cell / 2, cell * 0.05, x + cell / 2, y + cell / 2, cell * 0.62);
+      grd.addColorStop(0, "#3c0f0e"); grd.addColorStop(0.55, "#8f2421"); grd.addColorStop(1, "#d4554f");
+      g.fillStyle = grd; g.fillRect(x, y, cell, cell);
+    } else if (t === WALL) { g.fillStyle = "#3a4350"; g.fillRect(x, y, cell, cell); }
+  }
+  outline(GOAL, "#1a8754", Math.max(1.5, cell * 0.06));
+  // goal flags: a check mark in the middle of each goal row run
+  g.strokeStyle = "rgba(26, 135, 84, 0.75)"; g.lineWidth = Math.max(1.5, cell * 0.07); g.lineCap = "round"; g.lineJoin = "round";
+  for (let r = 0; r < level.rows; r++) {
+    let c = 0;
+    while (c < level.cols) {
+      if (level.cells[r * level.cols + c] !== GOAL || same(r - 1, c, GOAL)) { c++; continue; }
+      let e = c; while (e + 1 < level.cols && level.cells[r * level.cols + e + 1] === GOAL) e++;
+      let rr = r; while (same(rr + 1, c, GOAL)) rr++;
+      const cx = (c + e + 1) / 2 * cell, cy = (r + rr + 1) / 2 * cell, k = cell * 0.16;
+      g.beginPath(); g.moveTo(cx - k, cy); g.lineTo(cx - k * 0.25, cy + k * 0.75); g.lineTo(cx + k * 1.1, cy - k * 0.7); g.stroke();
+      c = e + 1;
+    }
+  }
+  g.lineCap = "butt";
+
+  // player pieces
+  for (const p of layout) drawPiece(g, p.kind, (p.c + 0.5) * cell, (p.r + 0.5) * cell, cell);
+
+  // source
+  for (const [sx, sy] of level.sources) {
+    const cx = sx * cell, cy = sy * cell;
+    g.fillStyle = "rgba(214, 84, 20, 0.14)"; g.beginPath(); g.arc(cx, cy, cell * 0.38, 0, 2 * Math.PI); g.fill();
+    g.strokeStyle = "#d65414"; g.lineWidth = Math.max(1.5, cell * 0.07);
+    g.beginPath(); g.arc(cx, cy, cell * 0.3, 0, 2 * Math.PI); g.stroke();
+    g.fillStyle = "#d65414"; g.beginPath(); g.arc(cx, cy, cell * 0.1, 0, 2 * Math.PI); g.fill();
+  }
+}
+
+function drawPiece(g, kind, cx, cy, cell) {
+  if (kind === "wall") {
+    const x = cx - cell / 2, y = cy - cell / 2;
+    g.fillStyle = "#2f6fd0"; g.fillRect(x, y, cell, cell);
+    g.strokeStyle = "rgba(255, 255, 255, 0.45)"; g.lineWidth = Math.max(1, cell * 0.05);
+    const o = cell * 0.14; g.strokeRect(x + o, y + o, cell - 2 * o, cell - 2 * o);
+    return;
+  }
+  const col = kind === "hill" ? "#c27400" : "#7a4fd0", R = cell * 0.3;
+  g.fillStyle = col; g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.fill();
+  g.strokeStyle = "#ffffff"; g.lineWidth = Math.max(1.5, cell * 0.07); g.lineCap = "round"; g.lineJoin = "round";
+  const k = R * 0.45, dir = kind === "hill" ? -1 : 1;
+  g.beginPath(); g.moveTo(cx - k * 1.1, cy - dir * k * 0.45); g.lineTo(cx, cy + dir * k * 0.65); g.lineTo(cx + k * 1.1, cy - dir * k * 0.45); g.stroke();
+  g.lineCap = "butt";
+}
+
+function drawIcons() {
+  for (const cv of document.querySelectorAll("canvas[data-icon]")) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3), s = 20;
+    cv.width = s * dpr; cv.height = s * dpr;
+    const g = cv.getContext("2d"); g.scale(dpr, dpr);
+    drawPiece(g, cv.dataset.icon, s / 2, s / 2, cv.dataset.icon === "wall" ? 16 : 30);
+  }
+}
+
+// ── Drawing particles ──
+function draw() {
+  const { dpr, cell } = geom;
+  if (!bg) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(bg, 0, 0, board.width, board.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!sim) return;
+  if (settings.trails) {
+    ctx.lineWidth = 1.3; ctx.lineJoin = "round";
+    trails.forEach((tr, k) => {
+      if (tr.length < 4) return;
+      ctx.strokeStyle = TRAIL_COLORS[k % TRAIL_COLORS.length]; ctx.globalAlpha = 0.55;
+      ctx.beginPath(); ctx.moveTo(tr[0] * cell, tr[1] * cell);
+      for (let i = 2; i < tr.length; i += 2) ctx.lineTo(tr[i] * cell, tr[i + 1] * cell);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  }
+  const rad = Math.max(1.4, cell * 0.055);
+  const groups = [[0, "rgba(214, 84, 20, 0.85)"], [1, "rgba(26, 135, 84, 0.55)"], [2, "rgba(60, 15, 14, 0.5)"]];
+  for (const [state, color] of groups) {
+    ctx.fillStyle = color; ctx.beginPath();
+    for (let i = 0; i < sim.N; i++) {
+      if (sim.state[i] !== state) continue;
+      const x = sim.x[i] * cell, y = sim.y[i] * cell;
+      ctx.moveTo(x + rad, y); ctx.arc(x, y, rad, 0, 2 * Math.PI);
+    }
+    ctx.fill();
+  }
+  if (settings.trails) {
+    TRACKED.forEach((i, k) => {
+      if (i >= sim.N) return;
+      ctx.fillStyle = TRAIL_COLORS[k]; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(sim.x[i] * cell, sim.y[i] * cell, rad + 1.4, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    });
+  }
+}
+
+// ── Meter ──
+function resetMeter() {
+  $("segGoal").style.width = "0"; $("segLost").style.width = "0";
+  $("goalPct").textContent = "0%"; $("lostTxt").textContent = "lost 0%";
+  $("clockTxt").textContent = `t = 0 of ${level.tmax}`;
+}
+function updateMeter() {
+  if (!sim) return resetMeter();
+  const g = sim.goal / sim.N, l = sim.lost / sim.N;
+  $("segGoal").style.width = (100 * g) + "%"; $("segLost").style.width = (100 * l) + "%";
+  $("goalPct").textContent = pct(g); $("lostTxt").textContent = "lost " + pct(l);
+  $("clockTxt").textContent = `t = ${sim.t.toFixed(1)} of ${level.tmax}`;
+}
+
+// ── Running ──
+function recordTrails() {
+  TRACKED.forEach((i, k) => {
+    const tr = trails[k];
+    if (sim.state[i] && tr.done) return;
+    tr.push(sim.x[i], sim.y[i]);
+    if (sim.state[i]) tr.done = true;
+  });
+}
+
+function startRun() {
+  hideCovers();
+  const seed = settings.fresh ? (Math.random() * 4294967296) >>> 0 : level.seed;
+  sim = createSim(level, layout, N_PARTICLES, seed);
+  trails = TRACKED.map(() => []); recordTrails();
+  mode = "run"; stepAcc = 0; lastTs = performance.now();
+  renderTools(); updateMeter();
+  editMessage(settings.fresh ? "Running with fresh noise…" : "Running…");
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+}
+
+function frame(ts) {
+  raf = 0;
+  if (mode !== "run") return;
+  const dt = Math.min(0.1, Math.max(0, (ts - lastTs) / 1000)); lastTs = ts;
+  stepAcc += dt * sim.steps / RUN_SECONDS;
+  let n = Math.floor(stepAcc); stepAcc -= n;
+  let over = sim.k >= sim.steps;
+  while (n > 0 && !over) { const m = Math.min(2, n); over = stepSim(sim, m); n -= m; recordTrails(); }
+  draw(); updateMeter();
+  if (over) finishRun(); else raf = requestAnimationFrame(frame);
+}
+
+function fastForward() {
+  if (mode !== "run") return;
+  let over = sim.k >= sim.steps;
+  while (!over) { over = stepSim(sim, 4); recordTrails(); }
+  draw(); updateMeter(); finishRun();
+}
+
+function stopRun() {
+  cancelAnimationFrame(raf); raf = 0;
+  if (mode === "run") mode = "edit";
+}
+
+function backToEdit() {
+  stopRun(); mode = "edit"; sim = null; trails = [];
+  hideCovers(); renderTools(); resetMeter(); draw(); editMessage();
+}
+
+function finishRun() {
+  cancelAnimationFrame(raf); raf = 0;
+  mode = "done";
+  const rate = sim.goal / sim.N, n = starsFor(level, rate);
+  const prev = save.best[level.id];
+  const isBest = prev === undefined || rate > prev + 1e-9;
+  if (isBest) save.best[level.id] = rate;
+  persist(); renderHead(); renderTools(); updateMeter();
+  const [a, b] = wilson(sim.goal, sim.N);
+  const lost = sim.lost / sim.N, wand = 1 - rate - lost;
+  const next = level.stars.find(s => rate < s / 100 - 1e-9);
+  $("resultTitle").textContent = n === 3 ? "Perfect!" : n > 0 ? "Level passed" : "Not yet";
+  $("resultStars").innerHTML = "★".repeat(n) + '<span class="off">' + "★".repeat(3 - n) + "</span>";
+  let txt = `<b>${sim.goal} of ${sim.N}</b> reached the goal: <b>${pct(rate)}</b> (95% interval ${Math.round(100 * a)}–${pct(b)}). `;
+  txt += `${pct(lost)} fell into pits and ${pct(wand)} were still wandering at t = ${level.tmax}. `;
+  if (n === 0) txt += `You need ${level.stars[0]}% to pass.`;
+  else if (next !== undefined) txt += `Next star at ${next}%.`;
+  if (isBest && prev !== undefined) txt += " New best!";
+  if (settings.fresh) txt += " (Fresh noise.)";
+  $("resultText").innerHTML = txt;
+  const hasNext = li + 1 < levels.length;
+  $("btnResultNext").hidden = !(n > 0 && hasNext);
+  $("btnResultNext").textContent = "Next level";
+  if (n > 0 && !hasNext) { $("btnResultNext").hidden = false; $("btnResultNext").textContent = "All levels"; }
+  $("resultCover").hidden = false;
+  editMessage(n > 0 ? `${pct(rate)} reached the goal. ${n === 3 ? "Three stars!" : "Passed."}` : `${pct(rate)} reached the goal. You need ${level.stars[0]}%.`, n > 0 ? "ok" : "bad");
+}
+
+// ── Covers ──
+function hideCovers() { for (const id of ["introCover", "levelsCover", "resultCover"]) $(id).hidden = true; }
+
+function showIntroCard() {
+  $("introKicker").textContent = `Level ${li + 1} of ${levels.length}`;
+  $("introTitle").textContent = level.name;
+  $("introText").textContent = level.intro;
+  $("introHow").hidden = li !== 0;
+  $("introPieces").innerHTML = "";
+  for (const [k, n] of Object.entries(level.pieces)) {
+    const s = document.createElement("span"), cv = document.createElement("canvas");
+    cv.className = "ic"; cv.dataset.icon = k; cv.style.width = cv.style.height = "16px";
+    s.append(cv, `${n} ${PIECE[k].label.toLowerCase()}${n === 1 ? "" : "s"}`); $("introPieces").appendChild(s);
+  }
+  $("introTarget").innerHTML = `Pass: <b>${level.stars[0]}%</b> of ${N_PARTICLES} particles in the goal by t = ${level.tmax}. Temperature T = ${level.T}.`;
+  drawIcons();
+  $("introCover").hidden = false;
+  $("btnIntroGo").focus({ preventScroll: true });
+}
+
+function showLevels() {
+  stopRun();
+  const list = $("levelList"); list.innerHTML = "";
+  levels.forEach((L, i) => {
+    const b = document.createElement("button"), best = save.best[L.id];
+    b.className = i === li ? "current" : "";
+    b.innerHTML = `<span class="n">${i + 1}</span><span class="nm">${L.name}<small></small></span>` +
+      `<span class="sc">${starHTML(best === undefined ? 0 : starsFor(L, best))}<small>${best !== undefined ? "best " + pct(best) : "not played"}</small></span>`;
+    b.querySelector("small").textContent = Object.entries(L.pieces).map(([k, n]) => plural(n, PIECE[k].label.toLowerCase())).join(", ") + ` · pass ${L.stars[0]}%`;
+    b.addEventListener("click", () => loadLevel(i, true));
+    list.appendChild(b);
+  });
+  $("introCover").hidden = true; $("resultCover").hidden = true;
+  $("levelsCover").hidden = false;
+}
+
+// ── Input ──
+function placeAt(r, c) {
+  if (mode !== "edit") backToEdit();
+  const t = cellAt(r, c), j = pieceAt(r, c);
+  if (j >= 0) {
+    const k = layout[j].kind; layout.splice(j, 1);
+    commitLayout(); editMessage(`Picked up a ${PIECE[k].label.toLowerCase()}.`);
+    return;
+  }
+  if (t !== FREE) {
+    const what = { [WALL]: "That is a fixed wall.", [PIT]: "That is a pit: particles that fall in are lost.", [GOAL]: "That is the goal.", [SOURCE]: "Particles start here." }[t];
+    editMessage(what + " Pieces go on empty squares.");
+    return;
+  }
+  if (left(tool) <= 0) {
+    const other = Object.keys(level.pieces).find(k => left(k) > 0);
+    if (other) { tool = other; }
+    else { editMessage(`All pieces are placed. Tap one to pick it up, or press Run.`); return; }
+  }
+  layout.push({ kind: tool, r, c });
+  commitLayout(); editMessage();
+}
+
+function commitLayout() {
+  save.layouts[level.id] = layout.map(p => ({ kind: p.kind, r: p.r, c: p.c })); persist();
+  renderTools(); renderBackground(); draw();
+}
+
+// A click (not pointerdown) so that a swipe that starts on the board scrolls the page without placing a piece.
+board.addEventListener("click", e => {
+  const rect = board.getBoundingClientRect();
+  const c = Math.floor((e.clientX - rect.left) / rect.width * level.cols), r = Math.floor((e.clientY - rect.top) / rect.height * level.rows);
+  if (r < 0 || c < 0 || r >= level.rows || c >= level.cols) return;
+  placeAt(r, c);
+});
+board.addEventListener("contextmenu", e => e.preventDefault());
+
+for (const b of document.querySelectorAll(".tool[data-kind]")) {
+  b.addEventListener("click", () => {
+    if (mode === "run") backToEdit();
+    tool = b.dataset.kind; renderTools(); editMessage();
+  });
+}
+$("btnRun").addEventListener("click", () => { if (mode === "run") { stopRun(); backToEdit(); } else startRun(); });
+$("btnClear").addEventListener("click", () => {
+  if (mode === "run") { fastForward(); return; }
+  if (mode === "done") backToEdit();
+  layout = []; commitLayout(); editMessage("Board cleared.");
+});
+$("btnLevels").addEventListener("click", showLevels);
+$("btnLevelsClose").addEventListener("click", () => { $("levelsCover").hidden = true; });
+$("levelsCover").addEventListener("click", e => { if (e.target === $("levelsCover")) $("levelsCover").hidden = true; });
+$("btnIntroGo").addEventListener("click", () => { save.seen[level.id] = 1; persist(); $("introCover").hidden = true; });
+$("btnResultClose").addEventListener("click", () => { $("resultCover").hidden = true; });
+$("resultCover").addEventListener("click", e => { if (e.target === $("resultCover")) $("resultCover").hidden = true; });
+$("btnResultNext").addEventListener("click", () => { if (li + 1 < levels.length) loadLevel(li + 1, true); else showLevels(); });
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT") return;
+  const kinds = Object.keys(level.pieces);
+  if (/^[1-3]$/.test(e.key) && kinds[+e.key - 1]) { if (mode === "run") backToEdit(); tool = kinds[+e.key - 1]; renderTools(); editMessage(); }
+  else if (e.key === " " && tag !== "BUTTON") { e.preventDefault(); $("btnRun").click(); }
+  else if (e.key === "f" || e.key === "F") fastForward();
+  else if ((e.key === "c" || e.key === "C") && mode !== "run") $("btnClear").click();
+  else if (e.key === "l" || e.key === "L") showLevels();
+  else if (e.key === "Escape") hideCovers();
+});
+
+for (const [id, key] of [["optArrows", "arrows"], ["optTrails", "trails"], ["optFresh", "fresh"]]) {
+  const el = $(id); el.checked = !!settings[key];
+  el.addEventListener("change", () => {
+    settings[key] = el.checked; store.set(SETTINGS_KEY, settings);
+    if (key === "arrows") renderBackground();
+    draw();
+  });
+}
+
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { layoutBoard(); drawIcons(); }, 120); });
+
+drawIcons();
+loadLevel(li, !save.seen[levels[li].id]);
+</script>
+</body>
+</html>
