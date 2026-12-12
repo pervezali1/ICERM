@@ -9,6 +9,7 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `hyperbolic/index.html` | Hyperbolic Tiling Painter |
 | `poincare/index.html` | Poincaré Disk Geodesic Explorer |
 | `sudoku/index.html` | Sudoku |
+| `random-walk-maze/index.html` | Random Walk Maze |
 
 ## Langevin Sampling Lab
 
@@ -53,6 +54,15 @@ Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, U
 - **Grading.** A human-style solver applies the easiest technique that makes progress: tier 1 naked and hidden singles; tier 2 locked candidates (pointing and claiming), naked and hidden pairs; tier 3 naked and hidden triples, X-wing and swordfish. Easy (37–40 clues) and Medium (30–32 clues) need singles only, Hard needs tier 2 at least once, Expert needs tier 3. Generation runs in short slices so the page stays responsive. An Expert puzzle takes about 0.1 s (median) to 0.5 s (90th percentile) on a laptop, a few times longer on a phone; after 9 s the generator settles for the hardest puzzle it has found.
 - **Play.** Tap a cell, then a number. Notes mode pencils in candidates; placing a digit can remove it from the notes in its row, column and box. Undo, erase, conflicts in red, optional instant mistake marking, same-digit highlighting, and hints that name the technique (naked or hidden single) or point out a wrong digit. Keyboard: digits, Shift+digit for notes, arrows, Backspace, Z, H, N, P.
 - **Phones.** The board, tools and number pad are sized to fit one screen (`100dvh`), with `touch-action: manipulation` against double-tap zoom, no text inputs (so no focus zoom), no pull-to-refresh, and safe-area padding. Landscape screens put the pad beside the board. The game and settings are saved in `localStorage`, and the timer pauses when the page is hidden.
+
+## Random Walk Maze
+
+`random-walk-maze/index.html` is a puzzle game about overdamped Langevin dynamics, made for phones as well as desktops. Same rules: one HTML file, plain JavaScript and Canvas, no dependencies.
+
+- **Dynamics.** 400 particles leave a source and follow X ← X + ηF(X) + √(2ηT) ξ (Euler–Maruyama, η = 0.01) on a 9 × 12 board, with F = −∇U. U is a tilt plus bumps a(1 − d²/r²)²; the player's hills and wells are bumps with a = ±2.5, r = 1.8. In the Whirlpool level the well's drift is −(I + wJ)∇U, the non-reversible perturbation. Walls reflect (a reflected Euler step, one coordinate at a time), goal squares absorb, pits remove.
+- **Scoring.** The score is the fraction of particles in the goal at t_max, an estimate of P(τ_goal < min(τ_pit, t_max)). Each particle draws its Gaussian kicks from its own generator seeded by (level seed, particle index), so with common random numbers the same design always gets the same score; the result also shows a 95% Wilson interval. A setting switches to fresh noise on every run.
+- **Levels.** Eight levels, each about one idea: shielding a hole, a windbreak against a crosswind, a sticky well (metastability), climbing uphill on noise alone, hills that funnel, a well that pulls particles into a side pocket, a cold landscape where dips trap a near-gradient descent, and a whirlpool calmed by a baffle. Star thresholds were set from simulations: the empty board fails every level, and a search over placements (greedy, then single-piece moves) gave the three-star scores.
+- **Phones.** The board, meter and toolbar fit one screen (`100dvh`); taps place and pick up pieces, with `touch-action: manipulation` and no text inputs. Designs, best scores and settings are saved in `localStorage`.
 
 ## Deploying on GitHub Pages
 
