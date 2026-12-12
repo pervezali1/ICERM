@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handout: Random Walk Maze and Mirror Sudoku · ICERM showcase</title>
+<meta name="description" content="One-page printable handout with QR codes for the Random Walk Maze and Mirror Sudoku, two math games built with AI-assisted coding for the ICERM workshop AI-assisted coding for Mathematical Exploration.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111316' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M2 16h28M16 2a14 14 0 0 1 0 28' fill='none' stroke='%23338ced' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f5f6f8;
+    --surface-1: #ffffff;
+    --surface-2: #eef1f5;
+    --border: #d6dbe2;
+    --text-primary: #1b1f24;
+    --text-secondary: #5a636e;
+    --accent: #2f6fd0;
+    --link: #1f5fbf;
+    --maze: #1f8a5b;
+    --mirror: #2f6fd0;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: var(--surface-0); color: var(--text-primary);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--link); }
+
+  /* Toolbar (screen only) */
+  .toolbar {
+    max-width: 8.5in; margin: 0 auto; padding: 18px 4px 14px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .toolbar a { text-decoration: none; font-weight: 600; }
+  .toolbar .spacer { flex: 1; }
+  .toolbar button {
+    font: inherit; font-weight: 600; color: #fff; background: var(--accent);
+    border: 0; border-radius: 10px; padding: 8px 16px; cursor: pointer;
+  }
+  .toolbar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .tip { color: var(--text-secondary); font-size: 13px; width: 100%; margin: -4px 0 0; }
+
+  /* The sheet: US Letter */
+  .sheet {
+    width: 8.5in; min-height: 11in; margin: 0 auto 40px; padding: 0.5in 0.55in 0.45in;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(16, 24, 40, .08);
+    display: flex; flex-direction: column; font-size: 9pt; line-height: 1.36;
+  }
+  header .eyebrow { margin: 0; color: var(--text-secondary); font-size: 8.4pt; letter-spacing: 0.02em; }
+  header h1 { margin: 5pt 0 0; font-size: 24pt; line-height: 1.1; font-weight: 700; letter-spacing: -0.015em; }
+  header .byline { margin: 5pt 0 0; color: var(--text-secondary); font-size: 10pt; }
+  header .byline b { color: var(--text-primary); }
+
+  .app {
+    display: grid; grid-template-columns: 1.7in 1fr 1.35in; gap: 0.2in; align-items: start;
+    margin-top: 0.2in; padding-top: 0.2in; border-top: 1px solid var(--border);
+  }
+  .app .shot { width: 100%; height: auto; display: block; border: 1px solid var(--border); border-radius: 6px; }
+  .app h2 { margin: 0; font-size: 16pt; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+  .app .tags { margin: 3pt 0 0; font-size: 8.2pt; color: var(--text-secondary); letter-spacing: 0.01em; }
+  .app .hook { margin: 5pt 0 0; font-size: 9.6pt; }
+  .app h3 { margin: 7pt 0 0; font-size: 7.8pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
+  .app ul { margin: 3pt 0 0; padding-left: 1.1em; }
+  .app li { margin: 0 0 2.5pt; }
+  .app li::marker { color: var(--text-secondary); }
+  sub, sup { line-height: 0; }
+  .m { font-family: "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif; font-size: 1.07em; white-space: nowrap; }
+  .m i { font-style: italic; }
+
+  .qr { text-align: center; }
+  .qr .code {
+    display: block; width: 1.35in; height: 1.35in; padding: 0; border: 2px solid currentColor; border-radius: 8px;
+  }
+  .qr .code img { display: block; width: 100%; height: 100%; border-radius: 6px; }
+  .qr .scan { margin: 6pt 0 0; font-weight: 700; font-size: 10pt; }
+  .qr .url { margin: 2pt 0 0; font-size: 7.4pt; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .maze .qr { color: var(--maze); }
+  .mirror .qr { color: var(--mirror); }
+  .maze h2 { color: var(--maze); }
+  .mirror h2 { color: var(--mirror); }
+
+  footer {
+    margin-top: auto; padding-top: 0.18in; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: 0.95in 1fr; gap: 0.2in; align-items: center;
+  }
+  footer .code { display: block; width: 0.95in; height: 0.95in; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  footer .code img { display: block; width: 100%; height: 100%; }
+  footer p { margin: 0 0 3pt; }
+  footer .small { color: var(--text-secondary); font-size: 8.4pt; }
+
+  /* Narrow screens: let the sheet flow */
+  @media screen and (max-width: 8.9in) {
+    .toolbar { padding: 14px 16px 10px; }
+    .sheet { width: auto; min-height: 0; margin: 0 10px 24px; padding: 20px 18px; font-size: 14px; }
+    header h1 { font-size: 26px; }
+    .app { grid-template-columns: 1fr; }
+    .app .shot { max-width: 320px; margin: 0 auto; }
+    .qr .code { margin: 0 auto; width: 160px; height: 160px; }
+    footer { grid-template-columns: 1fr; }
+  }
+
+  @page { size: letter; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .sheet { width: 8.5in; height: 11in; min-height: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<nav class="toolbar" aria-label="Page">
+  <a href="../">← All apps</a>
+  <a href="../slides/">Slides</a>
+  <span class="spacer"></span>
+  <button type="button" id="btnPrint">Print or save as PDF</button>
+  <p class="tip">One US Letter page. In the print dialog, keep the scale at 100% and turn on background graphics for the colored images.</p>
+</nav>
+
+<article class="sheet">
+  <header>
+    <p class="eyebrow">ICERM Hot Topics · AI-assisted coding for Mathematical Exploration · Brown University · December 13, 2026</p>
+    <h1>Two math games for your phone</h1>
+    <p class="byline"><b>Pervez Ali</b> · built with AI-assisted coding · scan, tap, play: nothing to install</p>
+  </header>
+
+  <section class="app maze">
+    <img class="shot" src="../assets/showcase/maze-chance-map-run.jpg" width="720" height="960" alt="Random Walk Maze, Whirlpool level: orange particles drifting from a start ring toward a green goal between two red pits, over the green shading of the chance map.">
+    <div>
+      <h2>Random Walk Maze</h2>
+      <p class="tags">Langevin dynamics · first passage · backward Kolmogorov equation</p>
+      <p class="hook">Get 400 random walkers home. Place walls, hills and wells so that particles pushed by a drift and kicked by noise reach the green goal before time runs out. Eight levels, up to three stars each.</p>
+      <h3>The math</h3>
+      <ul>
+        <li>Each particle follows overdamped Langevin dynamics, stepped by Euler–Maruyama: <span class="m"><i>X</i> ← <i>X</i> + <i>η F</i>(<i>X</i>) + √(2<i>ηT</i>) <i>ξ</i></span>, <span class="m"><i>F</i> = −∇<i>U</i></span>.</li>
+        <li>The score estimates <span class="m"><i>P</i>(<i>τ</i><sub>goal</sub> &lt; min(<i>τ</i><sub>pit</sub>, <i>t</i><sub>max</sub>))</span>. Every run reuses the same random kicks (common random numbers), so only your design changes it.</li>
+        <li><b>Map</b> solves the backward Kolmogorov equation <span class="m">∂<i>u</i>/∂<i>t</i> = <i>T</i>Δ<i>u</i> + <i>F</i> · ∇<i>u</i></span> and predicts your score before you run: within 2 points of 16,000 simulated particles on every level.</li>
+        <li>Whirlpool level: the non-reversible drift <span class="m">−(<i>I</i> + 3<i>J</i>)∇<i>U</i></span> of non-reversible Langevin sampling (Yao, Ali, Tao and Zhu, arXiv:2503.19066).</li>
+      </ul>
+    </div>
+    <div class="qr">
+      <a class="code" href="https://pervezali1.github.io/ICERM/random-walk-maze/"><img src="../assets/showcase/qr-random-walk-maze.svg" alt="QR code for the Random Walk Maze"></a>
+      <p class="scan">Scan to play</p>
+      <p class="url">pervezali1.github.io/ICERM/<wbr>random-walk-maze</p>
+    </div>
+  </section>
+
+  <section class="app mirror">
+    <img class="shot" src="../assets/showcase/mirror-quarter-turn.png" width="640" height="763" alt="Mirror Sudoku, 6 by 6: a ghost copy of a blue region turns a quarter turn onto its twin region, carrying its digits along.">
+    <div>
+      <h2>Mirror Sudoku</h2>
+      <p class="tags">Symmetry · isometries of the grid · exact search</p>
+      <p class="hook">A Sudoku you solve with symmetry. Same-colored regions are twins: one is the other turned or flipped, and matching cells hold the same digit. Tap a cell, then a digit: it is copied into the twin. Sizes 4×4, 6×6 and 9×9.</p>
+      <h3>The math</h3>
+      <ul>
+        <li>Each twin map is an isometry of the grid: a symmetry of the square (the dihedral group <span class="m"><i>D</i><sub>4</sub></span>) followed by a slide. Tap its chip to watch it move.</li>
+        <li>Twin cells never share a row or column, so mirror twins are glide reflections. Exhaustive searches decide which moves can coexist: 4×4 allows only half turns and mirrors.</li>
+        <li>An exact solver checks that every puzzle has exactly one solution, and twins beat the usual clue minimum: 9×9 Hard puzzles usually have 10 to 16 clues, where ordinary Sudoku needs 17.</li>
+      </ul>
+    </div>
+    <div class="qr">
+      <a class="code" href="https://pervezali1.github.io/ICERM/mirror-sudoku/"><img src="../assets/showcase/qr-mirror-sudoku.svg" alt="QR code for Mirror Sudoku"></a>
+      <p class="scan">Scan to play</p>
+      <p class="url">pervezali1.github.io/ICERM/<wbr>mirror-sudoku</p>
+    </div>
+  </section>
+
+  <footer>
+    <a class="code" href="https://pervezali1.github.io/ICERM/"><img src="../assets/showcase/qr-all-apps.svg" alt="QR code for the home page with all six apps"></a>
+    <div>
+      <p><b>All six apps:</b> <a href="https://pervezali1.github.io/ICERM/">pervezali1.github.io/ICERM</a>, also the Langevin Sampling Lab, the Hyperbolic Tiling Painter, the Poincaré Disk Geodesic Explorer and Sudoku.</p>
+      <p class="small">Built December 11–12, 2026 with Claude Code: six apps, fourteen merged pull requests. Each app is one HTML file in plain JavaScript with no dependencies, and every merge redeploys the site on GitHub Pages. Source code: <a href="https://github.com/pervezali1/ICERM">github.com/pervezali1/ICERM</a>.</p>
+    </div>
+  </footer>
+</article>
+
+<script>
+  document.getElementById("btnPrint").addEventListener("click", () => window.print());
+</script>
+</body>
+</html>
