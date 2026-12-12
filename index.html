@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mathematical Exploration Apps · ICERM showcase</title>
-<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter, the Poincaré Disk Geodesic Explorer and Sudoku.">
+<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter, the Poincaré Disk Geodesic Explorer, Sudoku and Mirror Sudoku.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111316' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M2 16h28M16 2a14 14 0 0 1 0 28' fill='none' stroke='%23338ced' stroke-width='1.5'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -90,6 +90,15 @@
         <h2>Sudoku</h2>
         <p>Fresh puzzles with exactly one solution, graded Easy to Expert by the techniques a person needs to solve them. Made for phones too: tap a cell, tap a number, with notes, undo and hints that explain the next step.</p>
         <div class="tags"><span>Puzzles</span><span>Exact cover</span><span>Backtracking search</span></div>
+        <span class="open">Play →</span>
+      </div>
+    </a>
+    <a class="card" href="mirror-sudoku/">
+      <canvas id="thumb-mirror" aria-hidden="true"></canvas>
+      <div class="body">
+        <h2>Mirror Sudoku</h2>
+        <p>A 6×6 Sudoku where regions of the same color are twins: one is the other turned or flipped, and matching cells hold the same digit, so you solve with symmetry. Every layout is new and every puzzle has exactly one solution. Made for phones too.</p>
+        <div class="tags"><span>Puzzles</span><span>Symmetry</span><span>Isometries of the grid</span></div>
         <span class="open">Play →</span>
       </div>
     </a>
@@ -316,7 +325,50 @@ function drawSudoku() {
   }
 }
 
-function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudoku(); }
+// Mirror Sudoku: a 6×6 jigsaw layout with two twin pairs, blue related by a half turn about the centre
+// and orange by a flip and a slide. A selected cell, its dashed twin, and the half turn between them.
+function drawMirror() {
+  const canvas = document.getElementById("thumb-mirror");
+  const { ctx, w, h } = setup(canvas);
+  ctx.fillStyle = "#f5f6f8"; ctx.fillRect(0, 0, w, h);
+  const S = Math.round(Math.min(w, h) * 0.86), x0 = Math.round((w - S) / 2), y0 = Math.round((h - S) / 2), c = S / 6;
+  const region = "551122551122351024351024330044330044", sol = "123456632541241635356124415263564312";
+  const tint = { 0: "#e3ecfb", 1: "#e3ecfb", 2: "#fde9d2", 3: "#fde9d2" };
+  const shown = new Set([5, 7, 17, 19, 27, 34, 32, 30]), mine = new Set([8, 14, 25]), sel = 8, twin = 27;
+  const X = i => x0 + (i % 6) * c, Y = i => y0 + Math.floor(i / 6) * c;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(x0, y0, S, S);
+  for (let i = 0; i < 36; i++) if (tint[region[i]]) { ctx.fillStyle = tint[region[i]]; ctx.fillRect(X(i), Y(i), c, c); }
+  ctx.fillStyle = "rgba(47, 111, 208, 0.3)"; ctx.fillRect(X(sel), Y(sel), c, c);
+  ctx.strokeStyle = "#d3d9e1"; ctx.lineWidth = 0.8; ctx.beginPath();
+  for (let k = 1; k < 6; k++) { ctx.moveTo(x0 + k * c, y0); ctx.lineTo(x0 + k * c, y0 + S); ctx.moveTo(x0, y0 + k * c); ctx.lineTo(x0 + S, y0 + k * c); }
+  ctx.stroke();
+  ctx.strokeStyle = "#2f6fd0"; ctx.lineWidth = 1.6; ctx.strokeRect(X(sel) + 1, Y(sel) + 1, c - 2, c - 2);
+  ctx.setLineDash([3, 2.5]); ctx.lineWidth = 1.8; ctx.strokeRect(X(twin) + 3, Y(twin) + 3, c - 6, c - 6); ctx.setLineDash([]);
+  ctx.strokeStyle = "#3a4350"; ctx.lineWidth = 1.8; ctx.lineCap = "square"; ctx.beginPath();
+  for (let r = 0; r < 6; r++) for (let k = 0; k < 6; k++) {
+    const i = 6 * r + k;
+    if (k < 5 && region[i] !== region[i + 1]) { ctx.moveTo(x0 + (k + 1) * c, y0 + r * c); ctx.lineTo(x0 + (k + 1) * c, y0 + (r + 1) * c); }
+    if (r < 5 && region[i] !== region[i + 6]) { ctx.moveTo(x0 + k * c, y0 + (r + 1) * c); ctx.lineTo(x0 + (k + 1) * c, y0 + (r + 1) * c); }
+  }
+  ctx.rect(x0, y0, S, S); ctx.stroke();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let i = 0; i < 36; i++) if (shown.has(i) || mine.has(i)) {
+    ctx.fillStyle = mine.has(i) ? "#2f6fd0" : "#1b1f24"; ctx.font = `${mine.has(i) ? 500 : 640} ${c * 0.56}px system-ui, sans-serif`;
+    ctx.fillText(sol[i], X(i) + c / 2, Y(i) + c * 0.55);
+  }
+  // the half turn about the centre that takes the selected cell to its twin
+  const cx = x0 + 3 * c, cy = y0 + 3 * c, R = Math.hypot(0.5, 1.5) * c;
+  const a0 = Math.atan2(-1.5, -0.5) + 0.32, a1 = a0 + Math.PI - 0.64;
+  ctx.strokeStyle = "rgba(47, 111, 208, 0.85)"; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.arc(cx, cy, R, a0, a1); ctx.stroke(); ctx.setLineDash([]);
+  const ex = cx + R * Math.cos(a1), ey = cy + R * Math.sin(a1), tx = -Math.sin(a1), ty = Math.cos(a1), nx = Math.cos(a1), ny = Math.sin(a1);
+  ctx.fillStyle = "#2f6fd0"; ctx.beginPath();
+  ctx.moveTo(ex + tx * 6, ey + ty * 6); ctx.lineTo(ex - tx * 2 + nx * 4.5, ey - ty * 2 + ny * 4.5); ctx.lineTo(ex - tx * 2 - nx * 4.5, ey - ty * 2 - ny * 4.5);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, 2.8, 0, 2 * Math.PI); ctx.fill();
+}
+
+function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudoku(); drawMirror(); }
 drawAll();
 let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(drawAll, 150); });
 </script>
