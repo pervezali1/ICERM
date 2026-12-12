@@ -11,6 +11,8 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `sudoku/index.html` | Sudoku |
 | `random-walk-maze/index.html` | Random Walk Maze |
 | `mirror-sudoku/index.html` | Mirror Sudoku |
+| `handout/index.html` | One-page printable handout with QR codes for the Random Walk Maze and Mirror Sudoku |
+| `slides/index.html` | Showcase slide deck, "From prompt to app" |
 
 ## Langevin Sampling Lab
 
@@ -77,6 +79,14 @@ Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, U
 - **Puzzles.** The exact solver treats a twin pair as one unknown in two cells. At most one cell of each twin pair is a clue; clues are removed in random order while the solution stays unique and the level's techniques still solve it. Easy (6 / 9 / 30 clues on 4×4 / 6×6 / 9×9) and Medium (fewest clues) need copying between twins and singles; Hard needs twin logic (a cell keeps only the digits its twin also allows) at least once. Twins let puzzles go below the usual minimum: 4×4 Medium and Hard usually have 3 clues (ordinary 4×4 Sudoku needs at least 4), and 9×9 Hard usually 10–16 (ordinary 9×9 needs at least 17).
 - **Play.** Tap a cell, tap a number; by default the digit (or note) is copied into the twin cell. Notes, undo, erase, conflict marking, hints that explain the step (copy, single, twin single), pause, best times per size and level, and a saved game in `localStorage`.
 - **Hearts and hints (version 2).** As in Sudoku: three hearts above the board; a wrong digit (always shown red) or a hint breaks one, drawn as a grey split heart, and undo does not mend it. Three broken hearts end the game with Try again, New game or Show the solution (filled-in digits in purple). Hints per puzzle: Easy none, Medium 1, Hard 2. A hint is refused on the last heart, and while a wrong digit is on the board it points to that digit for free. Phone layout as in Sudoku: one screen (`100dvh`), no double-tap zoom, landscape puts the controls beside the board.
+
+## Handout and slides
+
+For the Sunday showcase (December 13, 2026). Images and QR codes live in `assets/showcase/`.
+
+- `handout/index.html` is one US Letter page with QR codes for the Random Walk Maze and Mirror Sudoku and a smaller one for the home page. Print it from the browser (the "Print or save as PDF" button) at 100% scale with background graphics on.
+- `slides/index.html` is an 8-slide HTML deck (1600 × 900, scaled to the window). Arrow keys, Space or a click move between slides, F toggles full screen, N shows speaker notes, and `#3` in the address opens slide 3. Printing it gives one slide per page.
+- The QR codes are static SVG files made offline with [segno](https://pypi.org/project/segno/) (error correction M), so the pages call no outside service. Each encodes the full `https://pervezali1.github.io/ICERM/...` address.
 
 ## Deploying on GitHub Pages
 
