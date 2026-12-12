@@ -10,6 +10,7 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `poincare/index.html` | Poincaré Disk Geodesic Explorer |
 | `sudoku/index.html` | Sudoku |
 | `random-walk-maze/index.html` | Random Walk Maze |
+| `mirror-sudoku/index.html` | Mirror Sudoku |
 
 ## Langevin Sampling Lab
 
@@ -63,6 +64,15 @@ Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, U
 - **Scoring.** The score is the fraction of particles in the goal at t_max, an estimate of P(τ_goal < min(τ_pit, t_max)). Each particle draws its Gaussian kicks from its own generator seeded by (level seed, particle index), so with common random numbers the same design always gets the same score; the result also shows a 95% Wilson interval. A setting switches to fresh noise on every run.
 - **Levels.** Eight levels, each about one idea: shielding a hole, a windbreak against a crosswind, a sticky well (metastability), climbing uphill on noise alone, hills that funnel, a well that pulls particles into a side pocket, a cold landscape where dips trap a near-gradient descent, and a whirlpool calmed by a baffle. Star thresholds were set from simulations: the empty board fails every level, and a search over placements (greedy, then single-piece moves) gave the three-star scores.
 - **Phones.** The board, meter and toolbar fit one screen (`100dvh`); taps place and pick up pieces, with `touch-action: manipulation` and no text inputs. Designs, best scores and settings are saved in `localStorage`.
+
+## Mirror Sudoku
+
+`mirror-sudoku/index.html` is an original 6×6 Sudoku variant played with symmetry. Same rules as the other apps: one HTML file, plain JavaScript, no dependencies, and it works on phones.
+
+- **Rules.** Every row, column and outlined region (six hexominoes) holds 1–6 once. Regions of the same color are twins: one is the image of the other under an isometry τ of the grid (a rotation or reflection of the square followed by a slide), and a cell and its image hold the same digit. Chips under the grid name each twin map with an F and its image; tapping a chip animates it (a ghost turns about the fixed point of the rotation, or flips over the mirror line in 3D and slides along it). Tapping a cell outlines its twin.
+- **Layouts.** Twin regions use the 20 hexominoes with no symmetry, so the shapes fix τ. Twin cells may not share a row or column, so a mirror twin is always a glide reflection. An exhaustive search over all placements of two twin pairs (with the rest cut into hexominoes in every possible way) showed that a quarter-turn or diagonal-flip pair can only coexist with another pair in staircase layouts whose grid is unique up to renaming digits, and that a left–right mirror pair never coexists with an up–down mirror pair. So layouts have two or three pairs of half turns and mirrors, or a single quarter-turn or diagonal pair. Each layout is generated in the browser: random twin placements, backtracking to cut the rest into hexominoes, and an exact solver to check a filled grid exists. The page also counts the filled grids of the current layout.
+- **Puzzles.** The exact solver treats a twin pair as one unknown in two cells. At most one cell of each twin pair is a clue; clues are removed in random order while the solution stays unique and the level's techniques still solve it. Easy (9 clues) and Medium (fewest clues, usually 5–8) need copying between twins and singles; Hard needs twin logic (a cell keeps only the digits its twin also allows) at least once.
+- **Play.** Tap a cell, tap a number; by default the digit (or note) is copied into the twin cell. Notes, undo, erase, conflict and mistake marking, hints that explain the step (copy, single, twin single), pause, best times, and a saved game in `localStorage`. Phone layout as in Sudoku: one screen (`100dvh`), no double-tap zoom, landscape puts the controls beside the board.
 
 ## Deploying on GitHub Pages
 
