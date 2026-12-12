@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sudoku">
+<title>Sudoku · ICERM showcase</title>
+<meta name="description" content="Sudoku for phone and desktop. Every puzzle has exactly one solution and is graded Easy to Expert by the techniques a person needs to solve it. Notes, undo, and hints that explain the next step.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='%23ffffff' stroke='%231b1f24' stroke-width='2'/%3E%3Cpath d='M11.3 2v28M20.7 2v28M2 11.3h28M2 20.7h28' stroke='%231b1f24' stroke-width='1.5'/%3E%3Crect x='11.3' y='11.3' width='9.4' height='9.4' fill='%232f6fd0'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6f8;
+    --surface-1: #ffffff;
+    --surface-2: #eef1f5;
+    --border: #d6dbe2;
+    --text-primary: #1b1f24;
+    --text-secondary: #5a636e;
+    --accent: #2f6fd0;
+    --link: #1f5fbf;
+    --ok: #1a8754;
+    --bad: #c8322f;
+    --line: #cfd5dd;
+    --line-strong: #3a4350;
+    --peer: #edf1f7;
+    --same: #d6e3f7;
+    --sel: #b9d0f4;
+    --bad-bg: #fbe7e6;
+  }
+  * { box-sizing: border-box; }
+  html {
+    -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    touch-action: manipulation;            /* no double-tap zoom anywhere */
+    overscroll-behavior: none;             /* no pull-to-refresh or rubber-band mid-game */
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0; background: var(--bg); color: var(--text-primary);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  button { font: inherit; color: inherit; touch-action: manipulation; }
+  a { color: var(--link); }
+  [hidden] { display: none !important; }
+
+  /* Board size: the whole game (bar, board, message, tools, pad) fits one phone screen. */
+  .app {
+    --board: min(calc(100vw - 20px), max(calc(100vh - 252px), 280px), 600px);
+    display: grid; justify-content: center;
+    grid-template-columns: var(--board);
+    grid-template-areas: "bar" "board" "msg" "tools" "pad" "info";
+    row-gap: 8px;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  @supports (height: 100dvh) {
+    .app { --board: min(calc(100vw - 20px), max(calc(100dvh - 252px), 280px), 600px); }
+  }
+
+  .bar { grid-area: bar; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 40px; }
+  .back { justify-self: start; text-decoration: none; font-size: 14px; padding: 8px 4px; }
+  .bar h1 { margin: 0; font-size: 19px; font-weight: 680; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .tag { font-size: 12px; font-weight: 600; color: var(--text-secondary); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; letter-spacing: 0; }
+  .timer {
+    justify-self: end; display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; cursor: pointer;
+    font-variant-numeric: tabular-nums; font-size: 15px; color: var(--text-secondary);
+  }
+  .timer svg { width: 14px; height: 14px; }
+
+  .board-wrap { grid-area: board; position: relative; width: var(--board); height: var(--board); }
+  .board {
+    width: 100%; height: 100%; display: grid;
+    grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr);
+    background: var(--surface-1); border: 2px solid var(--line-strong); border-radius: 6px; overflow: hidden;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; touch-action: manipulation;
+  }
+  .board:focus-visible { box-shadow: 0 0 0 3px rgba(47, 111, 208, .35); }
+  .row { display: contents; }
+  .cell {
+    position: relative; display: grid; place-items: center; min-width: 0; min-height: 0;
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    font-size: calc(var(--board) * 0.066); line-height: 1; cursor: pointer;
+    font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 500; touch-action: manipulation;
+  }
+  .cell.c2, .cell.c5 { border-right: 2px solid var(--line-strong); }
+  .cell.c8 { border-right: 0; }
+  .cell.r2, .cell.r5 { border-bottom: 2px solid var(--line-strong); }
+  .cell.r8 { border-bottom: 0; }
+  .cell.given { color: var(--text-primary); font-weight: 620; }
+  .cell.peer { background: var(--peer); }
+  .cell.same { background: var(--same); }
+  .cell.bad { color: var(--bad); }
+  .cell.bad:not(.given) { background: var(--bad-bg); }
+  .cell.sel { background: var(--sel); }
+  .cell.hinted { animation: hinted 1.6s ease-out; }
+  .cell.done { animation: done 0.7s ease-out; }
+  @keyframes hinted { 0%, 40% { background: rgba(26, 135, 84, .32); } }
+  @keyframes done { 0% { background: rgba(47, 111, 208, .28); } }
+  .cell .notes {
+    position: absolute; inset: 1px; display: grid;
+    grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    font-size: calc(var(--board) * 0.029); line-height: 1; color: var(--text-secondary); font-weight: 500;
+  }
+  .cell .notes span { display: grid; place-items: center; }
+  .cell .notes span.hl { color: var(--accent); font-weight: 750; }
+  .board.won .cell { animation: wave 1.1s ease-in-out both; animation-delay: calc(var(--d) * 45ms); }
+  @keyframes wave { 40% { background: rgba(26, 135, 84, .22); transform: scale(0.94); } }
+
+  .cover {
+    position: absolute; inset: 0; border-radius: 6px; display: grid; place-items: center; padding: 12px;
+    background: rgba(245, 246, 248, .9); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  }
+  .cover.opaque { background: var(--bg); }
+  .cover.light { background: rgba(255, 255, 255, .55); }
+  .sheet {
+    width: min(100%, 360px); background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(16, 24, 40, .14); padding: 14px; text-align: center;
+  }
+  .sheet h2 { margin: 0 0 10px; font-size: 18px; font-weight: 680; }
+  .sheet p { margin: 0 0 12px; color: var(--text-secondary); font-size: 14px; }
+  .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .levels button {
+    display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 9px 6px; min-height: 54px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+  }
+  .levels button b { font-size: 16px; font-weight: 650; }
+  .levels button span { font-size: 11.5px; color: var(--text-secondary); line-height: 1.25; }
+  .levels button.current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .sheet .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .btn {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 44px;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .spinner { width: 28px; height: 28px; margin: 4px auto 10px; border-radius: 50%; border: 3px solid var(--surface-2); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .msg {
+    grid-area: msg; margin: 0; min-height: 2.9em; font-size: 13.5px; line-height: 1.4; color: var(--text-secondary);
+    text-align: center; display: flex; align-items: center; justify-content: center;
+  }
+  .msg.ok { color: var(--ok); }
+  .msg.bad { color: var(--bad); }
+
+  .tools { grid-area: tools; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; user-select: none; -webkit-user-select: none; }
+  .tool {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 52px; padding: 4px 2px; background: transparent; border: 0; border-radius: 10px; cursor: pointer;
+    color: var(--text-secondary); font-size: 12px; font-weight: 550;
+  }
+  .tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tool:disabled { opacity: .38; cursor: default; }
+  .tool[aria-pressed="true"] { color: var(--accent); background: rgba(47, 111, 208, .1); }
+  .tool .badge {
+    position: absolute; top: 3px; right: calc(50% - 25px); font-size: 9px; font-weight: 700; line-height: 1;
+    padding: 2px 4px; border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border);
+  }
+  .tool[aria-pressed="true"] .badge { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .pad { grid-area: pad; display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+  .key {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 58px; padding: 0; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+    color: var(--accent); box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+    user-select: none; -webkit-user-select: none;
+  }
+  .key b { font-size: 26px; font-weight: 560; line-height: 1; font-variant-numeric: tabular-nums; }
+  .key small { font-size: 10px; color: var(--text-secondary); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .key:active:not(:disabled) { background: var(--same); }
+  .key:disabled { opacity: .3; cursor: default; box-shadow: none; }
+  .pad.pencil .key b { font-size: 17px; color: var(--text-secondary); font-weight: 600; align-self: flex-start; margin-left: 22%; }
+  .pad.pencil .key { border-style: dashed; border-color: #a9b4c3; }
+
+  @media (hover: hover) {
+    .tool:hover:not(:disabled) { background: var(--surface-2); }
+    .key:hover:not(:disabled), .levels button:hover, .btn:hover { border-color: #98a1ad; }
+    .btn.primary:hover { border-color: var(--accent); filter: brightness(1.05); }
+    .timer:hover { border-color: var(--border); background: var(--surface-1); }
+  }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .info { grid-area: info; margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 14px; }
+  .info h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); margin: 18px 0 8px; font-weight: 600; }
+  .check { display: flex; align-items: flex-start; gap: 10px; margin: 9px 0; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+  .about { color: var(--text-secondary); font-size: 13.5px; }
+  .about p { margin: 8px 0; }
+  .about b { color: var(--text-primary); font-weight: 600; }
+  .keys-help { display: none; }
+  @media (hover: hover) and (pointer: fine) { .keys-help { display: block; } }
+  kbd { font: 12px ui-monospace, Menlo, monospace; background: var(--surface-1); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--text-primary); }
+  .stats { color: var(--text-secondary); font-size: 13px; }
+  footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
+
+  /* Wide screens and landscape phones: board on the left, controls on the right. */
+  @media (orientation: landscape) and (min-width: 700px) {
+    .app {
+      --board: min(calc(100vh - 80px), calc(100vw - 420px), 640px);
+      grid-template-columns: var(--board) minmax(280px, 360px);
+      grid-template-rows: auto auto auto auto 1fr;
+      grid-template-areas: "bar bar" "board pad" "board tools" "board msg" "board info";
+      column-gap: 28px; row-gap: 10px; padding-top: max(12px, env(safe-area-inset-top));
+    }
+    @supports (height: 100dvh) {
+      .app { --board: min(calc(100dvh - 80px), calc(100vw - 420px), 640px); }
+    }
+    .board-wrap { position: sticky; top: 12px; align-self: start; }
+    .pad { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .key { height: clamp(46px, 9vh, 68px); }
+    .key b { font-size: 28px; }
+    .msg { text-align: left; justify-content: flex-start; min-height: 3.2em; }
+    .info { margin-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cell.hinted, .cell.done, .board.won .cell { animation: none; }
+    .cell.hinted { background: rgba(26, 135, 84, .2); }
+    .spinner { animation-duration: 2.4s; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <a class="back" href="../">← All apps</a>
+    <h1>Sudoku <span class="tag" id="levelTag">Easy</span></h1>
+    <button class="timer" id="timer" aria-label="Pause">
+      <svg id="timerIcon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/></svg>
+      <span id="timerText">0:00</span>
+    </button>
+  </header>
+
+  <div class="board-wrap">
+    <div class="board" id="board" role="grid" aria-label="Sudoku board" tabindex="0"></div>
+
+    <div class="cover" id="sheet" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div id="sheetChoose">
+          <h2 id="sheetTitle">New game</h2>
+          <div class="levels" id="levels">
+            <button data-level="easy"><b>Easy</b><span>37–40 clues</span></button>
+            <button data-level="medium"><b>Medium</b><span>30–32 clues</span></button>
+            <button data-level="hard"><b>Hard</b><span>needs pairs</span></button>
+            <button data-level="expert"><b>Expert</b><span>needs triples, X-wings</span></button>
+          </div>
+          <div class="row2">
+            <button class="btn" id="btnRestart">Restart this one</button>
+            <button class="btn" id="btnCancel">Keep playing</button>
+          </div>
+        </div>
+        <div id="sheetBusy" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <p id="busyText" style="margin: 0">Making a puzzle…</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover opaque" id="pauseCover" hidden>
+      <div class="sheet">
+        <h2>Paused</h2>
+        <p id="pauseText">Your game is saved.</p>
+        <button class="btn primary" id="btnResume" style="width: 100%">Resume</button>
+      </div>
+    </div>
+
+    <div class="cover light" id="winCover" hidden>
+      <div class="sheet">
+        <h2>Solved!</h2>
+        <p id="winText"></p>
+        <div class="row2" style="margin-top: 0">
+          <button class="btn" id="btnWinClose">See the grid</button>
+          <button class="btn primary" id="btnWinNew">New game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="msg" id="msg" aria-live="polite"></p>
+
+  <div class="tools">
+    <button class="tool" id="btnUndo" aria-label="Undo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+    <button class="tool" id="btnErase" aria-label="Erase">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>Erase</button>
+    <button class="tool" id="btnNotes" aria-pressed="false" aria-label="Notes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Notes<span class="badge" id="notesBadge">OFF</span></button>
+    <button class="tool" id="btnHint" aria-label="Hint">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint</button>
+    <button class="tool" id="btnNew" aria-label="New game">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>New</button>
+  </div>
+
+  <div class="pad" id="pad" aria-label="Number pad"></div>
+
+  <section class="info">
+    <h2>Settings</h2>
+    <label class="check"><input type="checkbox" id="optMistakes"> <span>Show a wrong digit in red as soon as you place it</span></label>
+    <label class="check"><input type="checkbox" id="optSame"> <span>Highlight every copy of the selected digit, in the grid and in your notes</span></label>
+    <label class="check"><input type="checkbox" id="optAutoNotes"> <span>When you place a digit, remove it from the notes in its row, column and box</span></label>
+    <p class="stats" id="bestTimes"></p>
+
+    <div class="keys-help">
+      <h2>Keyboard</h2>
+      <p class="about"><kbd>1</kbd>–<kbd>9</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
+    </div>
+
+    <h2>How it works</h2>
+    <div class="about">
+      <p><b>Every puzzle has exactly one solution.</b> The generator fills a random complete grid by depth-first search, always branching on the cell with the fewest possible digits, with the digits in random order. Then it removes clues in pairs that are symmetric under a half turn, and keeps a removal only if an exact solver still finds exactly one solution (it stops counting at two).</p>
+      <p><b>Difficulty is graded by technique, not only by clue count.</b> A second solver works the way a person does. It uses naked and hidden singles first; then locked candidates and naked or hidden pairs; then triples, X-wings and swordfish. A clue is only removed if the level's techniques still solve the puzzle, so you never need to guess. Easy and Medium fall to singles alone (Easy keeps 37–40 clues, Medium 30–32). Hard needs a pair or locked candidates at least once, and Expert needs a triple or a fish.</p>
+      <p><b>Hints explain the next step.</b> If you have placed a wrong digit, the hint points to it first. Otherwise it looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution.</p>
+      <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
+      <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles.</p>
+      <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
+      <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
+    </div>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 1 (Dec 11, 2026).</span></footer>
+  </section>
+</div>
+
+<script>
+"use strict";
+
+// ───────────────────────── Engine ─────────────────────────
+// Cells 0..80 row-major, values 1..9, 0 = empty. Candidate sets are 9-bit masks, bit d−1 for digit d.
+
+const ALL = 0x1ff;
+const ROW_OF = new Uint8Array(81), COL_OF = new Uint8Array(81), BOX_OF = new Uint8Array(81);
+const UNITS = [];          // 27 units: rows 0–8, columns 9–17, boxes 18–26
+const PEERS = [];          // the 20 cells that share a unit with each cell
+for (let i = 0; i < 81; i++) {
+  const r = (i / 9) | 0, c = i % 9;
+  ROW_OF[i] = r; COL_OF[i] = c; BOX_OF[i] = 3 * ((r / 3) | 0) + ((c / 3) | 0);
+}
+for (let u = 0; u < 9; u++) UNITS.push(Array.from({ length: 9 }, (_, k) => 9 * u + k));
+for (let u = 0; u < 9; u++) UNITS.push(Array.from({ length: 9 }, (_, k) => 9 * k + u));
+for (let b = 0; b < 9; b++) {
+  const r0 = 3 * ((b / 3) | 0), c0 = 3 * (b % 3);
+  UNITS.push(Array.from({ length: 9 }, (_, k) => 9 * (r0 + ((k / 3) | 0)) + c0 + (k % 3)));
+}
+const UNITS_OF = [];       // the three units of each cell
+for (let i = 0; i < 81; i++) {
+  UNITS_OF.push([ROW_OF[i], 9 + COL_OF[i], 18 + BOX_OF[i]]);
+  const s = new Set();
+  for (const u of UNITS_OF[i]) for (const j of UNITS[u]) if (j !== i) s.add(j);
+  PEERS.push([...s]);
+}
+const POP = new Uint8Array(512), LOW = new Uint8Array(512);   // popcount; smallest digit in a mask
+for (let m = 1; m < 512; m++) { POP[m] = POP[m >> 1] + (m & 1); LOW[m] = (m & 1) ? 1 : LOW[m >> 1] + 1; }
+
+function shuffle(a, rand) {
+  for (let i = a.length - 1; i > 0; i--) { const j = (rand() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// Exact solver: depth-first search, branching on the cell with the fewest candidates.
+// Returns the number of solutions, stopping at `limit`; writes the first one into `out`.
+// With `rand`, digits are tried in random order (used to make random complete grids).
+function solve(grid, limit = 2, out = null, rand = null) {
+  const g = Int8Array.from(grid);
+  const rows = new Uint16Array(9), cols = new Uint16Array(9), boxes = new Uint16Array(9);
+  for (let i = 0; i < 81; i++) {
+    const v = g[i]; if (!v) continue;
+    const bit = 1 << (v - 1);
+    if ((rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]) & bit) return 0;
+    rows[ROW_OF[i]] |= bit; cols[COL_OF[i]] |= bit; boxes[BOX_OF[i]] |= bit;
+  }
+  let count = 0;
+  const order = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  function rec() {
+    let best = -1, bestMask = 0, bestN = 10;
+    for (let i = 0; i < 81; i++) {
+      if (g[i]) continue;
+      const m = ALL & ~(rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]);
+      if (POP[m] < bestN) { best = i; bestMask = m; bestN = POP[m]; if (bestN <= 1) break; }
+    }
+    if (best < 0) { if (count === 0 && out) out.set(g); count++; return count >= limit; }
+    if (bestN === 0) return false;
+    const r = ROW_OF[best], c = COL_OF[best], b = BOX_OF[best];
+    for (const d of rand ? shuffle(order.slice(), rand) : order) {
+      const bit = 1 << (d - 1);
+      if (!(bestMask & bit)) continue;
+      g[best] = d; rows[r] |= bit; cols[c] |= bit; boxes[b] |= bit;
+      const stop = rec();
+      g[best] = 0; rows[r] &= ~bit; cols[c] &= ~bit; boxes[b] &= ~bit;
+      if (stop) return true;
+    }
+    return false;
+  }
+  rec();
+  return count;
+}
+
+function candidates(grid) {
+  const cand = new Uint16Array(81);
+  for (let i = 0; i < 81; i++) {
+    if (grid[i]) continue;
+    let used = 0;
+    for (const j of PEERS[i]) if (grid[j]) used |= 1 << (grid[j] - 1);
+    cand[i] = ALL & ~used;
+  }
+  return cand;
+}
+
+// Human-style solver, used to grade puzzles. It always applies the easiest technique that
+// makes progress. Tier 1: naked and hidden singles. Tier 2: + locked candidates (pointing and
+// claiming), naked and hidden pairs. Tier 3: + naked and hidden triples, X-wing, swordfish.
+// Returns { solved, hardest }, hardest = the highest tier the solve path needed.
+const T_SINGLES = 1, T_BASIC = 2, T_ADVANCED = 3;
+function logicSolve(grid, tier) {
+  const g = Int8Array.from(grid), cand = candidates(g);
+  let hardest = 0, left = 0;
+  for (let i = 0; i < 81; i++) if (!g[i]) left++;
+
+  function place(i, d) {
+    g[i] = d; cand[i] = 0; left--;
+    const keep = ~(1 << (d - 1));
+    for (const j of PEERS[i]) cand[j] &= keep;
+  }
+  function eliminate(cells, mask, except) {
+    let changed = false;
+    for (const j of cells) if (!except.includes(j) && (cand[j] & mask)) { cand[j] &= ~mask; changed = true; }
+    return changed;
+  }
+  function singles() {       // 1 = placed a digit, 0 = none found, −1 = contradiction
+    for (let i = 0; i < 81; i++) {
+      if (g[i]) continue;
+      if (!cand[i]) return -1;
+      if (POP[cand[i]] === 1) { place(i, LOW[cand[i]]); return 1; }
+    }
+    for (const unit of UNITS) {
+      for (let d = 1; d <= 9; d++) {
+        const bit = 1 << (d - 1); let where = -1, n = 0, placed = false;
+        for (const j of unit) { if (g[j] === d) { placed = true; break; } if (cand[j] & bit) { n++; where = j; } }
+        if (placed) continue;
+        if (n === 0) return -1;
+        if (n === 1) { place(where, d); return 1; }
+      }
+    }
+    return 0;
+  }
+  function lockedCandidates() {
+    for (let u = 0; u < 27; u++) {
+      for (let d = 1; d <= 9; d++) {
+        const bit = 1 << (d - 1), cells = UNITS[u].filter(j => cand[j] & bit);
+        if (cells.length < 2) continue;
+        if (u >= 18) {          // pointing: confined to one row or column of a box
+          const r = ROW_OF[cells[0]], c = COL_OF[cells[0]];
+          if (cells.every(j => ROW_OF[j] === r) && eliminate(UNITS[r], bit, cells)) return true;
+          if (cells.every(j => COL_OF[j] === c) && eliminate(UNITS[9 + c], bit, cells)) return true;
+        } else {                // claiming: confined to one box of a row or column
+          const b = BOX_OF[cells[0]];
+          if (cells.every(j => BOX_OF[j] === b) && eliminate(UNITS[18 + b], bit, cells)) return true;
+        }
+      }
+    }
+    return false;
+  }
+  function nakedSubsets(size) {
+    for (const unit of UNITS) {
+      const open = unit.filter(j => !g[j] && POP[cand[j]] <= size);
+      if (open.length < size) continue;
+      const pick = [];
+      const rec = (start, mask) => {
+        if (pick.length === size) return POP[mask] === size && eliminate(unit, mask, pick);
+        for (let k = start; k < open.length; k++) {
+          const m = mask | cand[open[k]];
+          if (POP[m] > size) continue;
+          pick.push(open[k]);
+          if (rec(k + 1, m)) return true;
+          pick.pop();
+        }
+        return false;
+      };
+      if (rec(0, 0)) return true;
+    }
+    return false;
+  }
+  function hiddenSubsets(size) {
+    for (const unit of UNITS) {
+      const digits = [];     // [d, mask of positions k in the unit where d is a candidate]
+      for (let d = 1; d <= 9; d++) {
+        let m = 0; const bit = 1 << (d - 1);
+        for (let k = 0; k < 9; k++) if (!g[unit[k]] && (cand[unit[k]] & bit)) m |= 1 << k;
+        if (m && POP[m] <= size) digits.push([d, m]);
+      }
+      if (digits.length < size) continue;
+      const pick = [];
+      const rec = (start, pos) => {
+        if (pick.length === size) {
+          if (POP[pos] !== size) return false;
+          let dm = 0; for (const d of pick) dm |= 1 << (d - 1);
+          let changed = false;
+          for (let k = 0; k < 9; k++) if ((pos & (1 << k)) && (cand[unit[k]] & ~dm)) { cand[unit[k]] &= dm; changed = true; }
+          return changed;
+        }
+        for (let k = start; k < digits.length; k++) {
+          const p = pos | digits[k][1];
+          if (POP[p] > size) continue;
+          pick.push(digits[k][0]);
+          if (rec(k + 1, p)) return true;
+          pick.pop();
+        }
+        return false;
+      };
+      if (rec(0, 0)) return true;
+    }
+    return false;
+  }
+  function fish(size) {      // X-wing (2) and swordfish (3), based on rows and on columns
+    for (let d = 1; d <= 9; d++) {
+      const bit = 1 << (d - 1);
+      for (const byRow of [true, false]) {
+        const at = (a, b) => byRow ? 9 * a + b : 9 * b + a;
+        const lines = [];
+        for (let a = 0; a < 9; a++) {
+          let m = 0;
+          for (let b = 0; b < 9; b++) if (cand[at(a, b)] & bit) m |= 1 << b;
+          if (POP[m] >= 2 && POP[m] <= size) lines.push([a, m]);
+        }
+        const pick = [];
+        const rec = (start, cover) => {
+          if (pick.length === size) {
+            if (POP[cover] !== size) return false;
+            let changed = false;
+            for (let b = 0; b < 9; b++) if (cover & (1 << b)) for (let a = 0; a < 9; a++) {
+              if (!pick.includes(a) && (cand[at(a, b)] & bit)) { cand[at(a, b)] &= ~bit; changed = true; }
+            }
+            return changed;
+          }
+          for (let k = start; k < lines.length; k++) {
+            const cv = cover | lines[k][1];
+            if (POP[cv] > size) continue;
+            pick.push(lines[k][0]);
+            if (rec(k + 1, cv)) return true;
+            pick.pop();
+          }
+          return false;
+        };
+        if (rec(0, 0)) return true;
+      }
+    }
+    return false;
+  }
+
+  while (left > 0) {
+    const s = singles();
+    if (s < 0) return { solved: false, hardest };
+    if (s > 0) { hardest = Math.max(hardest, T_SINGLES); continue; }
+    if (tier >= T_BASIC && (lockedCandidates() || nakedSubsets(2) || hiddenSubsets(2))) { hardest = Math.max(hardest, T_BASIC); continue; }
+    if (tier >= T_ADVANCED && (nakedSubsets(3) || hiddenSubsets(3) || fish(2) || fish(3))) { hardest = T_ADVANCED; continue; }
+    return { solved: false, hardest };
+  }
+  return { solved: true, hardest };
+}
+
+// Levels: the techniques allowed, the tier that must actually be needed, and the clue range.
+const LEVELS = {
+  easy:   { name: "Easy",   tier: T_SINGLES,  need: T_SINGLES,  clues: [37, 40] },
+  medium: { name: "Medium", tier: T_SINGLES,  need: T_SINGLES,  clues: [30, 32] },
+  hard:   { name: "Hard",   tier: T_BASIC,    need: T_BASIC,    clues: [17, 17] },
+  expert: { name: "Expert", tier: T_ADVANCED, need: T_ADVANCED, clues: [17, 17] },
+};
+
+// Remove clues in half-turn-symmetric pairs, in random order, keeping a removal only if the
+// solution stays unique and the level's techniques still solve the puzzle.
+function dig(solution, level, rand) {
+  const L = LEVELS[level];
+  const target = L.clues[0] + ((rand() * (L.clues[1] - L.clues[0] + 1)) | 0);
+  const puzzle = Int8Array.from(solution);
+  let clues = 81;
+  for (const i of shuffle(Array.from({ length: 41 }, (_, k) => k), rand)) {
+    const j = 80 - i, n = i === j ? 1 : 2;
+    if (clues - n < target) continue;
+    const a = puzzle[i], b = puzzle[j];
+    puzzle[i] = 0; puzzle[j] = 0;
+    if (solve(puzzle, 2) === 1 && logicSolve(puzzle, L.tier).solved) clues -= n;
+    else { puzzle[i] = a; puzzle[j] = b; }
+  }
+  return { puzzle, clues };
+}
+
+// Generate in short slices so the page stays responsive on a phone. Keeps the hardest
+// candidate seen and returns as soon as one needs the level's techniques (or time runs out).
+function generateAsync(level, done, budgetMs = 9000) {
+  const L = LEVELS[level], t0 = performance.now(), rand = Math.random;
+  let best = null;
+  function slice() {
+    const ts = performance.now();
+    do {
+      const solution = new Int8Array(81);
+      solve(new Int8Array(81), 1, solution, rand);
+      const { puzzle, clues } = dig(solution, level, rand);
+      const grade = logicSolve(puzzle, L.tier).hardest;
+      const cand = { puzzle, solution, clues, grade };
+      if (!best || grade > best.grade || (grade === best.grade && clues < best.clues)) best = cand;
+      if (grade >= L.need) return done(cand);
+      if (performance.now() - t0 > budgetMs) return done(best);
+    } while (performance.now() - ts < 35);
+    setTimeout(slice, 0);
+  }
+  setTimeout(slice, 30);
+}
+
+// ───────────────────────── Game state ─────────────────────────
+const KEY = "icerm-sudoku-v1", KEY_SETTINGS = "icerm-sudoku-settings", KEY_BEST = "icerm-sudoku-best";
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+};
+const settings = Object.assign({ showMistakes: true, sameDigit: true, autoNotes: true }, store.get(KEY_SETTINGS) || {});
+const best = store.get(KEY_BEST) || {};
+
+let G = null;               // the game: level, puzzle, solution, values, notes, elapsed, hints, mistakes, won
+let sel = -1;               // selected cell
+let focusDigit = 0;         // digit picked on the pad with no cell selected
+let notesMode = false, paused = false, sheetOpen = false, busy = false, winShown = false;
+let history = [];
+let firstTip = true;
+
+const $ = id => document.getElementById(id);
+const boardEl = $("board"), padEl = $("pad"), msgEl = $("msg");
+const cells = [], noteSpans = [], keys = [];
+const BOX_NAMES = ["top-left", "top-middle", "top-right", "middle-left", "centre", "middle-right", "bottom-left", "bottom-middle", "bottom-right"];
+const cellName = i => `row ${ROW_OF[i] + 1}, column ${COL_OF[i] + 1}`;
+const unitName = u => u < 9 ? `row ${u + 1}` : u < 18 ? `column ${u - 8}` : `the ${BOX_NAMES[u - 18]} box`;
+
+function fmtTime(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+
+function newGameState(level, p) {
+  return {
+    level, clues: p.clues, grade: p.grade,
+    puzzle: Array.from(p.puzzle), solution: Array.from(p.solution), values: Array.from(p.puzzle),
+    notes: new Array(81).fill(0), elapsed: 0, hints: 0, mistakes: 0, won: false,
+  };
+}
+function save() { if (G) store.set(KEY, G); }
+function loadGame() {
+  const g = store.get(KEY);
+  const ok = g && LEVELS[g.level] && [g.puzzle, g.solution, g.values, g.notes].every(a => Array.isArray(a) && a.length === 81);
+  return ok ? g : null;
+}
+
+// ───────────────────────── Board and pad ─────────────────────────
+function buildBoard() {
+  for (let r = 0; r < 9; r++) {
+    const row = document.createElement("div");
+    row.className = "row"; row.setAttribute("role", "row");
+    for (let c = 0; c < 9; c++) {
+      const i = 9 * r + c, el = document.createElement("div");
+      el.className = `cell r${r} c${c}`; el.dataset.i = i; el.setAttribute("role", "gridcell");
+      el.style.setProperty("--d", r + c);
+      const v = document.createElement("span"); v.className = "v";
+      const notes = document.createElement("div"); notes.className = "notes"; notes.setAttribute("aria-hidden", "true");
+      const spans = [];
+      for (let d = 1; d <= 9; d++) { const s = document.createElement("span"); notes.appendChild(s); spans.push(s); }
+      el.append(v, notes); row.appendChild(el);
+      cells.push(el); noteSpans.push(spans);
+    }
+    boardEl.appendChild(row);
+  }
+  for (let d = 1; d <= 9; d++) {
+    const k = document.createElement("button");
+    k.className = "key"; k.dataset.d = d;
+    k.innerHTML = `<b>${d}</b><small></small>`;
+    padEl.appendChild(k); keys.push(k);
+  }
+}
+
+function conflicts() {
+  const bad = new Uint8Array(81), v = G.values;
+  for (let i = 0; i < 81; i++) if (v[i]) for (const j of PEERS[i]) if (v[j] === v[i]) { bad[i] = 1; break; }
+  return bad;
+}
+
+function render() {
+  const v = G.values, sol = G.solution, bad = conflicts();
+  const sv = sel >= 0 ? v[sel] : 0;
+  const hi = settings.sameDigit ? (sv || focusDigit) : 0;
+  const counts = new Array(10).fill(0);
+  for (let i = 0; i < 81; i++) {
+    const el = cells[i], given = G.puzzle[i] !== 0, val = v[i];
+    counts[val]++;
+    const peer = sel >= 0 && i !== sel && (ROW_OF[i] === ROW_OF[sel] || COL_OF[i] === COL_OF[sel] || BOX_OF[i] === BOX_OF[sel]);
+    const wrong = !given && val && (bad[i] || (settings.showMistakes && val !== sol[i]));
+    el.className = `cell r${ROW_OF[i]} c${COL_OF[i]}` + (given ? " given" : "") + (i === sel ? " sel" : "")
+      + (peer ? " peer" : "") + (hi && val === hi && i !== sel ? " same" : "") + (wrong || (given && bad[i]) ? " bad" : "")
+      + (el.dataset.anim ? " " + el.dataset.anim : "");
+    el.firstChild.textContent = val || "";
+    const m = val ? 0 : G.notes[i];
+    noteSpans[i].forEach((s, k) => {
+      const on = m & (1 << k);
+      s.textContent = on ? k + 1 : "";
+      s.className = on && hi === k + 1 ? "hl" : "";
+    });
+    let label = `${cellName(i)}, ${val ? (given ? "clue " : "") + val : "empty"}`;
+    if (!val && m) label += `, notes ${[1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => m & (1 << (d - 1))).join(" ")}`;
+    el.setAttribute("aria-label", label);
+    el.setAttribute("aria-selected", i === sel ? "true" : "false");
+  }
+  keys.forEach((k, n) => {
+    const d = n + 1, left = 9 - counts[d];
+    k.disabled = left <= 0 || G.won;
+    k.lastChild.textContent = left > 0 ? left : "";
+    k.setAttribute("aria-label", `${notesMode ? "Note" : "Digit"} ${d}, ${left} left`);
+  });
+  padEl.classList.toggle("pencil", notesMode);
+  $("btnNotes").setAttribute("aria-pressed", String(notesMode));
+  $("notesBadge").textContent = notesMode ? "ON" : "OFF";
+  $("btnUndo").disabled = !history.length || G.won;
+  $("btnErase").disabled = G.won;
+  $("btnHint").disabled = G.won;
+  $("btnNotes").disabled = G.won;
+  $("levelTag").textContent = LEVELS[G.level].name;
+  boardEl.classList.toggle("won", G.won && winShown);
+  updateTimer();
+}
+
+function say(text, kind = "") { msgEl.textContent = text; msgEl.className = "msg" + (kind ? " " + kind : ""); }
+
+function animate(list, name, ms) {
+  for (const i of list) {
+    const el = cells[i];
+    el.dataset.anim = ""; el.classList.remove(name); void el.offsetWidth;
+    el.dataset.anim = name; el.classList.add(name);
+    clearTimeout(el._t); el._t = setTimeout(() => { el.dataset.anim = ""; el.classList.remove(name); }, ms);
+  }
+}
+
+// ───────────────────────── Actions ─────────────────────────
+const blocked = () => !G || paused || sheetOpen || busy;
+
+function pushHistory() {
+  history.push({ values: G.values.slice(), notes: G.notes.slice(), sel });
+  if (history.length > 500) history.shift();
+}
+
+function select(i) {
+  if (blocked()) return;
+  sel = i; focusDigit = 0;
+  render();
+}
+
+function input(d) {
+  if (blocked() || G.won) return;
+  if (sel < 0) {
+    focusDigit = focusDigit === d ? 0 : d;
+    say(focusDigit ? `Showing every ${d}. Tap a cell, then a number.` : "");
+    render(); return;
+  }
+  if (G.puzzle[sel]) { say("That cell is a clue, so it can't change."); return; }
+  if (notesMode) toggleNote(sel, d); else setValue(sel, d);
+}
+
+function toggleNote(i, d) {
+  if (G.values[i]) { say("Erase the digit in this cell first to write notes."); return; }
+  pushHistory();
+  G.notes[i] ^= 1 << (d - 1);
+  tipDone(); save(); render();
+}
+
+function setValue(i, d) {
+  pushHistory();
+  if (G.values[i] === d) { G.values[i] = 0; say(""); save(); render(); return; }
+  G.values[i] = d; G.notes[i] = 0;
+  if (settings.autoNotes) for (const j of PEERS[i]) G.notes[j] &= ~(1 << (d - 1));
+  tipDone();
+  if (d !== G.solution[i]) {
+    G.mistakes++;
+    const clash = PEERS[i].some(j => G.values[j] === d);
+    say(clash ? `There is already a ${d} in this row, column or box.` : settings.showMistakes ? `That ${d} doesn't match the solution.` : "", "bad");
+  } else {
+    say("");
+    const full = [];
+    for (const u of UNITS_OF[i]) if (UNITS[u].every(j => G.values[j] === G.solution[j])) full.push(...UNITS[u]);
+    if (full.length) animate(new Set(full), "done", 750);
+  }
+  checkWin(); save(); render();
+}
+
+function erase() {
+  if (blocked() || G.won || sel < 0) return;
+  if (G.puzzle[sel]) { say("That cell is a clue, so it can't change."); return; }
+  if (!G.values[sel] && !G.notes[sel]) return;
+  pushHistory();
+  G.values[sel] = 0; G.notes[sel] = 0;
+  say(""); save(); render();
+}
+
+function undo() {
+  if (blocked() || G.won || !history.length) return;
+  const h = history.pop();
+  G.values = h.values; G.notes = h.notes; sel = h.sel;
+  say(""); save(); render();
+}
+
+function toggleNotes() {
+  if (blocked() || G.won) return;
+  notesMode = !notesMode;
+  say(notesMode ? "Notes on: numbers you tap are pencilled in as candidates." : "");
+  render();
+}
+
+function hint() {
+  if (blocked() || G.won) return;
+  const v = G.values, sol = G.solution;
+  const wrong = [];
+  for (let i = 0; i < 81; i++) if (v[i] && v[i] !== sol[i]) wrong.push(i);
+  if (wrong.length) {
+    const i = wrong.includes(sel) ? sel : wrong[0];
+    G.hints++; sel = i;
+    say(`The ${v[i]} at ${cellName(i)} is not right. Erase it and try again.`, "bad");
+    animate([i], "hinted", 1600); save(); render(); return;
+  }
+  const cand = candidates(v);
+  const empties = [];
+  for (let i = 0; i < 81; i++) if (!v[i]) empties.push(i);
+  if (!empties.length) return;
+  const order = sel >= 0 && !v[sel] ? [sel, ...empties.filter(i => i !== sel)] : empties;
+  // 1. naked single
+  for (const i of order) if (POP[cand[i]] === 1) {
+    const d = LOW[cand[i]];
+    return applyHint(i, d, `Only ${d} fits at ${cellName(i)}: its row, column and box already hold the other eight digits.`);
+  }
+  // 2. hidden single, looking first in the selected cell's units
+  const units = sel >= 0 ? [...UNITS_OF[sel], ...UNITS.keys()] : [...UNITS.keys()];
+  for (const u of units) for (let d = 1; d <= 9; d++) {
+    const bit = 1 << (d - 1);
+    if (UNITS[u].some(j => v[j] === d)) continue;
+    const spots = UNITS[u].filter(j => !v[j] && (cand[j] & bit));
+    if (spots.length === 1) return applyHint(spots[0], d, `In ${unitName(u)} the ${d} has only one place left: ${cellName(spots[0])}.`);
+  }
+  // 3. no single: reveal the selected cell, or the cell with the fewest candidates
+  const i = order[0] === sel ? sel : empties.reduce((a, b) => POP[cand[b]] < POP[cand[a]] ? b : a);
+  applyHint(i, sol[i], `No single is available here (the next step needs a pair or a subtler pattern), so this is ${cellName(i)} from the solution.`);
+}
+
+function applyHint(i, d, text) {
+  pushHistory();
+  G.hints++; sel = i;
+  G.values[i] = d; G.notes[i] = 0;
+  if (settings.autoNotes) for (const j of PEERS[i]) G.notes[j] &= ~(1 << (d - 1));
+  tipDone(); say(text, "ok");
+  animate([i], "hinted", 1600);
+  checkWin(); save(); render();
+}
+
+function checkWin() {
+  if (G.won || !G.values.every((x, i) => x === G.solution[i])) return;
+  G.won = true; sel = -1; notesMode = false; history = [];
+  const prev = best[G.level], record = !prev || G.elapsed < prev;
+  if (record) { best[G.level] = G.elapsed; store.set(KEY_BEST, best); }
+  showBest();
+  const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
+  $("winText").textContent = `${LEVELS[G.level].name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}.`
+    + (record ? (prev ? ` A new best ${LEVELS[G.level].name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
+  say("Solved!", "ok");
+  winShown = true;
+  setTimeout(() => { if (G.won) $("winCover").hidden = false; }, 1100);
+}
+
+function showBest() {
+  const parts = Object.keys(LEVELS).filter(l => best[l]).map(l => `${LEVELS[l].name} ${fmtTime(best[l])}`);
+  $("bestTimes").textContent = parts.length ? "Best times in this browser: " + parts.join(" · ") + "." : "";
+}
+
+function tipDone() { firstTip = false; }
+
+// ───────────────────────── New game, pause, timer ─────────────────────────
+function openSheet() {
+  if (busy) return;
+  sheetOpen = true;
+  $("winCover").hidden = true;
+  $("sheet").hidden = false; $("sheetChoose").hidden = false; $("sheetBusy").hidden = true;
+  $("btnRestart").hidden = !G || G.won;
+  $("btnCancel").textContent = G && !G.won ? "Keep playing" : "Cancel";
+  document.querySelectorAll("#levels button").forEach(b => b.classList.toggle("current", !!G && b.dataset.level === G.level));
+  const first = document.querySelector("#levels button.current") || document.querySelector("#levels button");
+  first.focus({ preventScroll: true });
+}
+function closeSheet() { sheetOpen = false; $("sheet").hidden = true; lastTick = performance.now(); }
+
+function startNew(level) {
+  busy = true; sheetOpen = true;
+  $("winCover").hidden = true; $("sheet").hidden = false; $("sheetChoose").hidden = true; $("sheetBusy").hidden = false;
+  $("busyText").textContent = `Making ${level === "easy" || level === "expert" ? "an" : "a"} ${LEVELS[level].name.toLowerCase()} puzzle with one solution…`;
+  generateAsync(level, p => {
+    G = newGameState(level, p);
+    sel = -1; focusDigit = 0; notesMode = false; history = []; winShown = false; paused = false;
+    busy = false; closeSheet();
+    say(firstTip ? "Tap a cell, then a number. Turn on Notes to pencil in candidates." : `New ${LEVELS[level].name.toLowerCase()} puzzle, ${p.clues} clues.`);
+    save(); render();
+  });
+}
+
+function restart() {
+  G.values = G.puzzle.slice(); G.notes = new Array(81).fill(0);
+  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.won = false;
+  sel = -1; history = []; winShown = false;
+  closeSheet(); say("Restarted. The clues are back as they were."); save(); render();
+}
+
+function setPaused(p) {
+  if (!G || G.won || busy) return;
+  paused = p;
+  $("pauseCover").hidden = !p;
+  if (p) { $("pauseText").textContent = `${LEVELS[G.level].name} · ${fmtTime(G.elapsed)}. Your game is saved.`; save(); $("btnResume").focus({ preventScroll: true }); }
+  else lastTick = performance.now();
+  updateTimer();
+}
+
+let lastTick = performance.now(), sinceSave = 0, timerIconPaused = false;
+function running() { return G && !G.won && !paused && !sheetOpen && !busy && document.visibilityState === "visible"; }
+function tick() {
+  const now = performance.now(), dt = Math.min(now - lastTick, 2000);
+  lastTick = now;
+  if (running()) {
+    G.elapsed += dt; sinceSave += dt;
+    if (sinceSave > 5000) { sinceSave = 0; save(); }
+  }
+  updateTimer();
+}
+function updateTimer() {
+  if (!G) return;
+  $("timerText").textContent = fmtTime(G.elapsed);
+  if (timerIconPaused === paused) return;
+  timerIconPaused = paused;
+  $("timerIcon").innerHTML = paused
+    ? '<path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5Z" fill="currentColor"/>'
+    : '<rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/>';
+  $("timer").setAttribute("aria-label", paused ? "Resume" : "Pause");
+}
+
+// ───────────────────────── Events ─────────────────────────
+boardEl.addEventListener("pointerdown", e => {
+  const el = e.target.closest(".cell");
+  if (!el) return;
+  e.preventDefault();               // keep focus handling and text selection out of the way
+  boardEl.focus({ preventScroll: true });
+  select(+el.dataset.i);
+});
+padEl.addEventListener("click", e => { const k = e.target.closest(".key"); if (k) input(+k.dataset.d); });
+$("btnUndo").addEventListener("click", undo);
+$("btnErase").addEventListener("click", erase);
+$("btnNotes").addEventListener("click", toggleNotes);
+$("btnHint").addEventListener("click", hint);
+$("btnNew").addEventListener("click", () => { if (!busy) openSheet(); });
+$("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) startNew(b.dataset.level); });
+$("btnRestart").addEventListener("click", restart);
+$("btnCancel").addEventListener("click", closeSheet);
+$("sheet").addEventListener("click", e => { if (e.target === $("sheet") && G && !busy) closeSheet(); });
+$("timer").addEventListener("click", () => setPaused(!paused));
+$("btnResume").addEventListener("click", () => setPaused(false));
+$("pauseCover").addEventListener("click", e => { if (e.target === $("pauseCover")) setPaused(false); });
+$("btnWinNew").addEventListener("click", openSheet);
+$("btnWinClose").addEventListener("click", () => { $("winCover").hidden = true; });
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { if (G && !G.won && !sheetOpen && !busy) setPaused(true); save(); }
+  else lastTick = performance.now();
+});
+window.addEventListener("pagehide", save);
+
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input:not([type=checkbox]), select, textarea")) return;
+  const k = e.key;
+  if (k === "Escape") {
+    if (sheetOpen && G && !busy) { closeSheet(); e.preventDefault(); }
+    else if (!$("winCover").hidden) $("winCover").hidden = true;
+    else if (paused) setPaused(false);
+    else if (sel >= 0) { sel = -1; render(); }
+    return;
+  }
+  if ((e.metaKey || e.ctrlKey) && (k === "z" || k === "Z")) { e.preventDefault(); undo(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
+  if (m && !sheetOpen && !paused) {
+    e.preventDefault();
+    const d = +m[1];
+    if (d === 0) return erase();
+    if (e.shiftKey && sel >= 0 && !G.puzzle[sel] && !G.won && !busy) return toggleNote(sel, d);
+    return input(d);
+  }
+  if (sheetOpen || busy) return;
+  if (k === "p" || k === "P") { setPaused(!paused); return; }
+  if (paused) return;
+  const arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+  if (arrows[k]) {
+    e.preventDefault();
+    if (sel < 0) return select(40);
+    const [dr, dc] = arrows[k];
+    return select(9 * ((ROW_OF[sel] + dr + 9) % 9) + (COL_OF[sel] + dc + 9) % 9);
+  }
+  if (k === "Backspace" || k === "Delete") { e.preventDefault(); return erase(); }
+  if (k === "n" || k === "N") return toggleNotes();
+  if (k === "h" || k === "H") return hint();
+  if (k === "z" || k === "Z" || k === "u" || k === "U") return undo();
+});
+
+for (const [id, key] of [["optMistakes", "showMistakes"], ["optSame", "sameDigit"], ["optAutoNotes", "autoNotes"]]) {
+  const box = $(id);
+  box.checked = settings[key];
+  box.addEventListener("change", () => { settings[key] = box.checked; store.set(KEY_SETTINGS, settings); if (G) render(); });
+}
+
+// ───────────────────────── Start ─────────────────────────
+buildBoard();
+showBest();
+G = loadGame();
+if (G) {
+  firstTip = false;
+  winShown = G.won;
+  say(G.won ? "Solved! Tap New for another puzzle." : `Welcome back: your ${LEVELS[G.level].name.toLowerCase()} puzzle is where you left it.`);
+  render();
+} else {
+  startNew("easy");
+}
+setInterval(tick, 250);
+</script>
+</body>
+</html>

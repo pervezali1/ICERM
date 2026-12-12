@@ -8,6 +8,7 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `langevin/index.html` | Langevin Sampling Lab |
 | `hyperbolic/index.html` | Hyperbolic Tiling Painter |
 | `poincare/index.html` | Poincaré Disk Geodesic Explorer |
+| `sudoku/index.html` | Sudoku |
 
 ## Langevin Sampling Lab
 
@@ -43,6 +44,15 @@ Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, U
 - **Geodesic mode (2 points).** The drawn curve is the classical construction: the circle through A, B and A* = A/|A|², or the straight line when A, B and the centre are collinear. Live checks then measure that curve: whether it is a diameter (and, independently, whether the true geodesic computed with the Möbius map T(z) = (z − A)/(1 − Āz) lies on the chord AB), the angle at which it crosses the rim (90° up to round-off), agreement with the Möbius ideal endpoints, and that the arc's hyperbolic length, integrated numerically, equals the distance formula while the straight chord is longer.
 - **Triangle mode (3 points).** Angles measured by moving each vertex to the centre (the map is conformal), angle sum, side lengths, and area π − (α + β + γ). The area is also integrated directly with Green's theorem, ω = 2(x dy − y dx)/(1 − x² − y²), and the angles are compared with the hyperbolic law of cosines.
 - Dragging anywhere moves the nearest point (without jumping to the cursor), and it snaps onto the centre or onto the diameter through another point. Once all points are placed, a click moves the nearest one. Shift-drag, or the "Dragging empty space" setting, glides everything by a hyperbolic translation (same speed wherever you grab), and the measurements do not change. "Run 16,000 random checks" repeats the checks on random pairs, pairs on random diameters, and random triangles.
+
+## Sudoku
+
+`sudoku/index.html` is a Sudoku game that works on phones as well as desktops. Same rules: one HTML file, plain JavaScript, no dependencies.
+
+- **Generator.** A random complete grid comes from depth-first search (branch on the cell with the fewest candidates, digits in random order). Clues are then removed in pairs symmetric under a half turn, and a removal is kept only if an exact solver still finds exactly one solution and the level's techniques still solve the puzzle.
+- **Grading.** A human-style solver applies the easiest technique that makes progress: tier 1 naked and hidden singles; tier 2 locked candidates (pointing and claiming), naked and hidden pairs; tier 3 naked and hidden triples, X-wing and swordfish. Easy (37–40 clues) and Medium (30–32 clues) need singles only, Hard needs tier 2 at least once, Expert needs tier 3. Generation runs in short slices so the page stays responsive. An Expert puzzle takes about 0.1 s (median) to 0.5 s (90th percentile) on a laptop, a few times longer on a phone; after 9 s the generator settles for the hardest puzzle it has found.
+- **Play.** Tap a cell, then a number. Notes mode pencils in candidates; placing a digit can remove it from the notes in its row, column and box. Undo, erase, conflicts in red, optional instant mistake marking, same-digit highlighting, and hints that name the technique (naked or hidden single) or point out a wrong digit. Keyboard: digits, Shift+digit for notes, arrows, Backspace, Z, H, N, P.
+- **Phones.** The board, tools and number pad are sized to fit one screen (`100dvh`), with `touch-action: manipulation` against double-tap zoom, no text inputs (so no focus zoom), no pull-to-refresh, and safe-area padding. Landscape screens put the pad beside the board. The game and settings are saved in `localStorage`, and the timer pauses when the page is hidden.
 
 ## Deploying on GitHub Pages
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mathematical Exploration Apps · ICERM showcase</title>
-<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter and the Poincaré Disk Geodesic Explorer.">
+<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter, the Poincaré Disk Geodesic Explorer and Sudoku.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111316' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M2 16h28M16 2a14 14 0 0 1 0 28' fill='none' stroke='%23338ced' stroke-width='1.5'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -82,6 +82,15 @@
         <p>Place two points and draw the hyperbolic geodesic through them, with live checks that diameters give straight segments and every other geodesic meets the rim at right angles. Then build triangles and measure their angles and area.</p>
         <div class="tags"><span>Hyperbolic geometry</span><span>Geodesics</span><span>Gauss–Bonnet</span></div>
         <span class="open">Open the explorer →</span>
+      </div>
+    </a>
+    <a class="card" href="sudoku/">
+      <canvas id="thumb-sudoku" aria-hidden="true"></canvas>
+      <div class="body">
+        <h2>Sudoku</h2>
+        <p>Fresh puzzles with exactly one solution, graded Easy to Expert by the techniques a person needs to solve them. Made for phones too: tap a cell, tap a number, with notes, undo and hints that explain the next step.</p>
+        <div class="tags"><span>Puzzles</span><span>Exact cover</span><span>Backtracking search</span></div>
+        <span class="open">Play →</span>
       </div>
     </a>
   </section>
@@ -264,7 +273,50 @@ function drawPoincare() {
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
 }
 
-function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); }
+// Sudoku: a valid grid (pattern (3r + ⌊r/3⌋ + c) mod 9, digits relabelled), part of it shown as clues,
+// a few entries in blue, the selected cell with its row, column and box, and pencilled notes.
+function drawSudoku() {
+  const canvas = document.getElementById("thumb-sudoku");
+  const { ctx, w, h } = setup(canvas);
+  ctx.fillStyle = "#f5f6f8"; ctx.fillRect(0, 0, w, h);
+  const S = Math.round(Math.min(w, h) * 0.86), x0 = Math.round((w - S) / 2), y0 = Math.round((h - S) / 2), c = S / 9;
+  const perm = [5, 3, 8, 1, 9, 6, 2, 7, 4];
+  const val = (r, k) => perm[(3 * r + Math.floor(r / 3) + k) % 9];
+  const r = rng(11), shown = [];
+  for (let i = 0; i < 41; i++) { const keep = r() < 0.42; shown[i] = keep; shown[80 - i] = keep; }
+  const user = new Set([12, 30, 57, 66]), sel = 40, notes = { 22: [2, 7], 58: [1, 4, 9] };
+  const sr = Math.floor(sel / 9), sc = sel % 9;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(x0, y0, S, S);
+  for (let i = 0; i < 81; i++) {
+    const rr = Math.floor(i / 9), cc = i % 9;
+    const peer = rr === sr || cc === sc || (Math.floor(rr / 3) === Math.floor(sr / 3) && Math.floor(cc / 3) === Math.floor(sc / 3));
+    const same = (shown[i] || user.has(i)) && val(rr, cc) === val(sr, sc);
+    ctx.fillStyle = i === sel ? "#b9d0f4" : same ? "#d6e3f7" : peer ? "#edf1f7" : "#ffffff";
+    if (ctx.fillStyle !== "#ffffff") ctx.fillRect(x0 + cc * c, y0 + rr * c, c, c);
+  }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let i = 0; i < 81; i++) {
+    const rr = Math.floor(i / 9), cc = i % 9, cx = x0 + (cc + 0.5) * c, cy = y0 + (rr + 0.54) * c;
+    if (i === sel || user.has(i)) {
+      ctx.fillStyle = "#2f6fd0"; ctx.font = `500 ${c * 0.62}px system-ui, sans-serif`; ctx.fillText(val(rr, cc), cx, cy);
+    } else if (shown[i]) {
+      ctx.fillStyle = "#1b1f24"; ctx.font = `620 ${c * 0.62}px system-ui, sans-serif`; ctx.fillText(val(rr, cc), cx, cy);
+    } else if (notes[i]) {
+      ctx.fillStyle = "#5a636e"; ctx.font = `500 ${c * 0.27}px system-ui, sans-serif`;
+      for (const d of notes[i]) ctx.fillText(d, x0 + (cc + ((d - 1) % 3 + 0.5) / 3) * c, y0 + (rr + (Math.floor((d - 1) / 3) + 0.55) / 3) * c);
+    }
+  }
+  for (let k = 0; k <= 9; k++) {
+    const thick = k % 3 === 0;
+    ctx.strokeStyle = thick ? "#3a4350" : "#cfd5dd"; ctx.lineWidth = thick ? 1.6 : 0.8;
+    ctx.beginPath();
+    ctx.moveTo(x0 + k * c, y0); ctx.lineTo(x0 + k * c, y0 + S);
+    ctx.moveTo(x0, y0 + k * c); ctx.lineTo(x0 + S, y0 + k * c);
+    ctx.stroke();
+  }
+}
+
+function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudoku(); }
 drawAll();
 let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(drawAll, 150); });
 </script>
