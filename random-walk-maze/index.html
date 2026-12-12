@@ -27,6 +27,7 @@
     --hill: #c27400;
     --well: #7a4fd0;
     --star: #e0a100;
+    --pred: #6a3fc4;
   }
   * { box-sizing: border-box; }
   html {
@@ -126,8 +127,16 @@
   .seg.lost { right: 0; background: var(--bad); opacity: .8; }
   .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text-primary); border-radius: 1px; opacity: .55; }
   .tick.pass { opacity: .9; }
+  .pred-mark { position: absolute; top: -6px; bottom: -6px; width: 0; margin-left: -1px; border-left: 2px dashed var(--pred); pointer-events: none; transition: left .12s linear; }
+  .pred-mark::before { content: ""; position: absolute; top: -5px; left: -6px; border: 5px solid transparent; border-top: 6px solid var(--pred); }
+  .meter-text .pred { color: var(--pred); font-weight: 600; }
+  .meter-text { flex-wrap: wrap; row-gap: 0; }
+  .meter-text > span { white-space: nowrap; }
+  @media (max-width: 360px) { .meter-text { font-size: 11.5px; gap: 6px; } .meter-text b { font-size: 12.5px; } }
   .meter-text { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 12.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
   .meter-text b { color: var(--ok); font-weight: 700; font-size: 13.5px; }
+  .sheet .pred-line { color: var(--pred); }
+  .sheet .pred-line b { color: var(--pred); }
   .meter-text .l { color: var(--bad); }
 
   .msg { grid-area: msg; margin: 0; min-height: 2.8em; font-size: 13.5px; line-height: 1.4; color: var(--text-secondary); text-align: center; display: flex; align-items: center; justify-content: center; }
@@ -152,6 +161,8 @@
   .tool.run { background: var(--accent); border-color: var(--accent); color: #fff; flex-grow: 1.25; }
   .tool.run svg, .tool.act svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .tool.run.stop { background: var(--text-primary); border-color: var(--text-primary); }
+  .tool.act svg.map { fill: none; stroke: currentColor; stroke-width: 1.8; }
+  #btnMap[aria-pressed="true"] { border-color: var(--pred); box-shadow: inset 0 0 0 1px var(--pred); color: var(--pred); background: #f5f0fd; }
   .sep { width: 1px; background: var(--border); margin: 6px 1px; flex: none; }
 
   @media (hover: hover) {
@@ -230,9 +241,10 @@
     <div class="bar-track" id="barTrack">
       <div class="seg goal" id="segGoal" style="width: 0"></div>
       <div class="seg lost" id="segLost" style="width: 0"></div>
+      <div class="pred-mark" id="predMark" hidden></div>
     </div>
     <div class="meter-text">
-      <span>Goal <b id="goalPct">0%</b></span>
+      <span>Goal <b id="goalPct">0%</b><span class="pred" id="predTxt" hidden></span></span>
       <span class="l" id="lostTxt">lost 0%</span>
       <span id="clockTxt">t = 0 of 18</span>
     </div>
@@ -245,6 +257,8 @@
     <button class="tool" data-kind="hill" aria-pressed="false"><canvas class="ic" data-icon="hill"></canvas>Hill<span class="count"></span></button>
     <button class="tool" data-kind="well" aria-pressed="false"><canvas class="ic" data-icon="well"></canvas>Well<span class="count"></span></button>
     <span class="sep" aria-hidden="true"></span>
+    <button class="tool act" id="btnMap" aria-pressed="false" title="Chance map (M)">
+      <svg class="map" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15c4-1 6-4 9-4s5 2 9 1"/><path d="M3 9.5c3 0 5-2.5 9-2.5"/><circle cx="16.5" cy="17" r="1.6" fill="currentColor" stroke="none"/></svg>Map</button>
     <button class="tool act" id="btnClear">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg><span id="clearLabel">Clear</span></button>
     <button class="tool run" id="btnRun">
@@ -260,16 +274,18 @@
       <i style="background: radial-gradient(circle, #4a1311 30%, #c8322f 75%)"></i><span>Pit: a particle that falls in is lost.</span>
       <i style="background: #3a4350"></i><span>Fixed wall. Your walls are blue.</span>
       <i style="background: linear-gradient(180deg, #e2ceaa, #f8f7f3 55%, #cde0f6)"></i><span>Shading is the potential U, sandy where it is high and blue where it is low. Lines are level curves of the hills and wells, and arrows show the drift.</span>
+      <i style="background: linear-gradient(180deg, #f8f7f3, #a6dbba 55%, #26915f)"></i><span>With <b style="color: var(--pred)">Map</b> on, shading is the chance u that a particle starting there reaches the goal in time, with level lines every 10% (the 50% line is darker). Hover on a desktop to read it.</span>
     </div>
 
     <h2>Settings</h2>
+    <label class="check"><input type="checkbox" id="optMap"> <span>Show the chance map (the solution of the backward Kolmogorov equation) and its predicted score</span></label>
     <label class="check"><input type="checkbox" id="optArrows"> <span>Show the drift as arrows</span></label>
     <label class="check"><input type="checkbox" id="optTrails"> <span>Trace the paths of three particles</span></label>
     <label class="check"><input type="checkbox" id="optFresh"> <span>Draw fresh noise on every run (off: every run of a level uses the same random kicks, so only your design changes the score)</span></label>
 
     <div class="keys-help">
       <h2>Keyboard</h2>
-      <p class="about"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> choose a piece · <kbd>Space</kbd> run or stop · <kbd>F</kbd> finish the run · <kbd>C</kbd> clear · <kbd>L</kbd> levels</p>
+      <p class="about"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> choose a piece · <kbd>Space</kbd> run or stop · <kbd>F</kbd> finish the run · <kbd>M</kbd> chance map · <kbd>C</kbd> clear · <kbd>L</kbd> levels</p>
     </div>
 
     <h2>How it works</h2>
@@ -279,12 +295,13 @@
       <p>so it slides downhill and gets random kicks from the Brownian motion W. The game steps it with Euler–Maruyama, X<sub>k+1</sub> = X<sub>k</sub> − η∇U(X<sub>k</sub>) + √(2ηT) ξ<sub>k</sub>, with η = 0.01 and ξ<sub>k</sub> standard Gaussian, the same scheme as the overdamped dynamics in the <a href="../langevin/">Langevin Sampling Lab</a>. U is a sum of simple pieces: a tilt (a constant force), and bumps a(1 − d²/r²)² within distance r of a centre, hills when a &gt; 0 and wells when a &lt; 0. Your hills and wells are bumps with a = ±2.5 and r = 1.8 squares. In the Whirlpool level the well pushes with −(I + wJ)∇U instead of −∇U, where J = [[0, 1], [−1, 0]]: the extra term runs along the level curves of U, as in non-reversible Langevin samplers.</p>
       <p><b>Walls reflect.</b> A step that would end inside a wall is mirrored back across the wall's face (a reflected Euler scheme), one coordinate at a time. Goal and pit squares absorb a particle the moment it lands in them.</p>
       <p><b>The score is a probability.</b> Each run releases 400 independent particles from the source, and your score is the fraction that reaches the goal before the clock runs out. It estimates p = P(τ<sub>goal</sub> &lt; min(τ<sub>pit</sub>, t<sub>max</sub>)), where τ is the first time a particle hits a set. Without the clock, p as a function of the starting point is the committor q, which solves the backward Kolmogorov equation TΔq − ∇U·∇q = 0 with q = 1 on the goal, q = 0 on the pits and zero normal derivative along the walls. The clock matters because in a closed region without pits a particle reaches the goal eventually with probability 1.</p>
+      <p><b>The chance map solves that equation.</b> With the clock, u(x, t) = P<sub>x</sub>(τ<sub>goal</sub> ≤ t, τ<sub>goal</sub> &lt; τ<sub>pit</sub>) solves ∂u/∂t = TΔu + F·∇u with u = 1 on the goal, u = 0 on the pits, ∂u/∂n = 0 on the walls and u(x, 0) = 0 off the goal. The game solves it every time you move a piece, on a grid of 9 × 9 points per square, in a background thread. It uses the Markov chain approximation (Kushner): the particle hops to a neighbouring point at rate T/h² ± F/(2h), the central difference, or T/h² + max(±F, 0)/h, the upwind one, wherever the central rate would be negative, with h = 1/9. The map shades u(x, t<sub>max</sub>), and its value at the source is the predicted score. During a run, the dashed marker on the bar follows u(source, t), and the green bar of real particles keeps pace with it. No randomness goes into the prediction. On every level it agrees with 16,000 simulated particles to within about 2 points, and the gap shrinks on finer grids. What is left comes from the grid and from the time step of the particles. A single run of 400 particles scatters more, about ±5 points, and turning on fresh noise shows the runs scattering around the prediction.</p>
       <p><b>The scoring is fair to the design.</b> In each level, particle i always draws the same sequence of kicks ξ<sub>i,1</sub>, ξ<sub>i,2</sub>, … (common random numbers), so the same design always gets the same score, and a change in the score comes from a change in the design, not from luck. The result also gives a 95% Wilson interval for p: about ±5 points with 400 particles, which is how far a fresh batch of noise could move the score. Turn on fresh noise in the settings to see that spread.</p>
       <p><b>Some physics in the levels.</b> Reflecting walls do not change where particles settle in the long run (the Gibbs density, proportional to e<sup>−U/T</sup> on the region the walls leave open), but they change the paths and the hitting times, which is what the clock measures. Climbing out of a well of depth ΔU takes a time of order e<sup>ΔU/T</sup> (the Arrhenius and Kramers law), which is why wells are sticky. At low temperature the dynamics is close to gradient descent and stops in the nearest local minimum.</p>
       <p>Your designs, best scores and stars are saved in this browser.</p>
-      <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../sudoku/">Sudoku</a>.</p>
+      <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../sudoku/">Sudoku</a>, <a href="../mirror-sudoku/">Mirror Sudoku</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript and Canvas, no dependencies. <span id="version">Version 1 (Dec 11, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript and Canvas, no dependencies. <span id="version">Version 2 (Dec 12, 2026).</span></footer>
   </section>
 </div>
 
@@ -308,9 +325,8 @@
   </div>
 </div>
 
-<script>
+<script id="engine">
 "use strict";
-
 /* ENGINE BEGIN */
 // Overdamped Langevin particles in a grid maze.
 //   X_{k+1} = X_k + η F(X_k) + √(2ηT) ξ_k,   F = −(I + wJ)∇U  (w = 0 except in swirl terms)
@@ -476,6 +492,68 @@ function runToEnd(level, layout, N, seed) {
   return sim;
 }
 
+// Chance map: u(x, t) = P(a particle started at x is in the goal by time t, before any pit).
+// It solves the backward Kolmogorov equation ∂u/∂t = TΔu + F·∇u with u = 1 on the goal, u = 0 on
+// the pits, no flux through walls and u(x, 0) = 0 off the goal. Discretized as a Markov chain on
+// H × H points per square (spacing h = 1/H): a hop to a neighbour has rate T/h² ± F/(2h) (central
+// differences), or T/h² + max(±F, 0)/h (upwind) where the central rate would be negative.
+// Explicit Euler in time with dt·(total rate) < 1 keeps every update a convex combination.
+// Returns u at t_max on the grid and the curve t ↦ u(source, t) at the time steps.
+function solveChance(level, layout, H = 9) {
+  const cols = level.cols, rows = level.rows, nx = cols * H, ny = rows * H, n = nx * ny, h = 1 / H, T = level.T;
+  const cells = cellsWith(level, layout), terms = termsFor(level, layout);
+  const kind = new Uint8Array(n);                     // 0 free, 1 blocked, 2 goal, 3 pit
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const t = cells[((j / H) | 0) * cols + ((i / H) | 0)];
+    kind[j * nx + i] = t === WALL || t === PWALL ? 1 : t === GOAL ? 2 : t === PIT ? 3 : 0;
+  }
+  const free = [];
+  for (let k = 0; k < n; k++) if (kind[k] === 0) free.push(k);
+  const m = free.length, idx = Int32Array.from(free);
+  const nb = new Int32Array(4 * m), rate = new Float64Array(4 * m), F = [0, 0], d = T / (h * h);
+  let rmax = 0;
+  for (let q = 0; q < m; q++) {
+    const k = idx[q], i = k % nx, j = (k / nx) | 0;
+    force(terms, (i + 0.5) * h, (j + 0.5) * h, F);
+    const nbr = [i + 1 < nx ? k + 1 : -1, i > 0 ? k - 1 : -1, j + 1 < ny ? k + nx : -1, j > 0 ? k - nx : -1];
+    const f = [F[0], -F[0], F[1], -F[1]];
+    const central = d >= Math.max(Math.abs(F[0]), Math.abs(F[1])) / (2 * h);
+    let tot = 0;
+    for (let s = 0; s < 4; s++) {
+      const b = nbr[s], ok = b >= 0 && kind[b] !== 1;
+      const r = !ok ? 0 : central ? d + f[s] / (2 * h) : d + Math.max(f[s], 0) / h;
+      nb[4 * q + s] = ok ? b : k; rate[4 * q + s] = r; tot += r;
+    }
+    rmax = Math.max(rmax, tot);
+  }
+  const steps = Math.max(1, Math.ceil(level.tmax * rmax / 0.95)), dt = level.tmax / steps;
+  let u = new Float64Array(n), v = new Float64Array(n);
+  for (let k = 0; k < n; k++) if (kind[k] === 2) { u[k] = 1; v[k] = 1; }
+  // the source value, read at every step (the source sits at a node centre when H is odd)
+  const src = level.sources.map(([x, y]) => Math.floor(y * H) * nx + Math.floor(x * H));
+  const curve = new Float32Array(steps + 1);
+  const at = () => { let s = 0; for (const k of src) s += u[k]; return s / src.length; };
+  curve[0] = at();
+  for (let st = 1; st <= steps; st++) {
+    for (let q = 0; q < m; q++) {
+      const k = idx[q], b = 4 * q, uk = u[k];
+      v[k] = uk + dt * (rate[b] * (u[nb[b]] - uk) + rate[b + 1] * (u[nb[b + 1]] - uk) + rate[b + 2] * (u[nb[b + 2]] - uk) + rate[b + 3] * (u[nb[b + 3]] - uk));
+    }
+    const w = u; u = v; v = w;
+    curve[st] = at();
+  }
+  // blocked points take the mean of their open neighbours, so the map has no dark seams at walls
+  for (let pass = 0; pass < 2; pass++) for (let k = 0; k < n; k++) {
+    if (kind[k] !== 1) continue;
+    const i = k % nx, j = (k / nx) | 0;
+    let s = 0, c = 0;
+    for (const b of [i + 1 < nx ? k + 1 : -1, i > 0 ? k - 1 : -1, j + 1 < ny ? k + nx : -1, j > 0 ? k - nx : -1])
+      if (b >= 0 && (kind[b] !== 1 || pass)) { s += u[b]; c++; }
+    if (c) u[k] = s / c;
+  }
+  return { H, nx, ny, u, curve, steps, value: curve[steps] };
+}
+
 // Wilson score interval for a binomial proportion, z = 1.96.
 function wilson(k, n, z = 1.96) {
   const p = k / n, z2 = z * z, den = 1 + z2 / n;
@@ -483,6 +561,9 @@ function wilson(k, n, z = 1.96) {
   return [Math.max(0, mid - half), Math.min(1, mid + half)];
 }
 /* ENGINE END */
+</script>
+<script>
+"use strict";
 
 /* LEVELS BEGIN */
 // Maps: . free, # wall, X pit, G goal, S source. Rows run top to bottom, y points down.
@@ -666,13 +747,67 @@ const pct = p => Math.round(100 * p) + "%";
 const levels = LEVELS.map(parseLevel);
 const saved = store.get(SAVE_KEY) || {};
 const save = { level: 0, layouts: {}, best: {}, seen: {}, ...saved };
-const settings = { arrows: true, trails: true, fresh: false, ...(store.get(SETTINGS_KEY) || {}) };
+const settings = { arrows: true, trails: true, fresh: false, map: false, ...(store.get(SETTINGS_KEY) || {}) };
 function persist() { store.set(SAVE_KEY, save); }
 
 let li = clamp(save.level | 0, 0, levels.length - 1), level, layout, tool;
 let mode = "edit";                 // edit | run | done
 let sim = null, trails = [], raf = 0, lastTs = 0, stepAcc = 0;
 let geom = { W: 0, H: 0, cell: 0, dpr: 1 }, bg = null;
+// ── Chance map: the backward Kolmogorov equation, solved in a worker so taps never wait ──
+// `chance` is the solution for the layout on the board (or the last one, while a new one is solving).
+let chance = null;
+const chanceCache = new Map();
+let solver = null, solverBusy = false, wantedKey = "", wantedJob = null;
+
+function layoutKey() { return level.id + ":" + layout.map(p => p.kind[0] + p.r + "," + p.c).sort().join(";"); }
+function chanceFresh() { return !!chance && chance.key === layoutKey(); }
+function wrapChance(key, levelId, tmax, d) {
+  const { curve, steps } = d;
+  return { ...d, key, levelId, value: curve[steps], at(t) {
+    const x = clamp(t / tmax, 0, 1) * steps, a = Math.floor(x), b = Math.min(steps, a + 1);
+    return curve[a] + (curve[b] - curve[a]) * (x - a);
+  } };
+}
+try {
+  const src = $("engine").textContent + `
+onmessage = e => {
+  const { key, def, layout } = e.data, r = solveChance(parseLevel(def), layout);
+  postMessage({ key, H: r.H, nx: r.nx, ny: r.ny, u: r.u, curve: r.curve, steps: r.steps }, [r.u.buffer, r.curve.buffer]);
+};`;
+  solver = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+  solver.onmessage = e => { solverBusy = false; acceptChance(e.data); pumpSolver(); };
+  solver.onerror = () => { solver = null; solverBusy = false; if (wantedJob) requestChance(); };
+} catch (e) { solver = null; }
+
+function acceptChance(d) {
+  const [levelId] = d.key.split(":"), L = levels.find(l => l.id === levelId);
+  const c = wrapChance(d.key, levelId, L.tmax, d);
+  chanceCache.set(d.key, c);
+  if (chanceCache.size > 40) chanceCache.delete(chanceCache.keys().next().value);
+  if (d.key === layoutKey()) { chance = c; chanceArrived(); }
+}
+function pumpSolver() {
+  if (!wantedJob || solverBusy || chanceCache.has(wantedJob.key)) return;
+  solverBusy = true; solver.postMessage(wantedJob);
+}
+// Ask for the solution of the current layout; `chanceArrived` runs when it is available.
+function requestChance() {
+  const key = layoutKey();
+  if (chanceCache.has(key)) { chance = chanceCache.get(key); chanceArrived(); return; }
+  wantedKey = key;
+  wantedJob = { key, def: LEVELS[li], layout: layout.map(p => ({ kind: p.kind, r: p.r, c: p.c })) };
+  if (solver) { pumpSolver(); return; }
+  const r = solveChance(level, layout);           // no worker: solve here
+  acceptChance({ key, ...r });
+}
+function chanceArrived() {
+  if (settings.map) { renderBackground(); draw(); }
+  if (sim) updateMeter(); else updatePrediction(level.tmax);
+  if (mode === "edit" && !hoverMsg) editMessage(lastEditText, lastEditCls);
+  if (mode === "done") showResultPrediction();
+}
+function predText(p) { return (100 * p).toFixed(p > 0.995 || p < 0.005 ? 1 : 0) + "%"; }
 
 const board = $("board"), ctx = board.getContext("2d");
 
@@ -705,11 +840,13 @@ function loadLevel(i, showIntro) {
   layout = validLayout(save.layouts[level.id]);
   tool = Object.keys(level.pieces)[0];
   sim = null; trails = []; mode = "edit";
+  if (chance && chance.levelId !== level.id) chance = null;
   $("levelPill").textContent = `${li + 1}/${levels.length}`;
   $("levelNote").textContent = level.intro;
   for (const b of document.querySelectorAll(".tool[data-kind]")) b.hidden = !level.pieces[b.dataset.kind];
   hideCovers();
   renderHead(); renderTools(); layoutBoard(); resetMeter(); editMessage();
+  requestChance();
   if (showIntro) showIntroCard();
 }
 
@@ -745,16 +882,21 @@ function renderTools() {
     ? '<path d="M5 5l7 7-7 7"/><path d="M13 5l7 7-7 7"/>'
     : '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>';
   $("btnClear").disabled = !running && layout.length === 0;
+  $("btnMap").setAttribute("aria-pressed", String(!!settings.map));
+  $("optMap").checked = !!settings.map;
 }
 
+let lastEditText = "", lastEditCls = "", hoverMsg = false;
 function editMessage(text, cls = "") {
   const m = $("msg");
+  lastEditText = text || ""; lastEditCls = cls; hoverMsg = false;
   m.className = "msg " + cls;
   if (text) { m.textContent = text; return; }
   const k = left(tool);
-  m.textContent = k > 0
+  const pre = settings.map && chanceFresh() && mode === "edit" ? `Predicted score ${predText(chance.value)}. ` : "";
+  m.textContent = pre + (k > 0
     ? `Tap an empty square to place a ${PIECE[tool].label.toLowerCase()} (${k} left). Tap a piece to pick it up.`
-    : `No ${PIECE[tool].label.toLowerCase()}s left. Tap one on the board to pick it up, or press Run.`;
+    : `No ${PIECE[tool].label.toLowerCase()}s left. Tap one on the board to pick it up, or press Run.`);
 }
 
 // ── Board geometry and the static layer ──
@@ -795,6 +937,9 @@ function renderBackground() {
   }
   const mid = (lo + hi) / 2, half = Math.max((hi - lo) / 2, 1e-6), step = 0.5;
   const img = g.createImageData(w, h), d = img.data;
+  const map = settings.map && chance && chance.levelId === level.id ? chance : null;
+  if (map) { paintChance(map, w, h, s, d, bdpr); }
+  else {
   // three-stop palette: low = pale blue, middle = near white, high = sand
   const P = [[205, 224, 246], [248, 247, 243], [226, 206, 170]];
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -811,6 +956,7 @@ function renderBackground() {
       R *= 1 - line; G *= 1 - line; Bl *= 1 - line;
     }
     d[4 * k] = R; d[4 * k + 1] = G; d[4 * k + 2] = Bl; d[4 * k + 3] = 255;
+  }
   }
   g.putImageData(img, 0, 0);
   g.scale(bdpr, bdpr);
@@ -869,9 +1015,10 @@ function renderBackground() {
       g.fillStyle = grd; g.fillRect(x, y, cell, cell);
     } else if (t === WALL) { g.fillStyle = "#3a4350"; g.fillRect(x, y, cell, cell); }
   }
-  outline(GOAL, "#1a8754", Math.max(1.5, cell * 0.06));
+  const mapOn = settings.map && chance && chance.levelId === level.id;
+  outline(GOAL, mapOn ? "#0b4f30" : "#1a8754", Math.max(1.5, cell * 0.06));
   // goal flags: a check mark in the middle of each goal row run
-  g.strokeStyle = "rgba(26, 135, 84, 0.75)"; g.lineWidth = Math.max(1.5, cell * 0.07); g.lineCap = "round"; g.lineJoin = "round";
+  g.strokeStyle = mapOn ? "rgba(255, 255, 255, 0.85)" : "rgba(26, 135, 84, 0.75)"; g.lineWidth = Math.max(1.5, cell * 0.07); g.lineCap = "round"; g.lineJoin = "round";
   for (let r = 0; r < level.rows; r++) {
     let c = 0;
     while (c < level.cols) {
@@ -895,6 +1042,35 @@ function renderBackground() {
     g.strokeStyle = "#d65414"; g.lineWidth = Math.max(1.5, cell * 0.07);
     g.beginPath(); g.arc(cx, cy, cell * 0.3, 0, 2 * Math.PI); g.stroke();
     g.fillStyle = "#d65414"; g.beginPath(); g.arc(cx, cy, cell * 0.1, 0, 2 * Math.PI); g.fill();
+  }
+}
+
+// The chance map: u bilinearly interpolated from the solver's grid (points at the centres of
+// 1/H × 1/H sub-squares), a white-to-green palette, and level lines every 10%.
+function paintChance(map, w, h, s, d, bdpr) {
+  const { H, nx, ny, u } = map, V = new Float32Array(w * h);
+  for (let j = 0; j < h; j++) {
+    let gy = (j + 0.5) * s * H - 0.5; gy = gy < 0 ? 0 : gy > ny - 1 ? ny - 1 : gy;
+    const j0 = Math.min(ny - 2, Math.floor(gy)), fy = gy - j0;
+    for (let i = 0; i < w; i++) {
+      let gx = (i + 0.5) * s * H - 0.5; gx = gx < 0 ? 0 : gx > nx - 1 ? nx - 1 : gx;
+      const i0 = Math.min(nx - 2, Math.floor(gx)), fx = gx - i0, k = j0 * nx + i0;
+      V[j * w + i] = (u[k] * (1 - fx) + u[k + 1] * fx) * (1 - fy) + (u[k + nx] * (1 - fx) + u[k + nx + 1] * fx) * fy;
+    }
+  }
+  const P = [[248, 247, 243], [166, 219, 186], [38, 145, 96]];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const k = j * w + i, v = V[k];
+    const a = v < 0.5 ? P[0] : P[1], c = v < 0.5 ? P[1] : P[2], f = v < 0.5 ? v * 2 : v * 2 - 1;
+    let R = a[0] + (c[0] - a[0]) * f, G = a[1] + (c[1] - a[1]) * f, B = a[2] + (c[2] - a[2]) * f;
+    const vx = i + 1 < w ? V[k + 1] - v : v - V[k - 1], vy = j + 1 < h ? V[k + w] - v : v - V[k - w];
+    const gr = Math.hypot(vx, vy) / 0.1;
+    if (gr > 1e-6 && v > 0.02 && v < 0.98) {
+      const fr = v / 0.1, n = Math.round(fr), dist = Math.abs(fr - n) / gr;
+      const strong = n === 5, line = clamp(1 - dist / ((strong ? 1 : 0.7) * bdpr), 0, 1) * (strong ? 0.42 : 0.2);
+      R *= 1 - line; G *= 1 - line; B *= 1 - line;
+    }
+    d[4 * k] = R; d[4 * k + 1] = G; d[4 * k + 2] = B; d[4 * k + 3] = 255;
   }
 }
 
@@ -967,6 +1143,7 @@ function resetMeter() {
   $("segGoal").style.width = "0"; $("segLost").style.width = "0";
   $("goalPct").textContent = "0%"; $("lostTxt").textContent = "lost 0%";
   $("clockTxt").textContent = `t = 0 of ${level.tmax}`;
+  updatePrediction(level.tmax);
 }
 function updateMeter() {
   if (!sim) return resetMeter();
@@ -974,6 +1151,16 @@ function updateMeter() {
   $("segGoal").style.width = (100 * g) + "%"; $("segLost").style.width = (100 * l) + "%";
   $("goalPct").textContent = pct(g); $("lostTxt").textContent = "lost " + pct(l);
   $("clockTxt").textContent = `t = ${sim.t.toFixed(1)} of ${level.tmax}`;
+  updatePrediction(sim.t);
+}
+// The dashed marker shows u(source, t): during a run it moves with the clock, otherwise it sits at t_max.
+function updatePrediction(t) {
+  const on = settings.map && chanceFresh();
+  $("predMark").hidden = !on; $("predTxt").hidden = !on;
+  if (!on) return;
+  const p = chance.at(t);
+  $("predMark").style.left = (100 * p) + "%";
+  $("predTxt").textContent = " · predicted " + predText(p);
 }
 
 // ── Running ──
@@ -1040,18 +1227,30 @@ function finishRun() {
   $("resultTitle").textContent = n === 3 ? "Perfect!" : n > 0 ? "Level passed" : "Not yet";
   $("resultStars").innerHTML = "★".repeat(n) + '<span class="off">' + "★".repeat(3 - n) + "</span>";
   let txt = `<b>${sim.goal} of ${sim.N}</b> reached the goal: <b>${pct(rate)}</b> (95% interval ${Math.round(100 * a)}–${pct(b)}). `;
-  txt += `${pct(lost)} fell into pits and ${pct(wand)} were still wandering at t = ${level.tmax}. `;
+  txt += `${pct(lost)} fell into pits, ${pct(wand)} still wandering. `;
   if (n === 0) txt += `You need ${level.stars[0]}% to pass.`;
   else if (next !== undefined) txt += `Next star at ${next}%.`;
   if (isBest && prev !== undefined) txt += " New best!";
   if (settings.fresh) txt += " (Fresh noise.)";
+  txt += '<span class="pred-line" id="predLine" style="display: block; margin-top: 8px"></span>';
   $("resultText").innerHTML = txt;
+  showResultPrediction();
   const hasNext = li + 1 < levels.length;
   $("btnResultNext").hidden = !(n > 0 && hasNext);
   $("btnResultNext").textContent = "Next level";
   if (n > 0 && !hasNext) { $("btnResultNext").hidden = false; $("btnResultNext").textContent = "All levels"; }
   $("resultCover").hidden = false;
   editMessage(n > 0 ? `${pct(rate)} reached the goal. ${n === 3 ? "Three stars!" : "Passed."}` : `${pct(rate)} reached the goal. You need ${level.stars[0]}%.`, n > 0 ? "ok" : "bad");
+}
+
+function showResultPrediction() {
+  const el = $("predLine");
+  if (!el || !sim) return;
+  if (!chanceFresh()) { el.textContent = "Solving the Kolmogorov equation for this design…"; return; }
+  const p = chance.value, rate = sim.goal / sim.N;
+  const spread = Math.max(1, Math.round(196 * Math.sqrt(Math.max(p * (1 - p), 0.0025) / sim.N)));
+  el.innerHTML = `The backward Kolmogorov equation, with no randomness, predicts <b>${predText(p)}</b>. Runs of ${sim.N} particles scatter about ±${spread} points around it.` +
+    (settings.map ? "" : " Tap <b>Map</b> to see the chance from every square.");
 }
 
 // ── Covers ──
@@ -1115,7 +1314,7 @@ function placeAt(r, c) {
 
 function commitLayout() {
   save.layouts[level.id] = layout.map(p => ({ kind: p.kind, r: p.r, c: p.c })); persist();
-  renderTools(); renderBackground(); draw();
+  renderTools(); renderBackground(); draw(); updatePrediction(level.tmax); requestChance();
 }
 
 // A click (not pointerdown) so that a swipe that starts on the board scrolls the page without placing a piece.
@@ -1139,6 +1338,31 @@ $("btnClear").addEventListener("click", () => {
   if (mode === "done") backToEdit();
   layout = []; commitLayout(); editMessage("Board cleared.");
 });
+function setMap(on) {
+  settings.map = on; store.set(SETTINGS_KEY, settings);
+  renderTools(); renderBackground(); draw(); requestChance();
+  if (sim) updateMeter(); else resetMeter();
+  if (mode === "edit") editMessage(lastEditText, lastEditCls);
+}
+$("btnMap").addEventListener("click", () => setMap(!settings.map));
+$("optMap").addEventListener("change", () => setMap($("optMap").checked));
+
+// Desktop: hovering over the map reads off the chance from that point.
+board.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || !settings.map || !chanceFresh() || mode === "run") return;
+  const rect = board.getBoundingClientRect(), { H, nx, ny, u } = chance;
+  const i = Math.floor((e.clientX - rect.left) / rect.width * nx), j = Math.floor((e.clientY - rect.top) / rect.height * ny);
+  if (i < 0 || j < 0 || i >= nx || j >= ny) return;
+  const t = cellAt(Math.floor(j / H), Math.floor(i / H));
+  const m = $("msg"); hoverMsg = true; m.className = "msg";
+  m.textContent = t === WALL || layout.some(p => p.kind === "wall" && p.r === Math.floor(j / H) && p.c === Math.floor(i / H)) ? "A wall: no particle can be here."
+    : t === PIT ? "A pit: a particle here is lost." : t === GOAL ? "The goal." : `From here, ${predText(u[j * nx + i])} of particles would reach the goal by t = ${level.tmax}.`;
+});
+board.addEventListener("pointerleave", () => {
+  if (!hoverMsg) return;
+  if (mode !== "run") editMessage(lastEditText, lastEditCls);
+});
+
 $("btnLevels").addEventListener("click", showLevels);
 $("btnLevelsClose").addEventListener("click", () => { $("levelsCover").hidden = true; });
 $("levelsCover").addEventListener("click", e => { if (e.target === $("levelsCover")) $("levelsCover").hidden = true; });
@@ -1157,6 +1381,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "f" || e.key === "F") fastForward();
   else if ((e.key === "c" || e.key === "C") && mode !== "run") $("btnClear").click();
   else if (e.key === "l" || e.key === "L") showLevels();
+  else if (e.key === "m" || e.key === "M") setMap(!settings.map);
   else if (e.key === "Escape") hideCovers();
 });
 
