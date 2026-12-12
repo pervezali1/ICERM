@@ -9,6 +9,7 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `hyperbolic/index.html` | Hyperbolic Tiling Painter |
 | `poincare/index.html` | Poincaré Disk Geodesic Explorer |
 | `sudoku/index.html` | Sudoku |
+| `mirror-sudoku/index.html` | Mirror Sudoku |
 
 ## Langevin Sampling Lab
 
@@ -53,6 +54,15 @@ Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, U
 - **Grading.** A human-style solver applies the easiest technique that makes progress: tier 1 naked and hidden singles; tier 2 locked candidates (pointing and claiming), naked and hidden pairs; tier 3 naked and hidden triples, X-wing and swordfish. Easy (37–40 clues) and Medium (30–32 clues) need singles only, Hard needs tier 2 at least once, Expert needs tier 3. Generation runs in short slices so the page stays responsive. An Expert puzzle takes about 0.1 s (median) to 0.5 s (90th percentile) on a laptop, a few times longer on a phone; after 9 s the generator settles for the hardest puzzle it has found.
 - **Play.** Tap a cell, then a number. Notes mode pencils in candidates; placing a digit can remove it from the notes in its row, column and box. Undo, erase, conflicts in red, optional instant mistake marking, same-digit highlighting, and hints that name the technique (naked or hidden single) or point out a wrong digit. Keyboard: digits, Shift+digit for notes, arrows, Backspace, Z, H, N, P.
 - **Phones.** The board, tools and number pad are sized to fit one screen (`100dvh`), with `touch-action: manipulation` against double-tap zoom, no text inputs (so no focus zoom), no pull-to-refresh, and safe-area padding. Landscape screens put the pad beside the board. The game and settings are saved in `localStorage`, and the timer pauses when the page is hidden.
+
+## Mirror Sudoku
+
+`mirror-sudoku/index.html` is an original 6×6 Sudoku variant played with symmetry. Same rules as the other apps: one HTML file, plain JavaScript, no dependencies, and it works on phones.
+
+- **Rules.** Every row, column and outlined region (six hexominoes) holds 1–6 once. Regions of the same color are twins: one is the image of the other under an isometry τ of the grid (a rotation or reflection of the square followed by a slide), and a cell and its image hold the same digit. Chips under the grid name each twin map with an F and its image; tapping a chip animates it (a ghost turns about the fixed point of the rotation, or flips over the mirror line in 3D and slides along it). Tapping a cell outlines its twin.
+- **Layouts.** Twin regions use the 20 hexominoes with no symmetry, so the shapes fix τ. Twin cells may not share a row or column, so a mirror twin is always a glide reflection. An exhaustive search over all placements of two twin pairs (with the rest cut into hexominoes in every possible way) showed that a quarter-turn or diagonal-flip pair can only coexist with another pair in staircase layouts whose grid is unique up to renaming digits, and that a left–right mirror pair never coexists with an up–down mirror pair. So layouts have two or three pairs of half turns and mirrors, or a single quarter-turn or diagonal pair. Each layout is generated in the browser: random twin placements, backtracking to cut the rest into hexominoes, and an exact solver to check a filled grid exists. The page also counts the filled grids of the current layout.
+- **Puzzles.** The exact solver treats a twin pair as one unknown in two cells. At most one cell of each twin pair is a clue; clues are removed in random order while the solution stays unique and the level's techniques still solve it. Easy (9 clues) and Medium (fewest clues, usually 5–8) need copying between twins and singles; Hard needs twin logic (a cell keeps only the digits its twin also allows) at least once.
+- **Play.** Tap a cell, tap a number; by default the digit (or note) is copied into the twin cell. Notes, undo, erase, conflict and mistake marking, hints that explain the step (copy, single, twin single), pause, best times, and a saved game in `localStorage`. Phone layout as in Sudoku: one screen (`100dvh`), no double-tap zoom, landscape puts the controls beside the board.
 
 ## Deploying on GitHub Pages
 
