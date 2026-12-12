@@ -1,6 +1,6 @@
 # ICERM showcase apps
 
-Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted coding for Mathematical Exploration* (Brown University, December 2026). Each app is a static HTML page with no build step and no dependency.
+Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted coding for Mathematical Exploration* (Brown University, December 2026). Every app is static and runs entirely in the browser. All but one are a single HTML page with no build step and no dependency; the Interactive Calculus Laboratory is a compiled build (see its section below).
 
 | Path | App |
 |---|---|
@@ -13,6 +13,7 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `mirror-sudoku/index.html` | Mirror Sudoku |
 | `handout/index.html` | One-page printable handout with QR codes for the Random Walk Maze and Mirror Sudoku |
 | `slides/index.html` | Showcase slide deck, "From prompt to app" |
+| `calculus-lab/` | Interactive Calculus Laboratory (compiled build: `index.html` plus `assets/`) |
 
 ## Langevin Sampling Lab
 
@@ -79,6 +80,17 @@ Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, U
 - **Puzzles.** The exact solver treats a twin pair as one unknown in two cells. At most one cell of each twin pair is a clue; clues are removed in random order while the solution stays unique and the level's techniques still solve it. Easy (6 / 9 / 30 clues on 4×4 / 6×6 / 9×9) and Medium (fewest clues) need copying between twins and singles; Hard needs twin logic (a cell keeps only the digits its twin also allows) at least once. Twins let puzzles go below the usual minimum: 4×4 Medium and Hard usually have 3 clues (ordinary 4×4 Sudoku needs at least 4), and 9×9 Hard usually 10–16 (ordinary 9×9 needs at least 17).
 - **Play.** Tap a cell, tap a number; by default the digit (or note) is copied into the twin cell. Notes, undo, erase, conflict marking, hints that explain the step (copy, single, twin single), pause, best times per size and level, and a saved game in `localStorage`.
 - **Hearts and hints (version 2).** As in Sudoku: three hearts above the board; a wrong digit (always shown red) or a hint breaks one, drawn as a grey split heart, and undo does not mend it. Three broken hearts end the game with Try again, New game or Show the solution (filled-in digits in purple). Hints per puzzle: Easy none, Medium 1, Hard 2. A hint is refused on the last heart, and while a wrong digit is on the board it points to that digit for free. Phone layout as in Sudoku: one screen (`100dvh`), no double-tap zoom, landscape puts the controls beside the board.
+
+## Interactive Calculus Laboratory
+
+`calculus-lab/` holds the production build of *Math in Motion: Interactive Calculus Laboratory* (Phase 1). Unlike the other apps it is a compiled React and TypeScript app built with Vite. The source is kept in a separate project, and this folder is its `dist/` output, with relative asset paths and hash routing so it works under `/ICERM/calculus-lab/`. To update it, rebuild there with `npm run build` and replace this folder's contents with the new `dist/`.
+
+- **Labs.** Limits and continuity, derivatives, integration, and partial derivatives with the gradient. Each has Learn, Visualize, Practice and a timed Challenge. The rest of the Calculus I–III curriculum is listed on the course pages and marked *planned*.
+- **Problems.** Problems are generated from seeded templates (38 problem types, five difficulty levels plus an adaptive mode), so a link with a seed rebuilds the same problem. Each comes with hints, a step-by-step solution at two explanation levels, and common mistakes.
+- **Checking.** Answers are typed as text or LaTeX, or with the MathLive editor. They are parsed into the app's own expression tree, with no `eval`. Equivalence is decided by simplification, then an exact polynomial identity, then sampling on the problem's domain; the feedback says when only sampling agreed. Antiderivatives are checked by differentiating them. DNE, ±∞ and "diverges" are real answers.
+- **Graphs.** Interactive SVG graphs (tangent and secant with h → 0, Riemann sums with n → ∞, ε–δ window), a three.js surface with gradient arrows, tangent plane and slices, and a contour map.
+- **Tested.** Its test suite generates 4000 problems (1000 per lab) and checks that each answer is accepted in text and TeX form and that no listed mistake is accepted; the last run had no failures. Some limit and FTC problems are validated numerically only.
+- Progress, saved problems and settings stay in `localStorage` under the key `mim-calculus-lab`.
 
 ## Handout and slides
 

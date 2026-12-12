@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mathematical Exploration Apps · ICERM showcase</title>
-<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter, the Poincaré Disk Geodesic Explorer, Sudoku, the Random Walk Maze and Mirror Sudoku.">
+<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter, the Poincaré Disk Geodesic Explorer, Sudoku, the Random Walk Maze, Mirror Sudoku and the Interactive Calculus Laboratory.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111316' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M2 16h28M16 2a14 14 0 0 1 0 28' fill='none' stroke='%23338ced' stroke-width='1.5'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -54,7 +54,7 @@
 <main>
   <p class="eyebrow">ICERM Hot Topics workshop showcase · Brown University · December 2026</p>
   <h1>Mathematical exploration apps</h1>
-  <p class="lead">Interactive apps built with AI-assisted coding for the workshop <i>AI-assisted coding for Mathematical Exploration</i>. Each one is a single HTML file that runs entirely in your browser, with nothing to install.</p>
+  <p class="lead">Interactive apps built with AI-assisted coding for the workshop <i>AI-assisted coding for Mathematical Exploration</i>. Each one runs entirely in your browser, with nothing to install.</p>
   <p class="showcase">For the Sunday showcase: <a href="handout/">one-page handout with QR codes</a> (printable) · <a href="slides/">slides</a></p>
 
   <section class="apps">
@@ -116,10 +116,20 @@
         <span class="open">Play →</span>
       </div>
     </a>
+
+    <a class="card" href="calculus-lab/">
+      <canvas id="thumb-calculus" aria-hidden="true"></canvas>
+      <div class="body">
+        <h2>Interactive Calculus Laboratory</h2>
+        <p>Practise limits, derivatives, integrals and partial derivatives on problems generated fresh every time, with hints, step-by-step solutions and answer checking. Drag tangent lines and Riemann sums, and turn a 3D surface to see its gradient and tangent plane.</p>
+        <div class="tags"><span>Calculus I–III</span><span>Symbolic differentiation</span><span>Exact arithmetic</span></div>
+        <span class="open">Open the lab →</span>
+      </div>
+    </a>
   </section>
 
   <footer>
-    Source code: <a href="https://github.com/pervezali1/ICERM">github.com/pervezali1/ICERM</a>. Plain JavaScript and Canvas, no dependencies.
+    Source code: <a href="https://github.com/pervezali1/ICERM">github.com/pervezali1/ICERM</a>. Plain JavaScript and Canvas, no dependencies, except the Interactive Calculus Laboratory, which is a compiled React and TypeScript app.
   </footer>
 </main>
 
@@ -434,7 +444,40 @@ function drawMirror() {
   ctx.beginPath(); ctx.arc(cx, cy, 2.8, 0, 2 * Math.PI); ctx.fill();
 }
 
-function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudoku(); drawMaze(); drawMirror(); }
+// A curve with its tangent line and a nearby secant (left), and a midpoint Riemann sum under it (right).
+function drawCalculus() {
+  const canvas = document.getElementById("thumb-calculus");
+  const { ctx, w, h } = setup(canvas);
+  ctx.fillStyle = "#f5f6f8"; ctx.fillRect(0, 0, w, h);
+  const x0 = -0.45, x1 = 4.45, y0 = -0.55, y1 = 3.05;
+  const X = x => (x - x0) / (x1 - x0) * w, Y = y => h - (y - y0) / (y1 - y0) * h;
+  const f = x => 1.1 + 0.9 * Math.sin(1.2 * x - 0.6) + 0.18 * x;
+  const df = x => 1.08 * Math.cos(1.2 * x - 0.6) + 0.18;
+  ctx.strokeStyle = "#e1e6ed"; ctx.lineWidth = 1; ctx.beginPath();
+  for (let k = 1; k <= 4; k++) { ctx.moveTo(X(k), 0); ctx.lineTo(X(k), h); }
+  for (let k = 1; k <= 3; k++) { ctx.moveTo(0, Y(k)); ctx.lineTo(w, Y(k)); }
+  ctx.stroke();
+  const a = 2.2, b = 4.1, n = 7, dx = (b - a) / n;
+  for (let i = 0; i < n; i++) {
+    const xl = a + i * dx, y = f(xl + dx / 2), L = X(xl), R = X(xl + dx);
+    ctx.fillStyle = "rgba(15, 107, 92, 0.15)"; ctx.fillRect(L, Y(y), R - L, Y(0) - Y(y));
+    ctx.strokeStyle = "rgba(15, 107, 92, 0.5)"; ctx.lineWidth = 1; ctx.strokeRect(L + 0.5, Y(y) + 0.5, R - L - 1, Y(0) - Y(y) - 1);
+  }
+  ctx.strokeStyle = "#3a4350"; ctx.lineWidth = 1.4; ctx.beginPath();
+  ctx.moveTo(0, Y(0)); ctx.lineTo(w, Y(0)); ctx.moveTo(X(0), 0); ctx.lineTo(X(0), h); ctx.stroke();
+  ctx.strokeStyle = "#0f6b5c"; ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.beginPath();
+  for (let i = 0; i <= 240; i++) { const x = x0 + (x1 - x0) * i / 240; if (i) ctx.lineTo(X(x), Y(f(x))); else ctx.moveTo(X(x), Y(f(x))); }
+  ctx.stroke();
+  const p = 0.75, fp = f(p), m = df(p), q = p + 0.85, fq = f(q), s = (fq - fp) / (q - p);
+  ctx.strokeStyle = "#d23f3b"; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]); ctx.beginPath();
+  ctx.moveTo(X(p - 0.7), Y(fp - 0.7 * s)); ctx.lineTo(X(q + 0.5), Y(fq + 0.5 * s)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = "#2f6fd0"; ctx.lineWidth = 2.2; ctx.beginPath();
+  ctx.moveTo(X(p - 0.85), Y(fp - 0.85 * m)); ctx.lineTo(X(p + 0.95), Y(fp + 0.95 * m)); ctx.stroke();
+  const dot = (x, y, col, r) => { ctx.fillStyle = col; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(x), Y(y), r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); };
+  dot(q, fq, "#d23f3b", 4.2); dot(p, fp, "#2f6fd0", 5.5);
+}
+
+function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudoku(); drawMaze(); drawMirror(); drawCalculus(); }
 drawAll();
 let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(drawAll, 150); });
 </script>

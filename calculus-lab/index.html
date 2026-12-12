@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Math in Motion: an interactive calculus laboratory with generated practice problems, step-by-step solutions and answer checking." />
+    <meta name="theme-color" content="#0f1f3a" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Math in Motion · Calculus Lab</title>
+    <script>
+      // Apply the saved theme before first paint (no flash). Storage may be blocked: fall back to the system setting.
+      (function () {
+        var t = 'system';
+        try { t = (JSON.parse(localStorage.getItem('mim-calculus-lab') || '{}').state || {}).settings.theme || 'system'; } catch (e) {}
+        var dark = t === 'dark' || (t === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-zUlwyTVw.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DMZuNmXI.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
