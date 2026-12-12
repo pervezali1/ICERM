@@ -45,17 +45,18 @@
   a { color: var(--link); }
   [hidden] { display: none !important; }
 
-  /* Board size: the whole game (bar, board, twins, message, tools, pad) fits one phone screen. */
+  /* Board size: the whole game (bar, hearts, board, twins, message, tools, pad) fits one phone screen. */
   .app {
-    --board: min(calc(100vw - 20px), max(calc(100vh - 290px), 250px), 560px);
+    --n: 6; --fs: 0.088; --nfs: 0.04;      /* grid size, digit and note font sizes (fractions of the board), set per size */
+    --board: min(calc(100vw - 20px), max(calc(100vh - 318px), 250px), 560px);
     display: grid; justify-content: center;
     grid-template-columns: max(var(--board), min(calc(100vw - 20px), 420px));   /* controls may be wider than a short board */
-    grid-template-areas: "bar" "board" "twins" "msg" "tools" "pad" "info";
+    grid-template-areas: "bar" "strip" "board" "twins" "msg" "tools" "pad" "info";
     row-gap: 7px;
     padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
   @supports (height: 100dvh) {
-    .app { --board: min(calc(100vw - 20px), max(calc(100dvh - 290px), 250px), 560px); }
+    .app { --board: min(calc(100vw - 20px), max(calc(100dvh - 318px), 250px), 560px); }
   }
 
   .bar { grid-area: bar; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 40px; }
@@ -69,10 +70,20 @@
   }
   .timer svg { width: 14px; height: 14px; }
 
+  .strip { grid-area: strip; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 26px; }
+  .strip .tag { justify-self: start; }
+  .hearts { display: flex; gap: 6px; }
+  .hearts svg { width: 24px; height: 24px; display: block; overflow: visible; }
+  .heart-on { fill: #e0393e; }
+  .heart-off { fill: #c3cad3; }
+  .hearts .breaking { animation: heartbreak .8s ease-out; }
+  @keyframes heartbreak { 0% { transform: scale(1.45); } 25% { transform: scale(1.25) rotate(-10deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } }
+  .hint-left { justify-self: end; font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+
   .board-wrap { grid-area: board; justify-self: center; position: relative; width: var(--board); height: var(--board); }
   .board {
     position: relative; width: 100%; height: 100%; display: grid;
-    grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr);
+    grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr);
     background: var(--surface-1); border: 2px solid var(--line-strong); border-radius: 6px; overflow: hidden;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; touch-action: manipulation;
   }
@@ -82,11 +93,11 @@
     --pc: var(--accent);
     position: relative; display: grid; place-items: center; min-width: 0; min-height: 0;
     border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
-    font-size: calc(var(--board) * 0.088); line-height: 1; cursor: pointer;
+    font-size: calc(var(--board) * var(--fs)); line-height: 1; cursor: pointer;
     font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 500; touch-action: manipulation;
   }
-  .cell.c5 { border-right: 0; }
-  .cell.r5 { border-bottom: 0; }
+  .cell.cL { border-right: 0; }
+  .cell.rL { border-bottom: 0; }
   .cell.t0 { background: var(--p0-tint); --pc: var(--p0); }
   .cell.t1 { background: var(--p1-tint); --pc: var(--p1); }
   .cell.t2 { background: var(--p2-tint); --pc: var(--p2); }
@@ -101,6 +112,7 @@
   .cell.bad { color: var(--bad); }
   .cell.bad:not(.given)::before { background: rgba(200, 50, 47, .14); }
   .cell.bad.sel:not(.given)::before { background: rgba(200, 50, 47, .26); }
+  .cell.revealed { color: #7a4fd0; font-weight: 500; }
   .cell.hinted { animation: hinted 1.6s ease-out; }
   .cell.done { animation: done 0.7s ease-out; }
   .cell.landed { animation: landed 0.9s ease-out; }
@@ -109,8 +121,8 @@
   @keyframes landed { 0%, 30% { box-shadow: inset 0 0 0 3px var(--pc), inset 0 0 0 99px rgba(255, 255, 255, .45); } }
   .cell .notes {
     position: absolute; inset: 2px; display: grid;
-    grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr);
-    font-size: calc(var(--board) * 0.04); line-height: 1; color: var(--text-secondary); font-weight: 550;
+    grid-template-columns: repeat(var(--ncols, 3), 1fr); grid-template-rows: repeat(var(--nrows, 2), 1fr);
+    font-size: calc(var(--board) * var(--nfs)); line-height: 1; color: var(--text-secondary); font-weight: 550;
   }
   .cell .notes span { display: grid; place-items: center; }
   .cell .notes span.hl { color: var(--accent); font-weight: 760; }
@@ -125,7 +137,7 @@
   .ghost div {
     position: absolute; display: grid; place-items: center;
     background: color-mix(in srgb, var(--pc) 30%, transparent); border: 2px solid var(--pc);
-    color: var(--text-primary); font-weight: 640; font-size: calc(var(--board) * 0.088); line-height: 1;
+    color: var(--text-primary); font-weight: 640; font-size: calc(var(--board) * var(--fs)); line-height: 1;
     font-variant-numeric: tabular-nums;
   }
   .ghost div.mine { color: var(--accent); font-weight: 500; }
@@ -151,6 +163,13 @@
   .levels button b { font-size: 16px; font-weight: 650; }
   .levels button span { font-size: 12.5px; color: var(--text-secondary); line-height: 1.25; text-align: right; }
   .levels button.current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .sizes button { min-height: 44px; padding: 6px 4px; border: 0; border-left: 1px solid var(--border); background: var(--surface-1); cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+  .sizes button:first-child { border-left: 0; }
+  .sizes button b { font-size: 15px; font-weight: 650; }
+  .sizes button span { font-size: 11.5px; color: var(--text-secondary); }
+  .sizes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .sizes button[aria-pressed="true"] span { color: rgba(255, 255, 255, .85); }
   .sheet .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .btn {
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 44px;
@@ -195,7 +214,7 @@
     color: var(--text-secondary); font-size: 12px; font-weight: 550;
   }
   .tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .tool:disabled { opacity: .38; cursor: default; }
+  .tool:disabled, .tool.off { opacity: .38; cursor: default; }
   .tool[aria-pressed="true"] { color: var(--accent); background: rgba(47, 111, 208, .1); }
   .tool .badge {
     position: absolute; top: 3px; right: calc(50% - 25px); font-size: 9px; font-weight: 700; line-height: 1;
@@ -203,7 +222,9 @@
   }
   .tool[aria-pressed="true"] .badge { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-  .pad { grid-area: pad; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .pad { grid-area: pad; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; }
+  .pad.n9 { gap: 4px; }
+  .pad.n9 .key b { font-size: 23px; }
   .key {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
     height: 56px; padding: 0; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
@@ -242,26 +263,37 @@
   /* Wide screens and landscape phones: board on the left, controls on the right. */
   @media (orientation: landscape) and (min-width: 700px) {
     .app {
-      --board: min(calc(100vh - 80px), calc(100vw - 420px), 600px);
+      --board: min(calc(100vh - 112px), calc(100vw - 420px), 600px);
       grid-template-columns: var(--board) minmax(280px, 360px);
-      grid-template-rows: auto auto auto auto auto 1fr;
-      grid-template-areas: "bar bar" "board twins" "board pad" "board tools" "board msg" "board info";
+      grid-template-rows: auto auto auto auto auto auto 1fr;
+      grid-template-areas: "bar bar" "strip ." "board twins" "board pad" "board tools" "board msg" "board info";
       column-gap: 28px; row-gap: 10px; padding-top: max(12px, env(safe-area-inset-top));
     }
     @supports (height: 100dvh) {
-      .app { --board: min(calc(100dvh - 80px), calc(100vw - 420px), 600px); }
+      .app { --board: min(calc(100dvh - 112px), calc(100vw - 420px), 600px); }
     }
     .board-wrap { position: sticky; top: 12px; align-self: start; }
     .twins { flex-direction: column; }
     .chip { max-width: none; flex: none; justify-content: flex-start; padding: 6px 12px; }
-    .pad { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pad, .pad.n9 { grid-template-columns: repeat(var(--padcols, 3), 1fr); gap: 8px; }
     .key { height: clamp(46px, 9vh, 68px); }
     .key b { font-size: 28px; }
     .msg { text-align: left; justify-content: flex-start; min-height: 3.2em; }
     .info { margin-top: 0; }
   }
+  /* Phones held sideways: the nine keys go in one row so the tools and message stay on screen. */
+  @media (orientation: landscape) and (min-width: 700px) and (max-height: 520px) {
+    .pad.n9 { grid-template-columns: repeat(9, 1fr); gap: 4px; }
+    .pad.n9 .key b { font-size: 22px; }
+  }
+  /* Short phones (iPhone SE and similar): trim the controls so a three-line message still fits. */
+  @media (max-height: 620px) and (orientation: portrait) {
+    .key { height: 48px; }
+    .tool { min-height: 46px; }
+    .msg { font-size: 13px; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .cell.hinted, .cell.done, .cell.landed, .board.won .cell { animation: none; }
+    .cell.hinted, .cell.done, .cell.landed, .board.won .cell, .hearts .breaking { animation: none; }
     .cell.hinted { box-shadow: inset 0 0 0 99px rgba(26, 135, 84, .2); }
     .spinner { animation-duration: 2.4s; }
   }
@@ -271,12 +303,24 @@
 <div class="app">
   <header class="bar">
     <a class="back" href="../">← All apps</a>
-    <h1>Mirror Sudoku <span class="tag" id="levelTag">Easy</span></h1>
+    <h1>Mirror Sudoku</h1>
     <button class="timer" id="timer" aria-label="Pause">
       <svg id="timerIcon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/></svg>
       <span id="timerText">0:00</span>
     </button>
   </header>
+
+  <div class="strip">
+    <span class="tag" id="levelTag">Easy</span>
+    <div class="hearts" id="hearts" role="img" aria-label="3 of 3 hearts left"></div>
+    <span class="hint-left" id="hintLeft"></span>
+  </div>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <clipPath id="heartL"><polygon points="0,0 12.6,0 12.6,6.6 10.4,10.4 13.4,12.8 11.2,16.4 12,24 0,24"/></clipPath>
+      <clipPath id="heartR"><polygon points="12.6,0 24,0 24,24 12,24 11.2,16.4 13.4,12.8 10.4,10.4 12.6,6.6"/></clipPath>
+    </defs>
+  </svg>
 
   <div class="board-wrap">
     <div class="board" id="board" role="grid" aria-label="Mirror Sudoku board" tabindex="0">
@@ -288,10 +332,15 @@
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
         <div id="sheetChoose">
           <h2 id="sheetTitle">New game</h2>
+          <div class="sizes" id="sizes" role="group" aria-label="Digits">
+            <button data-n="4" aria-pressed="false"><b>1–4</b><span>4×4</span></button>
+            <button data-n="6" aria-pressed="true"><b>1–6</b><span>6×6</span></button>
+            <button data-n="9" aria-pressed="false"><b>1–9</b><span>9×9</span></button>
+          </div>
           <div class="levels" id="levels">
-            <button data-level="easy"><b>Easy</b><span>9 clues</span></button>
-            <button data-level="medium"><b>Medium</b><span>as few clues as possible</span></button>
-            <button data-level="hard"><b>Hard</b><span>needs twin logic</span></button>
+            <button data-level="easy"><b>Easy</b><span></span></button>
+            <button data-level="medium"><b>Medium</b><span></span></button>
+            <button data-level="hard"><b>Hard</b><span></span></button>
           </div>
           <div class="row2">
             <button class="btn" id="btnRestart">Restart this one</button>
@@ -310,6 +359,18 @@
         <h2>Paused</h2>
         <p id="pauseText">Your game is saved.</p>
         <button class="btn primary" id="btnResume" style="width: 100%">Resume</button>
+      </div>
+    </div>
+
+    <div class="cover light" id="lostCover" hidden>
+      <div class="sheet">
+        <h2>Game over</h2>
+        <p id="lostText">All three hearts are broken.</p>
+        <div class="row2" style="margin-top: 0">
+          <button class="btn" id="btnLostRetry">Try again</button>
+          <button class="btn primary" id="btnLostNew">New game</button>
+        </div>
+        <button class="btn" id="btnSolution" style="width: 100%; margin-top: 8px">Show the solution</button>
       </div>
     </div>
 
@@ -347,34 +408,34 @@
   <section class="info">
     <h2>Rules</h2>
     <div class="about">
-      <p><b>Fill the grid so every row, every column and every outlined region holds the digits 1 to 6 once each.</b></p>
-      <p><b>Regions of the same color are twins.</b> They have the same shape: one is the other turned or flipped (the chips under the grid say which, and tapping a chip shows the move). Lay one twin on the other, and matching cells hold the same digit. Tap a cell to see its twin outlined.</p>
+      <p><b>Fill the grid so every row, every column and every outlined region holds the digits 1 to <span id="ruleMax">6</span> once each.</b> Choose 1–4, 1–6 or 1–9 under New.</p>
+      <p><b>Regions of the same color are twins.</b> One is the other turned or flipped (the chips under the grid say which, and tapping a chip shows the move). Lay one twin on the other, and matching cells hold the same digit. Tap a cell to see its twin outlined.</p>
+      <p><b>You have three hearts.</b> A wrong digit breaks one, and so does every hint. Easy games have no hints, Medium has one, Hard has two. When all three hearts are broken the game is over: try the same puzzle again, start a new one, or see the solution.</p>
     </div>
 
     <h2>Settings</h2>
     <label class="check"><input type="checkbox" id="optLink"> <span>When you place a digit or a note, write it in the twin cell too</span></label>
-    <label class="check"><input type="checkbox" id="optMistakes"> <span>Show a wrong digit in red as soon as you place it</span></label>
     <label class="check"><input type="checkbox" id="optSame"> <span>Highlight every copy of the selected digit, in the grid and in your notes</span></label>
     <label class="check"><input type="checkbox" id="optAutoNotes"> <span>When you place a digit, remove it from the notes in its row, column and region</span></label>
     <p class="stats" id="bestTimes"></p>
 
     <div class="keys-help">
       <h2>Keyboard</h2>
-      <p class="about"><kbd>1</kbd>–<kbd>6</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>T</kbd> show the twins · <kbd>P</kbd> pause</p>
+      <p class="about"><kbd>1</kbd>–<kbd id="kbdMax">6</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>T</kbd> show the twins · <kbd>P</kbd> pause</p>
     </div>
 
     <h2>How it works</h2>
     <div class="about">
-      <p><b>Twins are related by an isometry of the grid.</b> Each pair of twin regions comes with a map τ that sends every cell of one region to a cell of the other: a symmetry of the square (a rotation by 90°, 180° or 270°, or a reflection in a horizontal, vertical or diagonal line), followed by a slide. The twin shapes are chosen among the 20 of the 35 hexominoes that have no symmetry of their own, so the shapes alone fix τ: there is exactly one way to lay one twin on the other.</p>
-      <p><b>Twin cells never share a row or a column</b>, because they hold the same digit. So a twin made with a mirror in a vertical or horizontal line can't be a plain reflection, which would keep each cell in its own row or column: it is always flipped and then slid along the mirror, a glide reflection. When you tap a mirror chip, the ghost flips over and slides.</p>
-      <p><b>Most twins are half turns and mirrors, for a reason we found by search.</b> A layout can have a twin pair related by a quarter turn or a diagonal reflection, but then it is the only pair. We checked every way of placing two twin pairs of hexominoes and cutting the rest of the grid into hexominoes: when one pair is a quarter turn or a diagonal flip, the only solvable layouts are staircase patterns whose filled grid is unique up to renaming the digits, which leaves nothing to puzzle over (and none of them uses shapes without symmetry). Half turns and mirrors combine, two or three pairs to a grid, except that the same search found no layout with both a left–right and an up–down mirror pair.</p>
-      <p><b>Every layout is new.</b> The generator places the twin regions at random, cuts the remaining cells into hexominoes by backtracking, and keeps the layout only if some filled grid obeys all the rules. A twin pair is one unknown that lives in two cells, so the exact solver (depth-first search, branching on the unknown with the fewest possible digits) treats it as one variable that must differ from everything in two rows, two columns and two regions. <span id="layoutCount"></span></p>
-      <p><b>Every puzzle has exactly one solution.</b> From a random filled grid, the generator gives at most one cell of each twin pair as a clue (the other follows from it), then removes clues in random order, keeping a removal only if the exact solver still finds exactly one solution (it stops counting at two) and the level's techniques still solve it, so you never need to guess.</p>
-      <p><b>Levels are graded by technique.</b> A human-style solver copies digits between twins and uses singles: a cell where only one digit fits, or a digit with one place left in a row, column or region. Easy and Medium need nothing more (Easy keeps 9 clues, Medium as few as the uniqueness check allows, usually 5–8). Hard needs <b>twin logic</b> at least once: a cell and its twin hold the same digit, so the cell can only take digits that neither its own row, column and region nor its twin's row and column already hold.</p>
-      <p><b>Hints explain the next step:</b> a wrong digit first, then a digit to copy from a twin, then a single, then a twin single (with both lists of ruled-out digits). Your game is saved in this browser, so you can close the page and pick it up later.</p>
+      <p><b>Twins are related by an isometry of the grid.</b> Each pair of twin regions comes with a map τ that sends every cell of one region to a cell of the other: a symmetry of the square (a rotation by 90°, 180° or 270°, or a reflection in a horizontal, vertical or diagonal line), followed by a slide. On 6×6 the regions are hexominoes, and the twin shapes are chosen among the 20 of the 35 hexominoes that have no symmetry of their own, so the shapes alone fix τ: there is exactly one way to lay one twin on the other. On 4×4 and 9×9 the regions are the usual square boxes, which look the same after any turn or flip, so the chips (and the dashed outline when you tap a cell) tell you τ.</p>
+      <p><b>Twin cells never share a row or a column</b>, because they hold the same digit. So a twin made with a mirror in a vertical or horizontal line can't be a plain reflection, which would keep each cell in its own row or column: it is always flipped and then slid along the mirror, a glide reflection. When you tap a mirror chip, the ghost flips over and slides. For the same reason twin boxes always sit in different rows of boxes and different columns of boxes.</p>
+      <p><b>Which turns and flips can be twins depends on the size, which we found by search.</b> On 9×9 all seven appear, two or three twin pairs to a grid. On 4×4 a quarter turn or a diagonal flip between two boxes leaves no way to fill the grid at all, so 4×4 twins are half turns and mirrors, and two pairs work only when both make the same move. On 6×6 we checked every way of placing two twin pairs of hexominoes and cutting the rest of the grid into hexominoes: when one pair is a quarter turn or a diagonal flip, the only solvable layouts are staircase patterns whose filled grid is unique up to renaming the digits, which leaves nothing to puzzle over (and none of them uses shapes without symmetry). So a 6×6 quarter-turn or diagonal twin pair is always the only pair, and otherwise half turns and mirrors combine, two or three pairs to a grid, except that the same search found no layout with both a left–right and an up–down mirror pair.</p>
+      <p><b>Every layout is new.</b> The generator places the twin regions at random (on 6×6 it then cuts the remaining cells into hexominoes by backtracking) and keeps the layout only if some filled grid obeys all the rules. A twin pair is one unknown that lives in two cells, so the exact solver (depth-first search, branching on the unknown with the fewest possible digits) treats it as one variable that must differ from everything in two rows, two columns and two regions. <span id="layoutCount"></span></p>
+      <p><b>Every puzzle has exactly one solution.</b> From a random filled grid, the generator gives at most one cell of each twin pair as a clue (the other follows from it), then removes clues in random order, keeping a removal only if the level's techniques still solve the puzzle and the exact solver still finds exactly one solution (it stops counting at two), so you never need to guess. Twins carry a lot of information: a 9×9 Hard puzzle usually has 10 to 16 clues, while ordinary 9×9 Sudoku needs at least 17 (McGuire, Tugemann and Civario, 2012).</p>
+      <p><b>Levels are graded by technique.</b> A human-style solver copies digits between twins and uses singles: a cell where only one digit fits, or a digit with one place left in a row, column or region. Easy and Medium need nothing more: Easy keeps extra clues (6 on 4×4, 9 on 6×6, 30 on 9×9), Medium keeps as few as the checks allow. Hard needs <b>twin logic</b> at least once: a cell and its twin hold the same digit, so the cell can only take digits that neither its own row, column and region nor its twin's row and column already hold.</p>
+      <p><b>Hints explain the next step:</b> a digit to copy from a twin, then a single, then a twin single (with both lists of ruled-out digits). Each hint costs a heart, so hints are not offered on your last heart, and they wait until no wrong digit is on the board. Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><a href="../">← All apps</a> · Also here: <a href="../sudoku/">Sudoku</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../langevin/">Langevin Sampling Lab</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 1 (Dec 11, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 2 (Dec 12, 2026).</span></footer>
   </section>
 </div>
 
@@ -382,13 +443,16 @@
 "use strict";
 
 // ───────────────────────── Engine ─────────────────────────
-// Cells 0..35 row-major, digits 1..6, 0 = empty. Candidate sets are 6-bit masks, bit d−1 for digit d.
-// Units: rows 0–5, columns 6–11, regions 12–17.
+// An N×N grid, N = 4, 6 or 9. Cells 0..N²−1 row-major, digits 1..N, 0 = empty. Candidate sets are
+// N-bit masks, bit d−1 for digit d. Units: rows 0..N−1, columns N..2N−1, regions 2N..3N−1.
+// 6×6 uses hexomino regions; 4×4 and 9×9 use the usual square boxes (side BOX = 2 or 3).
 
-const N = 6, NN = 36, ALL = 0x3f;
-const POP = new Uint8Array(64), LOW = new Uint8Array(64);
-for (let m = 1; m < 64; m++) { POP[m] = POP[m >> 1] + (m & 1); LOW[m] = (m & 1) ? 1 : LOW[m >> 1] + 1; }
+let N = 6, NN = 36, ALL = 0x3f, BOX = 0;
+function setSize(n) { N = n; NN = n * n; ALL = (1 << n) - 1; BOX = n === 6 ? 0 : Math.round(Math.sqrt(n)); }
+const POP = new Uint8Array(512), LOW = new Uint8Array(512);
+for (let m = 1; m < 512; m++) { POP[m] = POP[m >> 1] + (m & 1); LOW[m] = (m & 1) ? 1 : LOW[m >> 1] + 1; }
 const ROW = i => (i / N) | 0, COL = i => i % N;
+const FACT = { 4: 24, 6: 720, 9: 362880 };
 
 function shuffle(a, rand) {
   for (let i = a.length - 1; i > 0; i--) { const j = (rand() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
@@ -530,10 +594,10 @@ function makeBoard(region, twin) {
   for (let r = 0; r < N; r++) units.push(Array.from({ length: N }, (_, k) => N * r + k));
   for (let c = 0; c < N; c++) units.push(Array.from({ length: N }, (_, k) => N * k + c));
   for (let g = 0; g < N; g++) units.push([]);
-  for (let i = 0; i < NN; i++) units[12 + region[i]].push(i);
+  for (let i = 0; i < NN; i++) units[2 * N + region[i]].push(i);
   const unitsOf = [], peers = [];
   for (let i = 0; i < NN; i++) {
-    unitsOf.push([ROW(i), 6 + COL(i), 12 + region[i]]);
+    unitsOf.push([ROW(i), N + COL(i), 2 * N + region[i]]);
     const s = new Set();
     for (const u of unitsOf[i]) for (const j of units[u]) if (j !== i) s.add(j);
     peers.push([...s]);
@@ -551,9 +615,10 @@ function makeBoard(region, twin) {
 
 // Exact solver over the unknowns: depth-first search, branching on the unknown with the fewest
 // possible digits. Counts solutions up to `limit` and writes the first into `out`. With `rand`,
-// digits are tried in random order (used to make random filled grids).
-function solve(B, grid, limit = 2, out = null, rand = null) {
-  const nc = B.classes.length, val = new Int8Array(nc), um = new Uint8Array(18);
+// digits are tried in random order (used to make random filled grids). With `budget`, gives up
+// after that many search nodes and returns −1.
+function solve(B, grid, limit = 2, out = null, rand = null, budget = Infinity) {
+  const nc = B.classes.length, val = new Int8Array(nc), um = new Uint16Array(3 * N);
   for (let i = 0; i < NN; i++) {
     const v = grid[i]; if (!v) continue;
     const k = B.clsOf[i];
@@ -563,10 +628,11 @@ function solve(B, grid, limit = 2, out = null, rand = null) {
     for (const u of B.classes[k].units) um[u] |= bit;
     val[k] = v;
   }
-  let count = 0;
-  const order = [1, 2, 3, 4, 5, 6];
+  let count = 0, nodes = 0, aborted = false;
+  const order = Array.from({ length: N }, (_, k) => k + 1);
   function rec() {
-    let best = -1, bestMask = 0, bestN = 7;
+    if (++nodes > budget) { aborted = true; return true; }
+    let best = -1, bestMask = 0, bestN = N + 1;
     for (let k = 0; k < nc; k++) {
       if (val[k]) continue;
       let used = 0;
@@ -591,7 +657,7 @@ function solve(B, grid, limit = 2, out = null, rand = null) {
     return false;
   }
   rec();
-  return count;
+  return aborted ? -1 : count;
 }
 
 // The symmetry t with B[k] − B[0] = M_t (A[k] − A[0]) for all k: the linear part of the twin map.
@@ -645,6 +711,39 @@ function tryLayout(spec, rand) {
   return { region: R2, twin: T2, pairs: P2, sol: S2 };
 }
 
+// 4×4 and 9×9: the regions are square boxes. Twin boxes must lie in different rows of boxes and
+// different columns of boxes (otherwise some twin cells would share a row or column); then any
+// of the seven non-trivial symmetries of the square can relate them.
+function tryBoxLayout(spec, rand) {
+  const k = BOX, boxes = shuffle(Array.from({ length: N }, (_, b) => b), rand), used = new Set(), chosen = [];
+  for (const a of boxes) {
+    if (used.has(a) || chosen.length >= spec.pairs.length) continue;
+    const b = boxes.find(x => !used.has(x) && x !== a && ((x / k) | 0) !== ((a / k) | 0) && x % k !== a % k);
+    if (b === undefined) continue;
+    used.add(a); used.add(b); chosen.push([a, b]);
+  }
+  if (chosen.length < spec.pairs.length) return null;
+  const region = new Int8Array(NN), twin = new Int8Array(NN).fill(-1), pairs = [];
+  const cellOf = (b, r, c) => N * (((b / k) | 0) * k + r) + (b % k) * k + c;
+  let label = 2 * chosen.length;
+  const labelOf = new Map();
+  chosen.forEach(([a, b], p) => { labelOf.set(a, 2 * p); labelOf.set(b, 2 * p + 1); });
+  for (let b = 0; b < N; b++) if (!labelOf.has(b)) labelOf.set(b, label++);
+  for (let i = 0; i < NN; i++) region[i] = labelOf.get(((ROW(i) / k) | 0) * k + ((COL(i) / k) | 0));
+  chosen.forEach(([a, b], p) => {
+    const t = spec.pairs[p], m = D4[t].m, dr = m[0] + m[1] < 0 ? k - 1 : 0, dc = m[2] + m[3] < 0 ? k - 1 : 0;
+    const ca = [], cb = [];
+    for (let r = 0; r < k; r++) for (let c = 0; c < k; c++) {
+      const [r2, c2] = apply(t, r, c), i = cellOf(a, r, c), j = cellOf(b, r2 + dr, c2 + dc);
+      twin[i] = j; twin[j] = i; ca.push(i); cb.push(j);
+    }
+    pairs.push({ a: ca, b: cb, t });
+  });
+  const B = makeBoard(region, twin), sol = new Int8Array(NN);
+  if (solve(B, new Int8Array(NN), 1, sol, rand, 4000) !== 1) return null;
+  return { region, twin, pairs, sol };
+}
+
 // ───────────────────────── Human-style solver ─────────────────────────
 // Tier 1: copy a digit into its twin cell; naked singles (one digit fits a cell) and hidden singles
 //         (a digit has one place left in a row, column or region).
@@ -652,7 +751,7 @@ function tryLayout(spec, rand) {
 //         the other also allows.
 const T_SINGLES = 1, T_TWIN = 2;
 function candidatesOf(B, g) {
-  const cand = new Uint8Array(NN);
+  const cand = new Uint16Array(NN);
   for (let i = 0; i < NN; i++) {
     if (g[i]) continue;
     let used = 0;
@@ -721,22 +820,26 @@ function dig(B, solution, tier, minClues, rand) {
   for (const i of shuffle(reps, rand)) {
     if (clues <= minClues) break;
     const v = puzzle[i]; puzzle[i] = 0;
-    if (solve(B, puzzle, 2) === 1 && logicSolve(B, puzzle, tier).solved) clues--;
+    if (logicSolve(B, puzzle, tier).solved && solve(B, puzzle, 2) === 1) clues--;
     else puzzle[i] = v;
   }
   return { puzzle, clues };
 }
 
-// Levels: which layouts to draw from, the techniques allowed, the tier that must be needed, clues.
-// Layout kinds: two pairs (half turns and mirrors), three pairs, or a single quarter-turn or
-// diagonal-mirror pair (the only way those can appear, see "How it works").
+// Levels: the techniques allowed, the tier that must be needed, extra clues for Easy, hints allowed,
+// and (on 6×6) which layouts to draw from: two pairs (half turns and mirrors), three pairs, or a
+// single quarter-turn or diagonal-mirror pair (the only way those can appear, see "How it works").
 const PAIR_SPECS = [[2, 2], [2, 4], [2, 5], [4, 4], [5, 5]];
 const LEVELS = {
-  easy:   { name: "Easy",   tier: T_SINGLES, need: T_SINGLES, minClues: 9, kinds: { two: 3, three: 1 } },
-  medium: { name: "Medium", tier: T_SINGLES, need: T_SINGLES, minClues: 0, kinds: { two: 3, three: 2, quarter: 1 } },
-  hard:   { name: "Hard",   tier: T_TWIN,    need: T_TWIN,    minClues: 0, kinds: { two: 2, quarter: 3 } },
+  easy:   { name: "Easy",   tier: T_SINGLES, need: T_SINGLES, minClues: { 4: 6, 6: 9, 9: 30 }, hints: 0, kinds: { two: 3, three: 1 } },
+  medium: { name: "Medium", tier: T_SINGLES, need: T_SINGLES, minClues: { 4: 0, 6: 0, 9: 0 },  hints: 1, kinds: { two: 3, three: 2, quarter: 1 } },
+  hard:   { name: "Hard",   tier: T_TWIN,    need: T_TWIN,    minClues: { 4: 0, 6: 0, 9: 0 },  hints: 2, kinds: { two: 2, quarter: 3 } },
 };
+const SIZES = [4, 6, 9];
 function pickSpec(level, rand) {
+  // 4×4: only half turns and mirrors can be solved, and two pairs only when both use the same move.
+  if (N === 4) { const t = [2, 4, 5][(rand() * 3) | 0]; return { pairs: rand() < 0.5 ? [t] : [t, t] }; }
+  if (N === 9) return { pairs: Array.from({ length: rand() < 0.3 ? 3 : 2 }, () => 1 + ((rand() * 7) | 0)) };
   const kinds = LEVELS[level].kinds, total = Object.values(kinds).reduce((a, b) => a + b, 0);
   let x = rand() * total, kind = "two";
   for (const k in kinds) { if (x < kinds[k]) { kind = k; break; } x -= kinds[k]; }
@@ -744,24 +847,26 @@ function pickSpec(level, rand) {
   const pairs = PAIR_SPECS[(rand() * PAIR_SPECS.length) | 0].slice();
   return { kind, pairs, three: kind === "three" };
 }
+const FALLBACK = { 4: { pairs: [2] }, 6: { pairs: [2, 2] }, 9: { pairs: [2, 2] } };
 
 // Generate in short slices so the page stays responsive on a phone.
-function generateAsync(level, done, budgetMs = 8000) {
+function generateAsync(level, n, done, budgetMs = 8000) {
+  setSize(n);
   const L = LEVELS[level], t0 = performance.now(), rand = Math.random;
   let best = null, spec = null, specStart = 0, layout = null;
   function slice() {
-    buildPlacements();
+    if (N === 6) buildPlacements();
     const ts = performance.now();
     do {
       if (!spec || performance.now() - specStart > 1500) {     // a rare combination is slow: switch
-        spec = performance.now() - t0 > budgetMs * 0.6 ? { kind: "two", pairs: [2, 2] } : pickSpec(level, rand);
+        spec = performance.now() - t0 > budgetMs * 0.6 ? FALLBACK[N] : pickSpec(level, rand);
         specStart = performance.now(); layout = null;
       }
-      if (!layout) { layout = tryLayout(spec, rand); if (!layout) continue; }
+      if (!layout) { layout = N === 6 ? tryLayout(spec, rand) : tryBoxLayout(spec, rand); if (!layout) continue; }
       const B = makeBoard(layout.region, layout.twin);
       const sol = new Int8Array(NN);
       solve(B, new Int8Array(NN), 1, sol, rand);
-      const { puzzle, clues } = dig(B, sol, L.tier, L.minClues, rand);
+      const { puzzle, clues } = dig(B, sol, L.tier, L.minClues[N], rand);
       const grade = logicSolve(B, puzzle, L.tier).hardest;
       const cand = { layout, puzzle, solution: sol, clues, grade };
       if (!best || grade > best.grade || (grade === best.grade && clues < best.clues)) best = cand;
@@ -780,25 +885,31 @@ const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
 };
-const settings = Object.assign({ twinLink: true, showMistakes: true, sameDigit: true, autoNotes: true }, store.get(KEY_SETTINGS) || {});
-const best = store.get(KEY_BEST) || {};
+const settings = Object.assign({ twinLink: true, sameDigit: true, autoNotes: true, size: 6 }, store.get(KEY_SETTINGS) || {});
+if (!SIZES.includes(settings.size)) settings.size = 6;
+const HEARTS = 3;
+const best = store.get(KEY_BEST) || {};          // keyed "6-easy"; version 1 (6×6 only) used "easy"
+for (const l of Object.keys(LEVELS)) if (best[l] && !best["6-" + l]) { best["6-" + l] = best[l]; delete best[l]; }
 
-let G = null;               // the game: level, layout (region, twin, pairs), puzzle, solution, values, notes, elapsed, hints, mistakes, won
+let G = null;               // the game: n, level, layout (region, twin, pairs), puzzle, solution, values, notes, elapsed, hints, mistakes, broken, won, lost, revealed
 let BRD = null;             // board structure for G's layout
-let sel = -1, focusDigit = 0;
+let sel = -1, focusDigit = 0, sheetSize = settings.size;
 let notesMode = false, paused = false, sheetOpen = false, busy = false, winShown = false;
 let history = [];
 let firstTip = true, msgKind = "";
 
 const $ = id => document.getElementById(id);
 const boardEl = $("board"), padEl = $("pad"), msgEl = $("msg"), twinsEl = $("twins"), ghostsEl = $("ghosts");
-const cells = [], noteSpans = [], keys = [];
+let cells = [], noteSpans = [], keys = [], builtSize = 0;
 const COLOR_NAMES = ["blue", "orange", "green"];
 const TWIN_WORD = ["", "quarter-turn", "half-turn", "quarter-turn", "mirror", "mirror", "mirror", "mirror"];
+const NUM_WORDS = { 3: "three", 5: "five", 8: "eight" };
 const cellName = i => `row ${ROW(i) + 1}, column ${COL(i) + 1}`;
 const pairOf = i => BRD.region[i] < 2 * G.pairs.length ? BRD.region[i] >> 1 : -1;
-const digitsList = m => [1, 2, 3, 4, 5, 6].filter(d => m & (1 << (d - 1)));
+const digitsList = m => Array.from({ length: N }, (_, k) => k + 1).filter(d => m & (1 << (d - 1)));
 const listText = a => a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const sizeName = n => `${n}×${n}`;
+const levelName = g => `${sizeName(g.n)} ${LEVELS[g.level].name}`;
 
 function fmtTime(ms) {
   const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, "0");
@@ -807,22 +918,40 @@ function fmtTime(ms) {
 
 function newGameState(level, p) {
   return {
-    level, clues: p.clues, grade: p.grade,
+    n: N, level, clues: p.clues, grade: p.grade,
     region: Array.from(p.layout.region), twin: Array.from(p.layout.twin), pairs: p.layout.pairs,
     puzzle: Array.from(p.puzzle), solution: Array.from(p.solution), values: Array.from(p.puzzle),
-    notes: new Array(NN).fill(0), elapsed: 0, hints: 0, mistakes: 0, won: false,
+    notes: new Array(NN).fill(0), elapsed: 0, hints: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [],
   };
 }
 function save() { if (G) store.set(KEY, G); }
 function loadGame() {
   const g = store.get(KEY);
-  const ok = g && LEVELS[g.level] && Array.isArray(g.pairs) && g.pairs.length &&
-    [g.region, g.twin, g.puzzle, g.solution, g.values, g.notes].every(a => Array.isArray(a) && a.length === NN);
-  return ok ? g : null;
+  if (!g) return null;
+  const n = g.n || 6;                                   // version 1 saved 6×6 games without n
+  const ok = SIZES.includes(n) && LEVELS[g.level] && Array.isArray(g.pairs) && g.pairs.length &&
+    [g.region, g.twin, g.puzzle, g.solution, g.values, g.notes].every(a => Array.isArray(a) && a.length === n * n);
+  return ok ? Object.assign({ broken: 0, lost: false, revealed: [] }, g, { n }) : null;
 }
+const ended = () => G.won || G.lost;
 
 // ───────────────────────── Board, twins and pad ─────────────────────────
+// Sizes: digit and note font (fractions of the board width), notes grid, pad columns in landscape.
+const LOOK = { 4: { fs: 0.13, nfs: 0.056, ncols: 2, nrows: 2, padcols: 2 },
+               6: { fs: 0.088, nfs: 0.04, ncols: 3, nrows: 2, padcols: 3 },
+               9: { fs: 0.062, nfs: 0.029, ncols: 3, nrows: 3, padcols: 3 } };
 function buildBoard() {
+  if (builtSize === N) return;
+  builtSize = N;
+  boardEl.querySelectorAll(".row").forEach(r => r.remove());
+  padEl.innerHTML = "";
+  cells = []; noteSpans = []; keys = [];
+  const look = LOOK[N], app = document.querySelector(".app");
+  app.style.setProperty("--n", N); app.style.setProperty("--fs", look.fs); app.style.setProperty("--nfs", look.nfs);
+  app.style.setProperty("--ncols", look.ncols); app.style.setProperty("--nrows", look.nrows); app.style.setProperty("--padcols", look.padcols);
+  padEl.classList.toggle("n9", N === 9);
+  $("walls").setAttribute("viewBox", `0 0 ${N} ${N}`);
+  $("kbdMax").textContent = N; $("ruleMax").textContent = N;
   for (let r = 0; r < N; r++) {
     const row = document.createElement("div");
     row.className = "row"; row.setAttribute("role", "row");
@@ -893,17 +1022,18 @@ function render() {
   const v = G.values, sol = G.solution, bad = conflicts(), tw = sel >= 0 ? BRD.twin[sel] : -1;
   const sv = sel >= 0 ? v[sel] : 0;
   const hi = settings.sameDigit ? (sv || focusDigit) : 0;
-  const counts = new Array(N + 1).fill(0);
+  const counts = new Array(N + 1).fill(0), revealed = new Set(G.revealed);
   for (let i = 0; i < NN; i++) {
     const el = cells[i], given = G.puzzle[i] !== 0, val = v[i], p = pairOf(i);
     counts[val]++;
     const peer = sel >= 0 && i !== sel && (ROW(i) === ROW(sel) || COL(i) === COL(sel) || BRD.region[i] === BRD.region[sel]);
     const tpeer = tw >= 0 && i !== tw && (ROW(i) === ROW(tw) || COL(i) === COL(tw));
-    const wrong = !given && val && (bad[i] || (settings.showMistakes && val !== sol[i]));
-    el.className = `cell r${ROW(i)} c${COL(i)}` + (p >= 0 ? ` t${p}` : "") + (given ? " given" : "") + (i === sel ? " sel" : "")
+    const wrong = !given && val && (bad[i] || val !== sol[i]) && !revealed.has(i);
+    el.className = `cell` + (COL(i) === N - 1 ? " cL" : "") + (ROW(i) === N - 1 ? " rL" : "") + (p >= 0 ? ` t${p}` : "")
+      + (given ? " given" : "") + (i === sel ? " sel" : "")
       + (i === tw ? " twin" : "") + (peer ? " peer" : "") + (tpeer ? " tpeer" : "")
       + (hi && val === hi && i !== sel ? " same" : "") + (wrong || (given && bad[i]) ? " bad" : "")
-      + (el.dataset.anim ? " " + el.dataset.anim : "");
+      + (revealed.has(i) ? " revealed" : "") + (el.dataset.anim ? " " + el.dataset.anim : "");
     el.firstChild.textContent = val || "";
     const m = val ? 0 : G.notes[i];
     noteSpans[i].forEach((s, k) => {
@@ -919,20 +1049,40 @@ function render() {
   }
   keys.forEach((k, n) => {
     const d = n + 1, left = N - counts[d];
-    k.disabled = left <= 0 || G.won;
+    k.disabled = left <= 0 || ended();
     k.lastChild.textContent = left > 0 ? left : "";
     k.setAttribute("aria-label", `${notesMode ? "Note" : "Digit"} ${d}, ${left} left`);
   });
   padEl.classList.toggle("pencil", notesMode);
   $("btnNotes").setAttribute("aria-pressed", String(notesMode));
   $("notesBadge").textContent = notesMode ? "ON" : "OFF";
-  $("btnUndo").disabled = !history.length || G.won;
-  $("btnErase").disabled = G.won;
-  $("btnHint").disabled = G.won;
-  $("btnNotes").disabled = G.won;
-  $("levelTag").textContent = LEVELS[G.level].name;
+  $("btnUndo").disabled = !history.length || ended();
+  $("btnErase").disabled = ended();
+  $("btnNotes").disabled = ended();
+  $("btnHint").disabled = ended();
+  $("btnHint").classList.toggle("off", !!hintBlocked());
+  $("levelTag").textContent = levelName(G);
+  const hl = LEVELS[G.level].hints - G.hints;
+  $("hintLeft").textContent = !LEVELS[G.level].hints ? "No hints" : hl > 0 ? `${hl} hint${hl === 1 ? "" : "s"} left` : "No hints left";
+  renderHearts();
   boardEl.classList.toggle("won", G.won && winShown);
   updateTimer();
+}
+
+// Hearts break from the right. A broken heart is the same heart cut along a crack, halves tilted apart.
+const HEART_D = "M12 21.2s-7-4.5-9.5-8.4C.6 9.8 1.6 5.3 5.5 4.3c2.4-.6 4.7.4 6.5 2.7 1.8-2.3 4.1-3.3 6.5-2.7 3.9 1 4.9 5.5 3 8.5-2.5 3.9-9.5 8.4-9.5 8.4Z";
+const HEART_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="heart-on" d="${HEART_D}"/></svg>`;
+const BROKEN_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><g clip-path="url(#heartL)" transform="translate(-1 .3) rotate(-11 12 21)"><path class="heart-off" d="${HEART_D}"/></g>`
+  + `<g clip-path="url(#heartR)" transform="translate(1 .3) rotate(11 12 21)"><path class="heart-off" d="${HEART_D}"/></g></svg>`;
+let heartsShown = -1;
+function renderHearts(breakingNow = false) {
+  const b = Math.min(G.broken, HEARTS);
+  if (b === heartsShown && !breakingNow) return;
+  heartsShown = b;
+  const el = $("hearts");
+  el.innerHTML = Array.from({ length: HEARTS }, (_, k) => k >= HEARTS - b ? BROKEN_SVG : HEART_SVG).join("");
+  el.setAttribute("aria-label", `${HEARTS - b} of ${HEARTS} hearts left`);
+  if (breakingNow && b > 0) el.children[HEARTS - b].classList.add("breaking");
 }
 
 function say(text, kind = "") { msgEl.textContent = text; msgEl.className = "msg" + (kind && kind !== "info" ? " " + kind : ""); msgKind = text ? kind || "plain" : ""; }
@@ -955,14 +1105,15 @@ function showTwin(k, quiet = false) {
   if (!G || !G.pairs[k]) return;
   const P = G.pairs[k];
   if (!quiet) say(`The ${COLOR_NAMES[k]} twins: ${D4[P.t].long}. Matching cells hold the same digit.`, "info");
-  ghostQueue = ghostQueue.then(() => new Promise(resolve => runGhost(k, P, resolve)));
+  const g = G;                    // a queued move is dropped if a new game has started meanwhile
+  ghostQueue = ghostQueue.then(() => G === g && new Promise(resolve => runGhost(k, P, resolve, g)));
   return ghostQueue;
 }
-function runGhost(k, P, resolve) {
+function runGhost(k, P, resolve, g) {
   const s = boardEl.clientWidth / N;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce || !ghostsEl.animate) {
-    animate(P.a, "landed", 900); setTimeout(() => { animate(P.b, "landed", 900); resolve(); }, 700); return;
+    animate(P.a, "landed", 900); setTimeout(() => { if (G === g) animate(P.b, "landed", 900); resolve(); }, 700); return;
   }
   const box = document.createElement("div");
   box.className = "ghost";
@@ -1004,12 +1155,44 @@ function runGhost(k, P, resolve) {
     { transform: to, opacity: 1, offset: 0.84 },
     { transform: to, opacity: 0, offset: 1 },
   ], { duration: dur, fill: "forwards" });
-  setTimeout(() => animate(P.b, "landed", 900), dur * 0.66);
+  setTimeout(() => { if (G === g) animate(P.b, "landed", 900); }, dur * 0.66);
   anim.onfinish = () => { box.remove(); resolve(); };
 }
 
 // ───────────────────────── Actions ─────────────────────────
 const blocked = () => !G || paused || sheetOpen || busy;
+
+// Why a hint can't be used right now ("" if it can).
+function hintBlocked() {
+  const L = LEVELS[G.level];
+  if (!L.hints) return `${L.name} games have no hints.`;
+  if (G.hints >= L.hints) return L.hints === 1 ? "You have used the one hint for this puzzle." : "You have used both hints for this puzzle.";
+  if (G.broken >= HEARTS - 1) return "A hint costs a heart, and you are on your last one.";
+  return "";
+}
+
+function breakHeart() {
+  G.broken++;
+  renderHearts(true);
+  if (G.broken >= HEARTS) lose();
+}
+
+function lostText() { return `All three hearts are broken, after ${fmtTime(G.elapsed)} on this ${levelName(G)} puzzle.`; }
+function lose() {
+  G.lost = true; sel = -1; notesMode = false; history = [];
+  $("lostText").textContent = lostText();
+  say("Game over: all three hearts are broken.", "bad");
+  setTimeout(() => { if (G.lost && !G.revealed.length) $("lostCover").hidden = false; }, 900);
+}
+
+function showSolution() {
+  G.revealed = [];
+  for (let i = 0; i < NN; i++) if (G.values[i] !== G.solution[i]) { G.revealed.push(i); G.values[i] = G.solution[i]; }
+  G.notes = new Array(NN).fill(0);
+  $("lostCover").hidden = true;
+  say("This is the solution. Purple digits were missing or wrong. Tap New for another puzzle.");
+  save(); render();
+}
 
 function pushHistory() {
   history.push({ values: G.values.slice(), notes: G.notes.slice(), sel });
@@ -1027,7 +1210,7 @@ function select(i) {
 }
 
 function input(d) {
-  if (blocked() || G.won) return;
+  if (blocked() || ended()) return;
   if (sel < 0) {
     focusDigit = focusDigit === d ? 0 : d;
     say(focusDigit ? `Showing every ${d}. Tap a cell, then a number.` : "");
@@ -1072,10 +1255,13 @@ function setValue(i, d) {
     const clash = BRD.peers[i].some(k => G.values[k] === d);
     const twinClash = t >= 0 && G.values[t] && G.values[t] !== d;
     const tClash = t >= 0 && BRD.peers[t].some(k => G.values[k] === d && k !== i);
-    say(clash ? `There is already a ${d} in this row, column or region.`
+    const left = HEARTS - G.broken - 1;
+    const an = d === 8 ? "an" : "a";
+    say((clash ? `There is already ${an} ${d} in this row, column or region.`
       : twinClash ? `Its twin at ${cellName(t)} holds ${G.values[t]}, and twins hold the same digit.`
-      : tClash ? `The twin cell at ${cellName(t)} already sees a ${d} in its row or column.`
-      : settings.showMistakes ? `That ${d} doesn't match the solution.` : "", "bad");
+      : tClash ? `The twin cell at ${cellName(t)} already sees ${an} ${d} in its row or column.`
+      : `That ${d} is wrong.`) + (left > 0 ? " One heart broken." : ""), "bad");
+    breakHeart();
   } else {
     say("");
     const full = [];
@@ -1088,7 +1274,7 @@ function setValue(i, d) {
 }
 
 function erase() {
-  if (blocked() || G.won || sel < 0) return;
+  if (blocked() || ended() || sel < 0) return;
   if (G.puzzle[sel]) { say("That cell is a clue, so it can't change."); return; }
   if (!G.values[sel] && !G.notes[sel]) return;
   pushHistory();
@@ -1102,31 +1288,32 @@ function erase() {
 }
 
 function undo() {
-  if (blocked() || G.won || !history.length) return;
+  if (blocked() || ended() || !history.length) return;
   const h = history.pop();
   G.values = h.values; G.notes = h.notes; sel = h.sel;
   say(""); save(); render();
 }
 
 function toggleNotes() {
-  if (blocked() || G.won) return;
+  if (blocked() || ended()) return;
   notesMode = !notesMode;
   say(notesMode ? "Notes on: numbers you tap are pencilled in as candidates." : "");
   render();
 }
 
-// Hints, easiest first: a wrong digit; a digit to copy from a twin; a naked or hidden single;
-// a twin single (the cell and its twin together allow one digit); a hidden twin single.
+// Hints, easiest first: a digit to copy from a twin; a naked or hidden single; a twin single (the
+// cell and its twin together allow one digit); a hidden twin single. Each one costs a heart.
 function hint() {
-  if (blocked() || G.won) return;
+  if (blocked() || ended()) return;
+  const why = hintBlocked();
+  if (why) { say(why, "bad"); return; }
   const v = G.values, sol = G.solution, tw = BRD.twin;
   const wrong = [];
   for (let i = 0; i < NN; i++) if (v[i] && v[i] !== sol[i]) wrong.push(i);
-  if (wrong.length) {
-    const i = wrong.includes(sel) ? sel : wrong[0];
-    G.hints++; sel = i;
-    say(`The ${v[i]} at ${cellName(i)} is not right. Erase it and try again.`, "bad");
-    animate([i], "hinted", 1600); save(); render(); return;
+  if (wrong.length) {             // no charge: the red digit is already visible
+    sel = wrong.includes(sel) ? sel : wrong[0];
+    say(`Erase the red ${v[sel]} first: hints need a grid with no wrong digits.`, "bad");
+    render(); return;
   }
   const empties = [];
   for (let i = 0; i < NN; i++) if (!v[i]) empties.push(i);
@@ -1141,10 +1328,10 @@ function hint() {
   // 2. naked single
   for (const i of order) if (POP[cand[i]] === 1) {
     const d = LOW[cand[i]];
-    return applyHint(i, d, `Only ${d} fits at ${cellName(i)}: its row, column and region already hold the other five digits.`);
+    return applyHint(i, d, `Only ${d} fits at ${cellName(i)}: its row, column and region hold the other ${NUM_WORDS[N - 1]}.`);
   }
   // 3. hidden single, looking first in the selected cell's units
-  const unitName = u => u < 6 ? `row ${u + 1}` : u < 12 ? `column ${u - 5}` : "its region";
+  const unitName = u => u < N ? `row ${u + 1}` : u < 2 * N ? `column ${u - N + 1}` : "its region";
   const units = sel >= 0 ? [...BRD.unitsOf[sel], ...BRD.units.keys()] : [...BRD.units.keys()];
   for (const u of units) for (let d = 1; d <= N; d++) {
     const bit = 1 << (d - 1);
@@ -1153,7 +1340,7 @@ function hint() {
     if (spots.length === 1) return applyHint(spots[0], d, `In ${unitName(u)} the ${d} has only one place left: ${cellName(spots[0])}.`);
   }
   // 4. twin single
-  const both = Uint8Array.from(cand, (m, i) => tw[i] >= 0 ? m & cand[tw[i]] : m);
+  const both = Uint16Array.from(cand, (m, i) => tw[i] >= 0 ? m & cand[tw[i]] : m);
   for (const i of order) if (tw[i] >= 0 && POP[both[i]] === 1) {
     const d = LOW[both[i]], j = tw[i];
     const own = digitsList(ALL & ~cand[i]), other = digitsList(ALL & ~cand[j] & cand[i]);
@@ -1168,7 +1355,7 @@ function hint() {
   }
   // 6. nothing simple: reveal the selected cell, or the cell with the fewest candidates
   const i = order[0] === sel ? sel : empties.reduce((a, b) => POP[both[b]] < POP[both[a]] ? b : a);
-  applyHint(i, sol[i], `No single step is available here, so this is ${cellName(i)} from the solution.`);
+  applyHint(i, sol[i], `No single step is available, so here is ${cellName(i)} from the solution.`);
 }
 
 function applyHint(i, d, text) {
@@ -1178,57 +1365,77 @@ function applyHint(i, d, text) {
   clearNotesAround(i, d);
   const j = linkedTwin(i);
   if (j >= 0 && !G.values[j]) { G.values[j] = d; G.notes[j] = 0; clearNotesAround(j, d); animate([j], "landed", 900); }
-  tipDone(); say(text, "ok");
+  tipDone();
+  say(`${text} (Hint: −1 heart.)`, "ok");
   animate([i], "hinted", 1600);
+  breakHeart();
   checkWin(); save(); render();
 }
 
+const bestKey = g => `${g.n}-${g.level}`;
 function checkWin() {
-  if (G.won || !G.values.every((x, i) => x === G.solution[i])) return;
+  if (ended() || !G.values.every((x, i) => x === G.solution[i])) return;
   G.won = true; sel = -1; notesMode = false; history = [];
-  const prev = best[G.level], record = !prev || G.elapsed < prev;
-  if (record) { best[G.level] = G.elapsed; store.set(KEY_BEST, best); }
+  const prev = best[bestKey(G)], record = !prev || G.elapsed < prev;
+  if (record) { best[bestKey(G)] = G.elapsed; store.set(KEY_BEST, best); }
   showBest();
-  const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
-  $("winText").textContent = `${LEVELS[G.level].name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}.`
-    + (record ? (prev ? ` A new best ${LEVELS[G.level].name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
+  const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`, name = levelName(G);
+  $("winText").textContent = `${name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(HEARTS - G.broken, "heart")} left.`
+    + (record ? (prev ? ` A new best ${name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
   say("Solved!", "ok");
   winShown = true;
   setTimeout(() => { if (G.won) $("winCover").hidden = false; }, 1100);
 }
 
 function showBest() {
-  const parts = Object.keys(LEVELS).filter(l => best[l]).map(l => `${LEVELS[l].name} ${fmtTime(best[l])}`);
+  const parts = [];
+  for (const n of SIZES) for (const l of Object.keys(LEVELS)) if (best[`${n}-${l}`]) parts.push(`${sizeName(n)} ${LEVELS[l].name} ${fmtTime(best[`${n}-${l}`])}`);
   $("bestTimes").textContent = parts.length ? "Best times in this browser: " + parts.join(" · ") + "." : "";
 }
 
 function tipDone() { firstTip = false; }
 
 // How many filled grids does this layout allow? (Counted after the puzzle appears.)
+const ORDINARY = { 4: "ordinary 4×4 Sudoku with 2×2 boxes has 288", 6: "ordinary 6×6 Sudoku with 2×3 boxes has 28,200,960",
+                   9: "ordinary 9×9 Sudoku has 6,670,903,752,021,072,936,960 (Felgenhauer and Jarvis, 2005)" };
 function countLayout() {
   const el = $("layoutCount"); el.textContent = "";
-  const g = G;
+  const g = G, pairs = G.pairs.length, fmt = x => x.toLocaleString("en-US");
+  const intro = `This puzzle's layout has ${pairs} twin pair${pairs > 1 ? "s" : ""}`;
+  if (N === 9) { el.textContent = `${intro}. Its filled grids are far too many to count in a browser; for comparison, ${ORDINARY[9]}.`; return; }
   setTimeout(() => {
-    if (G !== g) return;
-    // Renaming digits acts freely on filled grids, so fixing the first region to 1, 2, …, 6 counts
-    // the grids up to renaming; multiply by 6! = 720 for all of them.
+    if (G !== g || busy) return;        // a new puzzle is being made (and N may have changed)
+    // Renaming digits acts freely on filled grids, so fixing the first region to 1, 2, …, N counts
+    // the grids up to renaming; multiply by N! for all of them.
     const t0 = performance.now(), grid = new Int8Array(NN);
-    BRD.units[12].forEach((i, k) => { grid[i] = k + 1; });
+    BRD.units[2 * N].forEach((i, k) => { grid[i] = k + 1; });
     const n = solve(BRD, grid, 100000);
-    const pairs = G.pairs.length, fmt = x => x.toLocaleString("en-US");
-    el.textContent = `This puzzle's layout, with ${pairs} twin pair${pairs > 1 ? "s" : ""}, allows ${fmt(720 * n)} filled grids, or ${fmt(n)} up to renaming the six digits (counted in ${Math.max(1, Math.round(performance.now() - t0))} ms by fixing the digits of one region). For comparison, ordinary 6×6 Sudoku with 2×3 boxes has 28,200,960.`;
+    el.textContent = `${intro} and allows ${fmt(FACT[N] * n)} filled grids, or ${fmt(n)} up to renaming the digits (counted in ${Math.max(1, Math.round(performance.now() - t0))} ms by fixing the digits of one region). For comparison, ${ORDINARY[N]}.`;
   }, 400);
 }
 
 // ───────────────────────── New game, pause, timer ─────────────────────────
+function levelInfo(level, n) {
+  const L = LEVELS[level];
+  const what = level === "easy" ? `${L.minClues[n]} clues` : level === "medium" ? "fewest clues" : "needs twin logic";
+  return `${what} · ${L.hints ? L.hints + " hint" + (L.hints > 1 ? "s" : "") : "no hints"}`;
+}
+function showSheetSize() {
+  document.querySelectorAll("#sizes button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === sheetSize)));
+  document.querySelectorAll("#levels button").forEach(b => {
+    b.lastChild.textContent = levelInfo(b.dataset.level, sheetSize);
+    b.classList.toggle("current", !!G && G.n === sheetSize && b.dataset.level === G.level);
+  });
+}
 function openSheet() {
   if (busy) return;
   sheetOpen = true;
-  $("winCover").hidden = true;
+  $("winCover").hidden = true; $("lostCover").hidden = true;
   $("sheet").hidden = false; $("sheetChoose").hidden = false; $("sheetBusy").hidden = true;
   $("btnRestart").hidden = !G || G.won;
-  $("btnCancel").textContent = G && !G.won ? "Keep playing" : "Cancel";
-  document.querySelectorAll("#levels button").forEach(b => b.classList.toggle("current", !!G && b.dataset.level === G.level));
+  $("btnCancel").textContent = G && !ended() ? "Keep playing" : "Cancel";
+  sheetSize = settings.size;
+  showSheetSize();
   const first = document.querySelector("#levels button.current") || document.querySelector("#levels button");
   first.focus({ preventScroll: true });
 }
@@ -1236,19 +1443,24 @@ function closeSheet() { sheetOpen = false; $("sheet").hidden = true; lastTick = 
 
 function startGame(g) {
   G = g;
+  setSize(G.n);
+  buildBoard();
   BRD = makeBoard(G.region, G.twin);
+  heartsShown = -1;
+  for (const box of [...ghostsEl.children]) { box.getAnimations().forEach(a => a.finish()); box.remove(); }
   drawWalls(); buildTwins(); countLayout();
 }
 
-function startNew(level) {
+function startNew(level, n = settings.size) {
   busy = true; sheetOpen = true;
-  $("winCover").hidden = true; $("sheet").hidden = false; $("sheetChoose").hidden = true; $("sheetBusy").hidden = false;
-  $("busyText").textContent = `Making ${level === "easy" ? "an" : "a"} ${LEVELS[level].name.toLowerCase()} puzzle with one solution…`;
-  generateAsync(level, p => {
+  settings.size = n; store.set(KEY_SETTINGS, settings);
+  $("winCover").hidden = true; $("lostCover").hidden = true; $("sheet").hidden = false; $("sheetChoose").hidden = true; $("sheetBusy").hidden = false;
+  $("busyText").textContent = `Making ${level === "easy" ? "an" : "a"} ${sizeName(n)} ${LEVELS[level].name.toLowerCase()} puzzle with one solution…`;
+  generateAsync(level, n, p => {
     startGame(newGameState(level, p));
     sel = -1; focusDigit = 0; notesMode = false; history = []; winShown = false; paused = false;
     busy = false; closeSheet();
-    say(firstTip ? "Same-colored regions are twins: matching cells hold the same digit. Tap a cell to see its twin." : `New ${LEVELS[level].name.toLowerCase()} puzzle, ${p.clues} clues.`, firstTip ? "info" : "");
+    say(firstTip ? "Same-colored regions are twins: matching cells hold the same digit. Tap a cell to see its twin." : `New ${levelName(G)} puzzle, ${p.clues} clues.`, firstTip ? "info" : "");
     save(); render();
     if (!store.get(KEY_SEEN)) { store.set(KEY_SEEN, 1); setTimeout(() => G.pairs.forEach((_, k) => showTwin(k, true)), 350); }
   });
@@ -1256,22 +1468,23 @@ function startNew(level) {
 
 function restart() {
   G.values = G.puzzle.slice(); G.notes = new Array(NN).fill(0);
-  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.won = false;
-  sel = -1; history = []; winShown = false;
-  closeSheet(); say("Restarted. The clues are back as they were."); save(); render();
+  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = [];
+  sel = -1; history = []; winShown = false; notesMode = false;
+  $("lostCover").hidden = true;
+  closeSheet(); say("Same puzzle, three fresh hearts."); save(); render();
 }
 
 function setPaused(p) {
-  if (!G || G.won || busy) return;
+  if (!G || ended() || busy) return;
   paused = p;
   $("pauseCover").hidden = !p;
-  if (p) { $("pauseText").textContent = `${LEVELS[G.level].name} · ${fmtTime(G.elapsed)}. Your game is saved.`; save(); $("btnResume").focus({ preventScroll: true }); }
+  if (p) { $("pauseText").textContent = `${levelName(G)} · ${fmtTime(G.elapsed)}. Your game is saved.`; save(); $("btnResume").focus({ preventScroll: true }); }
   else lastTick = performance.now();
   updateTimer();
 }
 
 let lastTick = performance.now(), sinceSave = 0, timerIconPaused = false;
-function running() { return G && !G.won && !paused && !sheetOpen && !busy && document.visibilityState === "visible"; }
+function running() { return G && !ended() && !paused && !sheetOpen && !busy && document.visibilityState === "visible"; }
 function tick() {
   const now = performance.now(), dt = Math.min(now - lastTick, 2000);
   lastTick = now;
@@ -1306,7 +1519,8 @@ $("btnErase").addEventListener("click", erase);
 $("btnNotes").addEventListener("click", toggleNotes);
 $("btnHint").addEventListener("click", hint);
 $("btnNew").addEventListener("click", () => { if (!busy) openSheet(); });
-$("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) startNew(b.dataset.level); });
+$("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) startNew(b.dataset.level, sheetSize); });
+$("sizes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetSize = +b.dataset.n; showSheetSize(); } });
 $("btnRestart").addEventListener("click", restart);
 $("btnCancel").addEventListener("click", closeSheet);
 $("sheet").addEventListener("click", e => { if (e.target === $("sheet") && G && !busy) closeSheet(); });
@@ -1315,9 +1529,12 @@ $("btnResume").addEventListener("click", () => setPaused(false));
 $("pauseCover").addEventListener("click", e => { if (e.target === $("pauseCover")) setPaused(false); });
 $("btnWinNew").addEventListener("click", openSheet);
 $("btnWinClose").addEventListener("click", () => { $("winCover").hidden = true; });
+$("btnLostRetry").addEventListener("click", restart);
+$("btnLostNew").addEventListener("click", openSheet);
+$("btnSolution").addEventListener("click", showSolution);
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") { if (G && !G.won && !sheetOpen && !busy) setPaused(true); save(); }
+  if (document.visibilityState === "hidden") { if (G && !ended() && !sheetOpen && !busy) setPaused(true); save(); }
   else lastTick = performance.now();
 });
 window.addEventListener("pagehide", save);
@@ -1328,6 +1545,7 @@ document.addEventListener("keydown", e => {
   if (k === "Escape") {
     if (sheetOpen && G && !busy) { closeSheet(); e.preventDefault(); }
     else if (!$("winCover").hidden) $("winCover").hidden = true;
+    else if (!$("lostCover").hidden) $("lostCover").hidden = true;
     else if (paused) setPaused(false);
     else if (sel >= 0) { sel = -1; render(); }
     return;
@@ -1340,7 +1558,7 @@ document.addEventListener("keydown", e => {
     const d = +m[1];
     if (d === 0) return erase();
     if (d > N) return;
-    if (e.shiftKey && sel >= 0 && !G.puzzle[sel] && !G.won && !busy) return toggleNote(sel, d);
+    if (e.shiftKey && sel >= 0 && !G.puzzle[sel] && !ended() && !busy) return toggleNote(sel, d);
     return input(d);
   }
   if (sheetOpen || busy) return;
@@ -1349,7 +1567,7 @@ document.addEventListener("keydown", e => {
   const arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
   if (arrows[k]) {
     e.preventDefault();
-    if (sel < 0) return select(14);
+    if (sel < 0) return select(N * (N >> 1) + (N >> 1));
     const [dr, dc] = arrows[k];
     return select(N * ((ROW(sel) + dr + N) % N) + (COL(sel) + dc + N) % N);
   }
@@ -1360,7 +1578,7 @@ document.addEventListener("keydown", e => {
   if (k === "z" || k === "Z" || k === "u" || k === "U") return undo();
 });
 
-for (const [id, key] of [["optLink", "twinLink"], ["optMistakes", "showMistakes"], ["optSame", "sameDigit"], ["optAutoNotes", "autoNotes"]]) {
+for (const [id, key] of [["optLink", "twinLink"], ["optSame", "sameDigit"], ["optAutoNotes", "autoNotes"]]) {
   const box = $(id);
   box.checked = settings[key];
   box.addEventListener("change", () => { settings[key] = box.checked; store.set(KEY_SETTINGS, settings); if (G) render(); });
@@ -1374,10 +1592,13 @@ if (saved) {
   firstTip = false;
   startGame(saved);
   winShown = G.won;
-  say(G.won ? "Solved! Tap New for another puzzle." : `Welcome back: your ${LEVELS[G.level].name.toLowerCase()} puzzle is where you left it.`);
+  say(G.won ? "Solved! Tap New for another puzzle."
+    : G.lost ? (G.revealed.length ? "This is the solution. Purple digits were missing or wrong. Tap New for another puzzle." : "Game over: all three hearts are broken.")
+    : `Welcome back: your ${levelName(G)} puzzle is where you left it.`, G.lost && !G.revealed.length ? "bad" : "");
   render();
+  if (G.lost && !G.revealed.length) { $("lostText").textContent = lostText(); $("lostCover").hidden = false; }
 } else {
-  startNew("easy");
+  startNew("easy", settings.size);
 }
 setInterval(tick, 250);
 </script>
