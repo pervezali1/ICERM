@@ -8,9 +8,9 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `langevin/index.html` | Langevin Sampling Lab |
 | `hyperbolic/index.html` | Hyperbolic Tiling Painter |
 | `poincare/index.html` | Poincaré Disk Geodesic Explorer |
-| `sudoku/index.html` | Sudoku |
+| `sudoku/index.html` | Sudoku, Classic side (one app with Mirror Sudoku) |
 | `random-walk-maze/index.html` | Random Walk Maze |
-| `mirror-sudoku/index.html` | Mirror Sudoku |
+| `mirror-sudoku/index.html` | Sudoku, Mirror side (one app with Sudoku) |
 | `handout/index.html` | One-page printable handout with QR codes for the Random Walk Maze and Mirror Sudoku |
 | `slides/index.html` | Showcase slide deck, "From prompt to app" |
 | `calculus-lab/` | Interactive Calculus Laboratory (compiled build: `index.html` plus `assets/`) |
@@ -54,13 +54,15 @@ Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, U
 
 `sudoku/index.html` is a Sudoku game that works on phones as well as desktops. Same rules: one HTML file, plain JavaScript, no dependencies.
 
+Sudoku and Mirror Sudoku (below) are one app with one card on the home page. The New game sheet asks "Which Sudoku?" (Classic or Mirror) first; picking the other one opens that page with its New game sheet and carries the play style along (`#new&coach=0|1`, removed from the address once read). Each side keeps its own saved game and best times. The home card opens whichever side was played last (`localStorage` key `icerm-sudoku-game`).
+
 - **Generator.** A random complete grid comes from depth-first search (branch on the cell with the fewest candidates, digits in random order). Clues are then removed in pairs symmetric under a half turn, and a removal is kept only if an exact solver still finds exactly one solution and the level's techniques still solve the puzzle.
 - **Grading.** A human-style solver applies the easiest technique that makes progress: tier 1 naked and hidden singles; tier 2 locked candidates (pointing and claiming), naked and hidden pairs; tier 3 naked and hidden triples, X-wing and swordfish. Easy (37–40 clues) and Medium (30–32 clues) need singles only, Hard needs tier 2 at least once, Expert needs tier 3. Generation runs in short slices so the page stays responsive. An Expert puzzle takes about 0.1 s (median) to 0.5 s (90th percentile) on a laptop, a few times longer on a phone; after 9 s the generator settles for the hardest puzzle it has found.
 - **Play.** Tap a cell, then a number. Notes mode pencils in candidates; placing a digit can remove it from the notes in its row, column and box. Undo, erase, wrong digits in red, same-digit highlighting, and hints that name the technique (naked or hidden single). Keyboard: digits, Shift+digit for notes, arrows, Backspace, Z, H, N, P.
 - **Hearts and hints.** Three hearts above the board; a wrong digit breaks one, and so does each hint (undo does not mend them). With all three broken the game is over, with Try again (same puzzle, fresh hearts), New game and Show the solution (missing or wrong cells filled in purple). Hints per puzzle: Easy 0, Medium 1, Hard 2, Expert 2. A hint is not offered while a wrong digit is on the board, or on the last heart.
 - **Celebration.** Solving a puzzle sets off six confetti pops over the board and a confetti shower down the screen for about three seconds (a canvas overlay with time-based physics), the grid ripples green, and the Solved card pops in. Android phones also get a short vibration. Skipped when the system asks for reduced motion.
 - **Game over.** When the last heart breaks, the grid fades to grey and the six halves of the broken hearts float down over it with a few soft drops, drawn under the game-over card, which rises with how many digits you got right. Also skipped under reduced motion.
-- **Classic or Coach.** The New game sheet (shown first on a first visit) asks how you want to play: Classic (the level's hints, each costing a heart, and best times) or Coach (unlimited free hints, no best time). The choice applies when a game starts or restarts, and the sheet is a full-page overlay so it fits sideways phones.
+- **Challenge or Coach.** The New game sheet (shown first on a first visit) asks how you want to play: Challenge (the level's hints, each costing a heart, and best times) or Coach (unlimited free hints, no best time). The choice applies when a game starts or restarts, and the sheet is a full-page overlay so it fits sideways phones.
 - **Coach.** The ∞ Coach button beside the hearts switches Coach during a game: unlimited hints that don't cost a heart, at every level; the Hint button then shows ∞ instead of the hints left. Wrong digits still break hearts, a game played with the coach doesn't set a best time, and Coach stays on for new games until it is tapped again (key `C` on a keyboard).
 - **Phones.** The board, tools and number pad are sized to fit one screen (`100dvh`), with `touch-action: manipulation` against double-tap zoom, no text inputs (so no focus zoom), no pull-to-refresh, and safe-area padding. Landscape screens put the pad beside the board. The game and settings are saved in `localStorage`, and the timer pauses when the page is hidden.
 
@@ -87,7 +89,8 @@ Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, U
 - **Celebration (version 3).** The same confetti pops and shower as Sudoku when a puzzle is solved.
 - **Game over (version 5).** The same gentle game-over animation and encouraging card as Sudoku.
 - **Coach (version 6).** The same ∞ Coach button as Sudoku: unlimited hints that don't cost a heart, and no best time for a coached game.
-- **Classic or Coach (version 7).** As in Sudoku, the New game sheet asks how you want to play before the size and level.
+- **Challenge or Coach (version 7).** As in Sudoku, the New game sheet asks how you want to play before the size and level.
+- **One app with Sudoku (version 8).** The New game sheet starts with "Which Sudoku?", Classic or Mirror, as described in the Sudoku section.
 
 ## Interactive Calculus Laboratory
 
