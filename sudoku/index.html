@@ -158,6 +158,13 @@
   /* The New game sheet covers the whole page (not just the board), so it fits and scrolls on small and sideways phones. */
   #sheet { position: fixed; inset: 0; z-index: 20; border-radius: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
   #sheet .sheet { margin: auto; }
+  @media (max-height: 520px) {
+    #sheet { padding: 8px; }
+    .sheet h2 { margin-bottom: 6px; }
+    .ask { margin-bottom: 4px; }
+    .modes { margin-bottom: 8px; }
+    .modes button { min-height: 40px; padding: 3px 4px; }
+  }
   .ask { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
   .modes { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
   .modes button {
@@ -299,9 +306,14 @@
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
         <div id="sheetChoose">
           <h2 id="sheetTitle">New game</h2>
+          <p class="ask" id="askGame">Which Sudoku?</p>
+          <div class="modes" id="games" role="group" aria-labelledby="askGame">
+            <button data-game="classic" aria-pressed="true"><b>Classic</b><span>9×9 · rows, columns, boxes</span></button>
+            <button data-game="mirror" aria-pressed="false"><b>Mirror</b><span>twin regions · 4×4 to 9×9</span></button>
+          </div>
           <p class="ask" id="askMode">How do you want to play?</p>
           <div class="modes" id="modes" role="group" aria-labelledby="askMode">
-            <button data-coach="0" aria-pressed="true"><b><i class="hrt" aria-hidden="true">♥</i> Classic</b><span>limited hints · best times</span></button>
+            <button data-coach="0" aria-pressed="true"><b><i class="hrt" aria-hidden="true">♥</i> Challenge</b><span>limited hints · best times</span></button>
             <button data-coach="1" aria-pressed="false"><b><i aria-hidden="true">∞</i> Coach</b><span>free hints · no best time</span></button>
           </div>
           <div class="levels" id="levels">
@@ -388,13 +400,14 @@
       <p><b>Difficulty is graded by technique, not only by clue count.</b> A second solver works the way a person does. It uses naked and hidden singles first; then locked candidates and naked or hidden pairs; then triples, X-wings and swordfish. A clue is only removed if the level's techniques still solve the puzzle, so you never need to guess. Easy and Medium fall to singles alone (Easy keeps 37–40 clues, Medium 30–32). Hard needs a pair or locked candidates at least once, and Expert needs a triple or a fish.</p>
       <p><b>Hearts.</b> You start with three hearts. A wrong digit breaks one and turns red, and so does every hint you use. When all three are broken the game is over: you can try the same puzzle again, start a new one, or see the solution.</p>
       <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. A hint looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution. Hints wait until no wrong digit is on the board, and they are not offered on your last heart, since that would end the game.</p>
-      <p><b>Classic or Coach.</b> A new game asks how you want to play. Classic gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level; the ∞ Coach button above the board switches it during a game. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
+      <p><b>Classic and Mirror.</b> Sudoku and Mirror Sudoku are one app. The New game screen asks which one you want and switches between them, and each keeps its own saved game and best times.</p>
+      <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level; the ∞ Coach button above the board switches it during a game. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
       <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 6 (Dec 13, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 7 (Dec 13, 2026).</span></footer>
   </section>
 </div>
 
@@ -1180,8 +1193,10 @@ function showBest() {
 function tipDone() { firstTip = false; }
 
 // ───────────────────────── New game, pause, timer ─────────────────────────
-// How to play, chosen on the New game sheet: Classic (the level's hints, best times) or Coach (unlimited free hints). It takes effect when a game starts.
+// How to play, chosen on the New game sheet: Challenge (the level's hints, best times) or Coach (unlimited free hints). It takes effect when a game starts.
 let sheetCoach = false;
+// Classic Sudoku and Mirror Sudoku are one app: the New game sheet's "Which Sudoku?" switches page, carrying the play style.
+const GAME = "classic", OTHER_GAME = "../mirror-sudoku/";
 function showSheetMode() {
   document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.coach === "1") === sheetCoach)));
   document.querySelectorAll("#levels button").forEach(b => {
@@ -1275,6 +1290,12 @@ $("btnCoach").addEventListener("click", toggleCoach);
 $("btnNew").addEventListener("click", () => { if (!busy) openSheet(); });
 $("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { applyMode(); startNew(b.dataset.level); } });
 $("btnRestart").addEventListener("click", () => { applyMode(); restart(); });
+$("games").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || busy || b.dataset.game === GAME) return;
+  if (G) save();
+  location.href = `${OTHER_GAME}#new&coach=${sheetCoach ? 1 : 0}`;
+});
 $("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetCoach = b.dataset.coach === "1"; showSheetMode(); } });
 $("btnCancel").addEventListener("click", closeSheet);
 $("sheet").addEventListener("click", e => { if (e.target === $("sheet") && G && !busy) closeSheet(); });
@@ -1353,6 +1374,14 @@ if (G) {
   }
 } else {
   openSheet();             // first visit: choose how to play and a level
+}
+// Arriving from the other game's "Which Sudoku?": open the New game sheet with the play style chosen there.
+try { localStorage.setItem("icerm-sudoku-game", GAME); } catch (e) {}
+if (location.hash.startsWith("#new")) {
+  const m = location.hash.match(/coach=([01])/);
+  window.history.replaceState(null, "", location.pathname + location.search);   // "history" is the undo stack here
+  if (!sheetOpen) openSheet();
+  if (m) { sheetCoach = m[1] === "1"; showSheetMode(); }
 }
 setInterval(tick, 250);
 </script>
