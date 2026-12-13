@@ -186,6 +186,23 @@
   .sizes button span { font-size: 11.5px; color: var(--text-secondary); }
   .sizes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
   .sizes button[aria-pressed="true"] span { color: rgba(255, 255, 255, .85); }
+  /* The New game sheet covers the whole page (not just the board), so it fits and scrolls on small and sideways phones. */
+  #sheet { position: fixed; inset: 0; z-index: 20; border-radius: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+  #sheet .sheet { margin: auto; }
+  .ask { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .modes button {
+    min-height: 46px; padding: 6px 4px; border: 0; background: var(--surface-1); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.2;
+  }
+  .modes button + button { border-left: 1px solid var(--border); }
+  .modes button b { font-size: 15px; font-weight: 650; }
+  .modes button i { font-style: normal; }
+  .modes .hrt { color: #e0393e; }
+  .modes button span { font-size: 11.5px; color: var(--text-secondary); }
+  .modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .modes button[data-coach="1"][aria-pressed="true"] { background: var(--ok); }
+  .modes button[aria-pressed="true"] span, .modes button[aria-pressed="true"] .hrt { color: rgba(255, 255, 255, .9); }
   .sheet .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .btn {
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 44px;
@@ -348,6 +365,11 @@
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
         <div id="sheetChoose">
           <h2 id="sheetTitle">New game</h2>
+          <p class="ask" id="askMode">How do you want to play?</p>
+          <div class="modes" id="modes" role="group" aria-labelledby="askMode">
+            <button data-coach="0" aria-pressed="true"><b><i class="hrt" aria-hidden="true">♥</i> Classic</b><span>limited hints · best times</span></button>
+            <button data-coach="1" aria-pressed="false"><b><i aria-hidden="true">∞</i> Coach</b><span>free hints · no best time</span></button>
+          </div>
           <div class="sizes" id="sizes" role="group" aria-label="Digits">
             <button data-n="4" aria-pressed="false"><b>1–4</b><span>4×4</span></button>
             <button data-n="6" aria-pressed="true"><b>1–6</b><span>6×6</span></button>
@@ -449,10 +471,10 @@
       <p><b>Every puzzle has exactly one solution.</b> From a random filled grid, the generator gives at most one cell of each twin pair as a clue (the other follows from it), then removes clues in random order, keeping a removal only if the level's techniques still solve the puzzle and the exact solver still finds exactly one solution (it stops counting at two), so you never need to guess. Twins carry a lot of information: a 9×9 Hard puzzle usually has 10 to 14 clues, while ordinary 9×9 Sudoku needs at least 17 (McGuire, Tugemann and Civario, 2012).</p>
       <p><b>Levels are graded by technique.</b> A human-style solver copies digits between twins and uses singles: a cell where only one digit fits, or a digit with one place left in a row, column or region. Easy and Medium need nothing more: Easy keeps extra clues (6 on 4×4, 9 on 6×6, 30 on 9×9), Medium keeps as few as the checks allow. Hard needs <b>twin logic</b> at least once: a cell and its twin hold the same digit, so the cell can only take digits that neither its own row, column and region nor its twin's row and column already hold.</p>
       <p><b>Hints explain the next step:</b> a digit to copy from a twin, then a single, then a twin single (with both lists of ruled-out digits). Each hint costs a heart, so hints are not offered on your last heart, and they wait until no wrong digit is on the board. Your game is saved in this browser, so you can close the page and pick it up later.</p>
-      <p><b>Coach.</b> The ∞ Coach button above the board gives unlimited hints that don't cost a heart, at every level. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. Tap it again to turn it off.</p>
+      <p><b>Classic or Coach.</b> A new game asks how you want to play. Classic gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level; the ∞ Coach button above the board switches it during a game. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p><a href="../">← All apps</a> · Also here: <a href="../sudoku/">Sudoku</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../langevin/">Langevin Sampling Lab</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 6 (Dec 13, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 7 (Dec 13, 2026).</span></footer>
   </section>
 </div>
 
@@ -1889,7 +1911,7 @@ function levelInfo(level, n) {
   const L = LEVELS[level];
   if (level === "hard" && n === 4) return "not on 4×4: it never needs twin logic";
   const what = level === "easy" ? `${L.minClues[n]} clues` : level === "medium" ? "fewest clues" : "needs twin logic";
-  return `${what} · ${L.hints ? L.hints + " hint" + (L.hints > 1 ? "s" : "") : "no hints"}`;
+  return `${what} · ${sheetCoach ? "∞ hints" : L.hints ? L.hints + " hint" + (L.hints > 1 ? "s" : "") : "no hints"}`;
 }
 function showSheetSize() {
   document.querySelectorAll("#sizes button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === sheetSize)));
@@ -1899,6 +1921,13 @@ function showSheetSize() {
     b.classList.toggle("current", !!G && G.n === sheetSize && b.dataset.level === G.level);
   });
 }
+// How to play, chosen on the New game sheet: Classic (the level's hints, best times) or Coach (unlimited free hints). It takes effect when a game starts.
+let sheetCoach = false;
+function showSheetMode() {
+  document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.coach === "1") === sheetCoach)));
+  showSheetSize();
+}
+function applyMode() { if (!!settings.coach !== sheetCoach) { settings.coach = sheetCoach; store.set(KEY_SETTINGS, settings); } }
 function openSheet() {
   if (busy) return;
   sheetOpen = true;
@@ -1906,8 +1935,10 @@ function openSheet() {
   $("sheet").hidden = false; $("sheetChoose").hidden = false; $("sheetBusy").hidden = true;
   $("btnRestart").hidden = !G || G.won;
   $("btnCancel").textContent = G && !ended() ? "Keep playing" : "Cancel";
+  $("btnCancel").hidden = !G;
+  sheetCoach = !!settings.coach;
   sheetSize = settings.size;
-  showSheetSize();
+  showSheetMode();
   const first = document.querySelector("#levels button.current") || document.querySelector("#levels button");
   first.focus({ preventScroll: true });
 }
@@ -1933,7 +1964,7 @@ function startNew(level, n = settings.size) {
     startGame(newGameState(level, p));
     sel = -1; focusDigit = 0; notesMode = false; history = []; winShown = false; paused = false;
     busy = false; closeSheet();
-    say(firstTip ? "Same-colored regions are twins: matching cells hold the same digit. Tap a cell to see its twin." : `New ${levelName(G)} puzzle, ${p.clues} clues.`, firstTip ? "info" : "");
+    say(firstTip ? "Same-colored regions are twins: matching cells hold the same digit. Tap a cell to see its twin." : `New ${levelName(G)} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints." : ""}`, firstTip ? "info" : "");
     save(); render();
     if (!store.get(KEY_SEEN)) { store.set(KEY_SEEN, 1); setTimeout(() => G.pairs.forEach((_, k) => showTwin(k, true)), 350); }
   });
@@ -1993,9 +2024,10 @@ $("btnNotes").addEventListener("click", toggleNotes);
 $("btnHint").addEventListener("click", hint);
 $("btnCoach").addEventListener("click", toggleCoach);
 $("btnNew").addEventListener("click", () => { if (!busy) openSheet(); });
-$("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) startNew(b.dataset.level, sheetSize); });
+$("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { applyMode(); startNew(b.dataset.level, sheetSize); } });
 $("sizes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetSize = +b.dataset.n; showSheetSize(); } });
-$("btnRestart").addEventListener("click", restart);
+$("btnRestart").addEventListener("click", () => { applyMode(); restart(); });
+$("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetCoach = b.dataset.coach === "1"; showSheetMode(); } });
 $("btnCancel").addEventListener("click", closeSheet);
 $("sheet").addEventListener("click", e => { if (e.target === $("sheet") && G && !busy) closeSheet(); });
 $("timer").addEventListener("click", () => setPaused(!paused));
@@ -2073,7 +2105,7 @@ if (saved) {
   render();
   if (G.lost && !G.revealed.length) { $("lostText").textContent = lostText(); $("lostCover").hidden = false; }
 } else {
-  startNew("easy", settings.size);
+  openSheet();             // first visit: choose how to play and a level
 }
 setInterval(tick, 250);
 </script>

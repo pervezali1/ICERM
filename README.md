@@ -60,7 +60,8 @@ Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, U
 - **Hearts and hints.** Three hearts above the board; a wrong digit breaks one, and so does each hint (undo does not mend them). With all three broken the game is over, with Try again (same puzzle, fresh hearts), New game and Show the solution (missing or wrong cells filled in purple). Hints per puzzle: Easy 0, Medium 1, Hard 2, Expert 2. A hint is not offered while a wrong digit is on the board, or on the last heart.
 - **Celebration.** Solving a puzzle sets off six confetti pops over the board and a confetti shower down the screen for about three seconds (a canvas overlay with time-based physics), the grid ripples green, and the Solved card pops in. Android phones also get a short vibration. Skipped when the system asks for reduced motion.
 - **Game over.** When the last heart breaks, the grid fades to grey and the six halves of the broken hearts float down over it with a few soft drops, drawn under the game-over card, which rises with how many digits you got right. Also skipped under reduced motion.
-- **Coach.** The ∞ Coach button beside the hearts turns on unlimited hints that don't cost a heart, at every level; the Hint button then shows ∞ instead of the hints left. Wrong digits still break hearts, a game played with the coach doesn't set a best time, and Coach stays on for new games until it is tapped again (key `C` on a keyboard).
+- **Classic or Coach.** The New game sheet (shown first on a first visit) asks how you want to play: Classic (the level's hints, each costing a heart, and best times) or Coach (unlimited free hints, no best time). The choice applies when a game starts or restarts, and the sheet is a full-page overlay so it fits sideways phones.
+- **Coach.** The ∞ Coach button beside the hearts switches Coach during a game: unlimited hints that don't cost a heart, at every level; the Hint button then shows ∞ instead of the hints left. Wrong digits still break hearts, a game played with the coach doesn't set a best time, and Coach stays on for new games until it is tapped again (key `C` on a keyboard).
 - **Phones.** The board, tools and number pad are sized to fit one screen (`100dvh`), with `touch-action: manipulation` against double-tap zoom, no text inputs (so no focus zoom), no pull-to-refresh, and safe-area padding. Landscape screens put the pad beside the board. The game and settings are saved in `localStorage`, and the timer pauses when the page is hidden.
 
 ## Random Walk Maze
@@ -86,6 +87,7 @@ Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, U
 - **Celebration (version 3).** The same confetti pops and shower as Sudoku when a puzzle is solved.
 - **Game over (version 5).** The same gentle game-over animation and encouraging card as Sudoku.
 - **Coach (version 6).** The same ∞ Coach button as Sudoku: unlimited hints that don't cost a heart, and no best time for a coached game.
+- **Classic or Coach (version 7).** As in Sudoku, the New game sheet asks how you want to play before the size and level.
 
 ## Interactive Calculus Laboratory
 

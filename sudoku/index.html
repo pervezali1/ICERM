@@ -155,6 +155,23 @@
   .levels button b { font-size: 16px; font-weight: 650; }
   .levels button span { font-size: 11.5px; color: var(--text-secondary); line-height: 1.25; }
   .levels button.current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  /* The New game sheet covers the whole page (not just the board), so it fits and scrolls on small and sideways phones. */
+  #sheet { position: fixed; inset: 0; z-index: 20; border-radius: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+  #sheet .sheet { margin: auto; }
+  .ask { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .modes button {
+    min-height: 46px; padding: 6px 4px; border: 0; background: var(--surface-1); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.2;
+  }
+  .modes button + button { border-left: 1px solid var(--border); }
+  .modes button b { font-size: 15px; font-weight: 650; }
+  .modes button i { font-style: normal; }
+  .modes .hrt { color: #e0393e; }
+  .modes button span { font-size: 11.5px; color: var(--text-secondary); }
+  .modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .modes button[data-coach="1"][aria-pressed="true"] { background: var(--ok); }
+  .modes button[aria-pressed="true"] span, .modes button[aria-pressed="true"] .hrt { color: rgba(255, 255, 255, .9); }
   .sheet .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .btn {
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 44px;
@@ -282,11 +299,16 @@
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
         <div id="sheetChoose">
           <h2 id="sheetTitle">New game</h2>
+          <p class="ask" id="askMode">How do you want to play?</p>
+          <div class="modes" id="modes" role="group" aria-labelledby="askMode">
+            <button data-coach="0" aria-pressed="true"><b><i class="hrt" aria-hidden="true">♥</i> Classic</b><span>limited hints · best times</span></button>
+            <button data-coach="1" aria-pressed="false"><b><i aria-hidden="true">∞</i> Coach</b><span>free hints · no best time</span></button>
+          </div>
           <div class="levels" id="levels">
-            <button data-level="easy"><b>Easy</b><span>37–40 clues · no hints</span></button>
-            <button data-level="medium"><b>Medium</b><span>30–32 clues · 1 hint</span></button>
-            <button data-level="hard"><b>Hard</b><span>needs pairs · 2 hints</span></button>
-            <button data-level="expert"><b>Expert</b><span>needs triples · 2 hints</span></button>
+            <button data-level="easy"><b>Easy</b><span data-what="37–40 clues">37–40 clues · no hints</span></button>
+            <button data-level="medium"><b>Medium</b><span data-what="30–32 clues">30–32 clues · 1 hint</span></button>
+            <button data-level="hard"><b>Hard</b><span data-what="needs pairs">needs pairs · 2 hints</span></button>
+            <button data-level="expert"><b>Expert</b><span data-what="needs triples">needs triples · 2 hints</span></button>
           </div>
           <div class="row2">
             <button class="btn" id="btnRestart">Restart this one</button>
@@ -366,13 +388,13 @@
       <p><b>Difficulty is graded by technique, not only by clue count.</b> A second solver works the way a person does. It uses naked and hidden singles first; then locked candidates and naked or hidden pairs; then triples, X-wings and swordfish. A clue is only removed if the level's techniques still solve the puzzle, so you never need to guess. Easy and Medium fall to singles alone (Easy keeps 37–40 clues, Medium 30–32). Hard needs a pair or locked candidates at least once, and Expert needs a triple or a fish.</p>
       <p><b>Hearts.</b> You start with three hearts. A wrong digit breaks one and turns red, and so does every hint you use. When all three are broken the game is over: you can try the same puzzle again, start a new one, or see the solution.</p>
       <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. A hint looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution. Hints wait until no wrong digit is on the board, and they are not offered on your last heart, since that would end the game.</p>
-      <p><b>Coach.</b> The ∞ Coach button above the board gives unlimited hints that don't cost a heart, at every level. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. Tap it again to turn it off.</p>
+      <p><b>Classic or Coach.</b> A new game asks how you want to play. Classic gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level; the ∞ Coach button above the board switches it during a game. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
       <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 5 (Dec 13, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 6 (Dec 13, 2026).</span></footer>
   </section>
 </div>
 
@@ -1158,6 +1180,16 @@ function showBest() {
 function tipDone() { firstTip = false; }
 
 // ───────────────────────── New game, pause, timer ─────────────────────────
+// How to play, chosen on the New game sheet: Classic (the level's hints, best times) or Coach (unlimited free hints). It takes effect when a game starts.
+let sheetCoach = false;
+function showSheetMode() {
+  document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.coach === "1") === sheetCoach)));
+  document.querySelectorAll("#levels button").forEach(b => {
+    const h = LEVELS[b.dataset.level].hints;
+    b.lastChild.textContent = `${b.lastChild.dataset.what} · ${sheetCoach ? "∞ hints" : h ? h + " hint" + (h > 1 ? "s" : "") : "no hints"}`;
+  });
+}
+function applyMode() { if (!!settings.coach !== sheetCoach) { settings.coach = sheetCoach; store.set(KEY_SETTINGS, settings); } }
 function openSheet() {
   if (busy) return;
   sheetOpen = true;
@@ -1165,6 +1197,9 @@ function openSheet() {
   $("sheet").hidden = false; $("sheetChoose").hidden = false; $("sheetBusy").hidden = true;
   $("btnRestart").hidden = !G || G.won;
   $("btnCancel").textContent = G && !ended() ? "Keep playing" : "Cancel";
+  $("btnCancel").hidden = !G;
+  sheetCoach = !!settings.coach;
+  showSheetMode();
   document.querySelectorAll("#levels button").forEach(b => b.classList.toggle("current", !!G && b.dataset.level === G.level));
   const first = document.querySelector("#levels button.current") || document.querySelector("#levels button");
   first.focus({ preventScroll: true });
@@ -1179,7 +1214,7 @@ function startNew(level) {
     G = newGameState(level, p);
     sel = -1; focusDigit = 0; notesMode = false; history = []; winShown = false; paused = false;
     busy = false; closeSheet();
-    say(firstTip ? "Tap a cell, then a number. Turn on Notes to pencil in candidates." : `New ${LEVELS[level].name.toLowerCase()} puzzle, ${p.clues} clues.`);
+    say(firstTip ? "Tap a cell, then a number. Turn on Notes to pencil in candidates." : `New ${LEVELS[level].name.toLowerCase()} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints." : ""}`);
     save(); render();
   });
 }
@@ -1238,8 +1273,9 @@ $("btnNotes").addEventListener("click", toggleNotes);
 $("btnHint").addEventListener("click", hint);
 $("btnCoach").addEventListener("click", toggleCoach);
 $("btnNew").addEventListener("click", () => { if (!busy) openSheet(); });
-$("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) startNew(b.dataset.level); });
-$("btnRestart").addEventListener("click", restart);
+$("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { applyMode(); startNew(b.dataset.level); } });
+$("btnRestart").addEventListener("click", () => { applyMode(); restart(); });
+$("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetCoach = b.dataset.coach === "1"; showSheetMode(); } });
 $("btnCancel").addEventListener("click", closeSheet);
 $("sheet").addEventListener("click", e => { if (e.target === $("sheet") && G && !busy) closeSheet(); });
 $("timer").addEventListener("click", () => setPaused(!paused));
@@ -1316,7 +1352,7 @@ if (G) {
     $("lostCover").hidden = false;
   }
 } else {
-  startNew("easy");
+  openSheet();             // first visit: choose how to play and a level
 }
 setInterval(tick, 250);
 </script>
