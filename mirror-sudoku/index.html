@@ -128,6 +128,13 @@
   .cell .notes span.hl { color: var(--accent); font-weight: 760; }
   .board.won .cell { animation: wave 1.1s ease-in-out both; animation-delay: calc(var(--d) * 60ms); }
   @keyframes wave { 40% { box-shadow: inset 0 0 0 99px rgba(26, 135, 84, .22); transform: scale(0.94); } }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+  #winCover:not([hidden]) .sheet { animation: pop-in .5s cubic-bezier(.18, 1.5, .4, 1) both; }
+  @keyframes pop-in { from { transform: scale(.55); opacity: 0; } }
+  .board { transition: filter 1s ease; }
+  .board.faded { filter: grayscale(.85) opacity(.8); }
+  #lostCover:not([hidden]) .sheet { animation: rise-in .6s ease-out both; }
+  @keyframes rise-in { from { transform: translateY(26px); opacity: 0; } }
   .walls { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
   .walls path { fill: none; stroke: var(--line-strong); stroke-width: 2.6px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
 
@@ -162,6 +169,7 @@
   }
   .levels button b { font-size: 16px; font-weight: 650; }
   .levels button span { font-size: 12.5px; color: var(--text-secondary); line-height: 1.25; text-align: right; }
+  .levels button:disabled { opacity: 0.55; cursor: default; }
   .levels button.current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
   .sizes button { min-height: 44px; padding: 6px 4px; border: 0; border-left: 1px solid var(--border); background: var(--surface-1); cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
@@ -240,7 +248,7 @@
 
   @media (hover: hover) {
     .tool:hover:not(:disabled) { background: var(--surface-2); }
-    .key:hover:not(:disabled), .levels button:hover, .btn:hover { border-color: #98a1ad; }
+    .key:hover:not(:disabled), .levels button:hover:not(:disabled), .btn:hover { border-color: #98a1ad; }
     .chip:hover { filter: brightness(0.97); }
     .btn.primary:hover { border-color: var(--accent); filter: brightness(1.05); }
     .timer:hover { border-color: var(--border); background: var(--surface-1); }
@@ -426,16 +434,16 @@
 
     <h2>How it works</h2>
     <div class="about">
-      <p><b>Twins are related by an isometry of the grid.</b> Each pair of twin regions comes with a map τ that sends every cell of one region to a cell of the other: a symmetry of the square (a rotation by 90°, 180° or 270°, or a reflection in a horizontal, vertical or diagonal line), followed by a slide. On 6×6 the regions are hexominoes, and the twin shapes are chosen among the 20 of the 35 hexominoes that have no symmetry of their own, so the shapes alone fix τ: there is exactly one way to lay one twin on the other. On 4×4 and 9×9 the regions are the usual square boxes, which look the same after any turn or flip, so the chips (and the dashed outline when you tap a cell) tell you τ.</p>
-      <p><b>Twin cells never share a row or a column</b>, because they hold the same digit. So a twin made with a mirror in a vertical or horizontal line can't be a plain reflection, which would keep each cell in its own row or column: it is always flipped and then slid along the mirror, a glide reflection. When you tap a mirror chip, the ghost flips over and slides. For the same reason twin boxes always sit in different rows of boxes and different columns of boxes.</p>
-      <p><b>Which turns and flips can be twins depends on the size, which we found by search.</b> On 9×9 all seven appear, two or three twin pairs to a grid. On 4×4 a quarter turn or a diagonal flip between two boxes leaves no way to fill the grid at all, so 4×4 twins are half turns and mirrors, and two pairs work only when both make the same move. On 6×6 we checked every way of placing two twin pairs of hexominoes and cutting the rest of the grid into hexominoes: when one pair is a quarter turn or a diagonal flip, the only solvable layouts are staircase patterns whose filled grid is unique up to renaming the digits, which leaves nothing to puzzle over (and none of them uses shapes without symmetry). So a 6×6 quarter-turn or diagonal twin pair is always the only pair, and otherwise half turns and mirrors combine, two or three pairs to a grid, except that the same search found no layout with both a left–right and an up–down mirror pair.</p>
-      <p><b>Every layout is new.</b> The generator places the twin regions at random (on 6×6 it then cuts the remaining cells into hexominoes by backtracking) and keeps the layout only if some filled grid obeys all the rules. A twin pair is one unknown that lives in two cells, so the exact solver (depth-first search, branching on the unknown with the fewest possible digits) treats it as one variable that must differ from everything in two rows, two columns and two regions. <span id="layoutCount"></span></p>
-      <p><b>Every puzzle has exactly one solution.</b> From a random filled grid, the generator gives at most one cell of each twin pair as a clue (the other follows from it), then removes clues in random order, keeping a removal only if the level's techniques still solve the puzzle and the exact solver still finds exactly one solution (it stops counting at two), so you never need to guess. Twins carry a lot of information: a 9×9 Hard puzzle usually has 10 to 16 clues, while ordinary 9×9 Sudoku needs at least 17 (McGuire, Tugemann and Civario, 2012).</p>
+      <p><b>Twins are related by an isometry of the grid.</b> Each pair of twin regions comes with a map τ that sends every cell of one region to a cell of the other: a symmetry of the square (a rotation by 90°, 180° or 270°, or a reflection in a horizontal, vertical or diagonal line), followed by a slide. The regions are shapes of N connected cells: tetrominoes on 4×4, hexominoes on 6×6, nonominoes on 9×9. Twin shapes have no symmetry of their own, so the shapes alone fix τ: there is exactly one way to lay one twin on the other. On 4×4 that leaves only the L tetromino (the other four tetrominoes are symmetric); on 6×6 the twins are among the 20 of the 35 hexominoes without symmetry; on 9×9 among the 185 compact nonominoes (fitting in a 4×4 square, no holes) of the 1,196 without symmetry.</p>
+      <p><b>Twin cells never share a row or a column</b>, because they hold the same digit. So a twin made with a mirror in a vertical or horizontal line can't be a plain reflection, which would keep each cell in its own row or column: it is always flipped and then slid along the mirror, a glide reflection. When you tap a mirror chip, the ghost flips over and slides.</p>
+      <p><b>Which turns and flips can be twins depends on the size, which we found by search.</b> On 4×4 we checked all 117 ways to cut the grid into tetrominoes: L-shaped twins can be filled only when one is the other turned half a turn (never as mirror images), one or two pairs to a grid. The grid is so small that no 4×4 puzzle we made needed twin logic, so 4×4 has no Hard level. On 9×9 all seven turns and flips appear, two twin pairs to a grid. On 6×6 we checked every way of placing two twin pairs of hexominoes and cutting the rest of the grid into hexominoes: when one pair is a quarter turn or a diagonal flip, the only solvable layouts are staircase patterns whose filled grid is unique up to renaming the digits, which leaves nothing to puzzle over (and none of them uses shapes without symmetry). So a 6×6 quarter-turn or diagonal twin pair is always the only pair, and otherwise half turns and mirrors combine, two or three pairs to a grid, except that the same search found no layout with both a left–right and an up–down mirror pair.</p>
+      <p><b>Layouts are made by search.</b> On 4×4 and 6×6 every layout is new: the generator places the twin regions at random, cuts the remaining cells into regions by backtracking, and keeps the layout only if some filled grid obeys all the rules. On 9×9 only about one such cut in ten can be filled at all (a plain jigsaw without twins, about five in six), too rarely to search on a phone, so the same search ran beforehand and the game draws from a library of 222 layouts, turned or flipped at random, with a fresh filled grid each time. A twin pair is one unknown that lives in two cells, so the exact solver (depth-first search, branching on the unknown with the fewest possible digits) treats it as one variable that must differ from everything in two rows, two columns and two regions. <span id="layoutCount"></span></p>
+      <p><b>Every puzzle has exactly one solution.</b> From a random filled grid, the generator gives at most one cell of each twin pair as a clue (the other follows from it), then removes clues in random order, keeping a removal only if the level's techniques still solve the puzzle and the exact solver still finds exactly one solution (it stops counting at two), so you never need to guess. Twins carry a lot of information: a 9×9 Hard puzzle usually has 10 to 14 clues, while ordinary 9×9 Sudoku needs at least 17 (McGuire, Tugemann and Civario, 2012).</p>
       <p><b>Levels are graded by technique.</b> A human-style solver copies digits between twins and uses singles: a cell where only one digit fits, or a digit with one place left in a row, column or region. Easy and Medium need nothing more: Easy keeps extra clues (6 on 4×4, 9 on 6×6, 30 on 9×9), Medium keeps as few as the checks allow. Hard needs <b>twin logic</b> at least once: a cell and its twin hold the same digit, so the cell can only take digits that neither its own row, column and region nor its twin's row and column already hold.</p>
       <p><b>Hints explain the next step:</b> a digit to copy from a twin, then a single, then a twin single (with both lists of ruled-out digits). Each hint costs a heart, so hints are not offered on your last heart, and they wait until no wrong digit is on the board. Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><a href="../">← All apps</a> · Also here: <a href="../sudoku/">Sudoku</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../langevin/">Langevin Sampling Lab</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 2 (Dec 12, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 5 (Dec 13, 2026).</span></footer>
   </section>
 </div>
 
@@ -445,10 +453,10 @@
 // ───────────────────────── Engine ─────────────────────────
 // An N×N grid, N = 4, 6 or 9. Cells 0..N²−1 row-major, digits 1..N, 0 = empty. Candidate sets are
 // N-bit masks, bit d−1 for digit d. Units: rows 0..N−1, columns N..2N−1, regions 2N..3N−1.
-// 6×6 uses hexomino regions; 4×4 and 9×9 use the usual square boxes (side BOX = 2 or 3).
+// Regions are polyominoes of N cells: tetrominoes, hexominoes or nonominoes.
 
-let N = 6, NN = 36, ALL = 0x3f, BOX = 0;
-function setSize(n) { N = n; NN = n * n; ALL = (1 << n) - 1; BOX = n === 6 ? 0 : Math.round(Math.sqrt(n)); }
+let N = 6, NN = 36, ALL = 0x3f;
+function setSize(n) { N = n; NN = n * n; ALL = (1 << n) - 1; }
 const POP = new Uint8Array(512), LOW = new Uint8Array(512);
 for (let m = 1; m < 512; m++) { POP[m] = POP[m >> 1] + (m & 1); LOW[m] = (m & 1) ? 1 : LOW[m >> 1] + 1; }
 const ROW = i => (i / N) | 0, COL = i => i % N;
@@ -478,13 +486,16 @@ function normalize(cells) {
   for (const [r, c] of cells) { if (r < r0) r0 = r; if (c < c0) c0 = c; }
   return cells.map(([r, c]) => [r - r0, c - c0]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }
-const keyOf = cells => cells.map(([r, c]) => r * 8 + c).join(",");
+const keyOf = cells => cells.map(([r, c]) => r * 16 + c).join(",");
 
-// Hexominoes: grow all fixed polyominoes cell by cell to size 6 (216 of them), then group the
-// fixed ones into free shapes (35) and record each shape's symmetry group size.
-const HEX = (() => {
+// Polyominoes of n cells: grow all fixed ones cell by cell (19 for n = 4, 216 for n = 6, 9910 for
+// n = 9), then group them into free shapes (5, 35, 1285) and record for each shape its symmetry
+// group size, its bounding box and whether it has a hole. Built once per size, when first needed.
+const POLY = {};
+function polyominoes(size) {
+  if (POLY[size]) return POLY[size];
   let cur = [[[0, 0]]];
-  for (let n = 1; n < 6; n++) {
+  for (let n = 1; n < size; n++) {
     const next = new Map();
     for (const s of cur) {
       const has = new Set(s.map(([r, c]) => r * 100 + c));
@@ -502,20 +513,45 @@ const HEX = (() => {
     const orients = new Map();
     for (let t = 0; t < 8; t++) { const o = normalize(s.map(([r, c]) => apply(t, r, c))); orients.set(keyOf(o), o); }
     for (const k of orients.keys()) seen.add(k);
-    free.push({ fixed: [...orients.values()], sym: 8 / orients.size });
+    const h = Math.max(...s.map(x => x[0])) + 1, w = Math.max(...s.map(x => x[1])) + 1;
+    free.push({ fixed: [...orients.values()], sym: 8 / orients.size, long: Math.max(h, w), hole: hasHole(s, h, w) });
   }
-  return { fixed: cur, free };
-})();
-const ASYM = HEX.free.filter(f => f.sym === 1);       // 20 shapes with no symmetry
-const FIXED_BY_FIRST = HEX.fixed.map(s => s.map(([r, c]) => [r - s[0][0], c - s[0][1]]));
+  return (POLY[size] = { fixed: cur, free });
+}
+// Flood the outside of the shape's box (with a margin of one cell); an empty cell left over is a hole.
+function hasHole(s, h, w) {
+  const W = w + 2, H = h + 2, g = new Uint8Array(W * H), stack = [0];
+  for (const [r, c] of s) g[(r + 1) * W + c + 1] = 1;
+  g[0] = 2;
+  while (stack.length) {
+    const x = stack.pop(), r = (x / W) | 0, c = x % W;
+    for (const y of [r > 0 ? x - W : -1, r < H - 1 ? x + W : -1, c > 0 ? x - 1 : -1, c < W - 1 ? x + 1 : -1])
+      if (y >= 0 && !g[y]) { g[y] = 2; stack.push(y); }
+  }
+  return g.includes(0);
+}
 
-// Every valid twin pair on the board, by transform: region A (an asymmetric hexomino) and
+// The shapes used at the current size. Twin regions are shapes with no symmetry at all, so the
+// shapes alone fix the twin map: the L tetromino on 4×4, the 20 such hexominoes on 6×6, and on 9×9
+// the nonominoes without symmetry or holes that fit in a 4×4 square (compact, F-like shapes).
+// The other regions can be any shape without a hole (on 9×9, at most 5 cells long).
+let SHAPES = null;
+function buildShapes() {
+  if (SHAPES && SHAPES.n === N) return;
+  const P = polyominoes(N), maxLong = N === 9 ? 4 : N, fillLong = N === 9 ? 5 : N;
+  const fill = [];
+  for (const f of P.free) if (!f.hole && f.long <= fillLong) for (const s of f.fixed) fill.push(s.map(([r, c]) => [r - s[0][0], c - s[0][1]]));
+  SHAPES = { n: N, twin: P.free.filter(f => f.sym === 1 && !f.hole && f.long <= maxLong), fill };
+}
+
+// Every valid twin pair on the board (4×4 and 6×6), by transform: region A (a twin shape) and
 // B = τ(A) with τ = (symmetry t) + slide, disjoint, twin cells in different rows and columns.
-let PLACEMENTS = null, COMPLETE = null;
+let PLACEMENTS = null, COMPLETE = null, placementsN = 0;
 function buildPlacements() {
-  if (PLACEMENTS) return;
+  if (placementsN === N) return;
+  placementsN = N;
   PLACEMENTS = [[], [], [], [], [], [], [], []];
-  for (const sh of ASYM) for (const A0 of sh.fixed) {
+  for (const sh of SHAPES.twin) for (const A0 of sh.fixed) {
     const hA = Math.max(...A0.map(x => x[0])) + 1, wA = Math.max(...A0.map(x => x[1])) + 1;
     for (let ar = 0; ar + hA <= N; ar++) for (let ac = 0; ac + wA <= N; ac++) {
       const A = A0.map(([r, c]) => [r + ar, c + ac]);
@@ -542,9 +578,10 @@ function buildPlacements() {
   }
 }
 
-// Cut the free cells into hexominoes: backtracking over placements that cover the first free cell,
-// pruning when a connected component of free cells has a size that is not a multiple of 6.
+// Cut the free cells into regions: backtracking over shapes that cover the first free cell,
+// pruning when a connected component of free cells has a size that is not a multiple of N.
 function fillRest(region, label, rand, budget) {
+  const shapes = shuffle(SHAPES.fill.slice(), rand), ns = shapes.length;
   let nodes = 0;
   const seen = new Uint8Array(NN), stack = [];
   function componentsOk() {
@@ -559,7 +596,7 @@ function fillRest(region, label, rand, budget) {
         if (c > 0 && region[x - 1] < 0 && !seen[x - 1]) { seen[x - 1] = 1; stack.push(x - 1); }
         if (c < N - 1 && region[x + 1] < 0 && !seen[x + 1]) { seen[x + 1] = 1; stack.push(x + 1); }
       }
-      if (size % 6) return false;
+      if (size % N) return false;
     }
     return true;
   }
@@ -568,8 +605,9 @@ function fillRest(region, label, rand, budget) {
     let f = -1;
     for (let i = 0; i < NN; i++) if (region[i] < 0) { f = i; break; }
     if (f < 0) return true;
-    const r0 = ROW(f), c0 = COL(f), cells = [];
-    for (const s of shuffle(FIXED_BY_FIRST.slice(), rand)) {
+    const r0 = ROW(f), c0 = COL(f), cells = [], start = (rand() * ns) | 0;
+    for (let q = 0; q < ns; q++) {
+      const s = shapes[(start + q) % ns];
       cells.length = 0;
       let fits = true;
       for (const [dr, dc] of s) {
@@ -682,10 +720,11 @@ function tryLayout(spec, rand) {
     q.a.forEach((i, k) => { region[i] = 2 * p; region[q.b[k]] = 2 * p + 1; twin[i] = q.b[k]; twin[q.b[k]] = i; });
     pairs.push({ a: q.a.slice(), b: q.b.slice() });
   };
+  if (N === 9) return libraryLayout(rand);
   for (const t of spec.pairs) {
     const Q = PLACEMENTS[t];
     let q = null;
-    for (let k = 0; k < 40 && !q; k++) {
+    for (let k = 0; k < 40 && !q && Q.length; k++) {
       const c = Q[(rand() * Q.length) | 0];
       if (!c.a.some(i => region[i] >= 0) && !c.b.some(i => region[i] >= 0)) q = c;
     }
@@ -702,47 +741,295 @@ function tryLayout(spec, rand) {
   const B = makeBoard(region, twin), sol = new Int8Array(NN);
   if (!solve(B, new Int8Array(NN), 1, sol, rand)) return null;
   // Turn the whole board by a random symmetry of the square, so no orientation is favored.
-  const g = (rand() * 8) | 0;
-  const m = D4[g].m, dr = m[0] + m[1] < 0 ? N - 1 : 0, dc = m[2] + m[3] < 0 ? N - 1 : 0;
-  const move = i => { const [r, c] = apply(g, ROW(i), COL(i)); return N * (r + dr) + c + dc; };
+  const move = boardSymmetry(rand);
   const R2 = new Int8Array(NN), T2 = new Int8Array(NN).fill(-1), S2 = new Int8Array(NN);
   for (let i = 0; i < NN; i++) { const j = move(i); R2[j] = region[i]; S2[j] = sol[i]; if (twin[i] >= 0) T2[j] = move(twin[i]); }
   const P2 = pairs.map(p => { const a = p.a.map(move), b = p.b.map(move); return { a, b, t: linearPart(a, b) }; });
   return { region: R2, twin: T2, pairs: P2, sol: S2 };
 }
 
-// 4×4 and 9×9: the regions are square boxes. Twin boxes must lie in different rows of boxes and
-// different columns of boxes (otherwise some twin cells would share a row or column); then any
-// of the seven non-trivial symmetries of the square can relate them.
-function tryBoxLayout(spec, rand) {
-  const k = BOX, boxes = shuffle(Array.from({ length: N }, (_, b) => b), rand), used = new Set(), chosen = [];
-  for (const a of boxes) {
-    if (used.has(a) || chosen.length >= spec.pairs.length) continue;
-    const b = boxes.find(x => !used.has(x) && x !== a && ((x / k) | 0) !== ((a / k) | 0) && x % k !== a % k);
-    if (b === undefined) continue;
-    used.add(a); used.add(b); chosen.push([a, b]);
-  }
-  if (chosen.length < spec.pairs.length) return null;
-  const region = new Int8Array(NN), twin = new Int8Array(NN).fill(-1), pairs = [];
-  const cellOf = (b, r, c) => N * (((b / k) | 0) * k + r) + (b % k) * k + c;
-  let label = 2 * chosen.length;
-  const labelOf = new Map();
-  chosen.forEach(([a, b], p) => { labelOf.set(a, 2 * p); labelOf.set(b, 2 * p + 1); });
-  for (let b = 0; b < N; b++) if (!labelOf.has(b)) labelOf.set(b, label++);
-  for (let i = 0; i < NN; i++) region[i] = labelOf.get(((ROW(i) / k) | 0) * k + ((COL(i) / k) | 0));
-  chosen.forEach(([a, b], p) => {
-    const t = spec.pairs[p], m = D4[t].m, dr = m[0] + m[1] < 0 ? k - 1 : 0, dc = m[2] + m[3] < 0 ? k - 1 : 0;
-    const ca = [], cb = [];
-    for (let r = 0; r < k; r++) for (let c = 0; c < k; c++) {
-      const [r2, c2] = apply(t, r, c), i = cellOf(a, r, c), j = cellOf(b, r2 + dr, c2 + dc);
-      twin[i] = j; twin[j] = i; ca.push(i); cb.push(j);
-    }
-    pairs.push({ a: ca, b: cb, t });
-  });
-  const B = makeBoard(region, twin), sol = new Int8Array(NN);
-  if (solve(B, new Int8Array(NN), 1, sol, rand, 4000) !== 1) return null;
-  return { region, twin, pairs, sol };
+// A random symmetry of the square applied to the whole board, as a map on cells.
+function boardSymmetry(rand) {
+  const g = (rand() * 8) | 0, m = D4[g].m, dr = m[0] + m[1] < 0 ? N - 1 : 0, dc = m[2] + m[3] < 0 ? N - 1 : 0;
+  return i => { const [r, c] = apply(g, ROW(i), COL(i)); return N * (r + dr) + c + dc; };
 }
+
+// 9×9 layouts come from a library made beforehand by the same kind of search: place two twin pairs
+// of compact nonominoes without symmetry, cut the rest into nonominoes, keep the layout if a filled
+// grid exists. Only about one such cut in ten can be filled at all (a plain jigsaw without twins,
+// about five in six), too rarely to search on a phone. Each entry lists the region of every cell:
+// regions 0 and 1 are twins, so are 2 and 3. The game turns or flips the board at random and finds
+// a fresh filled grid each time.
+function libraryLayout(rand) {
+  const s = LAYOUTS9[(rand() * LAYOUTS9.length) | 0];
+  const swapPairs = rand() < 0.5, swapA = rand() < 0.5, swapB = rand() < 0.5;
+  const relabel = l => {
+    if (l > 3) return l;
+    let p = l >> 1, side = l & 1;
+    if ((p === 0 && swapA) || (p === 1 && swapB)) side ^= 1;
+    if (swapPairs) p ^= 1;
+    return 2 * p + side;
+  };
+  // Find the filled grid in the library's own orientation (where the search timed the solver),
+  // then turn the board.
+  const region = Int8Array.from(s, ch => relabel(+ch)), twin = new Int8Array(NN).fill(-1), pairs = [];
+  for (let p = 0; p < 2; p++) {
+    const a = [], b = [];
+    for (let i = 0; i < NN; i++) { if (region[i] === 2 * p) a.push(i); else if (region[i] === 2 * p + 1) b.push(i); }
+    const m = twinMap(a, b);
+    if (!m) return null;
+    a.forEach((i, k) => { twin[i] = m[k]; twin[m[k]] = i; });
+    pairs.push({ a, b: m });
+  }
+  const B = makeBoard(region, twin), sol = new Int8Array(NN);
+  let found = false;
+  for (let k = 0; k < 150 && !found; k++) found = solve(B, new Int8Array(NN), 1, sol, rand, 400) === 1;
+  if (!found) return null;
+  const move = boardSymmetry(rand);
+  const R2 = new Int8Array(NN), T2 = new Int8Array(NN).fill(-1), S2 = new Int8Array(NN);
+  for (let i = 0; i < NN; i++) { const j = move(i); R2[j] = region[i]; S2[j] = sol[i]; if (twin[i] >= 0) T2[j] = move(twin[i]); }
+  const P2 = pairs.map(p => { const a = p.a.map(move), b = p.b.map(move); return { a, b, t: linearPart(a, b) }; });
+  return { region: R2, twin: T2, pairs: P2, sol: S2 };
+}
+// Lay region a on region b: the symmetry of the square plus slide that maps one onto the other,
+// as the list of images of a's cells (unique, because the shapes have no symmetry), or null.
+function twinMap(a, b) {
+  const want = b.slice().sort((x, y) => x - y).join(",");
+  let rb = Infinity, cb = Infinity;
+  for (const i of b) { rb = Math.min(rb, ROW(i)); cb = Math.min(cb, COL(i)); }
+  for (let t = 1; t < 8; t++) {
+    const img = a.map(i => apply(t, ROW(i), COL(i)));
+    let r0 = Infinity, c0 = Infinity;
+    for (const [r, c] of img) { r0 = Math.min(r0, r); c0 = Math.min(c0, c); }
+    const m = img.map(([r, c]) => N * (r - r0 + rb) + c - c0 + cb);
+    if (m.slice().sort((x, y) => x - y).join(",") === want) return m;
+  }
+  return null;
+}
+const LAYOUTS9 = [
+"444221111422221511442221555400001535400605533466605333766608333766778888777778888",
+"444433355444403335422203335222000555222000055611117777661117777666188887666188888",
+"433335511433355111443355111422225516442225666442206666777000886777000888777008888",
+"441112222441115552411155222433335002436665000433365000436665770888667777888888777",
+"440000225444022255444002555664002225666777885611733385611777388661773338111133888",
+"443331155433331155443311155444461155000066225000062227880662227886667277888887777",
+"444443335444433135222113135202211135202001155200066555700666666777786888777788888",
+"333300444533300044555300644555300644551166627881166627811162227881122227888877777",
+"422255506422555506422505006422700006477733336411733336417788836411778886411118886",
+"224444411222441111222244511666666551603336555603337755000337775000037777888888888",
+"344440005343400505333440505313340555111126665177722266111772666777722226888888888",
+"333344441353341111355344441555555111000062227808066627808066227808662227888677777",
+"444444433441155333111153366112255336212255666222005666720005888777700888777700888",
+"444443333141443333141155563111550566155500066227777066227700006227788886222788888",
+"444403333400405533440005533400555536777785666772881616722881116722888166722228111",
+"333440000333440005633440055634447755666177755661177755611187222611182222888888822",
+"444433555440033355400003555400033356422211166772111166722211866772288866777788888",
+"444441115222441155222244155262611155066666665000033375008033777888033377888883777",
+"333441115334411115334441155334455555666772288660772288600072288600072228660077788",
+"044443333004445553600045553600045333666665111662225111777721188777721888722228888",
+"222211114222551444225511444655551144650077333600777333660777338600007388666888888",
+"333111444333111444553116644553316664555522066777520066772220008772220008778888888",
+"444412222444115522411115552411665522336665500366660000337770088333370888777778888",
+"444440055434400555334000055333320255631322227611118227661188277611888777666688877",
+"444000022444550222444500222555550062735116666733311666733318886733111188777778888",
+"400055333400005533440605333446655553446677777466677788262171888222111188222211188",
+"422225006422255006425555506425700006417733336417777336417117336411118836488888886",
+"224400005224440555222240005266440775666417775661117375688817375681111333888883333",
+"443330555443300055443300005443306555411166666771116626771122228771822228777888888",
+"333440005344400005333440555331440555611117775611222277611282277666282877666888888",
+"222211144222114443225114433555114333500664333500666777500666777550006777888888888",
+"344400055334444055333400055333406055111166665171662222171162228777762288777888888",
+"440055333400055336400555536440053336422266666477211618472211118772221188777788888",
+"444444222440000222450006221550066211555666111555666111777733888777333888773333888",
+"444000555444000555644330055664333057663332277663122277668112227888811127888811177",
+"444000055334400555333400055333444556713188226711182226711182226717882666777788866",
+"411115333411665333411665533441660535446660555442220000722220008777228888777778888",
+"400005333406005333406605353466555553446661117422261177442281777222281117888888877",
+"444442222433442225333465225333365555066665115006661111000071188700771888777778888",
+"222211144222111444225161434555561334500563334550063337000066677888066777888888777",
+"222400555222400555224440055244400065141133366111133366117883366777788366777788888",
+"333344444333341144355546111000556661055566111000526667880022227888822227888777777",
+"333444400333440000355140660335144160555111166555116666777882222777882822777888822",
+"441112222441115222444115552344165552336660055336660000333360007888867777888887777",
+"440000225440000255444022255446622255366666655333367711883377111883377711888887711",
+"440553333440555533440500533440000536427776666827777611822227611822287661888881111",
+"444111555444111555442161555422661777222666777222666777000083333008888333000888833",
+"443331111443335161444355161404335661700055666705552266700002222777882282777888888",
+"222244000222440005622440005664445555666665553671188333771118333771118833777718888",
+"443333115443313115443311155466616555440666655220006777220200777222200777888888888",
+"440055333440005333444005353446005553766666511776628811772628111772228118772228888",
+"111443333111443335161443355166400055666400555662400005622777778222778888222778888",
+"111144222511142222511444626533444626533330666533000676553000777588800777588888877",
+"111144444115142224555142222555146622335506667333306667833306007888800007888877777",
+"415553333411555333411115336421155666422200066422270006422777006477777086488888888",
+"444000055444660555446600015433601115333666155333261111377222888777222888777722888",
+"222244445222244455627714455667711155667711155667711388600733338600033338000088888",
+"444444333440111333400001335660111135660001555666665555777222888772222888777722888",
+"222240055222244005664240005664440055611417755611117775661177773688883333888883333",
+"334440000344444400333555000333515555661517222661117222661117772666777722888888888",
+"444403333440403335400006335402066655222166655222161655722111185777718188777788888",
+"441111335441113335444163735466163735486667775882627075882627075882220005882200005",
+"334400055333444055334440055633400055666662225166172222161177272111177777888888888",
+"444225555422225005444200055442260005766666033766163333771113838777111838771188888",
+"004442222000042222000444442555556666555566111333366111333367117388887717888887777",
+"444333000443330000443335006455555566452516666222111766222111777228811777888888877",
+"114443335111433555111433555144443355666666777866622277880000227888000227888002277",
+"444442222411445222411155225111155555666666677633000077633300077333300777888888888",
+"444003333440005333440005533440655555776661115777266111772266111722268888722288888",
+"222200044522260044552260444556660004555166664115177777111177733188887333888883333",
+"334444111334444111333341115666362225006662225000662775000822775880877755888887755",
+"111444445111443355161443355166666355666333350277778050277778000272288000222288888",
+"440333355440303355400003355440066655446666115777226611727221111722228818777888888",
+"444453333441555363411553363411156666411156667222250077282000077282200077888888877",
+"222441155222441555224411155244411155666677777600673377600003337600803333688888888",
+"422000555422220055426260055426660055446611133446113333476118383777118883777778888",
+"222400055224400005224444005622114455661113355661133775661133777668833377888888877",
+"222211144225515144225555114266655114666667744888600743880000733880777733880073333",
+"422205555442200505444200005422266055441666666111176333118177773188877733888887333",
+"333344000333344440311444000511166600516662227511162277558662277558882277558888877",
+"442222111442221155442661555442661115746608855706608853706008833700088833777773333",
+"334444411333441111333344111555555556502226666002226666000227777000827777888888887",
+"334444111333441111333444115366662255766662225760022225770008855770008855777088888",
+"422225555422263555422663355411663337411163337411167777418667007488880007488880000",
+"444441115224411155222441555222611555772666888766636008773336088773330008773300088",
+"444442225444142225666112125667111125667777155667770555333780000338880800333388880",
+"222200444522200004552200044555663334515663334511666334111667737111777777888888888",
+"400002222400505222440555262430555666433351166433771666433371111477771188778888888",
+"333441115334411515334411555334441555660022277600002277668802277668002277668888887",
+"000044444055524424005524226700522226755588866733318886773318816777318116733311166",
+"114444333114444553611455533611155333622255007662200007666200777622208777888888887",
+"433331115436311115436361775436661775444667775404687725000082225008888825008822225",
+"444441111004441511004055511000055522666652227666352227633382777633388877338888877",
+"224111555224111555224441555222441133664400033667700033667708333677008888667778888",
+"440022255400022555440022115400221155466661115466361177433367777333368777388888888",
+"044442222044442522000045552000555552633771111637777811633777811633338818666668888",
+"111143335111443355661143335644440035622420055662220005662220705688887777888887777",
+"333440005333400005334405505344445555661122227666112227666118227681118777888888777",
+"444335555444311515434311515433331115660002222660700282660700288667772288677778888",
+"433300055433330055443200055443206665422226665442221665777111868777118888777111888",
+"333444444333004411353000411553006111555006611555666666777772222778888822778888222",
+"244444441222244111522201111525000016555000666555036666773336888773333888777773888",
+"111443333551143333511143466555144466255540006222200066222207066888807777888887777",
+"333444111334444441333566611553566111555556666000077777080072272088077222888888222",
+"444155222441115522441111522446155522766666588773366088773360088773300008773330088",
+"444433355444333355664433555661100005666100225661102222111100222777788888777778888",
+"441155522441115522441155222444115522666666007333360007333366007838880077888887777",
+"333411155333441155334441555344411155666667777066067227000062227080022227888888887",
+"433111155433311155433661555433661557400666677400006277400822227408822227488888877",
+"444443333400055333400005533440605555222666665222611677822611177882811777888881177",
+"333311444333314444553111144555561167550066667050062667000822227880822227888887777",
+"333111444335111444335511444335516777555066777580066227880006227880006227888866222",
+"411115555411612555441612552444662222443362277883660077833660007833330777888880007",
+"444113333441113333441111553422255500462255000662255000662277770668877777668888888",
+"444113333441111353441113353466655555466667505862627000882227000888827700882227777",
+"400005556400555556400256666420221116422211116422777316477773313477888333488888833",
+"444331111433331115443361155443665555476662255776662222700008228770008828777008888",
+"440005555400055552444005222444066222766661212766611118773333118777338188773338888",
+"333044444333004444533500066553500066555566666711182222711188222777118822777718888",
+"111443333511143336511446336551446666552244066552220000522220007888880777888877777",
+"444003335440003335400003355444666315666666115777771115722271115722228885722888888",
+"333000444330004444533004664533506666555551666775221188777221118772211188772228888",
+"400055533404055553444005333224005333244666111222666171222661177888861177888887777",
+"444442222444455552000551522000551122330066111336066111366667777333377777888888888",
+"444440333440400333450006633555006637555666677511886277511182277118182227188882227",
+"442222555442255515402265115400261113400061113400063333477666333777668888777788888",
+"433335555434355555434332222444400202111102202166100007161188777666888877666888777",
+"442255555442226555442266115442266111477006111770006133770006333778806833788888833",
+"333311144533311144553361114550062224500062224500066224507666624577778888777788888",
+"222441155224411155222416155724416155777446665777766363700063333008888333000088888",
+"422200555422200055426207055426007755466611777466111777466181333488881133488883333",
+"000442222004442552044442522000555555666661111333361711388361771338366777888888777",
+"400552222400055222440005522440555116443311116433371166333371666888777776888888776",
+"444444000222444000222111550266111500226177555866117335866667355888777333888877333",
+"444405222400405552440005222640055522666665177636311177336311777333381117888888887",
+"444400005434406605334366005734366605733362655771122225777188825717182225111188888",
+"333344444330004445330004555636000552666665552661112222777111222777111888777888888",
+"411115555411162225416662255416662557444662227433330777438330077838830077888880000",
+"333000444333300044335500044555555544661122777611122227611122277618888877666688887",
+"111122244111552244115555224665552244666600004666330004777733008777338888773338888",
+"444552222444555222044555522040066666000061666077771111773371811733371888333388888",
+"444435555443333555444333552111163222711662222711666620771866000778880000777888880",
+"000044444555034434550033436500733336555766666222711166277718118227718818222718888",
+"331144445333144445331111455331166555766666655772200688772200008772220888772200888",
+"440002222444405222444005522600055557666665577633331117633381777633881177888888111",
+"444115333441115336444155336411155336772205566772205066772200006772228006788888888",
+"444003335400003355444063355440063355666661155622221111622227171888827177888887777",
+"445553366445533336440553336440556666400001116770001111777228818772222818772228888",
+"222244555224244555224444555661111777661118777661188077663388007363388000333388000",
+"444111555441111555444411555000666663000063333006663333772222888772222888777772888",
+"444400555440000555422000555422226666422266636111777336111177333117777333888888888",
+"444430000433330055433330005446666555416666555716122228711122228711178828777778888",
+"444440555442000555422000055422033335222213366711113366771113666771888866777788888",
+"444400555444400055664100055611107755611177733661173333622777333622228888622288888",
+"444441111422441115422266115222666355200663335000663335000733555770788888777778888",
+"422251111422251116422555166402555166400577766400007766400777733488883333488888333",
+"222244444222440004552240000555566007551566677811166667811133337811883337888833777",
+"444444533004445533000055333055553311002266661222661111226667711228887777888888777",
+"444444155443311155433311155033331155000666225000666222006662222777788888777778888",
+"411113333411513333411553666445550066445050066445000066777888882777882222777882222",
+"222244555224444555022044455020011115000013116777313616773333666778833866778888886",
+"444455333444553336144553336111155666117750666112770688222770008222700008227788888",
+"444443555440033555044033335000036355022266666222111666772218888772718188777711188",
+"222244444522200004552250444155550066111573006181173366188173336888773336888777766",
+"422221111422225111444425516004445516000055556007666666077333388777333388777388888",
+"333344441335341111335444161555541166050566666000577776880772277800082272888882222",
+"443300555444300055433300055433322055411126666411122266111722266777778886777888888",
+"222211114255251414225251414655551444660000774660807777660803373668803773888883333",
+"411115333416665333411665553441160533444460550222260500227260008227778888777778888",
+"044443333000043333050044436555041116225555166222751166227711166227788886777788888",
+"433555111433351116433351116430555666440005666440007622488007222888877222888777772",
+"411155552444155252441115222444115222333666000333666077383660007883860077888887777",
+"400555333400005333440405553444405533667777777662271118666271888622211188622211888",
+"400022255400002555440202555444222665744666611733366111737368811777388118773338888",
+"433355566433555566433335066444405066411100067411100077818122277818882277888222277",
+"333440000344440000334422205333422555666625555666622275886111177888111177888817777",
+"333444441333444411335555111355555111666677777666667777888002222888000222888000022",
+"444413333441113335441113355461175555667770005667270005662277000622278888622288888",
+"400005555400062255440662225440662225446661125433361111773331188773331888777778888",
+"444220000422250060425550660422256666455553366441117333888117773888817333881117777",
+"112222444112122444111122444555000333555000333555660773666600733668888777688888777",
+"222411555224411115222441115244446665777766665770063635700083335700883333700888888",
+"333300044333500444533500044555556044151166662111666222111776222777777822788888888",
+"111444444111122444555122266555126666555722266333770006377700888333700888337700888",
+"333441111533444111533444611533466666555000226555000226777008226777088222777888888",
+"222244005222244405266444005766400005716633335716633335711618835711118885777788885",
+"440002222444402522440002525460055555666665777363611717363311717333381117888888887",
+"444222000444222000441122500411152550111155536777755336777773336888883336888866666",
+"222240000522240000524446660524446677555416777511116377511116377588886333888883333",
+"222444005224404005222400005624477555661177755666187775611188373611183333688888333",
+"443333555444433555444333255116666252111666222111166222777000088777000888777008888",
+"444451111424255551424255511422256611002266666007763336077777733000073333888888888",
+"444331111433331515433661515436661555466662225400007225488807722880007722888807777",
+"400055555400552222400556622400666622444116627448113677888113377881113377888333377",
+"333344444333444111335541111555551661055066667000022667800022267888822227888877777",
+"000044422500442222500042221553344111553334111556337171566337777666667877688888888",
+"441111555441111555444661555044666622000062622000062222777338888777338388777333388",
+"111444333511444333551444336511177366557772226500072226500777226508888826000888866",
+"222440000222444400522440006552411166555116666555111166777883333777888333777888833",
+"400003333440503366400553366440551316444511116222557716222257116288887776288888777",
+"422220005442220005442266055444660055114166335111163335117663335777788838777788888",
+"444431111433331511433335511440005226470005226770555226770052226778888866778888666",
+"443335555433335555443300522440000222440060222766661121766661111777788811777888888",
+"442222555442422555444422555660000337660030337660033337666811777888811717888811117",
+"000044444500022244555022244533012226533311666533311666557311116777788886777788888",
+"444400555440000555444066555222006777222666777211666337221888377111188333118888333",
+"344441111333344415333341115666747155660777755660007755660800752880802222888882222",
+"444443333224443335222413315222211115666661115660660555770000585770008888777778888",
+"224444111224445551224455511222551116000566666070066638077033338777033338777888888",
+"444220000442220550442220550442665550111163355177163338177163338177668838777668888",
+"114443333511144333516144433516104777556600007526660777522660007522288887522288888",
+"411113555416173355416173335416673335446677885442677085422607088222607088222000088",
+"224400055224440005222444055662240055666633557663331117683311177883381777888881177",
+"111143335141443335144433355114455555266660000222660770222666700822887770888888777",
+"411133335441136335441116335441666665422266055422200055727700005722708888777788888",
+"422220005422200005442260055444466655477766655771786653711188333711188333711888833",
+"441115222441115222444155552441155522333000666333000666377706668337700888777788888",
+"000444455022224455002224445000221115633337715633377115633771115666778888666788888",
+"422251111424251111444255516422255566400756666400733336000738836700733838777788888",
+"440000522444000522466605522466605222446665555333377771333377711388771111888888811",
+"334444555333444555333344555666670000666777770661777000111888022188888222111182222",
+"222440555222400055244400055224440055666666677611633337111133737111833777888888887"
+];
 
 // ───────────────────────── Human-style solver ─────────────────────────
 // Tier 1: copy a digit into its twin cell; naked singles (one digit fits a cell) and hidden singles
@@ -837,9 +1124,9 @@ const LEVELS = {
 };
 const SIZES = [4, 6, 9];
 function pickSpec(level, rand) {
-  // 4×4: only half turns and mirrors can be solved, and two pairs only when both use the same move.
-  if (N === 4) { const t = [2, 4, 5][(rand() * 3) | 0]; return { pairs: rand() < 0.5 ? [t] : [t, t] }; }
-  if (N === 9) return { pairs: Array.from({ length: rand() < 0.3 ? 3 : 2 }, () => 1 + ((rand() * 7) | 0)) };
+  // 4×4: L tetrominoes, and a search of every layout shows L twins can only be half turns.
+  if (N === 4) return { pairs: rand() < 0.5 ? [2] : [2, 2] };
+  if (N === 9) return { library: true };
   const kinds = LEVELS[level].kinds, total = Object.values(kinds).reduce((a, b) => a + b, 0);
   let x = rand() * total, kind = "two";
   for (const k in kinds) { if (x < kinds[k]) { kind = k; break; } x -= kinds[k]; }
@@ -847,7 +1134,7 @@ function pickSpec(level, rand) {
   const pairs = PAIR_SPECS[(rand() * PAIR_SPECS.length) | 0].slice();
   return { kind, pairs, three: kind === "three" };
 }
-const FALLBACK = { 4: { pairs: [2] }, 6: { pairs: [2, 2] }, 9: { pairs: [2, 2] } };
+const FALLBACK = { 4: { pairs: [2] }, 6: { pairs: [2, 2] }, 9: { library: true } };
 
 // Generate in short slices so the page stays responsive on a phone.
 function generateAsync(level, n, done, budgetMs = 8000) {
@@ -855,17 +1142,22 @@ function generateAsync(level, n, done, budgetMs = 8000) {
   const L = LEVELS[level], t0 = performance.now(), rand = Math.random;
   let best = null, spec = null, specStart = 0, layout = null;
   function slice() {
-    if (N === 6) buildPlacements();
+    if (N !== 9) { buildShapes(); buildPlacements(); }
     const ts = performance.now();
     do {
       if (!spec || performance.now() - specStart > 1500) {     // a rare combination is slow: switch
         spec = performance.now() - t0 > budgetMs * 0.6 ? FALLBACK[N] : pickSpec(level, rand);
         specStart = performance.now(); layout = null;
       }
-      if (!layout) { layout = N === 6 ? tryLayout(spec, rand) : tryBoxLayout(spec, rand); if (!layout) continue; }
+      let sol = null;
+      if (!layout) { layout = tryLayout(spec, rand); if (!layout) continue; sol = layout.sol; }
       const B = makeBoard(layout.region, layout.twin);
-      const sol = new Int8Array(NN);
-      solve(B, new Int8Array(NN), 1, sol, rand);
+      if (!sol) {         // another filled grid on the same layout (on 9×9 in short tries, as it can be slow)
+        sol = new Int8Array(NN);
+        let found = false;
+        for (let k = 0; k < (N === 9 ? 20 : 1) && !found; k++) found = solve(B, new Int8Array(NN), 1, sol, rand, N === 9 ? 400 : Infinity) === 1;
+        if (!found) { spec = null; continue; }
+      }
       const { puzzle, clues } = dig(B, sol, L.tier, L.minClues[N], rand);
       const grade = logicSolve(B, puzzle, L.tier).hardest;
       const cand = { layout, puzzle, solution: sol, clues, grade };
@@ -1066,6 +1358,7 @@ function render() {
   $("hintLeft").textContent = !LEVELS[G.level].hints ? "No hints" : hl > 0 ? `${hl} hint${hl === 1 ? "" : "s"} left` : "No hints left";
   renderHearts();
   boardEl.classList.toggle("won", G.won && winShown);
+  boardEl.classList.toggle("faded", !!G.lost && !G.revealed.length);
   updateTimer();
 }
 
@@ -1177,12 +1470,99 @@ function breakHeart() {
   if (G.broken >= HEARTS) lose();
 }
 
-function lostText() { return `All three hearts are broken, after ${fmtTime(G.elapsed)} on this ${levelName(G)} puzzle.`; }
+function lostText() {
+  const open = G.puzzle.filter(v => !v).length, right = G.values.filter((v, i) => !G.puzzle[i] && v === G.solution[i]).length;
+  return `You got ${right} of ${open} digits right in ${fmtTime(G.elapsed)}. Every try makes the next one easier.`;
+}
 function lose() {
   G.lost = true; sel = -1; notesMode = false; history = [];
   $("lostText").textContent = lostText();
   say("Game over: all three hearts are broken.", "bad");
-  setTimeout(() => { if (G.lost && !G.revealed.length) $("lostCover").hidden = false; }, 900);
+  consolation();
+  setTimeout(() => { if (G.lost && !G.revealed.length) $("lostCover").hidden = false; }, 1400);
+}
+
+// When the last heart breaks: the grid fades to grey, and the halves of the three broken hearts
+// drift down over it with a few soft drops, before the game-over card rises with what you got right.
+function consolation() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.getElementById("rain")?.remove();
+  // The canvas lives in the board's wrapper, above the grid but under the game-over card,
+  // and reaches up to the hearts so the halves can start from there.
+  const wrap = boardEl.parentElement, wr = wrap.getBoundingClientRect(), hr = $("hearts").getBoundingClientRect();
+  const up = Math.max(0, wr.top - hr.top + 8), side = 12, down = 16;
+  const W = wr.width + 2 * side, H = wr.height + up + down, ox = wr.left - side, oy = wr.top - up;
+  const cv = document.createElement("canvas");
+  cv.id = "rain"; cv.setAttribute("aria-hidden", "true");
+  cv.style.cssText = `position: absolute; left: ${-side}px; top: ${-up}px; width: ${W}px; height: ${H}px; pointer-events: none; z-index: 2;`;
+  wrap.appendChild(cv);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, -ox * dpr, -oy * dpr);   // draw in viewport coordinates
+  const b = boardEl.getBoundingClientRect(), hearts = hr;
+  const scale = Math.max(0.75, Math.min(1.3, b.width / 420)), R = Math.random;
+  const heart = new Path2D(HEART_D);
+  const halfL = new Path2D("M0 0H12.6V6.6L10.4 10.4 13.4 12.8 11.2 16.4 12 24H0Z");
+  const halfR = new Path2D("M12.6 0H24V24H12L11.2 16.4 13.4 12.8 10.4 10.4 12.6 6.6Z");
+  const items = [];
+  // the six heart halves, starting where the hearts are
+  for (let k = 0; k < 6; k++) {
+    const left = k % 2 === 0, slot = (k >> 1) + 0.5;
+    items.push({ kind: "half", left, x: hearts.left + hearts.width * slot / 3 + (left ? -4 : 4), y: hearts.top + hearts.height / 2,
+      vx: ((k >> 1) - 1) * 22 * scale + (left ? -10 : 10) * scale, vy: 20 + R() * 30, sway: (8 + R() * 10) * scale, freq: 0.8 + R() * 0.6, phase: R() * 6.28,
+      rot: left ? -0.12 : 0.12, spin: (left ? -1 : 1) * (0.1 + R() * 0.2), size: 40 * scale, delay: 0.15 * (k >> 1), age: 0, life: 2.8 });
+  }
+  // soft drops over the board
+  for (let k = 0; k < 28; k++) {
+    items.push({ kind: "drop", x: b.left + R() * b.width, y: b.top - 10 - R() * b.height * 0.5, vx: 0, vy: (110 + R() * 70) * scale,
+      sway: 0, freq: 0, phase: 0, rot: 0, spin: 0, size: (3 + R() * 2.5) * scale, delay: 0.2 + R() * 1.2, age: 0, life: 3,
+      color: ["#8fb2d9", "#a7c0de", "#7c9cc6"][k % 3] });
+  }
+  const splashes = [];
+  let last = performance.now(), t = 0;
+  function frame() {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    ctx.clearRect(ox, oy, W, H);
+    let alive = false;
+    for (const p of items) {
+      if (t < p.delay || p.age > p.life) { alive = alive || t < p.delay; continue; }
+      p.age += dt;
+      if (p.kind === "half") {
+        p.vy = Math.min(p.vy + 140 * scale * dt, 95 * scale);        // a leaf's slow fall
+        p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.spin * dt;
+        const x = p.x + p.sway * Math.sin(p.freq * 6.28 * p.age + p.phase);
+        const fade = Math.min(1, p.age / 0.2) * Math.max(0, Math.min(1, (b.bottom - p.y) / (b.height * 0.35)));
+        if (fade <= 0) { p.age = p.life + 1; continue; }
+        ctx.save(); ctx.globalAlpha = fade * 0.95;
+        ctx.translate(x, p.y); ctx.rotate(p.rot); ctx.scale(p.size / 24, p.size / 24); ctx.translate(-12, -13);
+        ctx.clip(p.left ? halfL : halfR); ctx.fillStyle = "#b8c2ce"; ctx.fill(heart);
+        ctx.lineWidth = 1.1; ctx.strokeStyle = "#8e9aa8"; ctx.stroke(heart);
+        ctx.restore();
+      } else {
+        p.y += p.vy * dt;
+        if (p.y >= b.bottom - 3) { splashes.push({ x: p.x, y: b.bottom - 3, age: 0, color: p.color }); p.age = p.life + 1; continue; }
+        if (p.y < b.top - 4) { alive = true; continue; }
+        const r = p.size;
+        ctx.save(); ctx.globalAlpha = 0.8; ctx.fillStyle = p.color; ctx.translate(p.x, p.y);
+        ctx.beginPath(); ctx.moveTo(0, -2.4 * r);
+        ctx.bezierCurveTo(1.1 * r, -0.7 * r, r, r, 0, r); ctx.bezierCurveTo(-r, r, -1.1 * r, -0.7 * r, 0, -2.4 * r);
+        ctx.fill(); ctx.restore();
+      }
+      alive = true;
+    }
+    for (const s of splashes) {
+      s.age += dt;
+      const u = s.age / 0.4;
+      if (u >= 1) continue;
+      alive = true;
+      ctx.save(); ctx.globalAlpha = 0.7 * (1 - u); ctx.strokeStyle = s.color; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(s.x, s.y, (3 + 11 * u) * scale, (1 + 3 * u) * scale, 0, Math.PI, 2 * Math.PI); ctx.stroke();
+      ctx.restore();
+    }
+    if (alive && document.body.contains(cv)) requestAnimationFrame(frame); else cv.remove();
+  }
+  requestAnimationFrame(frame);
 }
 
 function showSolution() {
@@ -1384,7 +1764,73 @@ function checkWin() {
     + (record ? (prev ? ` A new best ${name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
   say("Solved!", "ok");
   winShown = true;
-  setTimeout(() => { if (G.won) $("winCover").hidden = false; }, 1100);
+  celebrate();
+  setTimeout(() => { if (G.won) $("winCover").hidden = false; }, 1500);
+}
+
+// Confetti pops over the board when a puzzle is solved: six bursts, then a light shower from the top. Time-based physics, so it looks the same at any frame rate.
+function celebrate() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+  document.getElementById("confetti")?.remove();
+  const cv = document.createElement("canvas");
+  cv.id = "confetti"; cv.setAttribute("aria-hidden", "true");
+  document.body.appendChild(cv);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const colors = ["#2f6fd0", "#e0393e", "#1a8754", "#f2a93b", "#7a4fd0", "#25a5c4", "#f06292"];
+  const b = boardEl.getBoundingClientRect();
+  const scale = Math.max(0.7, Math.min(1.3, b.width / 420));
+  const parts = [], R = Math.random;
+  const pick = a => a[(R() * a.length) | 0];
+  function particle(x, y, vx, vy, life) {
+    const shape = R() < 0.55 ? "rect" : R() < 0.6 ? "dot" : "strip";
+    parts.push({ x, y, vx, vy, life, age: 0, color: pick(colors), shape,
+      size: (shape === "dot" ? 3 + R() * 2.5 : 6 + R() * 5) * scale,
+      rot: R() * 6.28, spin: (R() - 0.5) * 14, flip: R() * 6.28, flipRate: 6 + R() * 10 });
+  }
+  function burst(fx, fy) {
+    const x = b.left + fx * b.width, y = b.top + fy * b.height;
+    for (let k = 0; k < 64; k++) {
+      const a = R() * 2 * Math.PI, sp = (260 + R() * 640) * scale;
+      particle(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 120 * scale, 1.3 + R() * 1.0);
+    }
+  }
+  const plan = [[0.5, 0.45, 0], [0.22, 0.28, 0.18], [0.78, 0.3, 0.36], [0.3, 0.72, 0.56], [0.72, 0.7, 0.74], [0.5, 0.2, 0.95]];
+  let t = 0, last = performance.now(), showered = false;
+  function frame() {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    while (plan.length && plan[0][2] <= t) { const [fx, fy] = plan.shift(); burst(fx, fy); }
+    if (!showered && t > 1.1) {
+      showered = true;
+      for (let k = 0; k < 110; k++) particle(R() * W, -20 - R() * H * 0.35, (R() - 0.5) * 80, 60 + R() * 120, 3.4 + R() * 1.2);
+    }
+    ctx.clearRect(0, 0, W, H);
+    for (const p of parts) {
+      p.age += dt;
+      if (p.age > p.life) continue;
+      const drag = Math.exp(-(p.shape === "dot" ? 2.2 : p.shape === "strip" ? 3.6 : 3.2) * dt);   // paper flutters down slowly
+      p.vx *= drag; p.vy = p.vy * drag + 900 * scale * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.rot += p.spin * dt; p.flip += p.flipRate * dt;
+      ctx.globalAlpha = Math.min(1, (p.life - p.age) / 0.4);
+      ctx.fillStyle = p.color;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      if (p.shape === "dot") { ctx.beginPath(); ctx.arc(0, 0, p.size, 0, 2 * Math.PI); ctx.fill(); }
+      else {
+        const w = p.shape === "strip" ? p.size * 0.35 : p.size, h = p.shape === "strip" ? p.size * 1.6 : p.size * 0.6;
+        ctx.scale(Math.cos(p.flip), 1);
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    const alive = plan.length || !showered || parts.some(p => p.age < p.life && p.y < H + 40);
+    if (alive && document.body.contains(cv)) requestAnimationFrame(frame); else cv.remove();
+  }
+  requestAnimationFrame(frame);
 }
 
 function showBest() {
@@ -1417,6 +1863,7 @@ function countLayout() {
 // ───────────────────────── New game, pause, timer ─────────────────────────
 function levelInfo(level, n) {
   const L = LEVELS[level];
+  if (level === "hard" && n === 4) return "not on 4×4: it never needs twin logic";
   const what = level === "easy" ? `${L.minClues[n]} clues` : level === "medium" ? "fewest clues" : "needs twin logic";
   return `${what} · ${L.hints ? L.hints + " hint" + (L.hints > 1 ? "s" : "") : "no hints"}`;
 }
@@ -1424,6 +1871,7 @@ function showSheetSize() {
   document.querySelectorAll("#sizes button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === sheetSize)));
   document.querySelectorAll("#levels button").forEach(b => {
     b.lastChild.textContent = levelInfo(b.dataset.level, sheetSize);
+    b.disabled = b.dataset.level === "hard" && sheetSize === 4;
     b.classList.toggle("current", !!G && G.n === sheetSize && b.dataset.level === G.level);
   });
 }
@@ -1452,6 +1900,7 @@ function startGame(g) {
 }
 
 function startNew(level, n = settings.size) {
+  if (level === "hard" && n === 4) level = "medium";
   busy = true; sheetOpen = true;
   settings.size = n; store.set(KEY_SETTINGS, settings);
   $("winCover").hidden = true; $("lostCover").hidden = true; $("sheet").hidden = false; $("sheetChoose").hidden = true; $("sheetBusy").hidden = false;
