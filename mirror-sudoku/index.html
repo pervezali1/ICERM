@@ -78,7 +78,15 @@
   .heart-off { fill: #c3cad3; }
   .hearts .breaking { animation: heartbreak .8s ease-out; }
   @keyframes heartbreak { 0% { transform: scale(1.45); } 25% { transform: scale(1.25) rotate(-10deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } }
-  .hint-left { justify-self: end; font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+  .coach {
+    justify-self: end; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 11px 0 9px;
+    font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation;
+    color: var(--text-secondary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 999px;
+  }
+  .coach .inf { font-size: 17px; line-height: 1; font-weight: 500; margin-top: -1px; }
+  .coach[aria-pressed="true"] { color: #fff; background: var(--ok); border-color: var(--ok); }
+  @media (hover: hover) { .coach:hover:not([aria-pressed="true"]) { background: var(--surface-2); } }
+  .tool .badge.inf { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 11px; padding: 0 4px; }
 
   .board-wrap { grid-area: board; justify-self: center; position: relative; width: var(--board); height: var(--board); }
   .board {
@@ -321,7 +329,7 @@
   <div class="strip">
     <span class="tag" id="levelTag">Easy</span>
     <div class="hearts" id="hearts" role="img" aria-label="3 of 3 hearts left"></div>
-    <span class="hint-left" id="hintLeft"></span>
+    <button class="coach" id="btnCoach" aria-pressed="false" title="Unlimited hints that don't cost a heart"><span class="inf" aria-hidden="true">∞</span><span>Coach</span></button>
   </div>
   <svg width="0" height="0" style="position: absolute" aria-hidden="true">
     <defs>
@@ -406,7 +414,7 @@
     <button class="tool" id="btnNotes" aria-pressed="false" aria-label="Notes">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Notes<span class="badge" id="notesBadge">OFF</span></button>
     <button class="tool" id="btnHint" aria-label="Hint">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint</button>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint<span class="badge" id="hintBadge">0</span></button>
     <button class="tool" id="btnNew" aria-label="New game">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>New</button>
   </div>
@@ -429,7 +437,7 @@
 
     <div class="keys-help">
       <h2>Keyboard</h2>
-      <p class="about"><kbd>1</kbd>–<kbd id="kbdMax">6</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>T</kbd> show the twins · <kbd>P</kbd> pause</p>
+      <p class="about"><kbd>1</kbd>–<kbd id="kbdMax">6</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>C</kbd> coach · <kbd>T</kbd> show the twins · <kbd>P</kbd> pause</p>
     </div>
 
     <h2>How it works</h2>
@@ -441,9 +449,10 @@
       <p><b>Every puzzle has exactly one solution.</b> From a random filled grid, the generator gives at most one cell of each twin pair as a clue (the other follows from it), then removes clues in random order, keeping a removal only if the level's techniques still solve the puzzle and the exact solver still finds exactly one solution (it stops counting at two), so you never need to guess. Twins carry a lot of information: a 9×9 Hard puzzle usually has 10 to 14 clues, while ordinary 9×9 Sudoku needs at least 17 (McGuire, Tugemann and Civario, 2012).</p>
       <p><b>Levels are graded by technique.</b> A human-style solver copies digits between twins and uses singles: a cell where only one digit fits, or a digit with one place left in a row, column or region. Easy and Medium need nothing more: Easy keeps extra clues (6 on 4×4, 9 on 6×6, 30 on 9×9), Medium keeps as few as the checks allow. Hard needs <b>twin logic</b> at least once: a cell and its twin hold the same digit, so the cell can only take digits that neither its own row, column and region nor its twin's row and column already hold.</p>
       <p><b>Hints explain the next step:</b> a digit to copy from a twin, then a single, then a twin single (with both lists of ruled-out digits). Each hint costs a heart, so hints are not offered on your last heart, and they wait until no wrong digit is on the board. Your game is saved in this browser, so you can close the page and pick it up later.</p>
+      <p><b>Coach.</b> The ∞ Coach button above the board gives unlimited hints that don't cost a heart, at every level. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. Tap it again to turn it off.</p>
       <p><a href="../">← All apps</a> · Also here: <a href="../sudoku/">Sudoku</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../langevin/">Langevin Sampling Lab</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 5 (Dec 13, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 6 (Dec 13, 2026).</span></footer>
   </section>
 </div>
 
@@ -1213,7 +1222,7 @@ function newGameState(level, p) {
     n: N, level, clues: p.clues, grade: p.grade,
     region: Array.from(p.layout.region), twin: Array.from(p.layout.twin), pairs: p.layout.pairs,
     puzzle: Array.from(p.puzzle), solution: Array.from(p.solution), values: Array.from(p.puzzle),
-    notes: new Array(NN).fill(0), elapsed: 0, hints: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [],
+    notes: new Array(NN).fill(0), elapsed: 0, hints: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [], coached: !!settings.coach,
   };
 }
 function save() { if (G) store.set(KEY, G); }
@@ -1354,8 +1363,11 @@ function render() {
   $("btnHint").disabled = ended();
   $("btnHint").classList.toggle("off", !!hintBlocked());
   $("levelTag").textContent = levelName(G);
-  const hl = LEVELS[G.level].hints - G.hints;
-  $("hintLeft").textContent = !LEVELS[G.level].hints ? "No hints" : hl > 0 ? `${hl} hint${hl === 1 ? "" : "s"} left` : "No hints left";
+  const coach = !!settings.coach, hl = Math.max(0, LEVELS[G.level].hints - G.hints);
+  $("btnCoach").setAttribute("aria-pressed", String(coach));
+  $("hintBadge").textContent = coach ? "∞" : hl;
+  $("hintBadge").classList.toggle("inf", coach);
+  $("btnHint").setAttribute("aria-label", coach ? "Hint, unlimited" : `Hint, ${hl} left`);
   renderHearts();
   boardEl.classList.toggle("won", G.won && winShown);
   boardEl.classList.toggle("faded", !!G.lost && !G.revealed.length);
@@ -1458,10 +1470,20 @@ const blocked = () => !G || paused || sheetOpen || busy;
 // Why a hint can't be used right now ("" if it can).
 function hintBlocked() {
   const L = LEVELS[G.level];
+  if (settings.coach) return "";
   if (!L.hints) return `${L.name} games have no hints.`;
   if (G.hints >= L.hints) return L.hints === 1 ? "You have used the one hint for this puzzle." : "You have used both hints for this puzzle.";
   if (G.broken >= HEARTS - 1) return "A hint costs a heart, and you are on your last one.";
   return "";
+}
+
+// Coach: unlimited hints that don't cost a heart. It stays on for new games until turned off; a game that used it doesn't set a best time.
+function toggleCoach() {
+  if (blocked()) return;
+  settings.coach = !settings.coach; store.set(KEY_SETTINGS, settings);
+  if (settings.coach && !ended()) G.coached = true;
+  if (!ended()) say(settings.coach ? "Coach on: unlimited hints, and they don't cost a heart. This game won't set a best time." : "Coach off: hints are limited again, and each one costs a heart.", settings.coach ? "ok" : "");
+  save(); render();
 }
 
 function breakHeart() {
@@ -1746,9 +1768,9 @@ function applyHint(i, d, text) {
   const j = linkedTwin(i);
   if (j >= 0 && !G.values[j]) { G.values[j] = d; G.notes[j] = 0; clearNotesAround(j, d); animate([j], "landed", 900); }
   tipDone();
-  say(`${text} (Hint: −1 heart.)`, "ok");
+  say(settings.coach ? `${text} (Coach: free hint.)` : `${text} (Hint: −1 heart.)`, "ok");
   animate([i], "hinted", 1600);
-  breakHeart();
+  if (!settings.coach) breakHeart();
   checkWin(); save(); render();
 }
 
@@ -1756,11 +1778,13 @@ const bestKey = g => `${g.n}-${g.level}`;
 function checkWin() {
   if (ended() || !G.values.every((x, i) => x === G.solution[i])) return;
   G.won = true; sel = -1; notesMode = false; history = [];
-  const prev = best[bestKey(G)], record = !prev || G.elapsed < prev;
+  const prev = best[bestKey(G)], record = !G.coached && (!prev || G.elapsed < prev);
   if (record) { best[bestKey(G)] = G.elapsed; store.set(KEY_BEST, best); }
   showBest();
   const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`, name = levelName(G);
-  $("winText").textContent = `${name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(HEARTS - G.broken, "heart")} left.`
+  $("winText").textContent = G.coached
+    ? `${name} in ${fmtTime(G.elapsed)} with the coach: ${n(G.hints, "hint")} and ${n(HEARTS - G.broken, "heart")} left. Coached games don't set a best time.`
+    : `${name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(HEARTS - G.broken, "heart")} left.`
     + (record ? (prev ? ` A new best ${name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
   say("Solved!", "ok");
   winShown = true;
@@ -1917,7 +1941,7 @@ function startNew(level, n = settings.size) {
 
 function restart() {
   G.values = G.puzzle.slice(); G.notes = new Array(NN).fill(0);
-  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = [];
+  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = []; G.coached = !!settings.coach;
   sel = -1; history = []; winShown = false; notesMode = false;
   $("lostCover").hidden = true;
   closeSheet(); say("Same puzzle, three fresh hearts."); save(); render();
@@ -1967,6 +1991,7 @@ $("btnUndo").addEventListener("click", undo);
 $("btnErase").addEventListener("click", erase);
 $("btnNotes").addEventListener("click", toggleNotes);
 $("btnHint").addEventListener("click", hint);
+$("btnCoach").addEventListener("click", toggleCoach);
 $("btnNew").addEventListener("click", () => { if (!busy) openSheet(); });
 $("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) startNew(b.dataset.level, sheetSize); });
 $("sizes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetSize = +b.dataset.n; showSheetSize(); } });
@@ -2023,6 +2048,7 @@ document.addEventListener("keydown", e => {
   if (k === "Backspace" || k === "Delete") { e.preventDefault(); return erase(); }
   if (k === "n" || k === "N") return toggleNotes();
   if (k === "h" || k === "H") return hint();
+  if (k === "c" || k === "C") return toggleCoach();
   if (k === "t" || k === "T") { const p = sel >= 0 ? pairOf(sel) : -1; return p >= 0 ? showTwin(p) : G.pairs.forEach((_, q) => showTwin(q, q > 0)); }
   if (k === "z" || k === "Z" || k === "u" || k === "U") return undo();
 });
