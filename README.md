@@ -59,6 +59,7 @@ Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, U
 - **Play.** Tap a cell, then a number. Notes mode pencils in candidates; placing a digit can remove it from the notes in its row, column and box. Undo, erase, wrong digits in red, same-digit highlighting, and hints that name the technique (naked or hidden single). Keyboard: digits, Shift+digit for notes, arrows, Backspace, Z, H, N, P.
 - **Hearts and hints.** Three hearts above the board; a wrong digit breaks one, and so does each hint (undo does not mend them). With all three broken the game is over, with Try again (same puzzle, fresh hearts), New game and Show the solution (missing or wrong cells filled in purple). Hints per puzzle: Easy 0, Medium 1, Hard 2, Expert 2. A hint is not offered while a wrong digit is on the board, or on the last heart.
 - **Celebration.** Solving a puzzle sets off six confetti pops over the board and a confetti shower down the screen for about three seconds (a canvas overlay with time-based physics), the grid ripples green, and the Solved card pops in. Android phones also get a short vibration. Skipped when the system asks for reduced motion.
+- **Game over.** When the last heart breaks, the grid fades to grey and the six halves of the broken hearts float down over it with a few soft drops, drawn under the game-over card, which rises with how many digits you got right. Also skipped under reduced motion.
 - **Phones.** The board, tools and number pad are sized to fit one screen (`100dvh`), with `touch-action: manipulation` against double-tap zoom, no text inputs (so no focus zoom), no pull-to-refresh, and safe-area padding. Landscape screens put the pad beside the board. The game and settings are saved in `localStorage`, and the timer pauses when the page is hidden.
 
 ## Random Walk Maze
@@ -82,6 +83,7 @@ Breast cancer data: W. H. Wolberg, O. L. Mangasarian, N. Street and W. Street, U
 - **Play.** Tap a cell, tap a number; by default the digit (or note) is copied into the twin cell. Notes, undo, erase, conflict marking, hints that explain the step (copy, single, twin single), pause, best times per size and level, and a saved game in `localStorage`.
 - **Hearts and hints (version 2).** As in Sudoku: three hearts above the board; a wrong digit (always shown red) or a hint breaks one, drawn as a grey split heart, and undo does not mend it. Three broken hearts end the game with Try again, New game or Show the solution (filled-in digits in purple). Hints per puzzle: Easy none, Medium 1, Hard 2. A hint is refused on the last heart, and while a wrong digit is on the board it points to that digit for free. Phone layout as in Sudoku: one screen (`100dvh`), no double-tap zoom, landscape puts the controls beside the board.
 - **Celebration (version 3).** The same confetti pops and shower as Sudoku when a puzzle is solved.
+- **Game over (version 5).** The same gentle game-over animation and encouraging card as Sudoku.
 
 ## Interactive Calculus Laboratory
 
