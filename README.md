@@ -10,7 +10,7 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `poincare/index.html` | Poincaré Disk Geodesic Explorer |
 | `sudoku/index.html` | Sudoku, Classic side (one app with Mirror Sudoku) |
 | `random-walk-maze/index.html` | Random Walk Maze |
-| `sliding-puzzle/index.html` | Sliding Puzzle (photos in `sliding-puzzle/photos/`) |
+| `sliding-puzzle/index.html` | Sliding Puzzle (pictures in `sliding-puzzle/paintings/`, `photos/`, `thumbs/`) |
 | `sudoku/mirror/index.html` | Sudoku, Mirror side (one app with Sudoku); `mirror-sudoku/` redirects here |
 | `sudoku/manifest.webmanifest`, `sudoku/sw.js`, `sudoku/icons/` | Makes the Sudoku app installable and playable offline |
 | `handout/index.html` | One-page printable handout with QR codes for the Random Walk Maze and Mirror Sudoku |
@@ -82,9 +82,9 @@ Sudoku and Mirror Sudoku (below) are one app with one card on the home page. The
 
 ## Sliding Puzzle
 
-`sliding-puzzle/index.html` is the 15-puzzle in 3×3, 4×4 and 5×5, for phones and desktops. One HTML file, plain JavaScript and Canvas, no dependencies (the two photos are JPEGs in `sliding-puzzle/photos/`).
+`sliding-puzzle/index.html` is the 15-puzzle in 3×3, 4×4 and 5×5, for phones and desktops. One HTML file, plain JavaScript and Canvas, no dependencies; the pictures are JPEGs beside it.
 
-- **Tiles.** Numbers, or a picture cut into tiles. Eight pictures are drawn by code on the page (a {7,3} hyperbolic tiling, the Farey tessellation of the Poincaré disk, a Random Walk Maze chance map, a Langevin landscape, the Mandelbrot Seahorse Valley, a Penrose rhombus tiling by Robinson-triangle subdivision, a fractal tree, Professor Owl). "Use my photo" crops a picture from the device to a square in the browser and keeps it in `localStorage`; it is never uploaded.
+- **Tiles.** Numbers, or a picture cut into tiles. Six famous public-domain paintings from The Metropolitan Museum of Art's Open Access images, cropped square to 960 px in `paintings/` (Hokusai's Great Wave; Van Gogh's Self-Portrait with a Straw Hat, Wheat Field with Cypresses and Irises; Monet's Bridge over a Pond of Water Lilies; Leutze's Washington Crossing the Delaware), two photos in `photos/`, 120 px thumbnails in `thumbs/`, and three pictures drawn by code on the page (the Mandelbrot Seahorse Valley, a fractal tree, Professor Owl). "Use my photo" crops a picture from the device to a square in the browser and keeps it in `localStorage`; it is never uploaded.
 - **Solvability.** Counting the blank as tile n², a position is a permutation of the n² squares. The status line shows the fewest swaps that sort it (n² minus the number of cycles) and the blank's taxicab distance from its home corner. A slide changes both by one, so their parities stay equal; positions where they differ can't be solved, and every position where they match can (Johnson and Story, 1879). "Swap two" swaps any two tiles to show the parity flip.
 - **Hints.** 3×3: IDA* with Manhattan distance plus linear conflicts (optimal). 4×4: IDA* with the maximum of an additive 5-5-5 pattern database heuristic and the same databases on the transposed position (optimal). The three databases (524,160 entries each) are built in a Web Worker by 0-1 breadth-first search over the 5,765,760 placements of five tiles and the blank, a few seconds the first time. A search that runs past 6 s falls back to the staged solver. 5×5: staged, not optimal. It places the top row, then the left column, one or two tiles at a time by breadth-first search over (tile positions, blank) with finished cells locked, until a 3×3 corner is left, which is solved optimally. In tests, 4×4 optimal solves of random positions took 0.2 s on average (worst 2.8 s of 25), and 5×5 hints a few milliseconds (about 180 moves). "Play it" animates the rest of the solution.
 - **Saved.** The current game, best time and fewest moves per size (unaided solves only) and your photos are kept in `localStorage`.
