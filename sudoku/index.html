@@ -77,7 +77,15 @@
   .heart-off { fill: #c3cad3; }
   .hearts .breaking { animation: heartbreak .8s ease-out; }
   @keyframes heartbreak { 0% { transform: scale(1.45); } 25% { transform: scale(1.25) rotate(-10deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } }
-  .hint-left { justify-self: end; font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+  .coach {
+    justify-self: end; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 11px 0 9px;
+    font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation;
+    color: var(--text-secondary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 999px;
+  }
+  .coach .inf { font-size: 17px; line-height: 1; font-weight: 500; margin-top: -1px; }
+  .coach[aria-pressed="true"] { color: #fff; background: var(--ok); border-color: var(--ok); }
+  @media (hover: hover) { .coach:hover:not([aria-pressed="true"]) { background: var(--surface-2); } }
+  .tool .badge.inf { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 11px; padding: 0 4px; }
 
   .board-wrap { grid-area: board; position: relative; width: var(--board); height: var(--board); }
   .board {
@@ -258,7 +266,7 @@
   <div class="strip">
     <span class="tag" id="levelTag">Easy</span>
     <div class="hearts" id="hearts" role="img" aria-label="3 of 3 hearts left"></div>
-    <span class="hint-left" id="hintLeft"></span>
+    <button class="coach" id="btnCoach" aria-pressed="false" title="Unlimited hints that don't cost a heart"><span class="inf" aria-hidden="true">∞</span><span>Coach</span></button>
   </div>
   <svg width="0" height="0" style="position: absolute" aria-hidden="true">
     <defs>
@@ -334,7 +342,7 @@
     <button class="tool" id="btnNotes" aria-pressed="false" aria-label="Notes">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Notes<span class="badge" id="notesBadge">OFF</span></button>
     <button class="tool" id="btnHint" aria-label="Hint">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint</button>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint<span class="badge" id="hintBadge">0</span></button>
     <button class="tool" id="btnNew" aria-label="New game">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>New</button>
   </div>
@@ -349,7 +357,7 @@
 
     <div class="keys-help">
       <h2>Keyboard</h2>
-      <p class="about"><kbd>1</kbd>–<kbd>9</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
+      <p class="about"><kbd>1</kbd>–<kbd>9</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>C</kbd> coach · <kbd>P</kbd> pause</p>
     </div>
 
     <h2>How it works</h2>
@@ -358,12 +366,13 @@
       <p><b>Difficulty is graded by technique, not only by clue count.</b> A second solver works the way a person does. It uses naked and hidden singles first; then locked candidates and naked or hidden pairs; then triples, X-wings and swordfish. A clue is only removed if the level's techniques still solve the puzzle, so you never need to guess. Easy and Medium fall to singles alone (Easy keeps 37–40 clues, Medium 30–32). Hard needs a pair or locked candidates at least once, and Expert needs a triple or a fish.</p>
       <p><b>Hearts.</b> You start with three hearts. A wrong digit breaks one and turns red, and so does every hint you use. When all three are broken the game is over: you can try the same puzzle again, start a new one, or see the solution.</p>
       <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. A hint looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution. Hints wait until no wrong digit is on the board, and they are not offered on your last heart, since that would end the game.</p>
+      <p><b>Coach.</b> The ∞ Coach button above the board gives unlimited hints that don't cost a heart, at every level. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. Tap it again to turn it off.</p>
       <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
       <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 4 (Dec 12, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 5 (Dec 13, 2026).</span></footer>
   </section>
 </div>
 
@@ -684,7 +693,7 @@ function newGameState(level, p) {
   return {
     level, clues: p.clues, grade: p.grade,
     puzzle: Array.from(p.puzzle), solution: Array.from(p.solution), values: Array.from(p.puzzle),
-    notes: new Array(81).fill(0), elapsed: 0, hints: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [],
+    notes: new Array(81).fill(0), elapsed: 0, hints: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [], coached: !!settings.coach,
   };
 }
 function save() { if (G) store.set(KEY, G); }
@@ -768,8 +777,11 @@ function render() {
   $("btnHint").disabled = ended();
   $("btnHint").classList.toggle("off", !!hintBlocked());
   $("levelTag").textContent = LEVELS[G.level].name;
-  const hl = LEVELS[G.level].hints - G.hints;
-  $("hintLeft").textContent = !LEVELS[G.level].hints ? "No hints" : hl > 0 ? `${hl} hint${hl === 1 ? "" : "s"} left` : "No hints left";
+  const coach = !!settings.coach, hl = Math.max(0, LEVELS[G.level].hints - G.hints);
+  $("btnCoach").setAttribute("aria-pressed", String(coach));
+  $("hintBadge").textContent = coach ? "∞" : hl;
+  $("hintBadge").classList.toggle("inf", coach);
+  $("btnHint").setAttribute("aria-label", coach ? "Hint, unlimited" : `Hint, ${hl} left`);
   renderHearts();
   boardEl.classList.toggle("won", G.won && winShown);
   boardEl.classList.toggle("faded", !!G.lost && !G.revealed.length);
@@ -809,10 +821,20 @@ const blocked = () => !G || paused || sheetOpen || busy;
 // Why a hint can't be used right now ("" if it can).
 function hintBlocked() {
   const L = LEVELS[G.level];
+  if (settings.coach) return "";
   if (!L.hints) return `${L.name} games have no hints.`;
   if (G.hints >= L.hints) return L.hints === 1 ? "You have used the one hint for this puzzle." : `You have used both hints for this puzzle.`;
   if (G.broken >= HEARTS - 1) return "A hint costs a heart, and you are on your last one.";
   return "";
+}
+
+// Coach: unlimited hints that don't cost a heart. It stays on for new games until turned off; a game that used it doesn't set a best time.
+function toggleCoach() {
+  if (blocked()) return;
+  settings.coach = !settings.coach; store.set(KEY_SETTINGS, settings);
+  if (settings.coach && !ended()) G.coached = true;
+  if (!ended()) say(settings.coach ? "Coach on: unlimited hints, and they don't cost a heart. This game won't set a best time." : "Coach off: hints are limited again, and each one costs a heart.", settings.coach ? "ok" : "");
+  save(); render();
 }
 
 function breakHeart() {
@@ -1040,20 +1062,22 @@ function applyHint(i, d, text) {
   G.values[i] = d; G.notes[i] = 0;
   if (settings.autoNotes) for (const j of PEERS[i]) G.notes[j] &= ~(1 << (d - 1));
   tipDone();
-  say(`${text} (Hint: −1 heart.)`, "ok");
+  say(settings.coach ? `${text} (Coach: free hint.)` : `${text} (Hint: −1 heart.)`, "ok");
   animate([i], "hinted", 1600);
-  breakHeart();
+  if (!settings.coach) breakHeart();
   checkWin(); save(); render();
 }
 
 function checkWin() {
   if (G.won || !G.values.every((x, i) => x === G.solution[i])) return;
   G.won = true; sel = -1; notesMode = false; history = [];
-  const prev = best[G.level], record = !prev || G.elapsed < prev;
+  const prev = best[G.level], record = !G.coached && (!prev || G.elapsed < prev);
   if (record) { best[G.level] = G.elapsed; store.set(KEY_BEST, best); }
   showBest();
   const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
-  $("winText").textContent = `${LEVELS[G.level].name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}.`
+  $("winText").textContent = G.coached
+    ? `${LEVELS[G.level].name} in ${fmtTime(G.elapsed)} with the coach: ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}. Coached games don't set a best time.`
+    : `${LEVELS[G.level].name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}.`
     + (record ? (prev ? ` A new best ${LEVELS[G.level].name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
   say("Solved!", "ok");
   winShown = true;
@@ -1162,7 +1186,7 @@ function startNew(level) {
 
 function restart() {
   G.values = G.puzzle.slice(); G.notes = new Array(81).fill(0);
-  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = [];
+  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = []; G.coached = !!settings.coach;
   sel = -1; history = []; winShown = false; notesMode = false;
   $("lostCover").hidden = true;
   closeSheet(); say("Same puzzle, three fresh hearts."); save(); render();
@@ -1212,6 +1236,7 @@ $("btnUndo").addEventListener("click", undo);
 $("btnErase").addEventListener("click", erase);
 $("btnNotes").addEventListener("click", toggleNotes);
 $("btnHint").addEventListener("click", hint);
+$("btnCoach").addEventListener("click", toggleCoach);
 $("btnNew").addEventListener("click", () => { if (!busy) openSheet(); });
 $("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) startNew(b.dataset.level); });
 $("btnRestart").addEventListener("click", restart);
@@ -1265,6 +1290,7 @@ document.addEventListener("keydown", e => {
   if (k === "Backspace" || k === "Delete") { e.preventDefault(); return erase(); }
   if (k === "n" || k === "N") return toggleNotes();
   if (k === "h" || k === "H") return hint();
+  if (k === "c" || k === "C") return toggleCoach();
   if (k === "z" || k === "Z" || k === "u" || k === "U") return undo();
 });
 
