@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8">
+<title>Sliding Puzzle · ICERM showcase</title>
+<meta name="description" content="The 15-puzzle in 3×3, 4×4 and 5×5, with numbers or pictures (famous paintings, photos, or your own). It shows live whether a position can be solved (permutation parity), and its hints follow a shortest solution on 3×3 and 4×4.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='6' fill='%23d9dee6'/%3E%3Crect x='3' y='3' width='12' height='12' rx='2.5' fill='%232f6fd0'/%3E%3Crect x='17' y='3' width='12' height='12' rx='2.5' fill='%23f2b01e'/%3E%3Crect x='3' y='17' width='12' height='12' rx='2.5' fill='%231a8754'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6f8;
+    --surface-1: #ffffff;
+    --surface-2: #eef1f5;
+    --border: #d6dbe2;
+    --text-primary: #1b1f24;
+    --text-secondary: #5a636e;
+    --accent: #2f6fd0;
+    --link: #1f5fbf;
+    --ok: #1a8754;
+    --bad: #c8322f;
+    --tray: #d9dee6;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: inherit; }
+  a { color: var(--link); }
+  .app { max-width: 560px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)); }
+  .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .back { justify-self: start; text-decoration: none; font-size: 14px; padding: 8px 4px; font-weight: 600; }
+  .bar h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .timer { justify-self: end; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface-1); border-radius: 999px; padding: 5px 11px; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; color: var(--text-secondary); }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .seg { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 3px; flex: 1; }
+  .seg button { flex: 1; border: 0; background: none; padding: 7px 0; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--text-secondary); cursor: pointer; touch-action: manipulation; }
+  .seg button[aria-checked="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 2px rgba(16,24,40,.16); }
+  .pics { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding: 3px 2px 6px; scrollbar-width: thin; scroll-snap-type: x proximity; }
+  .pics[hidden] { display: none; }
+  .pic { position: relative; flex: none; width: 50px; height: 50px; border-radius: 10px; border: 0; padding: 0; background: var(--surface-2); cursor: pointer; scroll-snap-align: start; touch-action: manipulation; }
+  .pic canvas, .pic img { display: block; width: 100%; height: 100%; border-radius: 10px; object-fit: cover; }
+  .pic[aria-checked="true"] { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .pic .del { position: absolute; right: -6px; top: -6px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: var(--text-primary); color: #fff; font-size: 13px; line-height: 17px; padding: 0; cursor: pointer; display: none; }
+  .pic[aria-checked="true"] .del { display: block; }
+  .addphoto { flex: none; height: 50px; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; padding: 0 12px; border-radius: 10px; border: 1.5px dashed #98a1ad; background: var(--surface-1); font-size: 12.5px; font-weight: 650; color: var(--text-primary); cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+  .addphoto svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .picname { margin: 0 2px; font-size: 13px; color: var(--text-secondary); min-height: 19px; }
+  .picname b { color: var(--text-primary); font-weight: 600; }
+  .stats { display: flex; align-items: center; gap: 14px; margin: 8px 2px 8px; font-size: 14px; color: var(--text-secondary); }
+  .stats b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .stats .grow { flex: 1; }
+  .pill { border: 1px solid var(--border); background: var(--surface-1); border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 600; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .pill[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #f2f6fd; }
+  .pill[hidden] { display: none; }
+  .boardwrap { position: relative; width: min(100%, max(270px, calc(100svh - 340px))); aspect-ratio: 1; margin: 0 auto; }
+  .app.pm .boardwrap { width: min(100%, max(260px, calc(100svh - 385px))); }
+  @media (max-height: 760px) { .picname { display: none; } }
+  #board { display: block; width: 100%; height: 100%; border-radius: 14px; touch-action: none; cursor: pointer; background: var(--tray); }
+  #board:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .chip { margin-top: 10px; border-radius: 12px; padding: 9px 12px; font-size: 14px; line-height: 1.4; border: 1px solid var(--border); background: var(--surface-1); min-height: 62px; }
+  .chip.ok { background: #e7f5ed; border-color: #a9d8bd; }
+  .chip.bad { background: #fbe9e8; border-color: #efb3b0; }
+  .chip.info { background: #edf3fc; border-color: #b9cff0; }
+  .chip .t { display: block; font-weight: 700; }
+  .chip.ok .t { color: var(--ok); } .chip.bad .t { color: var(--bad); } .chip.info .t { color: var(--accent); }
+  .chip .link { border: 0; background: none; padding: 0; color: var(--link); font-weight: 650; text-decoration: underline; cursor: pointer; }
+  .btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .btn { border: 1px solid var(--border); background: var(--surface-1); border-radius: 11px; padding: 10px 0; font-weight: 650; font-size: 14px; cursor: pointer; touch-action: manipulation; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn[aria-pressed="true"] { border-color: #d65414; color: #b2440f; box-shadow: inset 0 0 0 1px #d65414; background: #fff5ef; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  @media (hover: hover) { .btn:hover:not(:disabled):not(.primary), .pill:hover, .seg button:hover:not([aria-checked="true"]) { background: var(--surface-2); } }
+  .cover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 14px; border-radius: 14px; background: rgba(245,246,248,.35); z-index: 3; }
+  .cover[hidden] { display: none; }
+  .sheet { background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px; padding: 18px 18px 16px; box-shadow: 0 10px 30px rgba(16,24,40,.18); max-width: 330px; width: 100%; text-align: center; }
+  #winCover:not([hidden]) .sheet { animation: pop-in .5s cubic-bezier(.18, 1.5, .4, 1) both; }
+  @keyframes pop-in { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sheet h2 { margin: 0 0 6px; font-size: 22px; font-weight: 720; }
+  .sheet p { margin: 0 0 12px; color: var(--text-secondary); font-size: 14px; }
+  .sheet .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .busy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,.92); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; color: var(--text-secondary); z-index: 2; pointer-events: none; }
+  .busy[hidden] { display: none; }
+  details.why { margin-top: 12px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 10px 13px; font-size: 14px; color: var(--text-secondary); }
+  details.why summary { cursor: pointer; font-weight: 650; color: var(--text-primary); }
+  details.why p { margin: 8px 0 0; }
+  details.why b { color: var(--text-primary); }
+  .now { background: var(--surface-2); border-radius: 9px; padding: 7px 10px; }
+  .about { margin-top: 18px; font-size: 14px; color: var(--text-secondary); }
+  .about h2 { font-size: 16px; color: var(--text-primary); margin: 16px 0 4px; }
+  .about ul { margin: 4px 0; padding-left: 20px; }
+  .about p { margin: 6px 0; }
+  .keys-help { display: none; }
+  @media (hover: hover) and (pointer: fine) { .keys-help { display: list-item; } }
+  footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+  @media (max-width: 370px) { .btn { font-size: 13px; } .bar h1 { font-size: 18px; } }
+  /* Wide screens: board on the left, everything else on the right. */
+  @media (min-width: 900px) and (orientation: landscape) {
+    .app { max-width: 1060px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 28px; align-items: start; }
+    .bar { grid-column: 1 / -1; }
+    .left { grid-column: 1; grid-row: 2 / span 2; }
+    .right { grid-column: 2; grid-row: 2; }
+    .boardwrap, .app.pm .boardwrap { width: min(100%, calc(100vh - 110px), 640px); }
+    .pics { flex-wrap: wrap; overflow: visible; }
+  }
+  @media (prefers-reduced-motion: reduce) { #winCover:not([hidden]) .sheet { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <a class="back" href="../">← All apps</a>
+    <h1>Sliding Puzzle</h1>
+    <span class="timer" id="timer" aria-label="Time">0:00</span>
+  </header>
+
+  <div class="left">
+    <div class="stats">
+      <span>Moves <b id="moves">0</b></span>
+      <span id="bestWrap">Best <b id="best">—</b></span>
+      <span class="grow"></span>
+      <button class="pill" id="btnNums" aria-pressed="true" hidden title="Show the tile numbers on picture tiles">1 2 3</button>
+      <button class="pill" id="btnPeek" hidden title="Hold to see the whole picture">Peek</button>
+    </div>
+    <div class="boardwrap" id="boardwrap">
+      <canvas id="board" tabindex="0" aria-label="Puzzle board. Tap a tile in the blank's row or column to slide it. Arrow keys slide tiles too."></canvas>
+      <div class="busy" id="busy" hidden>Drawing the picture…</div>
+      <div class="cover" id="winCover" hidden>
+        <div class="sheet" role="dialog" aria-labelledby="winTitle">
+          <h2 id="winTitle">Solved!</h2>
+          <p id="winText"></p>
+          <div class="row2"><button class="btn" id="btnWinLook">Look at it</button><button class="btn primary" id="btnWinNew">New puzzle</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="row">
+      <div class="seg" id="segSize" role="radiogroup" aria-label="Board size">
+        <button role="radio" data-n="3">3×3</button><button role="radio" data-n="4">4×4</button><button role="radio" data-n="5">5×5</button>
+      </div>
+      <div class="seg" id="segMode" role="radiogroup" aria-label="Tiles">
+        <button role="radio" data-mode="numbers">Numbers</button><button role="radio" data-mode="picture">Picture</button>
+      </div>
+    </div>
+    <div class="pics" id="pics" role="radiogroup" aria-label="Picture" hidden></div>
+    <p class="picname" id="picname" hidden></p>
+    <div class="chip" id="chip" aria-live="polite"></div>
+    <div class="btns">
+      <button class="btn primary" id="btnHint">Hint</button>
+      <button class="btn" id="btnUndo">Undo</button>
+      <button class="btn" id="btnSwap" aria-pressed="false">Swap two</button>
+      <button class="btn" id="btnNew">Shuffle</button>
+    </div>
+    <details class="why" id="why">
+      <summary>Why can some positions never be solved?</summary>
+      <p>Call the blank square tile <b id="whyN">16</b>, so every position is a <b>permutation</b> of the squares. The fewest swaps that sort a permutation is the number of squares minus its number of cycles, and whether that count is even or odd is the permutation's <b>parity</b>.</p>
+      <p>A slide swaps the blank with a neighbour. That is one swap, so it flips the parity. It also moves the blank one step, so it flips the parity of the blank's <b>distance from home</b> (the bottom right corner, counting steps along rows and columns). The two parities always flip together. When the puzzle is solved both counts are 0, so in every position you can reach by sliding they are both even or both odd.</p>
+      <p>The converse is true too, as W. W. Johnson and W. E. Story proved in 1879: every position where the two parities match can be solved. That is why exactly half of all arrangements are solvable, and why swapping two tiles (one extra swap, blank unmoved) turns a solvable position into an unsolvable one and back.</p>
+      <p class="now" id="whyNow"></p>
+    </details>
+    <section class="about">
+      <h2>How to play</h2>
+      <ul>
+        <li>Slide the tiles back into order, 1 in the top left corner and the blank in the bottom right. Tap a tile in the blank's row or column and it slides, with any tiles between it and the blank. Swiping works too.</li>
+        <li><b>Hint</b> outlines the next tile to slide. <b>Play it</b> then shows the rest of the solution. Puzzles solved with hints or swaps don't count for your best.</li>
+        <li><b>Swap two</b> lets you swap any two tiles once. Watch the solvability check change.</li>
+        <li><b>Picture</b> mode cuts a picture into tiles. <b>Use my photo</b> cuts up a picture from your phone or computer. It is never uploaded and stays in this browser.</li>
+        <li class="keys-help">Keys: arrows slide a tile into the blank, H hint, U undo, S swap two, N shuffle.</li>
+      </ul>
+      <h2>The math behind the hints</h2>
+      <p>The 3×3 puzzle has 181,440 solvable positions and none needs more than 31 moves. The 4×4 has 10,461,394,944,000 and none needs more than 80 moves (proved by a computer search in 1999). On these two sizes the hint follows a shortest solution, found by IDA* search. On 4×4 its guide is three pattern databases, each giving the exact number of moves that five particular tiles need. Your browser builds them the first time you ask for a 4×4 hint, which takes a few seconds. The 5×5 has about 7.8 × 10<sup>24</sup> solvable positions, too many for that, so its hints finish the top row and left column, then the next row and column, and solve the last 3×3 corner exactly. That is quick, but not always the fewest moves.</p>
+      <h2>Pictures</h2>
+      <p>The six paintings are in the public domain. The images come from The Metropolitan Museum of Art's Open Access collection, cropped to squares: Katsushika Hokusai, <i>Under the Wave off Kanagawa (The Great Wave)</i>, about 1830–32; Vincent van Gogh, <i>Self-Portrait with a Straw Hat</i>, 1887, <i>Wheat Field with Cypresses</i>, 1889, and <i>Irises</i>, 1890; Claude Monet, <i>Bridge over a Pond of Water Lilies</i>, 1899; Emanuel Leutze, <i>Washington Crossing the Delaware</i>, 1851. The two photos were added by the site's author. The Mandelbrot set, the fractal tree and Professor Owl are drawn by code on this page.</p>
+      <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../sudoku/">Sudoku</a>, <a href="../random-walk-maze/">Random Walk Maze</a>.</p>
+    </section>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. Version 1 (Dec 13, 2026).</footer>
+  </div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<!-- The solver runs in Web Workers built from this script, so searching never freezes the page.
+     (It also runs here, as a fallback where workers aren't allowed.) -->
+<script id="solver-src">
+// ---- Sliding puzzle solvers (runs in a Web Worker; also loadable in Node for tests) ----
+// Board: array of n*n, tile t (1..n*n-1) belongs at cell t-1, 0 = blank, home of blank = n*n-1.
+// A solution is a list of tiles, in the order they slide into the blank.
+
+const SOLVER = (() => {
+  const DR = [-1, 1, 0, 0], DC = [0, 0, -1, 1];
+
+  function neighbors(n) {
+    const nb = [];
+    for (let i = 0; i < n * n; i++) {
+      const r = (i / n) | 0, c = i % n, a = [];
+      for (let d = 0; d < 4; d++) { const rr = r + DR[d], cc = c + DC[d]; if (rr >= 0 && rr < n && cc >= 0 && cc < n) a.push(rr * n + cc); }
+      nb.push(a);
+    }
+    return nb;
+  }
+
+  // ---------- IDA* with Manhattan distance (+ optional linear conflicts) over a set of target tiles ----------
+  // goals: array of [tile, goalCell]. locked[cell] = 1 means the blank may not enter that cell.
+  // Returns a list of tiles, or null if the node budget runs out.
+  function idaManhattan(n, board, goals, locked, budget, useLC) {
+    const b = Int8Array.from(board), N = n * n, nb = neighbors(n);
+    const gc = new Int16Array(N).fill(-1); for (const [t, c] of goals) gc[t] = c;
+    let z = b.indexOf(0), nodes = 0;
+    const md = (t, cell) => { const g = gc[t]; return Math.abs(((g / n) | 0) - ((cell / n) | 0)) + Math.abs((g % n) - (cell % n)); };
+    function lc() { // linear conflicts among target tiles (rows and columns)
+      let h = 0;
+      for (let r = 0; r < n; r++) for (let a = 0; a < n; a++) {
+        const x = b[r * n + a]; if (!x || gc[x] < 0 || ((gc[x] / n) | 0) !== r) continue;
+        for (let c = a + 1; c < n; c++) { const y = b[r * n + c]; if (y && gc[y] >= 0 && ((gc[y] / n) | 0) === r && gc[x] > gc[y]) h += 2; }
+      }
+      for (let c = 0; c < n; c++) for (let a = 0; a < n; a++) {
+        const x = b[a * n + c]; if (!x || gc[x] < 0 || gc[x] % n !== c) continue;
+        for (let r = a + 1; r < n; r++) { const y = b[r * n + c]; if (y && gc[y] >= 0 && gc[y] % n === c && gc[x] > gc[y]) h += 2; }
+      }
+      return h;
+    }
+    let man = 0; for (let i = 0; i < N; i++) if (b[i] && gc[b[i]] >= 0) man += md(b[i], i);
+    const path = [];
+    function dfs(g, bound, prev) {
+      const h = man + (useLC ? lc() : 0), f = g + h;
+      if (f > bound) return f;
+      if (man === 0) return -1;
+      if (++nodes > budget) return -2;
+      let min = Infinity;
+      for (const nz of nb[z]) {
+        if (nz === prev || locked[nz]) continue;
+        const t = b[nz], dm = gc[t] >= 0 ? md(t, z) - md(t, nz) : 0;
+        b[z] = t; b[nz] = 0; const oz = z; z = nz; man += dm; path.push(t);
+        const r = dfs(g + 1, bound, oz);
+        if (r === -1) return -1;
+        path.pop(); man -= dm; z = oz; b[nz] = t; b[z] = 0;
+        if (r === -2) return -2;
+        if (r < min) min = r;
+      }
+      return min;
+    }
+    let bound = man + (useLC ? lc() : 0);
+    for (;;) {
+      const r = dfs(0, bound, -1);
+      if (r === -1) return path.slice();
+      if (r === -2 || r === Infinity) return null;
+      bound = r;
+    }
+  }
+
+  function apply(n, board, tiles) {
+    const b = board.slice(); let z = b.indexOf(0);
+    for (const t of tiles) { const i = b.indexOf(t); b[z] = t; b[i] = 0; z = i; }
+    return b;
+  }
+
+  // ---------- Staged solver: finish the top row, then the left column, until a 3×3 corner is left ----------
+  // Not shortest, but quick on any size. Tiles go in one or two at a time; each step is a breadth-first
+  // search over (where those tiles are, where the blank is), with finished cells locked. The other tiles
+  // don't matter for that step, so the search is tiny (at most 25 × 24 × 23 states).
+  function placeBFS(n, board, tiles, locked) {
+    const N = n * n, nb = neighbors(n), K = tiles.length;
+    const start = tiles.map(t => board.indexOf(t)).concat([board.indexOf(0)]);
+    const goal = tiles.map(t => t - 1);
+    const enc = p => { let v = 0; for (let i = 0; i <= K; i++) v = v * N + p[i]; return v; };
+    const size = Math.pow(N, K + 1), parent = new Int32Array(size).fill(-1);
+    const s0 = enc(start); parent[s0] = s0;
+    let q = [s0], found = -1;
+    const isGoal = p => { for (let i = 0; i < K; i++) if (p[i] !== goal[i]) return false; return true; };
+    const dec = (v, p) => { for (let i = K; i >= 0; i--) { p[i] = v % N; v = (v - p[i]) / N; } return p; };
+    const p = new Array(K + 1);
+    if (isGoal(start)) return [];
+    outer: while (q.length) {
+      const nq = [];
+      for (const v of q) {
+        dec(v, p); const z = p[K];
+        for (const nz of nb[z]) {
+          if (locked[nz]) continue;
+          let who = -1; for (let i = 0; i < K; i++) if (p[i] === nz) who = i;
+          if (who >= 0) p[who] = z; p[K] = nz;
+          const w = enc(p);
+          if (parent[w] < 0) { parent[w] = v; if (isGoal(p)) { found = w; break outer; } nq.push(w); }
+          if (who >= 0) p[who] = nz; p[K] = z;
+        }
+      }
+      q = nq;
+    }
+    if (found < 0) throw new Error("unreachable");
+    const blanks = []; for (let v = found; v !== s0; v = parent[v]) blanks.push(dec(v, new Array(K + 1))[K]);
+    blanks.reverse();
+    const out = [], bb = board.slice(); let z = bb.indexOf(0);
+    for (const nz of blanks) { const t = bb[nz]; out.push(t); bb[z] = t; bb[nz] = 0; z = nz; }
+    return out;
+  }
+  function staged(n, board) {
+    let b = board.slice(); const locked = new Uint8Array(n * n), out = [];
+    const step = tiles => { const p = placeBFS(n, b, tiles, locked); b = apply(n, b, p); out.push(...p); for (const t of tiles) locked[t - 1] = 1; };
+    const chunks = list => { const c = []; let i = 0; if (list.length % 2) { c.push([list[0]]); i = 1; } for (; i < list.length; i += 2) c.push([list[i], list[i + 1]]); return c; };
+    for (let k = 0; k < n - 3; k++) {
+      const row = [], col = [];
+      for (let c = k; c < n; c++) row.push(k * n + c + 1);
+      for (let r = k + 1; r < n; r++) col.push(r * n + k + 1);
+      chunks(row).forEach(step); chunks(col).forEach(step);
+    }
+    const rest = []; for (let r = n - 3; r < n; r++) for (let c = n - 3; c < n; c++) if (r * n + c !== n * n - 1) rest.push([r * n + c + 1, r * n + c]);
+    const p = idaManhattan(n, b, rest, locked, 1e9, true); b = apply(n, b, p); out.push(...p);
+    return out;
+  }
+
+  // ---------- 4×4: additive 5-5-5 pattern databases, built once (0-1 BFS) ----------
+  const GROUPS = [[1, 2, 3, 5, 6], [4, 7, 8, 11, 12], [9, 10, 13, 14, 15]];
+  let PDB = null;
+  function rankK(pos, k) { // rank of k distinct cells of 16 in mixed radix 16,15,14,...
+    let idx = 0, used = 0;
+    for (let i = 0; i < k; i++) {
+      const p = pos[i], below = popcount(used & ((1 << p) - 1));
+      idx = idx * (16 - i) + (p - below); used |= 1 << p;
+    }
+    return idx;
+  }
+  function popcount(x) { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; }
+  function buildPDB(group) {
+    const nb = neighbors(4), K = group.length;
+    const S6 = 16 * 15 * 14 * 13 * 12 * 11, S5 = 16 * 15 * 14 * 13 * 12;
+    const seen = new Uint8Array(S6).fill(255), pdb = new Uint8Array(S5).fill(255);
+    let cur = new Int32Array(1 << 16), curN = 0, next = new Int32Array(1 << 16), nextN = 0;
+    const push = (q, v) => { if (q === 0) { if (curN === cur.length) { const a = new Int32Array(cur.length * 2); a.set(cur); cur = a; } cur[curN++] = v; } else { if (nextN === next.length) { const a = new Int32Array(next.length * 2); a.set(next); next = a; } next[nextN++] = v; } };
+    const pos = new Array(K + 1);
+    const pack = p => { let v = 0; for (let i = 0; i <= K; i++) v |= p[i] << (4 * i); return v; };
+    for (let i = 0; i < K; i++) pos[i] = group[i] - 1; pos[K] = 15;
+    seen[rankK(pos, K + 1)] = 0; push(0, pack(pos));
+    for (let cost = 0; curN > 0; cost++) {
+      for (let qi = 0; qi < curN; qi++) {
+        const v = cur[qi];
+        for (let i = 0; i <= K; i++) pos[i] = (v >>> (4 * i)) & 15;
+        if (seen[rankK(pos, K + 1)] !== cost) continue;
+        const i5 = rankK(pos, K); if (pdb[i5] > cost) pdb[i5] = cost;
+        const z = pos[K];
+        for (const nz of nb[z]) {
+          let who = -1; for (let i = 0; i < K; i++) if (pos[i] === nz) { who = i; break; }
+          if (who >= 0) pos[who] = z; pos[K] = nz;
+          const r = rankK(pos, K + 1), c2 = who >= 0 ? cost + 1 : cost;
+          if (seen[r] > c2) { seen[r] = c2; push(who >= 0 ? 1 : 0, pack(pos)); }
+          if (who >= 0) pos[who] = nz; pos[K] = z;
+        }
+      }
+      const t = cur; cur = next; curN = nextN; next = t; nextN = 0;
+    }
+    return pdb;
+  }
+  function ensurePDB() { if (!PDB) PDB = GROUPS.map(buildPDB); return PDB; }
+
+  // Optimal 4×4 by IDA* with max(PDB(s), PDB(transpose of s)). Returns tiles or null on timeout.
+  function optimal4(board, deadline) {
+    const pdb = ensurePDB(), nb = neighbors(4);
+    const groupOf = new Int8Array(16), slot = new Int8Array(16);
+    GROUPS.forEach((g, gi) => g.forEach((t, si) => { groupOf[t] = gi; slot[t] = si; }));
+    const T = c => (c % 4) * 4 + ((c / 4) | 0);         // transpose a cell
+    const TT = t => T(t - 1) + 1;                         // tile whose home is the transposed home of t
+    const b = Int8Array.from(board); let z = b.indexOf(0);
+    const pos = new Int8Array(16), rpos = new Int8Array(16); // rpos: positions in the reflected puzzle
+    for (let i = 0; i < 16; i++) if (b[i]) { pos[b[i]] = i; rpos[TT(b[i])] = T(i); }
+    const gp = [new Array(5), new Array(5), new Array(5)];
+    const val = (P, gi) => { const g = GROUPS[gi], a = gp[gi]; for (let k = 0; k < 5; k++) a[k] = P[g[k]]; return pdb[gi][rankK(a, 5)]; };
+    const hv = [val(pos, 0), val(pos, 1), val(pos, 2)], rv = [val(rpos, 0), val(rpos, 1), val(rpos, 2)];
+    let nodes = 0, timedOut = false; const path = [];
+    function dfs(g, bound, prev) {
+      const h1 = hv[0] + hv[1] + hv[2], h2 = rv[0] + rv[1] + rv[2], h = h1 > h2 ? h1 : h2, f = g + h;
+      if (f > bound) return f;
+      if (h === 0) return -1;
+      if ((++nodes & 0xFFFF) === 0 && Date.now() > deadline) { timedOut = true; return -2; }
+      let min = Infinity;
+      for (const nz of nb[z]) {
+        if (nz === prev) continue;
+        const t = b[nz], gi = groupOf[t], rt = TT(t), rgi = groupOf[rt];
+        b[z] = t; b[nz] = 0; const oz = z; z = nz; pos[t] = oz; rpos[rt] = T(oz);
+        const oh = hv[gi], orh = rv[rgi]; hv[gi] = val(pos, gi); rv[rgi] = val(rpos, rgi);
+        path.push(t);
+        const r = dfs(g + 1, bound, oz);
+        if (r === -1) return -1;
+        path.pop(); hv[gi] = oh; rv[rgi] = orh; z = oz; pos[t] = nz; rpos[rt] = T(nz); b[nz] = t; b[z] = 0;
+        if (r === -2) return -2;
+        if (r < min) min = r;
+      }
+      return min;
+    }
+    let bound = Math.max(hv[0] + hv[1] + hv[2], rv[0] + rv[1] + rv[2]);
+    for (;;) {
+      const r = dfs(0, bound, -1);
+      if (r === -1) return { path: path.slice(), nodes };
+      if (r === -2) return null;
+      bound = r;
+    }
+  }
+
+  // Entry point. Returns {path, optimal}.
+  function solve(n, board, timeMs) {
+    const solved = board.every((t, i) => i === n * n - 1 ? t === 0 : t === i + 1);
+    if (solved) return { path: [], optimal: true };
+    if (n === 3) {
+      const all = []; for (let t = 1; t < 9; t++) all.push([t, t - 1]);
+      return { path: idaManhattan(3, board, all, new Uint8Array(9), 1e9, true), optimal: true };
+    }
+    if (n === 4) {
+      const r = optimal4(board, Date.now() + (timeMs || 6000));
+      if (r) return { path: r.path, optimal: true };
+    }
+    return { path: staged(n, board), optimal: false };
+  }
+
+  return { solve, staged, placeBFS, optimal4, ensurePDB, idaManhattan, apply };
+})();
+
+if (typeof self !== "undefined" && typeof window === "undefined" && typeof self.postMessage === "function") {
+  self.onmessage = e => {
+    const m = e.data;
+    if (m.type === "warm") { SOLVER.ensurePDB(); self.postMessage({ type: "warm", id: m.id }); return; }
+    if (m.type === "solve") {
+      const t0 = Date.now();
+      try { const r = SOLVER.solve(m.n, m.board, m.timeMs); self.postMessage({ type: "solve", id: m.id, path: r.path, optimal: r.optimal, ms: Date.now() - t0 }); }
+      catch (err) { self.postMessage({ type: "solve", id: m.id, error: String(err) }); }
+    }
+  };
+}
+if (typeof module !== "undefined") module.exports = SOLVER;
+</script>
+
+<script>
+"use strict";
+// ───────────────────────── Pictures (drawn in code) ─────────────────────────
+// Each draw(ctx, S) paints an S×S square. No image files, so they stay crisp at any size.
+
+function rng(seed) {
+  return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function lerp(a, b, t) { return a + (b - a) * t; }
+function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+function ramp(stops, t) { // stops: [[pos, "#rrggbb"], ...]
+  t = Math.max(0, Math.min(1, t));
+  for (let i = 1; i < stops.length; i++) if (t <= stops[i][0]) {
+    const [p0, c0] = stops[i - 1], [p1, c1] = stops[i], u = (t - p0) / (p1 - p0 || 1), a = hex(c0), b = hex(c1);
+    return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+  }
+  return hex(stops[stops.length - 1][1]);
+}
+
+// Mandelbrot set, near the Seahorse Valley, smooth escape-time coloring.
+function drawMandelbrot(ctx, S, opts = {}) {
+  const W = Math.round(S), img = ctx.createImageData(W, W);
+  const cx = opts.cx ?? -0.7453, cy = opts.cy ?? 0.1127, w = opts.w ?? 0.0065, maxIt = opts.it ?? 420;
+  const stops = [[0, "#000764"], [0.16, "#206bcb"], [0.42, "#edffff"], [0.6425, "#ffaa00"], [0.8575, "#000200"], [1, "#000764"]];
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+    const x0 = cx + (i / W - 0.5) * w, y0 = cy - (j / W - 0.5) * w;
+    let x = 0, y = 0, n = 0, x2 = 0, y2 = 0;
+    while (x2 + y2 < 256 && n < maxIt) { y = 2 * x * y + y0; x = x2 - y2 + x0; x2 = x * x; y2 = y * y; n++; }
+    const k = 4 * (j * W + i);
+    if (n >= maxIt) { img.data[k] = 8; img.data[k + 1] = 10; img.data[k + 2] = 24; }
+    else {
+      const nu = n + 1 - Math.log2(Math.log2(x2 + y2) / 2), t = (((opts.f ?? 0.6) * Math.log(nu) + (opts.o ?? 0)) % 1 + 1) % 1, c = ramp(stops, t);
+      img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2];
+    }
+    img.data[k + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// Fractal tree at sunset: recursive branching, hills, sun, stars, birds.
+function drawSunset(ctx, S) {
+  const sky = ctx.createLinearGradient(0, 0, 0, S * 0.75);
+  sky.addColorStop(0, "#1d2b64"); sky.addColorStop(0.38, "#6b4c9a"); sky.addColorStop(0.68, "#f0789a"); sky.addColorStop(1, "#ffc77a");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, S, S);
+  const r = rng(21);
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  for (let n = 0; n < 90; n++) {
+    const x = r() * S, y = r() * S * 0.38, s = S * (0.0015 + 0.003 * r() * r());
+    ctx.globalAlpha = 0.4 + 0.6 * (1 - y / (S * 0.38)); ctx.beginPath(); ctx.arc(x, y, s, 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // sun with halo rings
+  const sx = S * 0.34, sy = S * 0.6;
+  for (let k = 5; k >= 1; k--) { ctx.fillStyle = `rgba(255, 220, 150, ${0.07 * (6 - k)})`; ctx.beginPath(); ctx.arc(sx, sy, S * (0.11 + 0.045 * k), 0, 2 * Math.PI); ctx.fill(); }
+  const sun = ctx.createLinearGradient(0, sy - S * 0.11, 0, sy + S * 0.11);
+  sun.addColorStop(0, "#fff3b0"); sun.addColorStop(1, "#ff9a3c");
+  ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(sx, sy, S * 0.11, 0, 2 * Math.PI); ctx.fill();
+  // sun stripes
+  ctx.fillStyle = "#f6927f";
+  for (let k = 0; k < 4; k++) { const y = sy + S * (0.02 + 0.024 * k); ctx.fillRect(sx - S * 0.12, y, S * 0.24, S * (0.004 + 0.003 * k)); }
+  // hills: three layers of smooth ridges
+  const ridge = (base, amp, f, ph, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, S);
+    for (let x = 0; x <= S; x += S / 200) {
+      const t = x / S, y = base + amp * (Math.sin(f * t * 6.283 + ph) * 0.6 + Math.sin(f * 2.3 * t * 6.283 + ph * 1.7) * 0.3 + Math.sin(f * 5.1 * t * 6.283 + ph * 0.3) * 0.1);
+      ctx.lineTo(x, y * S);
+    }
+    ctx.lineTo(S, S); ctx.closePath(); ctx.fill();
+  };
+  ridge(0.68, 0.04, 1.3, 0.5, "#8a4f86"); ridge(0.75, 0.035, 1.7, 2.1, "#5a3a72"); ridge(0.84, 0.03, 1.1, 4.0, "#2e2550");
+  // tree on the right
+  ctx.lineCap = "round";
+  const blossoms = [];
+  function branch(x, y, len, ang, w, depth) {
+    const x2 = x + len * Math.cos(ang), y2 = y + len * Math.sin(ang);
+    ctx.strokeStyle = "#1a1530"; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
+    if (depth === 0) { blossoms.push([x2, y2]); return; }
+    const spread = 0.42 + 0.12 * r();
+    branch(x2, y2, len * (0.7 + 0.08 * r()), ang - spread, w * 0.68, depth - 1);
+    branch(x2, y2, len * (0.7 + 0.08 * r()), ang + spread * (0.8 + 0.3 * r()), w * 0.68, depth - 1);
+    if (depth > 6 && r() < 0.35) branch(x2, y2, len * 0.55, ang + (r() - 0.5) * 0.4, w * 0.5, depth - 2);
+  }
+  branch(S * 0.74, S * 0.86, S * 0.15, -Math.PI / 2 - 0.08, S * 0.03, 9);
+  for (const [x, y] of blossoms) {
+    ctx.fillStyle = `hsla(${330 + 25 * r()}, 85%, ${72 + 12 * r()}%, 0.9)`;
+    ctx.beginPath(); ctx.arc(x + (r() - 0.5) * S * 0.01, y + (r() - 0.5) * S * 0.01, S * (0.006 + 0.006 * r()), 0, 2 * Math.PI); ctx.fill();
+  }
+  // falling petals
+  for (let n = 0; n < 30; n++) {
+    const x = S * (0.45 + 0.55 * r()), y = S * (0.55 + 0.42 * r());
+    ctx.fillStyle = `hsla(${335 + 20 * r()}, 85%, 78%, 0.85)`;
+    ctx.beginPath(); ctx.ellipse(x, y, S * 0.006, S * 0.0035, r() * 3, 0, 2 * Math.PI); ctx.fill();
+  }
+  // birds
+  ctx.strokeStyle = "#1a1530"; ctx.lineWidth = S * 0.004;
+  for (const [x, y, s] of [[0.16, 0.3, 1], [0.22, 0.26, 0.8], [0.27, 0.33, 0.7], [0.55, 0.2, 0.6]]) {
+    const X = x * S, Y = y * S, w = S * 0.025 * s;
+    ctx.beginPath(); ctx.moveTo(X - w, Y - w * 0.3); ctx.quadraticCurveTo(X - w * 0.4, Y - w * 0.7, X, Y); ctx.quadraticCurveTo(X + w * 0.4, Y - w * 0.7, X + w, Y - w * 0.3); ctx.stroke();
+  }
+  // ground
+  ctx.fillStyle = "#1a1530"; ctx.beginPath(); ctx.moveTo(S * 0.45, S); ctx.quadraticCurveTo(S * 0.74, S * 0.83, S, S * 0.86); ctx.lineTo(S, S); ctx.closePath(); ctx.fill();
+}
+
+// Professor Owl at the chalkboard (an original character).
+function drawOwl(ctx, S) {
+  // wall and chalkboard
+  ctx.fillStyle = "#f3e6cf"; ctx.fillRect(0, 0, S, S);
+  ctx.fillStyle = "#9a6a3c"; ctx.fillRect(S * 0.04, S * 0.05, S * 0.92, S * 0.6);
+  ctx.fillStyle = "#24493d"; ctx.fillRect(S * 0.065, S * 0.075, S * 0.87, S * 0.55);
+  // chalk smudges
+  const r = rng(8);
+  for (let n = 0; n < 18; n++) { ctx.fillStyle = "rgba(255,255,255,0.035)"; ctx.beginPath(); ctx.ellipse(S * (0.1 + 0.8 * r()), S * (0.1 + 0.5 * r()), S * (0.05 + 0.08 * r()), S * 0.02, r(), 0, 2 * Math.PI); ctx.fill(); }
+  ctx.fillStyle = "#f4f1e8"; ctx.textBaseline = "alphabetic";
+  ctx.font = `italic ${S * 0.07}px Georgia, "DejaVu Serif", serif`;
+  ctx.fillText("e", S * 0.1, S * 0.18);
+  ctx.font = `italic ${S * 0.04}px Georgia, "DejaVu Serif", serif`; ctx.fillText("iπ", S * 0.135, S * 0.14);
+  ctx.font = `${S * 0.07}px Georgia, "DejaVu Serif", serif`; ctx.fillText("+ 1 = 0", S * 0.185, S * 0.18);
+  ctx.font = `italic ${S * 0.048}px Georgia, "DejaVu Serif", serif`; ctx.fillText("a² + b² = c²", S * 0.6, S * 0.165);
+  ctx.font = `${S * 0.046}px Georgia, "DejaVu Serif", serif`; ctx.fillText("Σ 1/n² = π²/6", S * 0.1, S * 0.3);
+  ctx.fillText("√2 ∉ ℚ", S * 0.76, S * 0.45);
+  // right triangle and circle sketches
+  ctx.strokeStyle = "#f4f1e8"; ctx.lineWidth = S * 0.006; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(S * 0.77, S * 0.35); ctx.lineTo(S * 0.77, S * 0.23); ctx.lineTo(S * 0.9, S * 0.35); ctx.closePath(); ctx.stroke();
+  ctx.strokeRect(S * 0.77, S * 0.33, S * 0.02, S * 0.02);
+  ctx.font = `italic ${S * 0.032}px Georgia, "DejaVu Serif", serif`; ctx.fillText("a", S * 0.74, S * 0.3); ctx.fillText("b", S * 0.825, S * 0.385); ctx.fillText("c", S * 0.845, S * 0.28);
+  ctx.beginPath(); ctx.arc(S * 0.17, S * 0.46, S * 0.07, 0, 2 * Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(S * 0.17, S * 0.46); ctx.lineTo(S * 0.17 + S * 0.07 * Math.cos(-0.6), S * 0.46 + S * 0.07 * Math.sin(-0.6)); ctx.stroke();
+  ctx.font = `italic ${S * 0.035}px Georgia, "DejaVu Serif", serif`; ctx.fillText("r", S * 0.2, S * 0.45);
+  // sine wave
+  ctx.beginPath(); for (let x = 0; x <= 1; x += 0.01) { const X = S * (0.72 + 0.19 * x), Y = S * (0.555 - 0.03 * Math.sin(x * 4 * Math.PI)); x ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.stroke();
+  // chalk tray
+  ctx.fillStyle = "#7d5330"; ctx.fillRect(S * 0.04, S * 0.645, S * 0.92, S * 0.025);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(S * 0.15, S * 0.632, S * 0.05, S * 0.014);
+  ctx.fillStyle = "#f6c3d3"; ctx.fillRect(S * 0.22, S * 0.632, S * 0.04, S * 0.014);
+  // desk
+  ctx.fillStyle = "#b37a45"; ctx.fillRect(0, S * 0.86, S, S * 0.14);
+  ctx.fillStyle = "#93602f"; ctx.fillRect(0, S * 0.86, S, S * 0.018);
+  // books on the desk
+  const books = [["#2f6fd0", 0.07, 0.11], ["#d65414", 0.08, 0.09], ["#1a8754", 0.075, 0.1]];
+  let by = S * 0.86;
+  books.forEach(([c, h, w], i) => { by -= S * h * 0.5; ctx.fillStyle = c; ctx.fillRect(S * (0.07 + i * 0.01), by, S * 0.2, S * h * 0.5); ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.fillRect(S * (0.09 + i * 0.01), by + S * h * 0.18, S * 0.12, S * 0.008); });
+  // apple
+  ctx.fillStyle = "#c8322f"; ctx.beginPath(); ctx.arc(S * 0.86, S * 0.825, S * 0.04, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = "#5a3a1a"; ctx.lineWidth = S * 0.006; ctx.beginPath(); ctx.moveTo(S * 0.86, S * 0.79); ctx.lineTo(S * 0.865, S * 0.77); ctx.stroke();
+  ctx.fillStyle = "#1a8754"; ctx.beginPath(); ctx.ellipse(S * 0.878, S * 0.778, S * 0.014, S * 0.007, -0.5, 0, 2 * Math.PI); ctx.fill();
+
+  // owl
+  const ox = S * 0.53, oy = S * 0.62;
+  // body
+  ctx.fillStyle = "#8b5a2b"; ctx.beginPath(); ctx.ellipse(ox, oy + S * 0.08, S * 0.17, S * 0.2, 0, 0, 2 * Math.PI); ctx.fill();
+  // wings
+  ctx.fillStyle = "#6e4420";
+  ctx.beginPath(); ctx.ellipse(ox - S * 0.16, oy + S * 0.1, S * 0.05, S * 0.13, 0.25, 0, 2 * Math.PI); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(ox + S * 0.16, oy + S * 0.1, S * 0.05, S * 0.13, -0.25, 0, 2 * Math.PI); ctx.fill();
+  // belly with scallops
+  ctx.fillStyle = "#e9cfa3"; ctx.beginPath(); ctx.ellipse(ox, oy + S * 0.12, S * 0.11, S * 0.13, 0, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = "#c9a26d"; ctx.lineWidth = S * 0.005;
+  for (let row = 0; row < 4; row++) for (let k = -2; k <= 2; k++) {
+    const x = ox + k * S * 0.036 + (row % 2) * S * 0.018, y = oy + S * (0.05 + row * 0.045);
+    if (Math.abs(x - ox) > S * (0.08 - row * 0.004 + (row > 2 ? -0.02 : 0))) continue;
+    ctx.beginPath(); ctx.arc(x, y, S * 0.016, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  }
+  // head
+  ctx.fillStyle = "#8b5a2b"; ctx.beginPath(); ctx.ellipse(ox, oy - S * 0.13, S * 0.16, S * 0.13, 0, 0, 2 * Math.PI); ctx.fill();
+  // face disc
+  ctx.fillStyle = "#c8945a";
+  ctx.beginPath(); ctx.ellipse(ox - S * 0.065, oy - S * 0.125, S * 0.075, S * 0.08, 0, 0, 2 * Math.PI); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(ox + S * 0.065, oy - S * 0.125, S * 0.075, S * 0.08, 0, 0, 2 * Math.PI); ctx.fill();
+  // eyes
+  for (const s of [-1, 1]) {
+    const ex = ox + s * S * 0.065, ey = oy - S * 0.125;
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(ex, ey, S * 0.052, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = "#f2b01e"; ctx.beginPath(); ctx.arc(ex + s * S * 0.006, ey + S * 0.004, S * 0.032, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = "#1b1f24"; ctx.beginPath(); ctx.arc(ex + s * S * 0.008, ey + S * 0.006, S * 0.019, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(ex + s * S * 0.002 - S * 0.006, ey - S * 0.006, S * 0.007, 0, 2 * Math.PI); ctx.fill();
+    // round glasses
+    ctx.strokeStyle = "#2a2a2a"; ctx.lineWidth = S * 0.008; ctx.beginPath(); ctx.arc(ex, ey, S * 0.058, 0, 2 * Math.PI); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(ox - S * 0.008, oy - S * 0.135); ctx.quadraticCurveTo(ox, oy - S * 0.145, ox + S * 0.008, oy - S * 0.135); ctx.stroke();
+  // beak
+  ctx.fillStyle = "#f08a24"; ctx.beginPath(); ctx.moveTo(ox - S * 0.02, oy - S * 0.07); ctx.lineTo(ox + S * 0.02, oy - S * 0.07); ctx.lineTo(ox, oy - S * 0.03); ctx.closePath(); ctx.fill();
+  // mortarboard
+  ctx.fillStyle = "#1b1f24";
+  ctx.beginPath(); ctx.moveTo(ox - S * 0.2, oy - S * 0.27); ctx.lineTo(ox, oy - S * 0.33); ctx.lineTo(ox + S * 0.2, oy - S * 0.27); ctx.lineTo(ox, oy - S * 0.21); ctx.closePath(); ctx.fill();
+  ctx.fillRect(ox - S * 0.09, oy - S * 0.25, S * 0.18, S * 0.035);
+  ctx.strokeStyle = "#f2b01e"; ctx.lineWidth = S * 0.006;
+  ctx.beginPath(); ctx.moveTo(ox, oy - S * 0.27); ctx.lineTo(ox + S * 0.15, oy - S * 0.255); ctx.lineTo(ox + S * 0.16, oy - S * 0.18); ctx.stroke();
+  ctx.fillStyle = "#f2b01e"; ctx.beginPath(); ctx.arc(ox + S * 0.16, oy - S * 0.175, S * 0.012, 0, 2 * Math.PI); ctx.fill();
+  // feet on the desk edge
+  ctx.fillStyle = "#f08a24";
+  for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.ellipse(ox + s * S * 0.06 + k * S * 0.018, S * 0.865, S * 0.01, S * 0.018, 0, 0, 2 * Math.PI); ctx.fill(); }
+  // chalk in the wing
+  ctx.save(); ctx.translate(ox + S * 0.2, oy + S * 0.02); ctx.rotate(-0.7);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(-S * 0.008, -S * 0.04, S * 0.016, S * 0.05); ctx.restore();
+}
+
+// Famous paintings: public domain, from The Metropolitan Museum of Art's Open Access images, cropped square.
+const PICTURES = [
+  { id: "great-wave", name: "The Great Wave", note: "Katsushika Hokusai, about 1831", src: "paintings/great-wave.jpg", thumb: "thumbs/great-wave.jpg" },
+  { id: "van-gogh", name: "Self-Portrait with a Straw Hat", note: "Vincent van Gogh, 1887", src: "paintings/van-gogh-self-portrait.jpg", thumb: "thumbs/van-gogh-self-portrait.jpg" },
+  { id: "wheat-field", name: "Wheat Field with Cypresses", note: "Vincent van Gogh, 1889", src: "paintings/wheat-field-cypresses.jpg", thumb: "thumbs/wheat-field-cypresses.jpg" },
+  { id: "irises", name: "Irises", note: "Vincent van Gogh, 1890", src: "paintings/irises.jpg", thumb: "thumbs/irises.jpg" },
+  { id: "water-lilies", name: "Bridge over a Pond of Water Lilies", note: "Claude Monet, 1899", src: "paintings/water-lilies-bridge.jpg", thumb: "thumbs/water-lilies-bridge.jpg" },
+  { id: "washington", name: "Washington Crossing the Delaware", note: "Emanuel Leutze, 1851", src: "paintings/washington-delaware.jpg", thumb: "thumbs/washington-delaware.jpg" },
+  { id: "photo1", name: "Blue sunglasses", note: "photo", src: "photos/photo-1.jpg", thumb: "thumbs/photo-1.jpg" },
+  { id: "photo2", name: "Arcade racer", note: "photo", src: "photos/photo-2.jpg", thumb: "thumbs/photo-2.jpg" },
+  { id: "mandelbrot", name: "Mandelbrot seahorses", note: "the Seahorse Valley of the Mandelbrot set, drawn by code", draw: drawMandelbrot },
+  { id: "sunset", name: "Fractal tree at sunset", note: "every branch splits by the same rule, drawn by code", draw: drawSunset },
+  { id: "owl", name: "Professor Owl", note: "at the chalkboard, drawn by code", draw: drawOwl },
+];
+
+// ───────────────────────── State ─────────────────────────
+const $ = id => document.getElementById(id);
+const KEY = "icerm-sliding-v1", KEY_BEST = "icerm-sliding-best", KEY_PHOTOS = "icerm-sliding-photos";
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+
+let G = {
+  n: 4, mode: "numbers", pic: "great-wave", showNums: true,
+  board: null, moves: 0, elapsed: 0, started: false, done: false,
+  helped: false, swapped: false, hints: 0, undo: [], shortest: null, start: null,
+};
+let ownPhotos = load(KEY_PHOTOS, []);
+let best = load(KEY_BEST, {});
+let running = false, tickFrom = 0, swapMode = false, swapSel = -1, marked = [], hintTile = 0, hintCache = null, peeking = false;
+let anims = [], winTimer = 0, playing = 0, chipNote = null;
+
+function solvedBoard(n) { const b = []; for (let i = 1; i < n * n; i++) b.push(i); b.push(0); return b; }
+
+// Parity check: the fewest swaps that sort the squares (blank = n²) vs the blank's distance from home.
+function analyze(n, b) {
+  const N = n * n, seen = new Uint8Array(N); let cycles = 0;
+  for (let i = 0; i < N; i++) if (!seen[i]) { cycles++; let j = i; while (!seen[j]) { seen[j] = 1; const t = b[j]; j = t === 0 ? N - 1 : t - 1; } }
+  const swaps = N - cycles, z = b.indexOf(0), dist = (n - 1 - Math.floor(z / n)) + (n - 1 - z % n);
+  return { swaps, dist, solvable: (swaps % 2) === (dist % 2), solved: swaps === 0 };
+}
+
+// A uniformly random solvable position, not too close to solved.
+function shuffled(n) {
+  for (;;) {
+    const b = solvedBoard(n);
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+    if (!analyze(n, b).solvable) { let i = 0; while (b[i] === 0) i++; let j = i + 1; while (b[j] === 0) j++; [b[i], b[j]] = [b[j], b[i]]; }
+    const a = analyze(n, b); let home = 0; b.forEach((t, i) => { if (t && t === i + 1) home++; });
+    if (a.swaps >= n * n * 0.6 && home <= n) return b;
+  }
+}
+
+function save() {
+  store(KEY, { n: G.n, mode: G.mode, pic: G.pic, showNums: G.showNums, board: G.board, moves: G.moves, elapsed: G.elapsed + (running ? performance.now() - tickFrom : 0),
+    started: G.started, done: G.done, helped: G.helped, swapped: G.swapped, hints: G.hints, undo: G.undo.slice(-500), shortest: G.shortest, start: G.start });
+}
+
+// ───────────────────────── Solver worker ─────────────────────────
+// Two workers: one builds the 4×4 databases and answers 4×4, the other answers 3×3 and 5×5 at once.
+const workers = {}; let reqId = 0, noWorkers = false; const pending = new Map();
+function getWorker(kind) {
+  if (noWorkers) return null;
+  if (workers[kind]) return workers[kind];
+  try {
+    const url = URL.createObjectURL(new Blob([$("solver-src").textContent], { type: "text/javascript" }));
+    const w = new Worker(url);
+    w.onmessage = e => { const cb = pending.get(e.data.id); if (cb) { pending.delete(e.data.id); cb(e.data); } };
+    w.onerror = () => { noWorkers = true; };
+    return workers[kind] = w;
+  } catch (err) { noWorkers = true; return null; }
+}
+function askHere(msg) { // fallback on the page itself
+  return new Promise(res => setTimeout(() => {
+    if (msg.type === "warm") { SOLVER.ensurePDB(); res({}); return; }
+    try { const r = SOLVER.solve(msg.n, msg.board, msg.timeMs); res({ path: r.path, optimal: r.optimal }); } catch (err) { res({ error: String(err) }); }
+  }, 30));
+}
+function ask(msg) {
+  const w = getWorker(msg.type === "warm" || msg.n === 4 ? "big" : "fast");
+  if (!w) return askHere(msg);
+  return new Promise(res => { const id = ++reqId; pending.set(id, res); w.postMessage({ ...msg, id }); });
+}
+let warmed = false, warming = null;
+function warm4() { if (!warming) warming = ask({ type: "warm" }).then(() => { warmed = true; }); return warming; }
+
+// Shortest solution from the shuffled start (3×3 and 4×4), in the background. It also answers a first hint at once.
+function solveStart() {
+  if (G.n === 5 || G.done) return;
+  const key = G.board.join(","), board = G.board.slice(), n = G.n;
+  ask({ type: "solve", n, board, timeMs: 5000 }).then(r => {
+    if (r.error || !r.optimal || G.n !== n || G.start !== key) return;
+    G.shortest = r.path.length; save();
+    if (G.board.join(",") === key && !hintCache) hintCache = { key, path: r.path, optimal: true };
+  });
+}
+
+// ───────────────────────── Pictures: tiles and thumbnails ─────────────────────────
+const picCache = new Map(), imgCache = new Map();
+function allPictures() { return PICTURES.concat(ownPhotos.map((p, i) => ({ id: p.id, name: "My photo" + (ownPhotos.length > 1 ? " " + (i + 1) : ""), note: "stays on this device", src: p.data, own: true }))); }
+function pictureById(id) { return allPictures().find(p => p.id === id) || PICTURES[0]; }
+function loadImage(src) {
+  if (!imgCache.has(src)) imgCache.set(src, new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }));
+  return imgCache.get(src);
+}
+// Returns a square canvas of the picture at R×R pixels, or null while it is being made (then redraws).
+function pictureCanvas(id, R) {
+  const key = id + "@" + R;
+  if (picCache.has(key)) return picCache.get(key);
+  picCache.set(key, null);
+  const p = pictureById(id), c = document.createElement("canvas"); c.width = c.height = R;
+  const ctx = c.getContext("2d");
+  const finish = () => { picCache.set(key, c); $("busy").hidden = true; draw(); };
+  if (p.src) {
+    loadImage(p.src).then(im => {
+      const s = Math.min(im.naturalWidth, im.naturalHeight), sx = (im.naturalWidth - s) / 2, sy = (im.naturalHeight - s) * (im.naturalHeight > im.naturalWidth ? 0.4 : 0.5);
+      ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, sx, sy, s, s, 0, 0, R, R); finish();
+    }).catch(() => { picCache.delete(key); $("busy").hidden = true; });
+  } else {
+    $("busy").hidden = false;
+    setTimeout(() => { p.draw(ctx, R); finish(); }, 30);   // let the "Drawing…" note paint first
+  }
+  return null;
+}
+function buildThumbs() {
+  const box = $("pics"); box.textContent = "";
+  const add = document.createElement("button");
+  add.className = "addphoto"; add.id = "btnPhoto";
+  add.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Use my photo';
+  add.addEventListener("click", () => $("file").click());
+  box.appendChild(add);
+  for (const p of allPictures()) {
+    const b = document.createElement("button");
+    b.className = "pic"; b.setAttribute("role", "radio"); b.dataset.id = p.id; b.title = p.name; b.setAttribute("aria-label", p.name);
+    if (p.src) { const im = document.createElement("img"); im.src = p.thumb || p.src; im.alt = ""; im.loading = "lazy"; b.appendChild(im); }
+    else { const c = document.createElement("canvas"); c.width = c.height = 108; p.draw(c.getContext("2d"), 108); b.appendChild(c); }
+    if (p.own) {
+      const d = document.createElement("span"); d.className = "del"; d.textContent = "×"; d.title = "Remove this photo"; d.setAttribute("role", "button"); d.setAttribute("aria-label", "Remove this photo");
+      d.addEventListener("click", e => { e.stopPropagation(); removePhoto(p.id); });
+      b.appendChild(d);
+    }
+    b.addEventListener("click", () => choosePicture(p.id));
+    box.appendChild(b);
+  }
+  syncPics();
+}
+function syncPics() {
+  for (const b of $("pics").querySelectorAll(".pic")) b.setAttribute("aria-checked", String(b.dataset.id === G.pic));
+  const p = pictureById(G.pic);
+  $("picname").innerHTML = `<b>${p.name}</b> · ${p.note}`;
+}
+function choosePicture(id) {
+  G.pic = id; syncPics(); save(); draw();
+  const b = $("pics").querySelector(`.pic[data-id="${id}"]`); if (b) b.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+}
+
+// "Use my photo": crop to a square in the browser and keep it in localStorage. Nothing is uploaded.
+$("file").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const url = URL.createObjectURL(f), im = await loadImage(url);
+    const R = 900, c = document.createElement("canvas"); c.width = c.height = R;
+    const s = Math.min(im.naturalWidth, im.naturalHeight), sx = (im.naturalWidth - s) / 2, sy = (im.naturalHeight - s) * (im.naturalHeight > im.naturalWidth ? 0.4 : 0.5);
+    const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, sx, sy, s, s, 0, 0, R, R);
+    URL.revokeObjectURL(url); imgCache.delete(url);
+    const entry = { id: "own-" + Date.now(), data: c.toDataURL("image/jpeg", 0.85) };
+    let list = ownPhotos.concat([entry]);
+    while (list.length > 4) list.shift();
+    while (list.length && !store(KEY_PHOTOS, list)) list.shift();   // storage full: drop the oldest
+    if (!list.includes(entry)) { list = ownPhotos; note("That photo is too big to keep in this browser, so it is only used until you leave the page."); ownPhotos = ownPhotos.concat([entry]); }
+    else ownPhotos = list;
+    if (G.mode !== "picture") setMode("picture");
+    buildThumbs(); choosePicture(entry.id);
+  } catch (err) { note("That file couldn't be opened as a picture."); }
+});
+function removePhoto(id) {
+  ownPhotos = ownPhotos.filter(p => p.id !== id); store(KEY_PHOTOS, ownPhotos);
+  for (const k of [...picCache.keys()]) if (k.startsWith(id + "@")) picCache.delete(k);
+  if (G.pic === id) G.pic = PICTURES[0].id;
+  buildThumbs(); save(); draw();
+}
+
+// ───────────────────────── Drawing the board ─────────────────────────
+const cv = $("board"), cx = cv.getContext("2d");
+let px = 0, dpr = 1;
+const HUES = [212, 168, 32, 330, 268];
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const css = cv.getBoundingClientRect().width;
+  px = Math.max(1, Math.round(css * dpr));
+  if (cv.width !== px) { cv.width = cv.height = px; }
+  draw();
+}
+function geom() {
+  const n = G.n, gap = Math.max(3 * dpr, px * 0.011), cell = (px - gap * (n + 1)) / n;
+  return { n, gap, cell, at: i => [gap + (i % n) * (cell + gap), gap + Math.floor(i / n) * (cell + gap)] };
+}
+function rr(x, y, w, h, r) { cx.beginPath(); if (cx.roundRect) cx.roundRect(x, y, w, h, r); else cx.rect(x, y, w, h); }
+function draw() {
+  if (!px || !G.board) return;
+  const { n, gap, cell, at } = geom(), now = performance.now();
+  cx.fillStyle = "#d9dee6"; cx.fillRect(0, 0, px, px);
+  const pictureMode = G.mode === "picture";
+  const R = Math.min(1080, Math.max(480, Math.round(px / 60) * 60));
+  const pic = pictureMode ? pictureCanvas(G.pic, R) : null;
+  const rad = Math.max(4, cell * 0.09);
+
+  // Solved picture (or peeking): the whole picture, missing corner included.
+  if (pic && (peeking || (G.done && !anims.length))) {
+    cx.save(); rr(gap, gap, px - 2 * gap, px - 2 * gap, rad); cx.clip(); cx.drawImage(pic, gap, gap, px - 2 * gap, px - 2 * gap); cx.restore();
+    if (peeking) { cx.fillStyle = "rgba(255,255,255,.9)"; cx.font = `600 ${Math.round(14 * dpr)}px system-ui, sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; const tw = cx.measureText(pictureById(G.pic).name).width + 28 * dpr; rr(px / 2 - tw / 2, px - 40 * dpr, tw, 26 * dpr, 13 * dpr); cx.fill(); cx.fillStyle = "#1b1f24"; cx.fillText(pictureById(G.pic).name, px / 2, px - 27 * dpr); }
+    return;
+  }
+
+  anims = anims.filter(a => now - a.t0 < a.dur);
+  for (let i = 0; i < n * n; i++) {
+    const t = G.board[i]; if (!t) continue;
+    let [x, y] = at(i);
+    const a = anims.find(a => a.tile === t);
+    if (a) { const u = Math.min(1, (now - a.t0) / a.dur), e = 1 - Math.pow(1 - u, 3), [x0, y0] = at(a.from); x = x0 + (x - x0) * e; y = y0 + (y - y0) * e; }
+    cx.save(); rr(x, y, cell, cell, rad); cx.clip();
+    if (pic) {
+      const g = t - 1, s = R / n;
+      cx.drawImage(pic, (g % n) * s, Math.floor(g / n) * s, s, s, x, y, cell, cell);
+      if (G.showNums) {
+        const r = Math.max(9 * dpr, cell * 0.13);
+        cx.fillStyle = "rgba(255,255,255,.88)"; cx.beginPath(); cx.arc(x + r + cell * 0.05, y + r + cell * 0.05, r, 0, 7); cx.fill();
+        cx.fillStyle = "#1b1f24"; cx.font = `650 ${Math.round(r * 1.05)}px system-ui, sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle";
+        cx.fillText(t, x + r + cell * 0.05, y + r + cell * 0.05 + r * 0.06);
+      }
+    } else {
+      const hue = HUES[Math.floor((t - 1) / n)];
+      cx.fillStyle = `hsl(${hue}, 65%, 93%)`; cx.fillRect(x, y, cell, cell);
+      cx.fillStyle = `hsl(${hue}, 58%, 68%)`; cx.fillRect(x, y + cell * 0.9, cell, cell * 0.1);
+      cx.fillStyle = "#1b1f24"; cx.font = `700 ${Math.round(cell * 0.42)}px system-ui, sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.fillText(t, x + cell / 2, y + cell * 0.47);
+    }
+    cx.restore();
+    // outlines: hint (blue), swap selection (orange), the swapped pair when it broke solvability (red)
+    let col = null;
+    if (t === hintTile) col = "#2f6fd0"; else if (swapMode && i === swapSel) col = "#d65414"; else if (marked.includes(t)) col = "#c8322f";
+    if (col) {
+      const w = Math.max(3 * dpr, cell * 0.05);
+      cx.lineWidth = w; cx.strokeStyle = "#ffffff"; rr(x + w / 2, y + w / 2, cell - w, cell - w, rad * 0.8); cx.stroke();
+      cx.lineWidth = w * 0.7; cx.strokeStyle = col; rr(x + w * 1.4, y + w * 1.4, cell - w * 2.8, cell - w * 2.8, rad * 0.6); cx.stroke();
+    }
+    if (t === hintTile && !a) arrow(x + cell / 2, y + cell / 2, cell, hintDir());
+  }
+  if (anims.length) requestAnimationFrame(draw);
+}
+function arrow(x0, y0, cell, d) { // a small arrow at the tile's edge, pointing at the blank
+  const r = cell * 0.15, x = x0 + d[0] * cell * 0.31, y = y0 + d[1] * cell * 0.31;
+  cx.fillStyle = "rgba(255,255,255,.95)"; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill();
+  cx.save(); cx.translate(x, y); cx.rotate(Math.atan2(d[1], d[0])); cx.scale(r / 34, r / 34);
+  cx.fillStyle = "#2f6fd0"; cx.beginPath(); cx.moveTo(22, 0); cx.lineTo(-4, -18); cx.lineTo(-4, -8); cx.lineTo(-20, -8); cx.lineTo(-20, 8); cx.lineTo(-4, 8); cx.lineTo(-4, 18); cx.closePath(); cx.fill();
+  cx.restore();
+}
+function hintDir() { const i = G.board.indexOf(hintTile), z = G.board.indexOf(0), d = z - i; return d === 1 ? [1, 0] : d === -1 ? [-1, 0] : d > 0 ? [0, 1] : [0, -1]; }
+const DIRNAME = d => d[0] === 1 ? "right" : d[0] === -1 ? "left" : d[1] === 1 ? "down" : "up";
+
+// ───────────────────────── Status line ─────────────────────────
+function note(html, kind) { chipNote = { html, kind: kind || "info" }; status(); }
+function plural(k, w) { return k + " " + w + (k === 1 ? "" : "s"); }
+function status() {
+  const a = analyze(G.n, G.board), chip = $("chip"), par = k => k % 2 ? "odd" : "even";
+  const facts = `${plural(a.swaps, "swap")} to sort (${par(a.swaps)}), blank ${plural(a.dist, "step")} from home (${par(a.dist)})`;
+  let kind, html;
+  if (chipNote) { kind = chipNote.kind; html = chipNote.html; }
+  else if (G.done || a.solved) { kind = "ok"; html = `<span class="t">✓ Solved</span>Tap <b>Shuffle</b> for a new puzzle, or change the size or picture.`; }
+  else if (swapMode) { kind = "info"; html = `<span class="t">Swap two</span>${swapSel < 0 ? "Tap the first tile to swap." : "Now tap the second tile."} Right now: ${facts}.`; }
+  else if (a.solvable) { kind = "ok"; html = `<span class="t">✓ Solvable</span>${facts[0].toUpperCase() + facts.slice(1)}. They match.`; }
+  else { kind = "bad"; html = `<span class="t">✗ Not solvable</span>${facts[0].toUpperCase() + facts.slice(1)}. No slides can fix this, but one more swap of two tiles can.`; }
+  chip.className = "chip " + kind; chip.innerHTML = html;
+  const pl = chip.querySelector("[data-act=play]"); if (pl) pl.addEventListener("click", togglePlay);
+  const N = G.n * G.n;
+  $("whyN").textContent = N;
+  $("whyNow").innerHTML = `Right now: sorting this position takes <b>${plural(a.swaps, "swap")}</b> (${par(a.swaps)}) and the blank is <b>${plural(a.dist, "step")}</b> from home (${par(a.dist)}), so it is <b>${a.solvable ? "solvable" : "not solvable"}</b>.`;
+  $("moves").textContent = G.moves;
+  const bst = best[G.n];
+  $("best").textContent = bst ? `${fmt(bst.time)} · ${bst.moves} moves` : "—";
+  $("btnUndo").disabled = !G.undo.length || G.done;
+  $("btnHint").disabled = G.done || a.solved;
+}
+function fmt(ms) { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function tick() { $("timer").textContent = fmt(G.elapsed + (running ? performance.now() - tickFrom : 0)); }
+setInterval(tick, 250);
+function startClock() { if (!running && !G.done) { running = true; tickFrom = performance.now(); } }
+function stopClock() { if (running) { G.elapsed += performance.now() - tickFrom; running = false; } }
+document.addEventListener("visibilitychange", () => { if (document.hidden) { stopClock(); save(); } });
+
+// ───────────────────────── Moves ─────────────────────────
+function moveTile(t, opts = {}) {
+  const b = G.board, i = b.indexOf(t), z = b.indexOf(0);
+  b[z] = t; b[i] = 0;
+  anims = anims.filter(a => a.tile !== t);
+  anims.push({ tile: t, from: i, t0: performance.now(), dur: opts.dur ?? 110 });
+  if (!opts.undo) {
+    G.undo.push({ m: t }); G.moves++;
+    if (hintCache && hintCache.path[0] === t) { hintCache.path.shift(); hintCache.key = b.join(","); } else hintCache = null;
+  }
+  startClock();
+}
+function afterMove() {
+  hintTile = 0; marked = []; chipNote = null;
+  if (!playing) stopPlay();
+  checkWin(); status(); save(); draw();
+}
+// Slide the tile at cell i, with any tiles between it and the blank (same row or column).
+function slideFrom(i) {
+  const n = G.n, z = G.board.indexOf(0);
+  if (i === z) return false;
+  const sameRow = Math.floor(i / n) === Math.floor(z / n), sameCol = i % n === z % n;
+  if (!sameRow && !sameCol) return false;
+  const step = sameRow ? Math.sign(i - z) : Math.sign(i - z) * n;
+  for (let c = z + step; ; c += step) { moveTile(G.board[c]); if (c === i) break; }
+  return true;
+}
+function slideDir(dx, dy) { // move the tile on the far side of the blank toward it (arrow keys, swipes)
+  const n = G.n, z = G.board.indexOf(0), r = Math.floor(z / n) - dy, c = z % n - dx;
+  if (r < 0 || r >= n || c < 0 || c >= n) return false;
+  moveTile(G.board[r * n + c]); return true;
+}
+function act(fn) { if (G.done || playing) { if (playing) stopPlay(); return; } if (fn()) afterMove(); }
+
+function undo() {
+  if (!G.undo.length || G.done) return;
+  stopPlay();
+  const u = G.undo.pop();
+  if (u.m) { moveTile(u.m, { undo: true }); G.moves = Math.max(0, G.moves - 1); }
+  else { const b = G.board; [b[u.a], b[u.b]] = [b[u.b], b[u.a]]; }
+  hintCache = null; afterMove();
+}
+
+// Swap two tiles: the one move that changes solvability.
+function toggleSwap(on) {
+  swapMode = on ?? !swapMode; swapSel = -1; chipNote = null; hintTile = 0;
+  $("btnSwap").setAttribute("aria-pressed", String(swapMode)); status(); draw();
+}
+function swapTap(i) {
+  if (!G.board[i]) return;
+  if (swapSel < 0) { swapSel = i; status(); draw(); return; }
+  if (swapSel === i) { swapSel = -1; status(); draw(); return; }
+  const b = G.board, a = swapSel, wasOk = analyze(G.n, b).solvable;
+  [b[a], b[i]] = [b[i], b[a]];
+  G.undo.push({ a, b: i }); G.swapped = true; hintCache = null;
+  toggleSwap(false);
+  marked = analyze(G.n, b).solvable ? [] : [b[a], b[i]];
+  startClock(); checkWin(); status(); save(); draw();
+  if (wasOk && marked.length) setTimeout(() => { if (!$("why").open) $("why").open = true; }, 200);
+}
+
+// ───────────────────────── Hints ─────────────────────────
+async function hint() {
+  if (G.done) return;
+  toggleSwap(false);
+  const a = analyze(G.n, G.board);
+  if (a.solved) return;
+  if (!a.solvable) { note(`<span class="t">No hint can help</span>This position can't be solved by sliding. Use <b>Swap two</b> once (or Undo) to make it solvable again.`, "bad"); return; }
+  const key = G.board.join(",");
+  if (!hintCache || hintCache.key !== key || !hintCache.path.length) {
+    hintCache = null;
+    note(`<span class="t">Thinking…</span>${G.n === 4 && !warmed ? "Getting the 4×4 solver ready. This takes a few seconds the first time." : "Looking for the best next move."}`);
+    $("btnHint").disabled = true;
+    const n = G.n, r = await ask({ type: "solve", n, board: G.board.slice(), timeMs: 6000 });
+    if (n === 4) warmed = true;
+    $("btnHint").disabled = false;
+    if (G.board.join(",") !== key || r.error) { chipNote = null; status(); return; }
+    hintCache = { key, path: r.path, optimal: r.optimal };
+  }
+  G.helped = true; G.hints++;
+  hintTile = hintCache.path[0];
+  const left = hintCache.path.length, dir = DIRNAME(hintDir());
+  const tail = hintCache.optimal ? `Fewest moves left: <b>${left}</b>.` : `Following the hints finishes in ${left} moves${G.n === 5 ? " (on 5×5 that isn't always the fewest)" : " (a shortest one took too long to find)"}.`;
+  note(`<span class="t">Hint</span>Slide the outlined tile ${dir}. ${tail} <button class="link" data-act="play">Play it</button>`);
+  save(); draw();
+}
+function togglePlay() { if (playing) stopPlay(); else play(); }
+function play() {
+  if (!hintCache || hintCache.key !== G.board.join(",")) return;
+  G.helped = true; hintTile = 0;
+  note(`<span class="t">Playing the solution</span>${hintCache.path.length} moves. <button class="link" data-act="play">Stop</button>`);
+  const stepMs = Math.max(90, Math.min(260, 9000 / hintCache.path.length));
+  playing = setInterval(() => {
+    if (!hintCache || !hintCache.path.length) { stopPlay(); return; }
+    moveTile(hintCache.path[0], { dur: stepMs * 0.8 });
+    marked = []; checkWin(); save(); draw();
+    $("moves").textContent = G.moves;
+    if (G.done) stopPlay();
+  }, stepMs);
+}
+function stopPlay() { if (playing) { clearInterval(playing); playing = 0; chipNote = null; status(); } }
+
+// ───────────────────────── Winning ─────────────────────────
+function checkWin() {
+  if (!G.started || G.done || !analyze(G.n, G.board).solved) return;
+  G.done = true; stopClock(); hintTile = 0; swapMode = false;
+  const time = G.elapsed, n = G.n;
+  let line = `${n}×${n} in ${plural(G.moves, "move")} and ${fmt(time)}.`;
+  if (G.shortest && !G.swapped) line += ` The shortest possible was ${G.shortest}.`;
+  if (G.helped || G.swapped) line += ` ${G.helped ? "With hints" : "With a swap"}, so it doesn't count for your best.`;
+  else {
+    const b = best[n] || {}, newTime = !b.time || time < b.time, newMoves = !b.moves || G.moves < b.moves;
+    best[n] = { time: Math.min(time, b.time || Infinity), moves: Math.min(G.moves, b.moves || Infinity) };
+    store(KEY_BEST, best);
+    if (b.time && (newTime || newMoves)) line += newTime && newMoves ? " New best time and fewest moves!" : newTime ? " New best time!" : " Fewest moves yet!";
+  }
+  $("winText").textContent = line;
+  celebrate();
+  clearTimeout(winTimer);
+  winTimer = setTimeout(() => { if (G.done) $("winCover").hidden = false; }, 1100);
+  setTimeout(draw, 140);
+}
+
+// Confetti pops over the board when a puzzle is solved: six bursts, then a light shower from the top. Time-based physics, so it looks the same at any frame rate.
+function celebrate() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+  document.getElementById("confetti")?.remove();
+  const cc = document.createElement("canvas");
+  cc.id = "confetti"; cc.setAttribute("aria-hidden", "true");
+  document.body.appendChild(cc);
+  const pr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  cc.width = Math.round(W * pr); cc.height = Math.round(H * pr);
+  const ctx = cc.getContext("2d");
+  ctx.setTransform(pr, 0, 0, pr, 0, 0);
+  const colors = ["#2f6fd0", "#e0393e", "#1a8754", "#f2a93b", "#7a4fd0", "#25a5c4", "#f06292"];
+  const b = cv.getBoundingClientRect();
+  const scale = Math.max(0.7, Math.min(1.3, b.width / 420));
+  const parts = [], R = Math.random;
+  const pick = a => a[(R() * a.length) | 0];
+  function particle(x, y, vx, vy, life) {
+    const shape = R() < 0.55 ? "rect" : R() < 0.6 ? "dot" : "strip";
+    parts.push({ x, y, vx, vy, life, age: 0, color: pick(colors), shape,
+      size: (shape === "dot" ? 3 + R() * 2.5 : 6 + R() * 5) * scale,
+      rot: R() * 6.28, spin: (R() - 0.5) * 14, flip: R() * 6.28, flipRate: 6 + R() * 10 });
+  }
+  function burst(fx, fy) {
+    const x = b.left + fx * b.width, y = b.top + fy * b.height;
+    for (let k = 0; k < 64; k++) {
+      const a = R() * 2 * Math.PI, sp = (260 + R() * 640) * scale;
+      particle(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 120 * scale, 1.3 + R() * 1.0);
+    }
+  }
+  const plan = [[0.5, 0.45, 0], [0.22, 0.28, 0.18], [0.78, 0.3, 0.36], [0.3, 0.72, 0.56], [0.72, 0.7, 0.74], [0.5, 0.2, 0.95]];
+  let t = 0, last = performance.now(), showered = false;
+  function frame() {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    while (plan.length && plan[0][2] <= t) { const [fx, fy] = plan.shift(); burst(fx, fy); }
+    if (!showered && t > 1.1) {
+      showered = true;
+      for (let k = 0; k < 110; k++) particle(R() * W, -20 - R() * H * 0.35, (R() - 0.5) * 80, 60 + R() * 120, 3.4 + R() * 1.2);
+    }
+    ctx.clearRect(0, 0, W, H);
+    for (const p of parts) {
+      p.age += dt;
+      if (p.age > p.life) continue;
+      const drag = Math.exp(-(p.shape === "dot" ? 2.2 : p.shape === "strip" ? 3.6 : 3.2) * dt);   // paper flutters down slowly
+      p.vx *= drag; p.vy = p.vy * drag + 900 * scale * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.rot += p.spin * dt; p.flip += p.flipRate * dt;
+      ctx.globalAlpha = Math.min(1, (p.life - p.age) / 0.4);
+      ctx.fillStyle = p.color;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      if (p.shape === "dot") { ctx.beginPath(); ctx.arc(0, 0, p.size, 0, 2 * Math.PI); ctx.fill(); }
+      else {
+        const w = p.shape === "strip" ? p.size * 0.35 : p.size, h = p.shape === "strip" ? p.size * 1.6 : p.size * 0.6;
+        ctx.scale(Math.cos(p.flip), 1);
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    const alive = plan.length || !showered || parts.some(p => p.age < p.life && p.y < H + 40);
+    if (alive && document.body.contains(cc)) requestAnimationFrame(frame); else cc.remove();
+  }
+  requestAnimationFrame(frame);
+}
+
+// ───────────────────────── New games, size, mode ─────────────────────────
+function newGame(n) {
+  stopPlay(); stopClock(); clearTimeout(winTimer); $("winCover").hidden = true;
+  G.n = n ?? G.n; G.board = shuffled(G.n); G.start = G.board.join(",");
+  G.moves = 0; G.elapsed = 0; G.started = true; G.done = false; G.helped = false; G.swapped = false; G.hints = 0; G.undo = []; G.shortest = null;
+  swapMode = false; swapSel = -1; marked = []; hintTile = 0; hintCache = null; chipNote = null; anims = [];
+  $("btnSwap").setAttribute("aria-pressed", "false");
+  syncSeg(); tick(); status(); save(); draw();
+  if (G.n === 4 && !warmed) warm4();
+  solveStart();
+}
+function syncSeg() {
+  for (const b of $("segSize").children) b.setAttribute("aria-checked", String(+b.dataset.n === G.n));
+  for (const b of $("segMode").children) b.setAttribute("aria-checked", String(b.dataset.mode === G.mode));
+  const pm = G.mode === "picture";
+  document.querySelector(".app").classList.toggle("pm", pm); resize();
+  $("pics").hidden = !pm; $("picname").hidden = !pm; $("btnNums").hidden = !pm; $("btnPeek").hidden = !pm;
+  $("btnNums").setAttribute("aria-pressed", String(G.showNums));
+}
+function setMode(m) { G.mode = m; syncSeg(); save(); draw(); }
+
+$("segSize").addEventListener("click", e => { const n = +e.target.dataset.n; if (n && n !== G.n) newGame(n); });
+$("segMode").addEventListener("click", e => { const m = e.target.dataset.mode; if (m && m !== G.mode) setMode(m); });
+$("btnNew").addEventListener("click", () => newGame());
+$("btnUndo").addEventListener("click", undo);
+$("btnHint").addEventListener("click", hint);
+$("btnSwap").addEventListener("click", () => { if (G.done) return; stopPlay(); toggleSwap(); });
+$("btnNums").addEventListener("click", () => { G.showNums = !G.showNums; syncSeg(); save(); draw(); });
+$("btnWinNew").addEventListener("click", () => newGame());
+$("btnWinLook").addEventListener("click", () => { $("winCover").hidden = true; });
+const peek = on => { peeking = on && G.mode === "picture"; $("btnPeek").setAttribute("aria-pressed", String(peeking)); draw(); };
+$("btnPeek").addEventListener("pointerdown", e => { e.preventDefault(); peek(true); });
+for (const ev of ["pointerup", "pointerleave", "pointercancel"]) $("btnPeek").addEventListener(ev, () => peek(false));
+$("btnPeek").addEventListener("contextmenu", e => e.preventDefault());
+$("btnPeek").addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); peek(true); } });
+$("btnPeek").addEventListener("keyup", () => peek(false));
+
+// Taps and swipes on the board.
+let down = null;
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener("pointerup", e => {
+  if (!down) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y, r = cv.getBoundingClientRect();
+  const cellAt = (x, y) => { const n = G.n, c = Math.floor((x - r.left) / r.width * n), rr = Math.floor((y - r.top) / r.height * n); return c >= 0 && c < n && rr >= 0 && rr < n ? rr * n + c : -1; };
+  const i = cellAt(down.x, down.y); down = null;
+  if (playing) { stopPlay(); return; }
+  if (G.done) return;
+  if (swapMode) { if (i >= 0) swapTap(i); return; }
+  if (Math.hypot(dx, dy) > 18) {
+    const h = Math.abs(dx) > Math.abs(dy), d = h ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
+    // a swipe that starts on a tile in line with the blank, toward it, slides that tile's line; otherwise the tile next to the blank
+    const z = G.board.indexOf(0), n = G.n;
+    if (i >= 0 && i !== z) {
+      const toward = h ? (Math.floor(i / n) === Math.floor(z / n) && Math.sign(z - i) === d[0]) : (i % n === z % n && Math.sign(z - i) === d[1]);
+      if (toward) { act(() => slideFrom(i)); return; }
+    }
+    act(() => slideDir(d[0], d[1]));
+  } else if (i >= 0) act(() => slideFrom(i));
+});
+cv.addEventListener("pointercancel", () => { down = null; });
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === "INPUT") return;
+  const k = e.key, D = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+  if (D) { e.preventDefault(); if (!swapMode) act(() => slideDir(D[0], D[1])); }
+  else if (k === "h" || k === "H") hint();
+  else if (k === "u" || k === "U") undo();
+  else if (k === "s" || k === "S") { if (!G.done) toggleSwap(); }
+  else if (k === "n" || k === "N") newGame();
+  else if (k === "Escape") { if (swapMode) toggleSwap(false); stopPlay(); }
+});
+
+// ───────────────────────── Start ─────────────────────────
+(function init() {
+  const s = load(KEY, null);
+  if (s && Array.isArray(s.board) && s.board.length === s.n * s.n && [3, 4, 5].includes(s.n)) {
+    Object.assign(G, s);
+    if (!allPictures().some(p => p.id === G.pic)) G.pic = PICTURES[0].id;
+  }
+  buildThumbs(); syncSeg();
+  new ResizeObserver(resize).observe(cv);
+  if (!G.board) newGame(4);
+  else {
+    tick(); status(); draw();
+    if (G.done) $("winCover").hidden = true;
+    if (G.n === 4 && !G.done) setTimeout(warm4, 1500);
+  }
+  resize();
+})();
+</script>
+</body>
+</html>
