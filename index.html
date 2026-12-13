@@ -472,7 +472,7 @@ function drawSudokus() {
 
 function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudokus(); drawMaze(); drawCalculus(); }
 // The Sudoku card opens whichever Sudoku game was played last.
-try { if (localStorage.getItem("icerm-sudoku-game") === "mirror") document.getElementById("card-sudoku").href = "mirror-sudoku/"; } catch (e) {}
+try { if (localStorage.getItem("icerm-sudoku-game") === "mirror") document.getElementById("card-sudoku").href = "sudoku/mirror/"; } catch (e) {}
 drawAll();
 let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(drawAll, 150); });
 </script>
