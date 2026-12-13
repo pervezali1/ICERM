@@ -14,6 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='%23ffffff' stroke='%231b1f24' stroke-width='2'/%3E%3Cpath d='M11.3 2v28M20.7 2v28M2 11.3h28M2 20.7h28' stroke='%231b1f24' stroke-width='1.5'/%3E%3Crect x='11.3' y='11.3' width='9.4' height='9.4' fill='%232f6fd0'/%3E%3C/svg%3E">
 <style>
   :root {
+    --n: 9; --fs: 0.066; --nfs: 0.029; --nc: 3; --nr: 3; --padc: 3;   /* grid size, digit and note sizes (fractions of the board), notes grid, sideways keypad columns: set per size */
     color-scheme: light;
     --bg: #f5f6f8;
     --surface-1: #ffffff;
@@ -92,7 +93,7 @@
   .board-wrap { grid-area: board; position: relative; width: var(--board); height: var(--board); }
   .board {
     width: 100%; height: 100%; display: grid;
-    grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr);
+    grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr);
     background: var(--surface-1); border: 2px solid var(--line-strong); border-radius: 6px; overflow: hidden;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; touch-action: manipulation;
   }
@@ -102,13 +103,13 @@
   .cell {
     position: relative; display: grid; place-items: center; min-width: 0; min-height: 0;
     border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
-    font-size: calc(var(--board) * 0.066); line-height: 1; cursor: pointer;
+    font-size: calc(var(--board) * var(--fs)); line-height: 1; cursor: pointer;
     font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 500; touch-action: manipulation;
   }
-  .cell.c2, .cell.c5 { border-right: 2px solid var(--line-strong); }
-  .cell.c8 { border-right: 0; }
-  .cell.r2, .cell.r5 { border-bottom: 2px solid var(--line-strong); }
-  .cell.r8 { border-bottom: 0; }
+  .cell.bx { border-right: 2px solid var(--line-strong); }   /* box edges */
+  .cell.cl { border-right: 0; }
+  .cell.by { border-bottom: 2px solid var(--line-strong); }
+  .cell.rl { border-bottom: 0; }
   .cell.given { color: var(--text-primary); font-weight: 620; }
   .cell.peer { background: var(--peer); }
   .cell.same { background: var(--same); }
@@ -122,8 +123,8 @@
   @keyframes done { 0% { background: rgba(47, 111, 208, .28); } }
   .cell .notes {
     position: absolute; inset: 1px; display: grid;
-    grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
-    font-size: calc(var(--board) * 0.029); line-height: 1; color: var(--text-secondary); font-weight: 500;
+    grid-template-columns: repeat(var(--nc), 1fr); grid-template-rows: repeat(var(--nr), 1fr);
+    font-size: calc(var(--board) * var(--nfs)); line-height: 1; color: var(--text-secondary); font-weight: 500;
   }
   .cell .notes span { display: grid; place-items: center; }
   .cell .notes span.hl { color: var(--accent); font-weight: 750; }
@@ -165,7 +166,8 @@
     .sheet h2 { margin-bottom: 6px; }
     .ask { margin-bottom: 4px; }
     .modes { margin-bottom: 8px; }
-    .modes button { min-height: 40px; padding: 3px 4px; }
+    .modes button, .sizes button { min-height: 40px; padding: 3px 4px; }
+    .sizes { margin-bottom: 8px; }
   }
   .bar-end { justify-self: end; display: flex; align-items: center; gap: 2px; }
   .install {
@@ -200,6 +202,14 @@
   .modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
   .modes button[data-coach="1"][aria-pressed="true"] { background: var(--ok); }
   .modes button[aria-pressed="true"] span, .modes button[aria-pressed="true"] .hrt { color: rgba(255, 255, 255, .9); }
+  .levels button:disabled { opacity: .5; cursor: default; }
+  .sizes { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .sizes button { min-height: 44px; padding: 6px 4px; border: 0; background: var(--surface-1); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; }
+  .sizes button + button { border-left: 1px solid var(--border); }
+  .sizes button b { font-size: 15px; font-weight: 650; }
+  .sizes button span { font-size: 11.5px; color: var(--text-secondary); }
+  .sizes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .sizes button[aria-pressed="true"] span { color: rgba(255, 255, 255, .85); }
   .sheet .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .btn {
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 44px;
@@ -230,7 +240,7 @@
   }
   .tool[aria-pressed="true"] .badge { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-  .pad { grid-area: pad; display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+  .pad { grid-area: pad; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 5px; }
   .key {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
     height: 58px; padding: 0; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
@@ -278,7 +288,7 @@
       .app { --board: min(calc(100dvh - 112px), calc(100vw - 420px), 640px); }
     }
     .board-wrap { position: sticky; top: 12px; align-self: start; }
-    .pad { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pad { grid-template-columns: repeat(var(--padc), 1fr); gap: 8px; }
     .key { height: clamp(46px, 9vh, 68px); }
     .key b { font-size: 28px; }
     .msg { text-align: left; justify-content: flex-start; min-height: 3.2em; }
@@ -341,7 +351,7 @@
           <h2 id="sheetTitle">New game</h2>
           <p class="ask" id="askGame">Which Sudoku?</p>
           <div class="modes" id="games" role="group" aria-labelledby="askGame">
-            <button data-game="classic" aria-pressed="true"><b>Classic</b><span>9×9 · rows, columns, boxes</span></button>
+            <button data-game="classic" aria-pressed="true"><b>Classic</b><span>boxes · 4×4 to 9×9</span></button>
             <button data-game="mirror" aria-pressed="false"><b>Mirror</b><span>twin regions · 4×4 to 9×9</span></button>
           </div>
           <p class="ask" id="askMode">How do you want to play?</p>
@@ -349,11 +359,16 @@
             <button data-coach="0" aria-pressed="true"><b><i class="hrt" aria-hidden="true">♥</i> Challenge</b><span>limited hints · best times</span></button>
             <button data-coach="1" aria-pressed="false"><b><i aria-hidden="true">∞</i> Coach</b><span>free hints · no best time</span></button>
           </div>
+          <div class="sizes" id="sizes" role="group" aria-label="Size">
+            <button data-n="4" aria-pressed="false"><b>1–4</b><span>4×4</span></button>
+            <button data-n="6" aria-pressed="false"><b>1–6</b><span>6×6</span></button>
+            <button data-n="9" aria-pressed="true"><b>1–9</b><span>9×9</span></button>
+          </div>
           <div class="levels" id="levels">
-            <button data-level="easy"><b>Easy</b><span data-what="37–40 clues">37–40 clues · no hints</span></button>
-            <button data-level="medium"><b>Medium</b><span data-what="30–32 clues">30–32 clues · 1 hint</span></button>
-            <button data-level="hard"><b>Hard</b><span data-what="needs pairs">needs pairs · 2 hints</span></button>
-            <button data-level="expert"><b>Expert</b><span data-what="needs triples">needs triples · 2 hints</span></button>
+            <button data-level="easy"><b>Easy</b><span>37–40 clues · no hints</span></button>
+            <button data-level="medium"><b>Medium</b><span>30–32 clues · 1 hint</span></button>
+            <button data-level="hard"><b>Hard</b><span>needs pairs · 2 hints</span></button>
+            <button data-level="expert"><b>Expert</b><span>needs triples · 2 hints</span></button>
           </div>
           <div class="row2">
             <button class="btn" id="btnRestart">Restart this one</button>
@@ -436,18 +451,19 @@
     <h2>How it works</h2>
     <div class="about">
       <p><b>Every puzzle has exactly one solution.</b> The generator fills a random complete grid by depth-first search, always branching on the cell with the fewest possible digits, with the digits in random order. Then it removes clues in pairs that are symmetric under a half turn, and keeps a removal only if an exact solver still finds exactly one solution (it stops counting at two).</p>
-      <p><b>Difficulty is graded by technique, not only by clue count.</b> A second solver works the way a person does. It uses naked and hidden singles first; then locked candidates and naked or hidden pairs; then triples, X-wings and swordfish. A clue is only removed if the level's techniques still solve the puzzle, so you never need to guess. Easy and Medium fall to singles alone (Easy keeps 37–40 clues, Medium 30–32). Hard needs a pair or locked candidates at least once, and Expert needs a triple or a fish.</p>
+      <p><b>Difficulty is graded by technique, not only by clue count.</b> A second solver works the way a person does. It uses naked and hidden singles first; then locked candidates and naked or hidden pairs; then triples, X-wings and swordfish. A clue is only removed if the level's techniques still solve the puzzle, so you never need to guess. Easy and Medium fall to singles alone (on 9×9, Easy keeps 37–40 clues and Medium 30–32). Hard needs a pair or locked candidates at least once, and Expert needs a triple or a fish.</p>
+      <p><b>Three sizes.</b> The New game screen offers 1–4 (a 4×4 grid with 2×2 boxes), 1–6 (6×6 with 2×3 boxes) and the usual 1–9. The rules are the same: every row, column and box holds each digit once. A 4×4 puzzle never needs more than singles, so it has Easy (8 clues) and Medium (4–6 clues). A 6×6 has Easy, Medium and Hard; Expert is left out because fewer than 1 in 4,000 random 6×6 puzzles need a triple or an X-wing. Each size keeps its own best times.</p>
       <p><b>Hearts.</b> You start with three hearts. A wrong digit breaks one and turns red, and so does every hint you use. When all three are broken the game is over: you can try the same puzzle again, start a new one, or see the solution.</p>
       <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. A hint looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution. Hints wait until no wrong digit is on the board, and they are not offered on your last heart, since that would end the game.</p>
       <p><b>Classic and Mirror.</b> Sudoku and Mirror Sudoku are one app. The New game screen asks which one you want and switches between them, and each keeps its own saved game and best times.</p>
       <p><b>Install.</b> The download button at the top installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level; the ∞ Coach button above the board switches it during a game. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
-      <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles.</p>
+      <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles. The small sizes can be checked here by brute force: there are 288 completed 4×4 grids and 28,200,960 completed 6×6 grids, and no 4×4 puzzle with 3 clues has a unique solution, so 4 is the fewest.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 8 (Dec 13, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 9 (Dec 13, 2026).</span></footer>
   </section>
 </div>
 
@@ -457,29 +473,37 @@ try { if (new URLSearchParams(location.search).get("source") === "app" && localS
 "use strict";
 
 // ───────────────────────── Engine ─────────────────────────
-// Cells 0..80 row-major, values 1..9, 0 = empty. Candidate sets are 9-bit masks, bit d−1 for digit d.
-
-const ALL = 0x1ff;
-const ROW_OF = new Uint8Array(81), COL_OF = new Uint8Array(81), BOX_OF = new Uint8Array(81);
-const UNITS = [];          // 27 units: rows 0–8, columns 9–17, boxes 18–26
-const PEERS = [];          // the 20 cells that share a unit with each cell
-for (let i = 0; i < 81; i++) {
-  const r = (i / 9) | 0, c = i % 9;
-  ROW_OF[i] = r; COL_OF[i] = c; BOX_OF[i] = 3 * ((r / 3) | 0) + ((c / 3) | 0);
+// Cells 0..NN−1 row-major on an N×N grid, values 1..N, 0 = empty. N is 4, 6 or 9, with boxes of
+// BR rows × BC columns (2×2, 2×3, 3×3). Candidate sets are N-bit masks, bit d−1 for digit d.
+let N = 9, NN = 81, BR = 3, BC = 3, ALL = 0x1ff;
+let ROW_OF, COL_OF, BOX_OF;
+let UNITS = [];            // 3N units: rows 0..N−1, columns N..2N−1, boxes 2N..3N−1
+let PEERS = [];            // the cells that share a unit with each cell
+let UNITS_OF = [];         // the three units of each cell
+function setSize(n) {
+  N = n; NN = n * n; BR = n === 6 ? 2 : Math.round(Math.sqrt(n)); BC = n / BR; ALL = (1 << n) - 1;
+  const per = N / BC;      // boxes side by side in a band
+  ROW_OF = new Uint8Array(NN); COL_OF = new Uint8Array(NN); BOX_OF = new Uint8Array(NN);
+  for (let i = 0; i < NN; i++) {
+    const r = (i / N) | 0, c = i % N;
+    ROW_OF[i] = r; COL_OF[i] = c; BOX_OF[i] = per * ((r / BR) | 0) + ((c / BC) | 0);
+  }
+  UNITS = [];
+  for (let u = 0; u < N; u++) UNITS.push(Array.from({ length: N }, (_, k) => N * u + k));
+  for (let u = 0; u < N; u++) UNITS.push(Array.from({ length: N }, (_, k) => N * k + u));
+  for (let b = 0; b < N; b++) {
+    const r0 = BR * ((b / per) | 0), c0 = BC * (b % per);
+    UNITS.push(Array.from({ length: N }, (_, k) => N * (r0 + ((k / BC) | 0)) + c0 + (k % BC)));
+  }
+  PEERS = []; UNITS_OF = [];
+  for (let i = 0; i < NN; i++) {
+    UNITS_OF.push([ROW_OF[i], N + COL_OF[i], 2 * N + BOX_OF[i]]);
+    const set = new Set();
+    for (const u of UNITS_OF[i]) for (const j of UNITS[u]) if (j !== i) set.add(j);
+    PEERS.push([...set]);
+  }
 }
-for (let u = 0; u < 9; u++) UNITS.push(Array.from({ length: 9 }, (_, k) => 9 * u + k));
-for (let u = 0; u < 9; u++) UNITS.push(Array.from({ length: 9 }, (_, k) => 9 * k + u));
-for (let b = 0; b < 9; b++) {
-  const r0 = 3 * ((b / 3) | 0), c0 = 3 * (b % 3);
-  UNITS.push(Array.from({ length: 9 }, (_, k) => 9 * (r0 + ((k / 3) | 0)) + c0 + (k % 3)));
-}
-const UNITS_OF = [];       // the three units of each cell
-for (let i = 0; i < 81; i++) {
-  UNITS_OF.push([ROW_OF[i], 9 + COL_OF[i], 18 + BOX_OF[i]]);
-  const s = new Set();
-  for (const u of UNITS_OF[i]) for (const j of UNITS[u]) if (j !== i) s.add(j);
-  PEERS.push([...s]);
-}
+setSize(9);
 const POP = new Uint8Array(512), LOW = new Uint8Array(512);   // popcount; smallest digit in a mask
 for (let m = 1; m < 512; m++) { POP[m] = POP[m >> 1] + (m & 1); LOW[m] = (m & 1) ? 1 : LOW[m >> 1] + 1; }
 
@@ -493,18 +517,18 @@ function shuffle(a, rand) {
 // With `rand`, digits are tried in random order (used to make random complete grids).
 function solve(grid, limit = 2, out = null, rand = null) {
   const g = Int8Array.from(grid);
-  const rows = new Uint16Array(9), cols = new Uint16Array(9), boxes = new Uint16Array(9);
-  for (let i = 0; i < 81; i++) {
+  const rows = new Uint16Array(N), cols = new Uint16Array(N), boxes = new Uint16Array(N);
+  for (let i = 0; i < NN; i++) {
     const v = g[i]; if (!v) continue;
     const bit = 1 << (v - 1);
     if ((rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]) & bit) return 0;
     rows[ROW_OF[i]] |= bit; cols[COL_OF[i]] |= bit; boxes[BOX_OF[i]] |= bit;
   }
   let count = 0;
-  const order = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const order = Array.from({ length: N }, (_, k) => k + 1);
   function rec() {
-    let best = -1, bestMask = 0, bestN = 10;
-    for (let i = 0; i < 81; i++) {
+    let best = -1, bestMask = 0, bestN = N + 1;
+    for (let i = 0; i < NN; i++) {
       if (g[i]) continue;
       const m = ALL & ~(rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]);
       if (POP[m] < bestN) { best = i; bestMask = m; bestN = POP[m]; if (bestN <= 1) break; }
@@ -527,8 +551,8 @@ function solve(grid, limit = 2, out = null, rand = null) {
 }
 
 function candidates(grid) {
-  const cand = new Uint16Array(81);
-  for (let i = 0; i < 81; i++) {
+  const cand = new Uint16Array(NN);
+  for (let i = 0; i < NN; i++) {
     if (grid[i]) continue;
     let used = 0;
     for (const j of PEERS[i]) if (grid[j]) used |= 1 << (grid[j] - 1);
@@ -545,7 +569,7 @@ const T_SINGLES = 1, T_BASIC = 2, T_ADVANCED = 3;
 function logicSolve(grid, tier) {
   const g = Int8Array.from(grid), cand = candidates(g);
   let hardest = 0, left = 0;
-  for (let i = 0; i < 81; i++) if (!g[i]) left++;
+  for (let i = 0; i < NN; i++) if (!g[i]) left++;
 
   function place(i, d) {
     g[i] = d; cand[i] = 0; left--;
@@ -558,13 +582,13 @@ function logicSolve(grid, tier) {
     return changed;
   }
   function singles() {       // 1 = placed a digit, 0 = none found, −1 = contradiction
-    for (let i = 0; i < 81; i++) {
+    for (let i = 0; i < NN; i++) {
       if (g[i]) continue;
       if (!cand[i]) return -1;
       if (POP[cand[i]] === 1) { place(i, LOW[cand[i]]); return 1; }
     }
     for (const unit of UNITS) {
-      for (let d = 1; d <= 9; d++) {
+      for (let d = 1; d <= N; d++) {
         const bit = 1 << (d - 1); let where = -1, n = 0, placed = false;
         for (const j of unit) { if (g[j] === d) { placed = true; break; } if (cand[j] & bit) { n++; where = j; } }
         if (placed) continue;
@@ -575,17 +599,17 @@ function logicSolve(grid, tier) {
     return 0;
   }
   function lockedCandidates() {
-    for (let u = 0; u < 27; u++) {
-      for (let d = 1; d <= 9; d++) {
+    for (let u = 0; u < 3 * N; u++) {
+      for (let d = 1; d <= N; d++) {
         const bit = 1 << (d - 1), cells = UNITS[u].filter(j => cand[j] & bit);
         if (cells.length < 2) continue;
-        if (u >= 18) {          // pointing: confined to one row or column of a box
+        if (u >= 2 * N) {          // pointing: confined to one row or column of a box
           const r = ROW_OF[cells[0]], c = COL_OF[cells[0]];
           if (cells.every(j => ROW_OF[j] === r) && eliminate(UNITS[r], bit, cells)) return true;
-          if (cells.every(j => COL_OF[j] === c) && eliminate(UNITS[9 + c], bit, cells)) return true;
+          if (cells.every(j => COL_OF[j] === c) && eliminate(UNITS[N + c], bit, cells)) return true;
         } else {                // claiming: confined to one box of a row or column
           const b = BOX_OF[cells[0]];
-          if (cells.every(j => BOX_OF[j] === b) && eliminate(UNITS[18 + b], bit, cells)) return true;
+          if (cells.every(j => BOX_OF[j] === b) && eliminate(UNITS[2 * N + b], bit, cells)) return true;
         }
       }
     }
@@ -614,9 +638,9 @@ function logicSolve(grid, tier) {
   function hiddenSubsets(size) {
     for (const unit of UNITS) {
       const digits = [];     // [d, mask of positions k in the unit where d is a candidate]
-      for (let d = 1; d <= 9; d++) {
+      for (let d = 1; d <= N; d++) {
         let m = 0; const bit = 1 << (d - 1);
-        for (let k = 0; k < 9; k++) if (!g[unit[k]] && (cand[unit[k]] & bit)) m |= 1 << k;
+        for (let k = 0; k < N; k++) if (!g[unit[k]] && (cand[unit[k]] & bit)) m |= 1 << k;
         if (m && POP[m] <= size) digits.push([d, m]);
       }
       if (digits.length < size) continue;
@@ -626,7 +650,7 @@ function logicSolve(grid, tier) {
           if (POP[pos] !== size) return false;
           let dm = 0; for (const d of pick) dm |= 1 << (d - 1);
           let changed = false;
-          for (let k = 0; k < 9; k++) if ((pos & (1 << k)) && (cand[unit[k]] & ~dm)) { cand[unit[k]] &= dm; changed = true; }
+          for (let k = 0; k < N; k++) if ((pos & (1 << k)) && (cand[unit[k]] & ~dm)) { cand[unit[k]] &= dm; changed = true; }
           return changed;
         }
         for (let k = start; k < digits.length; k++) {
@@ -643,14 +667,14 @@ function logicSolve(grid, tier) {
     return false;
   }
   function fish(size) {      // X-wing (2) and swordfish (3), based on rows and on columns
-    for (let d = 1; d <= 9; d++) {
+    for (let d = 1; d <= N; d++) {
       const bit = 1 << (d - 1);
       for (const byRow of [true, false]) {
-        const at = (a, b) => byRow ? 9 * a + b : 9 * b + a;
+        const at = (a, b) => byRow ? N * a + b : N * b + a;
         const lines = [];
-        for (let a = 0; a < 9; a++) {
+        for (let a = 0; a < N; a++) {
           let m = 0;
-          for (let b = 0; b < 9; b++) if (cand[at(a, b)] & bit) m |= 1 << b;
+          for (let b = 0; b < N; b++) if (cand[at(a, b)] & bit) m |= 1 << b;
           if (POP[m] >= 2 && POP[m] <= size) lines.push([a, m]);
         }
         const pick = [];
@@ -658,7 +682,7 @@ function logicSolve(grid, tier) {
           if (pick.length === size) {
             if (POP[cover] !== size) return false;
             let changed = false;
-            for (let b = 0; b < 9; b++) if (cover & (1 << b)) for (let a = 0; a < 9; a++) {
+            for (let b = 0; b < N; b++) if (cover & (1 << b)) for (let a = 0; a < N; a++) {
               if (!pick.includes(a) && (cand[at(a, b)] & bit)) { cand[at(a, b)] &= ~bit; changed = true; }
             }
             return changed;
@@ -689,23 +713,28 @@ function logicSolve(grid, tier) {
   return { solved: true, hardest };
 }
 
-// Levels: the techniques allowed, the tier that must actually be needed, the clue range, and hints allowed.
+// Levels: the techniques allowed, the tier that must actually be needed, hints allowed, the sizes offered, and the clue range per size.
 const LEVELS = {
-  easy:   { name: "Easy",   tier: T_SINGLES,  need: T_SINGLES,  clues: [37, 40], hints: 0 },
-  medium: { name: "Medium", tier: T_SINGLES,  need: T_SINGLES,  clues: [30, 32], hints: 1 },
-  hard:   { name: "Hard",   tier: T_BASIC,    need: T_BASIC,    clues: [17, 17], hints: 2 },
-  expert: { name: "Expert", tier: T_ADVANCED, need: T_ADVANCED, clues: [17, 17], hints: 2 },
+  easy:   { name: "Easy",   tier: T_SINGLES,  need: T_SINGLES,  hints: 0, sizes: [4, 6, 9], clues: { 4: [8, 8], 6: [18, 20], 9: [37, 40] },
+            what: { 4: "8 clues", 6: "18–20 clues", 9: "37–40 clues" } },
+  medium: { name: "Medium", tier: T_SINGLES,  need: T_SINGLES,  hints: 1, sizes: [4, 6, 9], clues: { 4: [4, 6], 6: [12, 14], 9: [30, 32] },
+            what: { 4: "4–6 clues", 6: "12–14 clues", 9: "30–32 clues" } },
+  // Searching thousands of puzzles: a 4×4 never needs more than singles, and a 6×6 needs triples or an X-wing only about once in 4,000.
+  hard:   { name: "Hard",   tier: T_BASIC,    need: T_BASIC,    hints: 2, sizes: [6, 9], clues: { 6: [8, 8], 9: [17, 17] },
+            what: { 6: "needs pairs", 9: "needs pairs" }, why: { 4: "A 4×4 never needs more than singles." } },
+  expert: { name: "Expert", tier: T_ADVANCED, need: T_ADVANCED, hints: 2, sizes: [9], clues: { 9: [17, 17] },
+            what: { 9: "needs triples" }, why: { 4: "A 4×4 never needs more than singles.", 6: "A 6×6 almost never needs triples or an X-wing." } },
 };
 
 // Remove clues in half-turn-symmetric pairs, in random order, keeping a removal only if the
 // solution stays unique and the level's techniques still solve the puzzle.
 function dig(solution, level, rand) {
   const L = LEVELS[level];
-  const target = L.clues[0] + ((rand() * (L.clues[1] - L.clues[0] + 1)) | 0);
+  const [lo, hi] = L.clues[N], target = lo + ((rand() * (hi - lo + 1)) | 0);
   const puzzle = Int8Array.from(solution);
-  let clues = 81;
-  for (const i of shuffle(Array.from({ length: 41 }, (_, k) => k), rand)) {
-    const j = 80 - i, n = i === j ? 1 : 2;
+  let clues = NN;
+  for (const i of shuffle(Array.from({ length: Math.ceil(NN / 2) }, (_, k) => k), rand)) {
+    const j = NN - 1 - i, n = i === j ? 1 : 2;
     if (clues - n < target) continue;
     const a = puzzle[i], b = puzzle[j];
     puzzle[i] = 0; puzzle[j] = 0;
@@ -723,8 +752,8 @@ function generateAsync(level, done, budgetMs = 9000) {
   function slice() {
     const ts = performance.now();
     do {
-      const solution = new Int8Array(81);
-      solve(new Int8Array(81), 1, solution, rand);
+      const solution = new Int8Array(NN);
+      solve(new Int8Array(NN), 1, solution, rand);
       const { puzzle, clues } = dig(solution, level, rand);
       const grade = logicSolve(puzzle, L.tier).hardest;
       const cand = { puzzle, solution, clues, grade };
@@ -743,7 +772,10 @@ const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
 };
-const settings = Object.assign({ sameDigit: true, autoNotes: true }, store.get(KEY_SETTINGS) || {});
+const settings = Object.assign({ sameDigit: true, autoNotes: true, size: 9 }, store.get(KEY_SETTINGS) || {});
+const SIZES = [4, 6, 9];
+const levelName = g => `${g.n}×${g.n} ${LEVELS[g.level].name}`;
+const bestKey = g => g.n === 9 ? g.level : `${g.n}-${g.level}`;   // 9×9 keeps the keys of earlier versions
 const HEARTS = 3;
 const best = store.get(KEY_BEST) || {};
 
@@ -757,9 +789,14 @@ let firstTip = true;
 const $ = id => document.getElementById(id);
 const boardEl = $("board"), padEl = $("pad"), msgEl = $("msg");
 const cells = [], noteSpans = [], keys = [];
-const BOX_NAMES = ["top-left", "top-middle", "top-right", "middle-left", "centre", "middle-right", "bottom-left", "bottom-middle", "bottom-right"];
 const cellName = i => `row ${ROW_OF[i] + 1}, column ${COL_OF[i] + 1}`;
-const unitName = u => u < 9 ? `row ${u + 1}` : u < 18 ? `column ${u - 8}` : `the ${BOX_NAMES[u - 18]} box`;
+function boxName(b) {
+  const per = N / BC, bands = N / BR, v = (bands === 2 ? ["top", "bottom"] : ["top", "middle", "bottom"])[(b / per) | 0];
+  const h = (per === 2 ? ["left", "right"] : ["left", "middle", "right"])[b % per];
+  return v === "middle" && h === "middle" ? "centre" : `${v}-${h}`;
+}
+const unitName = u => u < N ? `row ${u + 1}` : u < 2 * N ? `column ${u - N + 1}` : `the ${boxName(u - 2 * N)} box`;
+const NUM_WORDS = { 3: "three", 5: "five", 8: "eight" };
 
 function fmtTime(ms) {
   const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, "0");
@@ -768,39 +805,56 @@ function fmtTime(ms) {
 
 function newGameState(level, p) {
   return {
-    level, clues: p.clues, grade: p.grade,
+    level, n: N, clues: p.clues, grade: p.grade,
     puzzle: Array.from(p.puzzle), solution: Array.from(p.solution), values: Array.from(p.puzzle),
-    notes: new Array(81).fill(0), elapsed: 0, hints: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [], coached: !!settings.coach,
+    notes: new Array(NN).fill(0), elapsed: 0, hints: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [], coached: !!settings.coach,
   };
 }
 function save() { if (G) store.set(KEY, G); }
 function loadGame() {
   const g = store.get(KEY);
-  const ok = g && LEVELS[g.level] && [g.puzzle, g.solution, g.values, g.notes].every(a => Array.isArray(a) && a.length === 81);
+  const n = g && (g.n || 9);   // games saved before version 9 are 9×9
+  const ok = g && LEVELS[g.level] && SIZES.includes(n) && [g.puzzle, g.solution, g.values, g.notes].every(a => Array.isArray(a) && a.length === n * n);
   if (!ok) return null;
-  return Object.assign({ broken: 0, lost: false, revealed: [] }, g);   // games saved by version 1 had no hearts
+  return Object.assign({ broken: 0, lost: false, revealed: [] }, g, { n });   // games saved by version 1 had no hearts
 }
 const ended = () => G.won || G.lost;
 
 // ───────────────────────── Board and pad ─────────────────────────
+// Per size: digit and note font sizes (fractions of the board), notes grid, keypad columns when sideways.
+const SIZE_CSS = { 4: { fs: 0.14, nfs: 0.06, nc: 2, nr: 2, padc: 2 }, 6: { fs: 0.095, nfs: 0.042, nc: 3, nr: 2, padc: 3 }, 9: { fs: 0.066, nfs: 0.029, nc: 3, nr: 3, padc: 3 } };
+function useSize(n) {
+  setSize(n);
+  const st = document.documentElement.style;
+  st.setProperty("--n", n);
+  for (const [k, v] of Object.entries(SIZE_CSS[n])) st.setProperty("--" + k, v);
+  buildBoard();
+}
+let edgeClass = [];        // box edges and the outer edge, per cell
 function buildBoard() {
-  for (let r = 0; r < 9; r++) {
+  boardEl.textContent = ""; padEl.textContent = "";
+  cells.length = 0; noteSpans.length = 0; keys.length = 0;
+  edgeClass = Array.from({ length: NN }, (_, i) => {
+    const r = ROW_OF[i], c = COL_OF[i];
+    return (c === N - 1 ? " cl" : (c + 1) % BC === 0 ? " bx" : "") + (r === N - 1 ? " rl" : (r + 1) % BR === 0 ? " by" : "");
+  });
+  for (let r = 0; r < N; r++) {
     const row = document.createElement("div");
     row.className = "row"; row.setAttribute("role", "row");
-    for (let c = 0; c < 9; c++) {
-      const i = 9 * r + c, el = document.createElement("div");
-      el.className = `cell r${r} c${c}`; el.dataset.i = i; el.setAttribute("role", "gridcell");
+    for (let c = 0; c < N; c++) {
+      const i = N * r + c, el = document.createElement("div");
+      el.className = "cell" + edgeClass[i]; el.dataset.i = i; el.setAttribute("role", "gridcell");
       el.style.setProperty("--d", r + c);
       const v = document.createElement("span"); v.className = "v";
       const notes = document.createElement("div"); notes.className = "notes"; notes.setAttribute("aria-hidden", "true");
       const spans = [];
-      for (let d = 1; d <= 9; d++) { const s = document.createElement("span"); notes.appendChild(s); spans.push(s); }
+      for (let d = 1; d <= N; d++) { const s = document.createElement("span"); notes.appendChild(s); spans.push(s); }
       el.append(v, notes); row.appendChild(el);
       cells.push(el); noteSpans.push(spans);
     }
     boardEl.appendChild(row);
   }
-  for (let d = 1; d <= 9; d++) {
+  for (let d = 1; d <= N; d++) {
     const k = document.createElement("button");
     k.className = "key"; k.dataset.d = d;
     k.innerHTML = `<b>${d}</b><small></small>`;
@@ -809,8 +863,8 @@ function buildBoard() {
 }
 
 function conflicts() {
-  const bad = new Uint8Array(81), v = G.values;
-  for (let i = 0; i < 81; i++) if (v[i]) for (const j of PEERS[i]) if (v[j] === v[i]) { bad[i] = 1; break; }
+  const bad = new Uint8Array(NN), v = G.values;
+  for (let i = 0; i < NN; i++) if (v[i]) for (const j of PEERS[i]) if (v[j] === v[i]) { bad[i] = 1; break; }
   return bad;
 }
 
@@ -819,12 +873,12 @@ function render() {
   const sv = sel >= 0 ? v[sel] : 0;
   const hi = settings.sameDigit ? (sv || focusDigit) : 0;
   const counts = new Array(10).fill(0), revealed = new Set(G.revealed);
-  for (let i = 0; i < 81; i++) {
+  for (let i = 0; i < NN; i++) {
     const el = cells[i], given = G.puzzle[i] !== 0, val = v[i];
     counts[val]++;
     const peer = sel >= 0 && i !== sel && (ROW_OF[i] === ROW_OF[sel] || COL_OF[i] === COL_OF[sel] || BOX_OF[i] === BOX_OF[sel]);
     const wrong = !given && val && (bad[i] || val !== sol[i]) && !revealed.has(i);
-    el.className = `cell r${ROW_OF[i]} c${COL_OF[i]}` + (given ? " given" : "") + (i === sel ? " sel" : "")
+    el.className = "cell" + edgeClass[i] + (given ? " given" : "") + (i === sel ? " sel" : "")
       + (peer ? " peer" : "") + (hi && val === hi && i !== sel ? " same" : "") + (wrong || (given && bad[i]) ? " bad" : "")
       + (revealed.has(i) ? " revealed" : "") + (el.dataset.anim ? " " + el.dataset.anim : "");
     el.firstChild.textContent = val || "";
@@ -835,12 +889,12 @@ function render() {
       s.className = on && hi === k + 1 ? "hl" : "";
     });
     let label = `${cellName(i)}, ${val ? (given ? "clue " : "") + val : "empty"}`;
-    if (!val && m) label += `, notes ${[1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => m & (1 << (d - 1))).join(" ")}`;
+    if (!val && m) label += `, notes ${Array.from({ length: N }, (_, k) => k + 1).filter(d => m & (1 << (d - 1))).join(" ")}`;
     el.setAttribute("aria-label", label);
     el.setAttribute("aria-selected", i === sel ? "true" : "false");
   }
   keys.forEach((k, n) => {
-    const d = n + 1, left = 9 - counts[d];
+    const d = n + 1, left = N - counts[d];
     k.disabled = left <= 0 || ended();
     k.lastChild.textContent = left > 0 ? left : "";
     k.setAttribute("aria-label", `${notesMode ? "Note" : "Digit"} ${d}, ${left} left`);
@@ -853,7 +907,7 @@ function render() {
   $("btnNotes").disabled = ended();
   $("btnHint").disabled = ended();
   $("btnHint").classList.toggle("off", !!hintBlocked());
-  $("levelTag").textContent = LEVELS[G.level].name;
+  $("levelTag").textContent = levelName(G);
   const coach = !!settings.coach, hl = Math.max(0, LEVELS[G.level].hints - G.hints);
   $("btnCoach").setAttribute("aria-pressed", String(coach));
   $("hintBadge").textContent = coach ? "∞" : hl;
@@ -1017,8 +1071,8 @@ function consolation() {
 
 function showSolution() {
   G.revealed = [];
-  for (let i = 0; i < 81; i++) if (G.values[i] !== G.solution[i]) { G.revealed.push(i); G.values[i] = G.solution[i]; }
-  G.notes = new Array(81).fill(0);
+  for (let i = 0; i < NN; i++) if (G.values[i] !== G.solution[i]) { G.revealed.push(i); G.values[i] = G.solution[i]; }
+  G.notes = new Array(NN).fill(0);
   $("lostCover").hidden = true;
   say("This is the solution. Purple digits were missing or wrong. Tap New for another puzzle.");
   save(); render();
@@ -1036,7 +1090,7 @@ function select(i) {
 }
 
 function input(d) {
-  if (blocked() || ended()) return;
+  if (blocked() || ended() || d > N) return;
   if (sel < 0) {
     focusDigit = focusDigit === d ? 0 : d;
     say(focusDigit ? `Showing every ${d}. Tap a cell, then a number.` : "");
@@ -1047,6 +1101,7 @@ function input(d) {
 }
 
 function toggleNote(i, d) {
+  if (d > N) return;
   if (G.values[i]) { say("Erase the digit in this cell first to write notes."); return; }
   pushHistory();
   G.notes[i] ^= 1 << (d - 1);
@@ -1104,7 +1159,7 @@ function hint() {
   if (why) { say(why, "bad"); return; }
   const v = G.values, sol = G.solution;
   const wrong = [];
-  for (let i = 0; i < 81; i++) if (v[i] && v[i] !== sol[i]) wrong.push(i);
+  for (let i = 0; i < NN; i++) if (v[i] && v[i] !== sol[i]) wrong.push(i);
   if (wrong.length) {             // no charge: the red digit is already visible
     sel = wrong.includes(sel) ? sel : wrong[0];
     say(`Erase the red ${v[sel]} first: hints need a grid with no wrong digits.`, "bad");
@@ -1112,17 +1167,17 @@ function hint() {
   }
   const cand = candidates(v);
   const empties = [];
-  for (let i = 0; i < 81; i++) if (!v[i]) empties.push(i);
+  for (let i = 0; i < NN; i++) if (!v[i]) empties.push(i);
   if (!empties.length) return;
   const order = sel >= 0 && !v[sel] ? [sel, ...empties.filter(i => i !== sel)] : empties;
   // 1. naked single
   for (const i of order) if (POP[cand[i]] === 1) {
     const d = LOW[cand[i]];
-    return applyHint(i, d, `Only ${d} fits at ${cellName(i)}: its row, column and box hold the other eight.`);
+    return applyHint(i, d, `Only ${d} fits at ${cellName(i)}: its row, column and box hold the other ${NUM_WORDS[N - 1]}.`);
   }
   // 2. hidden single, looking first in the selected cell's units
   const units = sel >= 0 ? [...UNITS_OF[sel], ...UNITS.keys()] : [...UNITS.keys()];
-  for (const u of units) for (let d = 1; d <= 9; d++) {
+  for (const u of units) for (let d = 1; d <= N; d++) {
     const bit = 1 << (d - 1);
     if (UNITS[u].some(j => v[j] === d)) continue;
     const spots = UNITS[u].filter(j => !v[j] && (cand[j] & bit));
@@ -1148,14 +1203,14 @@ function applyHint(i, d, text) {
 function checkWin() {
   if (G.won || !G.values.every((x, i) => x === G.solution[i])) return;
   G.won = true; sel = -1; notesMode = false; history = [];
-  const prev = best[G.level], record = !G.coached && (!prev || G.elapsed < prev);
-  if (record) { best[G.level] = G.elapsed; store.set(KEY_BEST, best); }
+  const bk = bestKey(G), name = levelName(G), prev = best[bk], record = !G.coached && (!prev || G.elapsed < prev);
+  if (record) { best[bk] = G.elapsed; store.set(KEY_BEST, best); }
   showBest();
   const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
   $("winText").textContent = G.coached
-    ? `${LEVELS[G.level].name} in ${fmtTime(G.elapsed)} with the coach: ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}. Coached games don't set a best time.`
-    : `${LEVELS[G.level].name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}.`
-    + (record ? (prev ? ` A new best ${LEVELS[G.level].name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
+    ? `${name} in ${fmtTime(G.elapsed)} with the coach: ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}. Coached games don't set a best time.`
+    : `${name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}.`
+    + (record ? (prev ? ` A new best ${name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
   say("Solved!", "ok");
   winShown = true;
   celebrate();
@@ -1228,7 +1283,8 @@ function celebrate() {
 }
 
 function showBest() {
-  const parts = Object.keys(LEVELS).filter(l => best[l]).map(l => `${LEVELS[l].name} ${fmtTime(best[l])}`);
+  const parts = [];
+  for (const n of SIZES) for (const l of Object.keys(LEVELS)) { const t = best[bestKey({ n, level: l })]; if (t) parts.push(`${levelName({ n, level: l })} ${fmtTime(t)}`); }
   $("bestTimes").textContent = parts.length ? "Best times in this browser: " + parts.join(" · ") + "." : "";
 }
 
@@ -1241,9 +1297,21 @@ let sheetCoach = false;
 const GAME = "classic", OTHER_GAME = "mirror/";
 function showSheetMode() {
   document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.coach === "1") === sheetCoach)));
+  showSheetSize();
+}
+let sheetSize = 9;
+function levelInfo(level, n) {
+  const L = LEVELS[level], h = L.hints;
+  if (!L.sizes.includes(n)) return `not on ${n}×${n}`;
+  return `${L.what[n]} · ${sheetCoach ? "∞ hints" : h ? h + " hint" + (h > 1 ? "s" : "") : "no hints"}`;
+}
+function showSheetSize() {
+  document.querySelectorAll("#sizes button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === sheetSize)));
   document.querySelectorAll("#levels button").forEach(b => {
-    const h = LEVELS[b.dataset.level].hints;
-    b.lastChild.textContent = `${b.lastChild.dataset.what} · ${sheetCoach ? "∞ hints" : h ? h + " hint" + (h > 1 ? "s" : "") : "no hints"}`;
+    const L = LEVELS[b.dataset.level], ok = L.sizes.includes(sheetSize);
+    b.lastChild.textContent = levelInfo(b.dataset.level, sheetSize);
+    b.disabled = !ok; b.title = ok ? "" : L.why[sheetSize];
+    b.classList.toggle("current", !!G && G.n === sheetSize && b.dataset.level === G.level);
   });
 }
 function applyMode() { if (!!settings.coach !== sheetCoach) { settings.coach = sheetCoach; store.set(KEY_SETTINGS, settings); } }
@@ -1256,28 +1324,34 @@ function openSheet() {
   $("btnCancel").textContent = G && !ended() ? "Keep playing" : "Cancel";
   $("btnCancel").hidden = !G;
   sheetCoach = !!settings.coach;
+  sheetSize = SIZES.includes(settings.size) ? settings.size : 9;
   showSheetMode();
-  document.querySelectorAll("#levels button").forEach(b => b.classList.toggle("current", !!G && b.dataset.level === G.level));
-  const first = document.querySelector("#levels button.current") || document.querySelector("#levels button");
+  const first = document.querySelector("#levels button.current") || document.querySelector("#levels button:not(:disabled)");
   first.focus({ preventScroll: true });
 }
 function closeSheet() { sheetOpen = false; $("sheet").hidden = true; lastTick = performance.now(); }
 
-function startNew(level) {
+function startNew(level, n = settings.size) {
+  if (!SIZES.includes(n)) n = 9;
+  if (!LEVELS[level].sizes.includes(n)) level = "medium";
   busy = true; sheetOpen = true;
+  settings.size = n; store.set(KEY_SETTINGS, settings);
   $("winCover").hidden = true; $("lostCover").hidden = true; $("sheet").hidden = false; $("sheetChoose").hidden = true; $("sheetBusy").hidden = false;
-  $("busyText").textContent = `Making ${level === "easy" || level === "expert" ? "an" : "a"} ${LEVELS[level].name.toLowerCase()} puzzle with one solution…`;
+  $("busyText").textContent = `Making a ${n}×${n} ${LEVELS[level].name.toLowerCase()} puzzle with one solution…`;
+  if (G) save();
+  G = null; sel = -1;                    // the board is rebuilt for the new size while the puzzle is made
+  useSize(n);
   generateAsync(level, p => {
     G = newGameState(level, p);
     sel = -1; focusDigit = 0; notesMode = false; history = []; winShown = false; paused = false;
     busy = false; closeSheet();
-    say(firstTip ? "Tap a cell, then a number. Turn on Notes to pencil in candidates." : `New ${LEVELS[level].name.toLowerCase()} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints." : ""}`);
+    say(firstTip ? "Tap a cell, then a number. Turn on Notes to pencil in candidates." : `New ${levelName(G)} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints." : ""}`);
     save(); render();
   });
 }
 
 function restart() {
-  G.values = G.puzzle.slice(); G.notes = new Array(81).fill(0);
+  G.values = G.puzzle.slice(); G.notes = new Array(NN).fill(0);
   G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = []; G.coached = !!settings.coach;
   sel = -1; history = []; winShown = false; notesMode = false;
   $("lostCover").hidden = true;
@@ -1288,7 +1362,7 @@ function setPaused(p) {
   if (!G || ended() || busy) return;
   paused = p;
   $("pauseCover").hidden = !p;
-  if (p) { $("pauseText").textContent = `${LEVELS[G.level].name} · ${fmtTime(G.elapsed)}. Your game is saved.`; save(); $("btnResume").focus({ preventScroll: true }); }
+  if (p) { $("pauseText").textContent = `${levelName(G)} · ${fmtTime(G.elapsed)}. Your game is saved.`; save(); $("btnResume").focus({ preventScroll: true }); }
   else lastTick = performance.now();
   updateTimer();
 }
@@ -1330,7 +1404,8 @@ $("btnNotes").addEventListener("click", toggleNotes);
 $("btnHint").addEventListener("click", hint);
 $("btnCoach").addEventListener("click", toggleCoach);
 $("btnNew").addEventListener("click", () => { if (!busy) openSheet(); });
-$("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { applyMode(); startNew(b.dataset.level); } });
+$("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { applyMode(); startNew(b.dataset.level, sheetSize); } });
+$("sizes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetSize = +b.dataset.n; showSheetSize(); } });
 $("btnRestart").addEventListener("click", () => { applyMode(); restart(); });
 $("games").addEventListener("click", e => {
   const b = e.target.closest("button");
@@ -1383,9 +1458,9 @@ document.addEventListener("keydown", e => {
   const arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
   if (arrows[k]) {
     e.preventDefault();
-    if (sel < 0) return select(40);
+    if (sel < 0) return select(N * (N >> 1) + (N >> 1));
     const [dr, dc] = arrows[k];
-    return select(9 * ((ROW_OF[sel] + dr + 9) % 9) + (COL_OF[sel] + dc + 9) % 9);
+    return select(N * ((ROW_OF[sel] + dr + N) % N) + (COL_OF[sel] + dc + N) % N);
   }
   if (k === "Backspace" || k === "Delete") { e.preventDefault(); return erase(); }
   if (k === "n" || k === "N") return toggleNotes();
@@ -1401,15 +1476,15 @@ for (const [id, key] of [["optSame", "sameDigit"], ["optAutoNotes", "autoNotes"]
 }
 
 // ───────────────────────── Start ─────────────────────────
-buildBoard();
-showBest();
 G = loadGame();
+useSize(G ? G.n : SIZES.includes(settings.size) ? settings.size : 9);
+showBest();
 if (G) {
   firstTip = false;
   winShown = G.won;
   say(G.won ? "Solved! Tap New for another puzzle."
     : G.lost ? (G.revealed.length ? "This is the solution. Purple digits were missing or wrong. Tap New for another puzzle." : "Game over: all three hearts are broken.")
-    : `Welcome back: your ${LEVELS[G.level].name.toLowerCase()} puzzle is where you left it.`, G.lost && !G.revealed.length ? "bad" : "");
+    : `Welcome back: your ${levelName(G)} puzzle is where you left it.`, G.lost && !G.revealed.length ? "bad" : "");
   render();
   if (G.lost && !G.revealed.length) {
     $("lostText").textContent = lostText();
