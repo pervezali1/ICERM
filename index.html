@@ -87,12 +87,12 @@
         <span class="open">Open the explorer →</span>
       </div>
     </a>
-    <a class="card" href="sudoku/">
+    <a class="card" href="sudoku/" id="card-sudoku">
       <canvas id="thumb-sudoku" aria-hidden="true"></canvas>
       <div class="body">
-        <h2>Sudoku</h2>
-        <p>Fresh puzzles with exactly one solution, graded Easy to Expert by the techniques a person needs to solve them. Made for phones too: tap a cell, tap a number. You have three hearts, and a wrong digit or a hint breaks one.</p>
-        <div class="tags"><span>Puzzles</span><span>Exact cover</span><span>Backtracking search</span></div>
+        <h2>Sudoku: Classic and Mirror</h2>
+        <p>Two Sudoku games in one. Classic: fresh 9×9 puzzles with exactly one solution, graded Easy to Expert by the techniques a person needs. Mirror: regions of the same color are twins, one turned or flipped onto the other, so matching cells hold the same digit; play 4×4, 6×6 or 9×9. Choose Challenge (three hearts, limited hints) or Coach (unlimited hints) when you start. Made for phones too.</p>
+        <div class="tags"><span>Puzzles</span><span>Backtracking search</span><span>Symmetry</span></div>
         <span class="open">Play →</span>
       </div>
     </a>
@@ -103,16 +103,6 @@
         <h2>Random Walk Maze</h2>
         <p>Place walls, hills and wells so that particles pushed by a drift and kicked by noise reach the goal before time runs out: a puzzle game about overdamped Langevin dynamics, with eight levels and fair scoring by common random numbers. Plays on phones too.</p>
         <div class="tags"><span>Langevin dynamics</span><span>First passage</span><span>Puzzles</span></div>
-        <span class="open">Play →</span>
-      </div>
-    </a>
-
-    <a class="card" href="mirror-sudoku/">
-      <canvas id="thumb-mirror" aria-hidden="true"></canvas>
-      <div class="body">
-        <h2>Mirror Sudoku</h2>
-        <p>A Sudoku where regions of the same color are twins: one is the other turned or flipped, and matching cells hold the same digit, so you solve with symmetry. Play 4×4, 6×6 or 9×9, with three hearts. Every layout is new and every puzzle has exactly one solution. Made for phones too.</p>
-        <div class="tags"><span>Puzzles</span><span>Symmetry</span><span>Isometries of the grid</span></div>
         <span class="open">Play →</span>
       </div>
     </a>
@@ -308,11 +298,8 @@ function drawPoincare() {
 
 // Sudoku: a valid grid (pattern (3r + ⌊r/3⌋ + c) mod 9, digits relabelled), part of it shown as clues,
 // a few entries in blue, the selected cell with its row, column and box, and pencilled notes.
-function drawSudoku() {
-  const canvas = document.getElementById("thumb-sudoku");
-  const { ctx, w, h } = setup(canvas);
-  ctx.fillStyle = "#f5f6f8"; ctx.fillRect(0, 0, w, h);
-  const S = Math.round(Math.min(w, h) * 0.86), x0 = Math.round((w - S) / 2), y0 = Math.round((h - S) / 2), c = S / 9;
+function drawSudoku(ctx, x0, y0, S) {
+  const c = S / 9;
   const perm = [5, 3, 8, 1, 9, 6, 2, 7, 4];
   const val = (r, k) => perm[(3 * r + Math.floor(r / 3) + k) % 9];
   const r = rng(11), shown = [];
@@ -403,11 +390,8 @@ function drawMaze() {
 
 // Mirror Sudoku: a 6×6 jigsaw layout with two twin pairs, blue related by a half turn about the centre
 // and orange by a flip and a slide. A selected cell, its dashed twin, and the half turn between them.
-function drawMirror() {
-  const canvas = document.getElementById("thumb-mirror");
-  const { ctx, w, h } = setup(canvas);
-  ctx.fillStyle = "#f5f6f8"; ctx.fillRect(0, 0, w, h);
-  const S = Math.round(Math.min(w, h) * 0.86), x0 = Math.round((w - S) / 2), y0 = Math.round((h - S) / 2), c = S / 6;
+function drawMirror(ctx, x0, y0, S) {
+  const c = S / 6;
   const region = "551122551122351024351024330044330044", sol = "123456632541241635356124415263564312";
   const tint = { 0: "#e3ecfb", 1: "#e3ecfb", 2: "#fde9d2", 3: "#fde9d2" };
   const shown = new Set([5, 7, 17, 19, 27, 34, 32, 30]), mine = new Set([8, 14, 25]), sel = 8, twin = 27;
@@ -477,7 +461,18 @@ function drawCalculus() {
   dot(q, fq, "#d23f3b", 4.2); dot(p, fp, "#2f6fd0", 5.5);
 }
 
-function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudoku(); drawMaze(); drawMirror(); drawCalculus(); }
+// One card for both Sudoku games: Classic on the left, Mirror on the right.
+function drawSudokus() {
+  const { ctx, w, h } = setup(document.getElementById("thumb-sudoku"));
+  ctx.fillStyle = "#f5f6f8"; ctx.fillRect(0, 0, w, h);
+  const S = Math.round(Math.min(h * 0.8, (w - 0.18 * h) / 2)), gap = Math.round((w - 2 * S) / 3), y0 = Math.round((h - S) / 2);
+  drawSudoku(ctx, gap, y0, S);
+  drawMirror(ctx, 2 * gap + S, y0, S);
+}
+
+function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudokus(); drawMaze(); drawCalculus(); }
+// The Sudoku card opens whichever Sudoku game was played last.
+try { if (localStorage.getItem("icerm-sudoku-game") === "mirror") document.getElementById("card-sudoku").href = "sudoku/mirror/"; } catch (e) {}
 drawAll();
 let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(drawAll, 150); });
 </script>

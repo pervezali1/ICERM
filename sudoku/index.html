@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sudoku">
 <title>Sudoku · ICERM showcase</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="description" content="Sudoku for phone and desktop. Every puzzle has exactly one solution and is graded Easy to Expert by the techniques a person needs to solve it. Notes, undo, and hints that explain the next step.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='%23ffffff' stroke='%231b1f24' stroke-width='2'/%3E%3Cpath d='M11.3 2v28M20.7 2v28M2 11.3h28M2 20.7h28' stroke='%231b1f24' stroke-width='1.5'/%3E%3Crect x='11.3' y='11.3' width='9.4' height='9.4' fill='%232f6fd0'/%3E%3C/svg%3E">
 <style>
@@ -77,7 +79,15 @@
   .heart-off { fill: #c3cad3; }
   .hearts .breaking { animation: heartbreak .8s ease-out; }
   @keyframes heartbreak { 0% { transform: scale(1.45); } 25% { transform: scale(1.25) rotate(-10deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } }
-  .hint-left { justify-self: end; font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+  .coach {
+    justify-self: end; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 11px 0 9px;
+    font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation;
+    color: var(--text-secondary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 999px;
+  }
+  .coach .inf { font-size: 17px; line-height: 1; font-weight: 500; margin-top: -1px; }
+  .coach[aria-pressed="true"] { color: #fff; background: var(--ok); border-color: var(--ok); }
+  @media (hover: hover) { .coach:hover:not([aria-pressed="true"]) { background: var(--surface-2); } }
+  .tool .badge.inf { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 11px; padding: 0 4px; }
 
   .board-wrap { grid-area: board; position: relative; width: var(--board); height: var(--board); }
   .board {
@@ -147,6 +157,49 @@
   .levels button b { font-size: 16px; font-weight: 650; }
   .levels button span { font-size: 11.5px; color: var(--text-secondary); line-height: 1.25; }
   .levels button.current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  /* The New game sheet covers the whole page (not just the board), so it fits and scrolls on small and sideways phones. */
+  #sheet { position: fixed; inset: 0; z-index: 20; border-radius: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+  #sheet .sheet { margin: auto; }
+  @media (max-height: 520px) {
+    #sheet { padding: 8px; }
+    .sheet h2 { margin-bottom: 6px; }
+    .ask { margin-bottom: 4px; }
+    .modes { margin-bottom: 8px; }
+    .modes button { min-height: 40px; padding: 3px 4px; }
+  }
+  .bar-end { justify-self: end; display: flex; align-items: center; gap: 2px; }
+  .install {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 7px; border: 1px solid transparent; border-radius: 8px;
+    background: transparent; color: var(--accent); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .install[hidden], .install-row[hidden] { display: none; }
+  .install svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .install span { display: none; }
+  .sheet-install { margin: 10px auto 0; font-size: 13.5px; }
+  .sheet-install svg { width: 17px; height: 17px; }
+  @media (min-width: 640px) { .install span { display: inline; } }
+  @media (max-width: 359px) { .bar-end .install { display: none; } }   /* too narrow beside the title: the New game sheet and Settings still offer it */
+  @media (hover: hover) { .install:hover { background: var(--surface-2); } }
+  .install-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 10px 12px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; }
+  .install-row span { color: var(--text-secondary); font-size: 14px; }
+  .install-row b { color: var(--text-primary); }
+  .install-row .btn { flex: none; min-height: 40px; padding: 8px 14px; }
+  #installCover { position: fixed; inset: 0; z-index: 30; border-radius: 0; display: flex; overflow-y: auto; padding: 16px; }
+  #installCover .sheet { margin: auto; }
+  .ask { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .modes button {
+    min-height: 46px; padding: 6px 4px; border: 0; background: var(--surface-1); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.2;
+  }
+  .modes button + button { border-left: 1px solid var(--border); }
+  .modes button b { font-size: 15px; font-weight: 650; }
+  .modes button i { font-style: normal; }
+  .modes .hrt { color: #e0393e; }
+  .modes button span { font-size: 11.5px; color: var(--text-secondary); }
+  .modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .modes button[data-coach="1"][aria-pressed="true"] { background: var(--ok); }
+  .modes button[aria-pressed="true"] span, .modes button[aria-pressed="true"] .hrt { color: rgba(255, 255, 255, .9); }
   .sheet .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .btn {
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 44px;
@@ -249,16 +302,28 @@
   <header class="bar">
     <a class="back" href="../">← All apps</a>
     <h1>Sudoku</h1>
-    <button class="timer" id="timer" aria-label="Pause">
+    <div class="bar-end">
+      <button class="install" id="btnInstall" hidden aria-label="Install Sudoku as an app" title="Install Sudoku as an app (works offline)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Install</span></button>
+      <button class="timer" id="timer" aria-label="Pause">
       <svg id="timerIcon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/></svg>
       <span id="timerText">0:00</span>
     </button>
+    </div>
   </header>
+
+  <div class="cover" id="installCover" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+      <h2 id="installTitle">Install Sudoku</h2>
+      <p id="installText"></p>
+      <button class="btn primary" id="btnInstallOk" style="width: 100%">OK</button>
+    </div>
+  </div>
 
   <div class="strip">
     <span class="tag" id="levelTag">Easy</span>
     <div class="hearts" id="hearts" role="img" aria-label="3 of 3 hearts left"></div>
-    <span class="hint-left" id="hintLeft"></span>
+    <button class="coach" id="btnCoach" aria-pressed="false" title="Unlimited hints that don't cost a heart"><span class="inf" aria-hidden="true">∞</span><span>Coach</span></button>
   </div>
   <svg width="0" height="0" style="position: absolute" aria-hidden="true">
     <defs>
@@ -274,16 +339,28 @@
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
         <div id="sheetChoose">
           <h2 id="sheetTitle">New game</h2>
+          <p class="ask" id="askGame">Which Sudoku?</p>
+          <div class="modes" id="games" role="group" aria-labelledby="askGame">
+            <button data-game="classic" aria-pressed="true"><b>Classic</b><span>9×9 · rows, columns, boxes</span></button>
+            <button data-game="mirror" aria-pressed="false"><b>Mirror</b><span>twin regions · 4×4 to 9×9</span></button>
+          </div>
+          <p class="ask" id="askMode">How do you want to play?</p>
+          <div class="modes" id="modes" role="group" aria-labelledby="askMode">
+            <button data-coach="0" aria-pressed="true"><b><i class="hrt" aria-hidden="true">♥</i> Challenge</b><span>limited hints · best times</span></button>
+            <button data-coach="1" aria-pressed="false"><b><i aria-hidden="true">∞</i> Coach</b><span>free hints · no best time</span></button>
+          </div>
           <div class="levels" id="levels">
-            <button data-level="easy"><b>Easy</b><span>37–40 clues · no hints</span></button>
-            <button data-level="medium"><b>Medium</b><span>30–32 clues · 1 hint</span></button>
-            <button data-level="hard"><b>Hard</b><span>needs pairs · 2 hints</span></button>
-            <button data-level="expert"><b>Expert</b><span>needs triples · 2 hints</span></button>
+            <button data-level="easy"><b>Easy</b><span data-what="37–40 clues">37–40 clues · no hints</span></button>
+            <button data-level="medium"><b>Medium</b><span data-what="30–32 clues">30–32 clues · 1 hint</span></button>
+            <button data-level="hard"><b>Hard</b><span data-what="needs pairs">needs pairs · 2 hints</span></button>
+            <button data-level="expert"><b>Expert</b><span data-what="needs triples">needs triples · 2 hints</span></button>
           </div>
           <div class="row2">
             <button class="btn" id="btnRestart">Restart this one</button>
             <button class="btn" id="btnCancel">Keep playing</button>
           </div>
+          <button class="install sheet-install" id="btnInstall3" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install as an app, works offline</button>
         </div>
         <div id="sheetBusy" hidden>
           <div class="spinner" aria-hidden="true"></div>
@@ -334,7 +411,7 @@
     <button class="tool" id="btnNotes" aria-pressed="false" aria-label="Notes">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Notes<span class="badge" id="notesBadge">OFF</span></button>
     <button class="tool" id="btnHint" aria-label="Hint">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint</button>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint<span class="badge" id="hintBadge">0</span></button>
     <button class="tool" id="btnNew" aria-label="New game">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>New</button>
   </div>
@@ -343,13 +420,17 @@
 
   <section class="info">
     <h2>Settings</h2>
+    <div class="install-row" id="installRow" hidden>
+      <span><b>Install as an app.</b> Sudoku gets its own icon, and both games work offline.</span>
+      <button class="btn" id="btnInstall2">Install</button>
+    </div>
     <label class="check"><input type="checkbox" id="optSame"> <span>Highlight every copy of the selected digit, in the grid and in your notes</span></label>
     <label class="check"><input type="checkbox" id="optAutoNotes"> <span>When you place a digit, remove it from the notes in its row, column and box</span></label>
     <p class="stats" id="bestTimes"></p>
 
     <div class="keys-help">
       <h2>Keyboard</h2>
-      <p class="about"><kbd>1</kbd>–<kbd>9</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
+      <p class="about"><kbd>1</kbd>–<kbd>9</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>C</kbd> coach · <kbd>P</kbd> pause</p>
     </div>
 
     <h2>How it works</h2>
@@ -358,16 +439,21 @@
       <p><b>Difficulty is graded by technique, not only by clue count.</b> A second solver works the way a person does. It uses naked and hidden singles first; then locked candidates and naked or hidden pairs; then triples, X-wings and swordfish. A clue is only removed if the level's techniques still solve the puzzle, so you never need to guess. Easy and Medium fall to singles alone (Easy keeps 37–40 clues, Medium 30–32). Hard needs a pair or locked candidates at least once, and Expert needs a triple or a fish.</p>
       <p><b>Hearts.</b> You start with three hearts. A wrong digit breaks one and turns red, and so does every hint you use. When all three are broken the game is over: you can try the same puzzle again, start a new one, or see the solution.</p>
       <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. A hint looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution. Hints wait until no wrong digit is on the board, and they are not offered on your last heart, since that would end the game.</p>
+      <p><b>Classic and Mirror.</b> Sudoku and Mirror Sudoku are one app. The New game screen asks which one you want and switches between them, and each keeps its own saved game and best times.</p>
+      <p><b>Install.</b> The download button at the top installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
+      <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level; the ∞ Coach button above the board switches it during a game. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
       <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 4 (Dec 12, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 8 (Dec 13, 2026).</span></footer>
   </section>
 </div>
 
 <script>
+// Opened from the installed app's icon: go to the side played last.
+try { if (new URLSearchParams(location.search).get("source") === "app" && localStorage.getItem("icerm-sudoku-game") === "mirror") { window.__leaving = true; location.replace("mirror/"); } } catch (e) {}
 "use strict";
 
 // ───────────────────────── Engine ─────────────────────────
@@ -684,7 +770,7 @@ function newGameState(level, p) {
   return {
     level, clues: p.clues, grade: p.grade,
     puzzle: Array.from(p.puzzle), solution: Array.from(p.solution), values: Array.from(p.puzzle),
-    notes: new Array(81).fill(0), elapsed: 0, hints: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [],
+    notes: new Array(81).fill(0), elapsed: 0, hints: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [], coached: !!settings.coach,
   };
 }
 function save() { if (G) store.set(KEY, G); }
@@ -768,8 +854,11 @@ function render() {
   $("btnHint").disabled = ended();
   $("btnHint").classList.toggle("off", !!hintBlocked());
   $("levelTag").textContent = LEVELS[G.level].name;
-  const hl = LEVELS[G.level].hints - G.hints;
-  $("hintLeft").textContent = !LEVELS[G.level].hints ? "No hints" : hl > 0 ? `${hl} hint${hl === 1 ? "" : "s"} left` : "No hints left";
+  const coach = !!settings.coach, hl = Math.max(0, LEVELS[G.level].hints - G.hints);
+  $("btnCoach").setAttribute("aria-pressed", String(coach));
+  $("hintBadge").textContent = coach ? "∞" : hl;
+  $("hintBadge").classList.toggle("inf", coach);
+  $("btnHint").setAttribute("aria-label", coach ? "Hint, unlimited" : `Hint, ${hl} left`);
   renderHearts();
   boardEl.classList.toggle("won", G.won && winShown);
   boardEl.classList.toggle("faded", !!G.lost && !G.revealed.length);
@@ -809,10 +898,20 @@ const blocked = () => !G || paused || sheetOpen || busy;
 // Why a hint can't be used right now ("" if it can).
 function hintBlocked() {
   const L = LEVELS[G.level];
+  if (settings.coach) return "";
   if (!L.hints) return `${L.name} games have no hints.`;
   if (G.hints >= L.hints) return L.hints === 1 ? "You have used the one hint for this puzzle." : `You have used both hints for this puzzle.`;
   if (G.broken >= HEARTS - 1) return "A hint costs a heart, and you are on your last one.";
   return "";
+}
+
+// Coach: unlimited hints that don't cost a heart. It stays on for new games until turned off; a game that used it doesn't set a best time.
+function toggleCoach() {
+  if (blocked()) return;
+  settings.coach = !settings.coach; store.set(KEY_SETTINGS, settings);
+  if (settings.coach && !ended()) G.coached = true;
+  if (!ended()) say(settings.coach ? "Coach on: unlimited hints, and they don't cost a heart. This game won't set a best time." : "Coach off: hints are limited again, and each one costs a heart.", settings.coach ? "ok" : "");
+  save(); render();
 }
 
 function breakHeart() {
@@ -1040,20 +1139,22 @@ function applyHint(i, d, text) {
   G.values[i] = d; G.notes[i] = 0;
   if (settings.autoNotes) for (const j of PEERS[i]) G.notes[j] &= ~(1 << (d - 1));
   tipDone();
-  say(`${text} (Hint: −1 heart.)`, "ok");
+  say(settings.coach ? `${text} (Coach: free hint.)` : `${text} (Hint: −1 heart.)`, "ok");
   animate([i], "hinted", 1600);
-  breakHeart();
+  if (!settings.coach) breakHeart();
   checkWin(); save(); render();
 }
 
 function checkWin() {
   if (G.won || !G.values.every((x, i) => x === G.solution[i])) return;
   G.won = true; sel = -1; notesMode = false; history = [];
-  const prev = best[G.level], record = !prev || G.elapsed < prev;
+  const prev = best[G.level], record = !G.coached && (!prev || G.elapsed < prev);
   if (record) { best[G.level] = G.elapsed; store.set(KEY_BEST, best); }
   showBest();
   const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
-  $("winText").textContent = `${LEVELS[G.level].name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}.`
+  $("winText").textContent = G.coached
+    ? `${LEVELS[G.level].name} in ${fmtTime(G.elapsed)} with the coach: ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}. Coached games don't set a best time.`
+    : `${LEVELS[G.level].name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}.`
     + (record ? (prev ? ` A new best ${LEVELS[G.level].name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
   say("Solved!", "ok");
   winShown = true;
@@ -1134,6 +1235,18 @@ function showBest() {
 function tipDone() { firstTip = false; }
 
 // ───────────────────────── New game, pause, timer ─────────────────────────
+// How to play, chosen on the New game sheet: Challenge (the level's hints, best times) or Coach (unlimited free hints). It takes effect when a game starts.
+let sheetCoach = false;
+// Classic Sudoku and Mirror Sudoku are one app: the New game sheet's "Which Sudoku?" switches page, carrying the play style.
+const GAME = "classic", OTHER_GAME = "mirror/";
+function showSheetMode() {
+  document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.coach === "1") === sheetCoach)));
+  document.querySelectorAll("#levels button").forEach(b => {
+    const h = LEVELS[b.dataset.level].hints;
+    b.lastChild.textContent = `${b.lastChild.dataset.what} · ${sheetCoach ? "∞ hints" : h ? h + " hint" + (h > 1 ? "s" : "") : "no hints"}`;
+  });
+}
+function applyMode() { if (!!settings.coach !== sheetCoach) { settings.coach = sheetCoach; store.set(KEY_SETTINGS, settings); } }
 function openSheet() {
   if (busy) return;
   sheetOpen = true;
@@ -1141,6 +1254,9 @@ function openSheet() {
   $("sheet").hidden = false; $("sheetChoose").hidden = false; $("sheetBusy").hidden = true;
   $("btnRestart").hidden = !G || G.won;
   $("btnCancel").textContent = G && !ended() ? "Keep playing" : "Cancel";
+  $("btnCancel").hidden = !G;
+  sheetCoach = !!settings.coach;
+  showSheetMode();
   document.querySelectorAll("#levels button").forEach(b => b.classList.toggle("current", !!G && b.dataset.level === G.level));
   const first = document.querySelector("#levels button.current") || document.querySelector("#levels button");
   first.focus({ preventScroll: true });
@@ -1155,14 +1271,14 @@ function startNew(level) {
     G = newGameState(level, p);
     sel = -1; focusDigit = 0; notesMode = false; history = []; winShown = false; paused = false;
     busy = false; closeSheet();
-    say(firstTip ? "Tap a cell, then a number. Turn on Notes to pencil in candidates." : `New ${LEVELS[level].name.toLowerCase()} puzzle, ${p.clues} clues.`);
+    say(firstTip ? "Tap a cell, then a number. Turn on Notes to pencil in candidates." : `New ${LEVELS[level].name.toLowerCase()} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints." : ""}`);
     save(); render();
   });
 }
 
 function restart() {
   G.values = G.puzzle.slice(); G.notes = new Array(81).fill(0);
-  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = [];
+  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = []; G.coached = !!settings.coach;
   sel = -1; history = []; winShown = false; notesMode = false;
   $("lostCover").hidden = true;
   closeSheet(); say("Same puzzle, three fresh hearts."); save(); render();
@@ -1212,9 +1328,17 @@ $("btnUndo").addEventListener("click", undo);
 $("btnErase").addEventListener("click", erase);
 $("btnNotes").addEventListener("click", toggleNotes);
 $("btnHint").addEventListener("click", hint);
+$("btnCoach").addEventListener("click", toggleCoach);
 $("btnNew").addEventListener("click", () => { if (!busy) openSheet(); });
-$("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) startNew(b.dataset.level); });
-$("btnRestart").addEventListener("click", restart);
+$("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { applyMode(); startNew(b.dataset.level); } });
+$("btnRestart").addEventListener("click", () => { applyMode(); restart(); });
+$("games").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || busy || b.dataset.game === GAME) return;
+  if (G) save();
+  location.href = `${OTHER_GAME}#new&coach=${sheetCoach ? 1 : 0}`;
+});
+$("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetCoach = b.dataset.coach === "1"; showSheetMode(); } });
 $("btnCancel").addEventListener("click", closeSheet);
 $("sheet").addEventListener("click", e => { if (e.target === $("sheet") && G && !busy) closeSheet(); });
 $("timer").addEventListener("click", () => setPaused(!paused));
@@ -1236,6 +1360,7 @@ document.addEventListener("keydown", e => {
   if (e.target.matches("input:not([type=checkbox]), select, textarea")) return;
   const k = e.key;
   if (k === "Escape") {
+    if (!$("installCover").hidden) { $("installCover").hidden = true; return; }
     if (sheetOpen && G && !busy) { closeSheet(); e.preventDefault(); }
     else if (!$("winCover").hidden) $("winCover").hidden = true;
     else if (paused) setPaused(false);
@@ -1265,6 +1390,7 @@ document.addEventListener("keydown", e => {
   if (k === "Backspace" || k === "Delete") { e.preventDefault(); return erase(); }
   if (k === "n" || k === "N") return toggleNotes();
   if (k === "h" || k === "H") return hint();
+  if (k === "c" || k === "C") return toggleCoach();
   if (k === "z" || k === "Z" || k === "u" || k === "U") return undo();
 });
 
@@ -1290,7 +1416,47 @@ if (G) {
     $("lostCover").hidden = false;
   }
 } else {
-  startNew("easy");
+  openSheet();             // first visit: choose how to play and a level
+}
+// ───────────────────────── Install as an app ─────────────────────────
+// Sudoku is an installable web app: a manifest, icons and a service worker that keeps both pages for offline play.
+const APP_ROOT = "";
+if ("serviceWorker" in navigator) navigator.serviceWorker.register(APP_ROOT + "sw.js").catch(() => {});
+let installPrompt = null;
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function showInstall() { const on = !standalone(); for (const id of ["btnInstall", "installRow", "btnInstall3"]) $(id).hidden = !on; }
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; showInstall(); });
+window.addEventListener("appinstalled", () => {
+  installPrompt = null; for (const id of ["btnInstall", "installRow", "btnInstall3"]) $(id).hidden = true;
+  say("Installed: Sudoku now has its own icon and works offline.", "ok");
+});
+function installHelp() {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (ios) return "Tap the Share button, then “Add to Home Screen”. Sudoku then opens from its own icon, full screen, and works offline.";
+  if (/Android/.test(ua)) return "Open the browser menu (⋮) and tap “Install app” or “Add to Home screen”. Sudoku then opens from its own icon and works offline.";
+  if (/Firefox/.test(ua)) return "Firefox on a computer can't install web apps. Open this page in Chrome, Edge or Safari to install it; it keeps working here in the browser.";
+  if (/Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) return "In Safari, choose File › Add to Dock. Sudoku then opens in its own window and works offline.";
+  return "Click the install icon at the right end of the address bar, or choose Install in the browser menu. Sudoku then opens in its own window and works offline.";
+}
+async function install() {
+  if (installPrompt) { const p = installPrompt; installPrompt = null; p.prompt(); try { await p.userChoice; } catch (e) {} return; }
+  $("installText").textContent = installHelp();
+  $("installCover").hidden = false; $("btnInstallOk").focus({ preventScroll: true });
+}
+$("btnInstall").addEventListener("click", install);
+$("btnInstall2").addEventListener("click", install);
+$("btnInstall3").addEventListener("click", install);
+$("btnInstallOk").addEventListener("click", () => { $("installCover").hidden = true; });
+$("installCover").addEventListener("click", e => { if (e.target === $("installCover")) $("installCover").hidden = true; });
+showInstall();
+
+// Arriving from the other game's "Which Sudoku?": open the New game sheet with the play style chosen there.
+if (!window.__leaving) try { localStorage.setItem("icerm-sudoku-game", GAME); } catch (e) {}
+if (location.hash.startsWith("#new")) {
+  const m = location.hash.match(/coach=([01])/);
+  window.history.replaceState(null, "", location.pathname + location.search);   // "history" is the undo stack here
+  if (!sheetOpen) openSheet();
+  if (m) { sheetCoach = m[1] === "1"; showSheetMode(); }
 }
 setInterval(tick, 250);
 </script>

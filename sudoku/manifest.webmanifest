@@ -1,0 +1,17 @@
+{
+  "name": "Sudoku: Classic and Mirror",
+  "short_name": "Sudoku",
+  "description": "Classic Sudoku graded Easy to Expert, and Mirror Sudoku, where same-colored regions are twins. Every puzzle has exactly one solution. Works offline.",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f6f8",
+  "theme_color": "#f5f6f8",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
