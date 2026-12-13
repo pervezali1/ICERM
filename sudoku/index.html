@@ -122,9 +122,13 @@
   #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
   #winCover:not([hidden]) .sheet { animation: pop-in .5s cubic-bezier(.18, 1.5, .4, 1) both; }
   @keyframes pop-in { from { transform: scale(.55); opacity: 0; } }
+  .board { transition: filter 1s ease; }
+  .board.faded { filter: grayscale(.85) opacity(.8); }
+  #lostCover:not([hidden]) .sheet { animation: rise-in .6s ease-out both; }
+  @keyframes rise-in { from { transform: translateY(26px); opacity: 0; } }
 
   .cover {
-    position: absolute; inset: 0; border-radius: 6px; display: grid; place-items: center; padding: 12px;
+    position: absolute; inset: 0; border-radius: 6px; display: grid; place-items: center; padding: 12px; z-index: 3;
     background: rgba(245, 246, 248, .9); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
   }
   .cover.opaque { background: var(--bg); }
@@ -359,7 +363,7 @@
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 3 (Dec 12, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 4 (Dec 12, 2026).</span></footer>
   </section>
 </div>
 
@@ -768,6 +772,7 @@ function render() {
   $("hintLeft").textContent = !LEVELS[G.level].hints ? "No hints" : hl > 0 ? `${hl} hint${hl === 1 ? "" : "s"} left` : "No hints left";
   renderHearts();
   boardEl.classList.toggle("won", G.won && winShown);
+  boardEl.classList.toggle("faded", !!G.lost && !G.revealed.length);
   updateTimer();
 }
 
@@ -816,11 +821,99 @@ function breakHeart() {
   if (G.broken >= HEARTS) lose();
 }
 
+function lostText() {
+  const open = G.puzzle.filter(v => !v).length, right = G.values.filter((v, i) => !G.puzzle[i] && v === G.solution[i]).length;
+  return `You got ${right} of ${open} digits right in ${fmtTime(G.elapsed)}. Every try makes the next one easier.`;
+}
 function lose() {
   G.lost = true; sel = -1; notesMode = false; history = [];
-  $("lostText").textContent = `All three hearts are broken, after ${fmtTime(G.elapsed)} on this ${LEVELS[G.level].name.toLowerCase()} puzzle.`;
+  $("lostText").textContent = lostText();
   say("Game over: all three hearts are broken.", "bad");
-  setTimeout(() => { if (G.lost && !G.revealed.length) $("lostCover").hidden = false; }, 900);
+  consolation();
+  setTimeout(() => { if (G.lost && !G.revealed.length) $("lostCover").hidden = false; }, 1400);
+}
+
+// When the last heart breaks: the grid fades to grey, and the halves of the three broken hearts
+// drift down over it with a few soft drops, before the game-over card rises with what you got right.
+function consolation() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.getElementById("rain")?.remove();
+  // The canvas lives in the board's wrapper, above the grid but under the game-over card,
+  // and reaches up to the hearts so the halves can start from there.
+  const wrap = boardEl.parentElement, wr = wrap.getBoundingClientRect(), hr = $("hearts").getBoundingClientRect();
+  const up = Math.max(0, wr.top - hr.top + 8), side = 12, down = 16;
+  const W = wr.width + 2 * side, H = wr.height + up + down, ox = wr.left - side, oy = wr.top - up;
+  const cv = document.createElement("canvas");
+  cv.id = "rain"; cv.setAttribute("aria-hidden", "true");
+  cv.style.cssText = `position: absolute; left: ${-side}px; top: ${-up}px; width: ${W}px; height: ${H}px; pointer-events: none; z-index: 2;`;
+  wrap.appendChild(cv);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, -ox * dpr, -oy * dpr);   // draw in viewport coordinates
+  const b = boardEl.getBoundingClientRect(), hearts = hr;
+  const scale = Math.max(0.75, Math.min(1.3, b.width / 420)), R = Math.random;
+  const heart = new Path2D(HEART_D);
+  const halfL = new Path2D("M0 0H12.6V6.6L10.4 10.4 13.4 12.8 11.2 16.4 12 24H0Z");
+  const halfR = new Path2D("M12.6 0H24V24H12L11.2 16.4 13.4 12.8 10.4 10.4 12.6 6.6Z");
+  const items = [];
+  // the six heart halves, starting where the hearts are
+  for (let k = 0; k < 6; k++) {
+    const left = k % 2 === 0, slot = (k >> 1) + 0.5;
+    items.push({ kind: "half", left, x: hearts.left + hearts.width * slot / 3 + (left ? -4 : 4), y: hearts.top + hearts.height / 2,
+      vx: ((k >> 1) - 1) * 22 * scale + (left ? -10 : 10) * scale, vy: 20 + R() * 30, sway: (8 + R() * 10) * scale, freq: 0.8 + R() * 0.6, phase: R() * 6.28,
+      rot: left ? -0.12 : 0.12, spin: (left ? -1 : 1) * (0.1 + R() * 0.2), size: 40 * scale, delay: 0.15 * (k >> 1), age: 0, life: 2.8 });
+  }
+  // soft drops over the board
+  for (let k = 0; k < 28; k++) {
+    items.push({ kind: "drop", x: b.left + R() * b.width, y: b.top - 10 - R() * b.height * 0.5, vx: 0, vy: (110 + R() * 70) * scale,
+      sway: 0, freq: 0, phase: 0, rot: 0, spin: 0, size: (3 + R() * 2.5) * scale, delay: 0.2 + R() * 1.2, age: 0, life: 3,
+      color: ["#8fb2d9", "#a7c0de", "#7c9cc6"][k % 3] });
+  }
+  const splashes = [];
+  let last = performance.now(), t = 0;
+  function frame() {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    ctx.clearRect(ox, oy, W, H);
+    let alive = false;
+    for (const p of items) {
+      if (t < p.delay || p.age > p.life) { alive = alive || t < p.delay; continue; }
+      p.age += dt;
+      if (p.kind === "half") {
+        p.vy = Math.min(p.vy + 140 * scale * dt, 95 * scale);        // a leaf's slow fall
+        p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.spin * dt;
+        const x = p.x + p.sway * Math.sin(p.freq * 6.28 * p.age + p.phase);
+        const fade = Math.min(1, p.age / 0.2) * Math.max(0, Math.min(1, (b.bottom - p.y) / (b.height * 0.35)));
+        if (fade <= 0) { p.age = p.life + 1; continue; }
+        ctx.save(); ctx.globalAlpha = fade * 0.95;
+        ctx.translate(x, p.y); ctx.rotate(p.rot); ctx.scale(p.size / 24, p.size / 24); ctx.translate(-12, -13);
+        ctx.clip(p.left ? halfL : halfR); ctx.fillStyle = "#b8c2ce"; ctx.fill(heart);
+        ctx.lineWidth = 1.1; ctx.strokeStyle = "#8e9aa8"; ctx.stroke(heart);
+        ctx.restore();
+      } else {
+        p.y += p.vy * dt;
+        if (p.y >= b.bottom - 3) { splashes.push({ x: p.x, y: b.bottom - 3, age: 0, color: p.color }); p.age = p.life + 1; continue; }
+        if (p.y < b.top - 4) { alive = true; continue; }
+        const r = p.size;
+        ctx.save(); ctx.globalAlpha = 0.8; ctx.fillStyle = p.color; ctx.translate(p.x, p.y);
+        ctx.beginPath(); ctx.moveTo(0, -2.4 * r);
+        ctx.bezierCurveTo(1.1 * r, -0.7 * r, r, r, 0, r); ctx.bezierCurveTo(-r, r, -1.1 * r, -0.7 * r, 0, -2.4 * r);
+        ctx.fill(); ctx.restore();
+      }
+      alive = true;
+    }
+    for (const s of splashes) {
+      s.age += dt;
+      const u = s.age / 0.4;
+      if (u >= 1) continue;
+      alive = true;
+      ctx.save(); ctx.globalAlpha = 0.7 * (1 - u); ctx.strokeStyle = s.color; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(s.x, s.y, (3 + 11 * u) * scale, (1 + 3 * u) * scale, 0, Math.PI, 2 * Math.PI); ctx.stroke();
+      ctx.restore();
+    }
+    if (alive && document.body.contains(cv)) requestAnimationFrame(frame); else cv.remove();
+  }
+  requestAnimationFrame(frame);
 }
 
 function showSolution() {
@@ -1193,7 +1286,7 @@ if (G) {
     : `Welcome back: your ${LEVELS[G.level].name.toLowerCase()} puzzle is where you left it.`, G.lost && !G.revealed.length ? "bad" : "");
   render();
   if (G.lost && !G.revealed.length) {
-    $("lostText").textContent = `All three hearts are broken, after ${fmtTime(G.elapsed)} on this ${LEVELS[G.level].name.toLowerCase()} puzzle.`;
+    $("lostText").textContent = lostText();
     $("lostCover").hidden = false;
   }
 } else {
