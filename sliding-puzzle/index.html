@@ -4,9 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f6f8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Slide Puzzle">
 <title>Sliding Puzzle · ICERM showcase</title>
 <meta name="description" content="The 15-puzzle in 3×3, 4×4 and 5×5, with numbers or pictures (famous paintings, photos, or your own). It shows live whether a position can be solved (permutation parity), and its hints follow a shortest solution on 3×3 and 4×4.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='6' fill='%23d9dee6'/%3E%3Crect x='3' y='3' width='12' height='12' rx='2.5' fill='%232f6fd0'/%3E%3Crect x='17' y='3' width='12' height='12' rx='2.5' fill='%23f2b01e'/%3E%3Crect x='3' y='17' width='12' height='12' rx='2.5' fill='%231a8754'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
   :root {
     color-scheme: light;
@@ -31,6 +36,24 @@
   .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
   .back { justify-self: start; text-decoration: none; font-size: 14px; padding: 8px 4px; font-weight: 600; }
   .bar h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .bar-end { justify-self: end; display: flex; align-items: center; gap: 2px; }
+  .install {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 7px; border: 1px solid transparent; border-radius: 8px;
+    background: transparent; color: var(--accent); font-size: 14px; font-weight: 600; cursor: pointer; touch-action: manipulation;
+  }
+  .install[hidden], .install-row[hidden] { display: none; }
+  .install svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .install span { display: none; }
+  @media (min-width: 640px) { .install span { display: inline; } }
+  @media (max-width: 359px) { .bar-end .install { display: none; } }   /* too narrow beside the title: How to play still offers it */
+  @media (hover: hover) { .install:hover { background: var(--surface-2); } }
+  .install-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 4px; padding: 10px 12px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; }
+  .install-row span { color: var(--text-secondary); font-size: 14px; }
+  .install-row b { color: var(--text-primary); }
+  .install-row .btn { flex: none; min-height: 40px; padding: 8px 14px; }
+  #installCover { position: fixed; inset: 0; z-index: 30; border-radius: 0; background: rgba(27,31,36,.28); overflow-y: auto; }
+  #installCover .sheet { margin: auto; text-align: left; }
+  #installCover .sheet h2 { text-align: center; }
   .timer { justify-self: end; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface-1); border-radius: 999px; padding: 5px 11px; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; color: var(--text-secondary); }
   .row { display: flex; gap: 8px; margin-top: 10px; }
   .seg { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 3px; flex: 1; }
@@ -112,8 +135,20 @@
   <header class="bar">
     <a class="back" href="../">← All apps</a>
     <h1>Sliding Puzzle</h1>
-    <span class="timer" id="timer" aria-label="Time">0:00</span>
+    <div class="bar-end">
+      <button class="install" id="btnInstall" hidden aria-label="Install Sliding Puzzle as an app" title="Install Sliding Puzzle as an app (works offline)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Install</span></button>
+      <span class="timer" id="timer" aria-label="Time">0:00</span>
+    </div>
   </header>
+
+  <div class="cover" id="installCover" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+      <h2 id="installTitle">Install Sliding Puzzle</h2>
+      <p id="installText"></p>
+      <button class="btn primary" id="btnInstallOk" style="width: 100%">OK</button>
+    </div>
+  </div>
 
   <div class="left">
     <div class="stats">
@@ -169,14 +204,16 @@
         <li><b>Swap two</b> lets you swap any two tiles once. Watch the solvability check change.</li>
         <li><b>Picture</b> mode cuts a picture into tiles. <b>Use my photo</b> cuts up a picture from your phone or computer. It is never uploaded and stays in this browser.</li>
         <li class="keys-help">Keys: arrows slide a tile into the blank, H hint, U undo, S swap two, N shuffle.</li>
+        <li><b>Install</b> (the download button at the top) puts Sliding Puzzle on your phone or computer as an app with its own icon. It then works offline, paintings and your photos included. On an iPhone or iPad, tap Share, then Add to Home Screen.</li>
       </ul>
+      <div class="install-row" id="installRow" hidden><span><b>Install as an app</b><br>Its own icon, and it works offline.</span><button class="btn" id="btnInstall2">Install</button></div>
       <h2>The math behind the hints</h2>
       <p>The 3×3 puzzle has 181,440 solvable positions and none needs more than 31 moves. The 4×4 has 10,461,394,944,000 and none needs more than 80 moves (proved by a computer search in 1999). On these two sizes the hint follows a shortest solution, found by IDA* search. On 4×4 its guide is three pattern databases, each giving the exact number of moves that five particular tiles need. Your browser builds them the first time you ask for a 4×4 hint, which takes a few seconds. The 5×5 has about 7.8 × 10<sup>24</sup> solvable positions, too many for that, so its hints finish the top row and left column, then the next row and column, and solve the last 3×3 corner exactly. That is quick, but not always the fewest moves.</p>
       <h2>Pictures</h2>
       <p>The six paintings are in the public domain. The images come from The Metropolitan Museum of Art's Open Access collection, cropped to squares: Katsushika Hokusai, <i>Under the Wave off Kanagawa (The Great Wave)</i>, about 1830–32; Vincent van Gogh, <i>Self-Portrait with a Straw Hat</i>, 1887, <i>Wheat Field with Cypresses</i>, 1889, and <i>Irises</i>, 1890; Claude Monet, <i>Bridge over a Pond of Water Lilies</i>, 1899; Emanuel Leutze, <i>Washington Crossing the Delaware</i>, 1851. The two photos were added by the site's author. The Mandelbrot set, the fractal tree and Professor Owl are drawn by code on this page.</p>
       <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../sudoku/">Sudoku</a>, <a href="../random-walk-maze/">Random Walk Maze</a>.</p>
     </section>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. Version 1 (Dec 13, 2026).</footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. Installable, works offline. Version 2 (Dec 14, 2026).</footer>
   </div>
 </div>
 <input type="file" id="file" accept="image/*" hidden>
@@ -1163,6 +1200,7 @@ cv.addEventListener("pointerup", e => {
 cv.addEventListener("pointercancel", () => { down = null; });
 document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === "INPUT") return;
+  if (!$("installCover").hidden) { if (e.key === "Escape") $("installCover").hidden = true; return; }
   const k = e.key, D = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
   if (D) { e.preventDefault(); if (!swapMode) act(() => slideDir(D[0], D[1])); }
   else if (k === "h" || k === "H") hint();
@@ -1171,6 +1209,38 @@ document.addEventListener("keydown", e => {
   else if (k === "n" || k === "N") newGame();
   else if (k === "Escape") { if (swapMode) toggleSwap(false); stopPlay(); }
 });
+
+// ───────────────────────── Install as an app ─────────────────────────
+// The Sliding Puzzle is an installable web app: a manifest, icons and a service worker that keeps the page,
+// the paintings and the photos for offline play.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+let installPrompt = null;
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const INSTALL_IDS = ["btnInstall", "installRow"];
+function showInstall() { const on = !standalone(); for (const id of INSTALL_IDS) $(id).hidden = !on; }
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; showInstall(); });
+window.addEventListener("appinstalled", () => {
+  installPrompt = null; for (const id of INSTALL_IDS) $(id).hidden = true;
+  note(`<span class="t">Installed</span>Sliding Puzzle now has its own icon and works offline.`, "ok");
+});
+function installHelp() {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (ios) return "Tap the Share button, then “Add to Home Screen”. Sliding Puzzle then opens from its own icon, full screen, and works offline.";
+  if (/Android/.test(ua)) return "Open the browser menu (⋮) and tap “Install app” or “Add to Home screen”. Sliding Puzzle then opens from its own icon and works offline.";
+  if (/Firefox/.test(ua)) return "Firefox on a computer can't install web apps. Open this page in Chrome, Edge or Safari to install it; it keeps working here in the browser.";
+  if (/Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) return "In Safari, choose File › Add to Dock. Sliding Puzzle then opens in its own window and works offline.";
+  return "Click the install icon at the right end of the address bar, or choose Install in the browser menu. Sliding Puzzle then opens in its own window and works offline.";
+}
+async function install() {
+  if (installPrompt) { const p = installPrompt; installPrompt = null; p.prompt(); try { await p.userChoice; } catch (e) {} return; }
+  $("installText").textContent = installHelp();
+  $("installCover").hidden = false; $("btnInstallOk").focus({ preventScroll: true });
+}
+$("btnInstall").addEventListener("click", install);
+$("btnInstall2").addEventListener("click", install);
+$("btnInstallOk").addEventListener("click", () => { $("installCover").hidden = true; });
+$("installCover").addEventListener("click", e => { if (e.target === $("installCover")) $("installCover").hidden = true; });
+showInstall();
 
 // ───────────────────────── Start ─────────────────────────
 (function init() {
