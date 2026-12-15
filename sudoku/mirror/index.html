@@ -8,8 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sudoku">
 <script>
-// Opened as the installed app: hide the links to the rest of the website, so Sudoku stands on its own.
-if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true) document.documentElement.classList.add("installed");
+// Opened as the installed app: hide the links to the rest of the website, so Sudoku stands on its own. That is the app
+// installed from the browser (display-mode standalone) or the Android app from Google Play, which opens ?via=play.
+// The Play app is remembered for the visit, since moving between Classic and Mirror drops the query.
+try { if (new URLSearchParams(location.search).get("via") === "play") sessionStorage.setItem("icerm-sudoku-play", "1"); } catch (e) {}
+function inPlayApp() { try { return sessionStorage.getItem("icerm-sudoku-play") === "1"; } catch (e) { return false; } }
+if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true) document.documentElement.classList.add("installed");
 </script>
 <title>Mirror Sudoku · ICERM showcase</title>
 <link rel="manifest" href="../manifest.webmanifest">
@@ -666,9 +670,10 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
       <p class="install-help"><b>Install.</b> The Install button at the top of this panel (also on the New game screen, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p id="countNote" hidden><b>Anonymous counts.</b> To see how many people play, the app counts page opens, installs, games started, solved and lost, and shares with GoatCounter (goatcounter.com). It sets no cookies and stores no personal data, and your games and best times stay in this browser.</p>
+      <p class="privacy-link"><a href="../privacy.html">Privacy policy</a>: what Sudoku keeps on your device and what it counts.</p>
       <p class="site-links"><a href="../../">← All apps</a> · Also here: <a href="../">Sudoku</a>, <a href="../../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../../langevin/">Langevin Sampling Lab</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 19 (Dec 15, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 20 (Dec 15, 2026).</span></footer>
   </section>
   </div>
 </div>
@@ -2557,7 +2562,7 @@ if (saved) {
 const APP_ROOT = "../";
 if ("serviceWorker" in navigator) navigator.serviceWorker.register(APP_ROOT + "sw.js").catch(() => {});
 let installPrompt = null;
-const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const standalone = () => inPlayApp() || matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function showInstall() { const on = !standalone(); for (const id of ["btnInstall", "installRow", "btnInstall3"]) $(id).hidden = !on; }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; showInstall(); });
 window.addEventListener("appinstalled", () => {
