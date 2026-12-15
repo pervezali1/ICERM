@@ -167,6 +167,8 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   .levels button b { font-size: 16px; font-weight: 650; }
   .levels button span { font-size: 11.5px; color: var(--text-secondary); line-height: 1.25; }
   .levels button.current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .levels .pb { font-style: normal; font-size: 11.5px; font-weight: 650; color: var(--accent); line-height: 1.25; }
+  .levels .pb:empty { display: none; }
   /* The New game sheet covers the whole page (not just the board), so it fits and scrolls on small and sideways phones. */
   #sheet { position: fixed; inset: 0; z-index: 20; border-radius: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
   #sheet .sheet { margin: auto; }
@@ -313,6 +315,18 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   @media (hover: hover) and (pointer: fine) { .keys-help { display: block; } }
   kbd { font: 12px ui-monospace, Menlo, monospace; background: var(--surface-1); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--text-primary); }
   .stats { color: var(--text-secondary); font-size: 13px; }
+  .info h2.best-h { margin-top: 16px; }
+  .best-books { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 18px; }
+  table.best { flex: 1 1 220px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.best caption { text-align: left; font-weight: 650; color: var(--text-primary); padding: 0 0 4px; }
+  table.best th, table.best td { padding: 5px 4px; text-align: center; border-bottom: 1px solid var(--border); }
+  table.best thead th { color: var(--text-secondary); font-weight: 600; font-size: 12px; }
+  table.best tbody th { text-align: left; font-weight: 500; color: var(--text-primary); padding-left: 0; }
+  table.best td.got { color: var(--text-primary); font-weight: 650; }
+  table.best td.none { color: #a3abb6; }
+  table.best td.na { background: var(--surface-2); }
+  .info .best-note { margin: 8px 0 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
 
   /* Wide screens and landscape phones: board on the left, controls on the right. */
@@ -405,10 +419,10 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
             <button data-n="9" aria-pressed="true"><b>1–9</b><span>9×9</span></button>
           </div>
           <div class="levels" id="levels">
-            <button data-level="easy"><b>Easy</b><span>37–40 clues · no hints</span></button>
-            <button data-level="medium"><b>Medium</b><span>30–32 clues · 1 hint</span></button>
-            <button data-level="hard"><b>Hard</b><span>needs pairs · 2 hints</span></button>
-            <button data-level="expert"><b>Expert</b><span>needs triples · 2 hints</span></button>
+            <button data-level="easy"><b>Easy</b><span>37–40 clues · no hints</span><i class="pb"></i></button>
+            <button data-level="medium"><b>Medium</b><span>30–32 clues · 1 hint</span><i class="pb"></i></button>
+            <button data-level="hard"><b>Hard</b><span>needs pairs · 2 hints</span><i class="pb"></i></button>
+            <button data-level="expert"><b>Expert</b><span>needs triples · 2 hints</span><i class="pb"></i></button>
           </div>
           <div class="row2">
             <button class="btn" id="btnRestart">Restart this one</button>
@@ -487,7 +501,9 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
     </div>
     <label class="check"><input type="checkbox" id="optSame"> <span>Highlight every copy of the selected digit, in the grid and in your notes</span></label>
     <label class="check"><input type="checkbox" id="optAutoNotes"> <span>When you place a digit, remove it from the notes in its row, column and box</span></label>
-    <p class="stats" id="bestTimes"></p>
+    <h2 class="best-h">Best times</h2>
+    <div class="best-books" id="bestTimes"></div>
+    <p class="stats best-note" id="bestNote"></p>
 
     <div class="keys-help">
       <h2>Keyboard</h2>
@@ -507,9 +523,10 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
       <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
       <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles. The small sizes can be checked here by brute force: there are 288 completed 4×4 grids and 28,200,960 completed 6×6 grids, and no 4×4 puzzle with 3 clues has a unique solution, so 4 is the fewest.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
+      <p id="countNote" hidden><b>Anonymous counts.</b> To see how many people play, the app counts page opens, installs, games started, solved and lost, and shares with GoatCounter (goatcounter.com). It sets no cookies and stores no personal data, and your games and best times stay in this browser.</p>
       <p class="site-links"><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 13 (Dec 15, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 14 (Dec 15, 2026).</span></footer>
   </section>
   </div>
 </div>
@@ -1029,6 +1046,7 @@ function lostText() {
 }
 function lose() {
   G.lost = true; sel = -1; notesMode = false; history = [];
+  countGame("lose");
   $("lostText").textContent = lostText();
   say("Game over: all three hearts are broken.", "bad");
   consolation();
@@ -1261,6 +1279,7 @@ function checkWin() {
     : `${name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(G.mistakes, "mistake")}.`
     + (record ? (prev ? ` A new best ${name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
   winShare = resultText(name, record && !!prev);
+  countGame("solve");
   say("Solved!", "ok");
   winShown = true;
   celebrate();
@@ -1350,10 +1369,36 @@ function celebrate() {
   requestAnimationFrame(frame);
 }
 
+// Best times: each game keeps its own in this browser, from Challenge games only (Coach games don't set one).
+// Settings shows both games side by side, every size and level, so a player sees where they have a time and where not yet.
+const BEST_BOOKS = [
+  { game: "classic", name: "Classic", key: "icerm-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9], expert: [9] },
+    id: (n, l) => n === 9 ? l : `${n}-${l}` },                       // Classic 9×9 keeps the keys of its first versions
+  { game: "mirror", name: "Mirror", key: "icerm-mirror-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9] },
+    id: (n, l) => `${n}-${l}`, old: (n, l) => n === 6 ? l : "" },    // Mirror version 1 (6×6 only) used "easy"
+];
+const LEVEL_WORD = { easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
+function bestOf(book, n, l) {
+  const times = book.game === GAME ? best : (store.get(book.key) || {});
+  return times[book.id(n, l)] || (book.old && times[book.old(n, l)]) || 0;
+}
 function showBest() {
-  const parts = [];
-  for (const n of SIZES) for (const l of Object.keys(LEVELS)) { const t = best[bestKey({ n, level: l })]; if (t) parts.push(`${levelName({ n, level: l })} ${fmtTime(t)}`); }
-  $("bestTimes").textContent = parts.length ? "Best times in this browser: " + parts.join(" · ") + "." : "";
+  let any = false;
+  const books = BEST_BOOKS.slice().sort((a, b) => (b.game === GAME) - (a.game === GAME));     // this game first
+  $("bestTimes").innerHTML = books.map(book => {
+    const head = `<tr><td></td>${SIZES.map(n => `<th scope="col">${n}×${n}</th>`).join("")}</tr>`;
+    const rows = Object.entries(book.levels).map(([l, sizes]) => `<tr><th scope="row">${LEVEL_WORD[l]}</th>` + SIZES.map(n => {
+      if (!sizes.includes(n)) return `<td class="na" title="No ${LEVEL_WORD[l]} level on ${n}×${n}"><span class="sr">not offered</span></td>`;
+      const t = bestOf(book, n, l);
+      if (!t) return `<td class="none" title="Not solved yet"><span aria-hidden="true">–</span><span class="sr">not solved yet</span></td>`;
+      any = true;
+      return `<td class="got">${fmtTime(t)}</td>`;
+    }).join("") + "</tr>").join("");
+    return `<table class="best"><caption>${book.name}</caption><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+  }).join("");
+  $("bestNote").textContent = any ? "Your fastest Challenge solves in this browser. Coach games don't set a best time."
+    : "Solve a Challenge game and your time shows up here. Coach games don't set a best time.";
+  if (sheetOpen) showSheetSize();
 }
 
 function tipDone() { firstTip = false; }
@@ -1377,7 +1422,9 @@ function showSheetSize() {
   document.querySelectorAll("#sizes button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === sheetSize)));
   document.querySelectorAll("#levels button").forEach(b => {
     const L = LEVELS[b.dataset.level], ok = L.sizes.includes(sheetSize);
-    b.lastChild.textContent = levelInfo(b.dataset.level, sheetSize);
+    b.querySelector("span").textContent = levelInfo(b.dataset.level, sheetSize);
+    const t = bestOf(BEST_BOOKS.find(k => k.game === GAME), sheetSize, b.dataset.level);
+    b.querySelector(".pb").textContent = t ? `★ Best ${fmtTime(t)}` : "";
     b.disabled = !ok; b.title = ok ? "" : L.why[sheetSize];
     b.classList.toggle("current", !!G && G.n === sheetSize && b.dataset.level === G.level);
   });
@@ -1411,6 +1458,7 @@ function startNew(level, n = settings.size) {
   useSize(n);
   generateAsync(level, p => {
     G = newGameState(level, p);
+    countGame("start");
     sel = -1; focusDigit = 0; notesMode = false; history = []; winShown = false; paused = false;
     busy = false; closeSheet();
     say(firstTip ? "Tap a cell, then a number. Turn on Notes to pencil in candidates." : `New ${levelName(G)} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints." : ""}`);
@@ -1439,7 +1487,7 @@ let lastTick = performance.now(), sinceSave = 0, timerIconPaused = false;
 function running() { return G && !ended() && !paused && !sheetOpen && !settingsOpen && !busy && document.visibilityState === "visible"; }
 // The Settings panel (gear in the header) holds the settings, best times, how to play and how it works. The clock stops while it is open.
 function openSettings() {
-  settingsOpen = true; $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
+  settingsOpen = true; showBest(); $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
   $("settingsPanel").focus({ preventScroll: true });   // Tab then reaches the close button and the settings
 }
 function closeSettings() {
@@ -1513,22 +1561,24 @@ function resultText(name, newBest) {
 async function share(text, url, btn, title = GAME === "mirror" ? "Mirror Sudoku" : "Sudoku") {
   const data = { title, text, url };
   if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
-    try { await navigator.share(data); return; }
-    catch (e) { if (e.name === "AbortError") return; }      // closed the share sheet: nothing to do
+    try { await navigator.share(data); return true; }
+    catch (e) { if (e.name === "AbortError") return false; }      // closed the share sheet: nothing to do
   }
   const label = btn.querySelector("span"), was = label.textContent;
+  let ok = false;
   try {
     await navigator.clipboard.writeText(`${text} ${url}`);
-    label.textContent = "Copied ✓"; say("Copied. Paste it into a message or a post to share it.", "ok");
+    label.textContent = "Copied ✓"; say("Copied. Paste it into a message or a post to share it.", "ok"); ok = true;
   } catch (e) {
     say(`To share, send this link: ${url}`);
   }
   setTimeout(() => { label.textContent = was; }, 2200);
+  return ok;
 }
 const pageUrl = () => location.origin + location.pathname;                     // this game, without ?source=app or #…
 const appUrl = () => new URL(APP_ROOT || "./", location.href).href;           // the Sudoku app (Classic side)
-$("btnShareWin").addEventListener("click", e => share(winShare || "I solved a Sudoku. Try one:", pageUrl(), e.currentTarget));
-$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic and Mirror. Fresh puzzles with exactly one solution, hints that explain, and it works offline.", appUrl(), e.currentTarget, "Sudoku"));
+$("btnShareWin").addEventListener("click", e => share(winShare || "I solved a Sudoku. Try one:", pageUrl(), e.currentTarget).then(ok => ok && countHit("sudoku-share-result", "Shared a result")));
+$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic and Mirror. Fresh puzzles with exactly one solution, hints that explain, and it works offline.", appUrl(), e.currentTarget, "Sudoku").then(ok => ok && countHit("sudoku-share-app", "Shared the app")));
 $("btnLostRetry").addEventListener("click", restart);
 $("btnLostNew").addEventListener("click", openSheet);
 $("btnSolution").addEventListener("click", showSolution);
@@ -1635,6 +1685,56 @@ $("btnInstall3").addEventListener("click", install);
 $("btnInstallOk").addEventListener("click", () => { $("installCover").hidden = true; });
 $("installCover").addEventListener("click", e => { if (e.target === $("installCover")) $("installCover").hidden = true; });
 showInstall();
+
+// ───────────────────────── Anonymous counts ─────────────────────────
+// How many people open, install and play Sudoku, counted with GoatCounter (goatcounter.com): no cookies and no personal
+// data stored, and no third-party script; each count is one small request to the site's GoatCounter endpoint. Games and
+// best times stay in this browser. Nothing is sent from localhost or automated browsers, and opening the page with
+// #toggle-goatcounter at the end of its address stops counting this browser (or starts it again).
+const GC_CODE = "";                           // the GoatCounter site code (CODE.goatcounter.com); empty sends nothing
+function countHit(path, title, event = true) {
+  try {
+    if (!GC_CODE || navigator.webdriver || location.protocol === "file:" || /^(localhost|127\.|\[::1\])/.test(location.hostname)
+        || localStorage.getItem("skipgc") === "t") return false;
+    const q = { p: path, t: title, e: event ? "true" : "", r: event ? "" : document.referrer, q: event ? "" : location.search,
+                s: screen.width, rnd: Math.random().toString(36).slice(2, 7) };
+    const url = `https://${GC_CODE}.goatcounter.com/count?` + Object.keys(q).filter(k => q[k] !== "").map(k => `${k}=${encodeURIComponent(q[k])}`).join("&");
+    if (!navigator.sendBeacon || !navigator.sendBeacon(url)) new Image().src = url;
+    return true;
+  } catch (e) { return false; }               // counting never gets in the way of playing
+}
+// One app with two games: event names say which game, size, level and play style.
+function countGame(what) {
+  const verb = { start: "Started", solve: "Solved", lose: "Lost" }[what];
+  countHit(`sudoku-${what}-${GAME}-${G.n}x${G.n}-${G.level}${G.coached ? "-coach" : ""}`,
+    `${verb} ${GAME === "mirror" ? "Mirror" : "Classic"} ${levelName(G)}${G.coached ? " (Coach)" : ""}`);
+}
+// An install counts once per device: when the browser reports it, or the first time Sudoku opens as an installed app
+// (iPhones and iPads report nothing, and an installed app there has its own storage).
+function countInstall() {
+  try { if (localStorage.getItem("icerm-sudoku-installed")) return; } catch (e) { return; }
+  if (countHit("sudoku-install", "Installed the app")) try { localStorage.setItem("icerm-sudoku-installed", new Date().toISOString().slice(0, 10)); } catch (e) {}
+}
+window.addEventListener("appinstalled", countInstall);
+function toggleCounting() {
+  if (location.hash !== "#toggle-goatcounter") return;
+  try {
+    const off = localStorage.getItem("skipgc") === "t";
+    if (off) localStorage.removeItem("skipgc"); else localStorage.setItem("skipgc", "t");
+    say(off ? "This browser is counted again." : "This browser is no longer counted.", "ok");
+  } catch (e) {}
+  window.history.replaceState(null, "", location.pathname + location.search);   // "history" is the undo stack here
+}
+toggleCounting();
+window.addEventListener("hashchange", toggleCounting);                          // also when typed onto an open page
+$("countNote").hidden = !GC_CODE;
+if (!window.__leaving) {
+  countHit(location.pathname, document.title, false);
+  if (standalone()) {
+    countInstall();
+    try { if (!sessionStorage.getItem("icerm-sudoku-open")) { sessionStorage.setItem("icerm-sudoku-open", "1"); countHit("sudoku-app-open", "Opened the installed app"); } } catch (e) {}
+  }
+}
 
 // Arriving from the other game's "Which Sudoku?": open the New game sheet with the play style chosen there.
 if (!window.__leaving) try { localStorage.setItem("icerm-sudoku-game", GAME); } catch (e) {}

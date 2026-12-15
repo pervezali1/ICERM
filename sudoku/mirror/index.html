@@ -157,6 +157,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
 
   /* Ghost copy of a twin region that turns or flips onto its partner */
   .ghosts { position: absolute; inset: 2px; pointer-events: none; perspective: 1100px; z-index: 2; }
+  .app { overflow-x: clip; }             /* a turning ghost's box can reach past the screen edge: never let it widen the page */
   .ghost { position: absolute; inset: 0; will-change: transform, opacity; }
   .ghost div {
     position: absolute; display: grid; place-items: center;
@@ -181,13 +182,15 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   .sheet p { margin: 0 0 12px; color: var(--text-secondary); font-size: 14px; }
   .levels { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .levels button {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 14px; min-height: 48px;
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 10px; row-gap: 1px; padding: 10px 14px; min-height: 48px;
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; text-align: left;
   }
   .levels button b { font-size: 16px; font-weight: 650; }
   .levels button span { font-size: 12.5px; color: var(--text-secondary); line-height: 1.25; text-align: right; }
   .levels button:disabled { opacity: 0.55; cursor: default; }
   .levels button.current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .levels .pb { order: 3; flex-basis: 100%; font-style: normal; font-size: 12px; font-weight: 650; color: var(--accent); line-height: 1.25; }
+  .levels .pb:empty { display: none; }
   .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
   .sizes button { min-height: 44px; padding: 6px 4px; border: 0; border-left: 1px solid var(--border); background: var(--surface-1); cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
   .sizes button:first-child { border-left: 0; }
@@ -358,6 +361,18 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   @media (hover: hover) and (pointer: fine) { .keys-help { display: block; } }
   kbd { font: 12px ui-monospace, Menlo, monospace; background: var(--surface-1); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--text-primary); }
   .stats { color: var(--text-secondary); font-size: 13px; }
+  .info h2.best-h { margin-top: 16px; }
+  .best-books { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 18px; }
+  table.best { flex: 1 1 220px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.best caption { text-align: left; font-weight: 650; color: var(--text-primary); padding: 0 0 4px; }
+  table.best th, table.best td { padding: 5px 4px; text-align: center; border-bottom: 1px solid var(--border); }
+  table.best thead th { color: var(--text-secondary); font-weight: 600; font-size: 12px; }
+  table.best tbody th { text-align: left; font-weight: 500; color: var(--text-primary); padding-left: 0; }
+  table.best td.got { color: var(--text-primary); font-weight: 650; }
+  table.best td.none { color: #a3abb6; }
+  table.best td.na { background: var(--surface-2); }
+  .info .best-note { margin: 8px 0 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
 
   /* Wide screens and landscape phones: board on the left, controls on the right. */
@@ -460,9 +475,9 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
             <button data-n="9" aria-pressed="false"><b>1–9</b><span>9×9</span></button>
           </div>
           <div class="levels" id="levels">
-            <button data-level="easy"><b>Easy</b><span></span></button>
-            <button data-level="medium"><b>Medium</b><span></span></button>
-            <button data-level="hard"><b>Hard</b><span></span></button>
+            <button data-level="easy"><b>Easy</b><i class="pb"></i><span></span></button>
+            <button data-level="medium"><b>Medium</b><i class="pb"></i><span></span></button>
+            <button data-level="hard"><b>Hard</b><i class="pb"></i><span></span></button>
           </div>
           <div class="row2">
             <button class="btn" id="btnRestart">Restart this one</button>
@@ -544,7 +559,9 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
     <label class="check"><input type="checkbox" id="optLink"> <span>When you place a digit or a note, write it in the twin cell too</span></label>
     <label class="check"><input type="checkbox" id="optSame"> <span>Highlight every copy of the selected digit, in the grid and in your notes</span></label>
     <label class="check"><input type="checkbox" id="optAutoNotes"> <span>When you place a digit, remove it from the notes in its row, column and region</span></label>
-    <p class="stats" id="bestTimes"></p>
+    <h2 class="best-h">Best times</h2>
+    <div class="best-books" id="bestTimes"></div>
+    <p class="stats best-note" id="bestNote"></p>
 
     <h2>How to play</h2>
     <div class="about">
@@ -570,9 +587,10 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
       <p><b>Classic and Mirror.</b> Sudoku and Mirror Sudoku are one app. The New game screen asks which one you want and switches between them, and each keeps its own saved game and best times.</p>
       <p class="install-help"><b>Install.</b> The Install button at the top of this panel (also on the New game screen, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
+      <p id="countNote" hidden><b>Anonymous counts.</b> To see how many people play, the app counts page opens, installs, games started, solved and lost, and shares with GoatCounter (goatcounter.com). It sets no cookies and stores no personal data, and your games and best times stay in this browser.</p>
       <p class="site-links"><a href="../../">← All apps</a> · Also here: <a href="../">Sudoku</a>, <a href="../../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../../langevin/">Langevin Sampling Lab</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 15 (Dec 15, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 16 (Dec 15, 2026).</span></footer>
   </section>
   </div>
 </div>
@@ -1620,6 +1638,7 @@ function lostText() {
 }
 function lose() {
   G.lost = true; sel = -1; notesMode = false; history = [];
+  countGame("lose");
   $("lostText").textContent = lostText();
   say("Game over: all three hearts are broken.", "bad");
   consolation();
@@ -1906,6 +1925,7 @@ function checkWin() {
     : `${name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(HEARTS - G.broken, "heart")} left.`
     + (record ? (prev ? ` A new best ${name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
   winShare = resultText(name, record && !!prev);
+  countGame("solve");
   say("Solved!", "ok");
   winShown = true;
   celebrate();
@@ -1995,10 +2015,36 @@ function celebrate() {
   requestAnimationFrame(frame);
 }
 
+// Best times: each game keeps its own in this browser, from Challenge games only (Coach games don't set one).
+// Settings shows both games side by side, every size and level, so a player sees where they have a time and where not yet.
+const BEST_BOOKS = [
+  { game: "classic", name: "Classic", key: "icerm-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9], expert: [9] },
+    id: (n, l) => n === 9 ? l : `${n}-${l}` },                       // Classic 9×9 keeps the keys of its first versions
+  { game: "mirror", name: "Mirror", key: "icerm-mirror-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9] },
+    id: (n, l) => `${n}-${l}`, old: (n, l) => n === 6 ? l : "" },    // Mirror version 1 (6×6 only) used "easy"
+];
+const LEVEL_WORD = { easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
+function bestOf(book, n, l) {
+  const times = book.game === GAME ? best : (store.get(book.key) || {});
+  return times[book.id(n, l)] || (book.old && times[book.old(n, l)]) || 0;
+}
 function showBest() {
-  const parts = [];
-  for (const n of SIZES) for (const l of Object.keys(LEVELS)) if (best[`${n}-${l}`]) parts.push(`${sizeName(n)} ${LEVELS[l].name} ${fmtTime(best[`${n}-${l}`])}`);
-  $("bestTimes").textContent = parts.length ? "Best times in this browser: " + parts.join(" · ") + "." : "";
+  let any = false;
+  const books = BEST_BOOKS.slice().sort((a, b) => (b.game === GAME) - (a.game === GAME));     // this game first
+  $("bestTimes").innerHTML = books.map(book => {
+    const head = `<tr><td></td>${SIZES.map(n => `<th scope="col">${n}×${n}</th>`).join("")}</tr>`;
+    const rows = Object.entries(book.levels).map(([l, sizes]) => `<tr><th scope="row">${LEVEL_WORD[l]}</th>` + SIZES.map(n => {
+      if (!sizes.includes(n)) return `<td class="na" title="No ${LEVEL_WORD[l]} level on ${n}×${n}"><span class="sr">not offered</span></td>`;
+      const t = bestOf(book, n, l);
+      if (!t) return `<td class="none" title="Not solved yet"><span aria-hidden="true">–</span><span class="sr">not solved yet</span></td>`;
+      any = true;
+      return `<td class="got">${fmtTime(t)}</td>`;
+    }).join("") + "</tr>").join("");
+    return `<table class="best"><caption>${book.name}</caption><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+  }).join("");
+  $("bestNote").textContent = any ? "Your fastest Challenge solves in this browser. Coach games don't set a best time."
+    : "Solve a Challenge game and your time shows up here. Coach games don't set a best time.";
+  if (sheetOpen) showSheetSize();
 }
 
 function tipDone() { firstTip = false; }
@@ -2032,7 +2078,9 @@ function levelInfo(level, n) {
 function showSheetSize() {
   document.querySelectorAll("#sizes button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === sheetSize)));
   document.querySelectorAll("#levels button").forEach(b => {
-    b.lastChild.textContent = levelInfo(b.dataset.level, sheetSize);
+    b.querySelector("span").textContent = levelInfo(b.dataset.level, sheetSize);
+    const t = bestOf(BEST_BOOKS.find(k => k.game === GAME), sheetSize, b.dataset.level);
+    b.querySelector(".pb").textContent = t ? `★ Best ${fmtTime(t)}` : "";
     b.disabled = b.dataset.level === "hard" && sheetSize === 4;
     b.classList.toggle("current", !!G && G.n === sheetSize && b.dataset.level === G.level);
   });
@@ -2080,6 +2128,7 @@ function startNew(level, n = settings.size) {
   $("busyText").textContent = `Making ${level === "easy" ? "an" : "a"} ${sizeName(n)} ${LEVELS[level].name.toLowerCase()} puzzle with one solution…`;
   generateAsync(level, n, p => {
     startGame(newGameState(level, p));
+    countGame("start");
     sel = -1; focusDigit = 0; notesMode = false; history = []; winShown = false; paused = false;
     busy = false; closeSheet();
     say(firstTip ? "Same-colored regions are twins: one is the other turned or flipped, and matching cells hold the same digit. Tap a chip under the grid to see the move." : `New ${levelName(G)} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints." : ""}`, firstTip ? "info" : "");
@@ -2109,7 +2158,7 @@ let lastTick = performance.now(), sinceSave = 0, timerIconPaused = false;
 function running() { return G && !ended() && !paused && !sheetOpen && !settingsOpen && !busy && document.visibilityState === "visible"; }
 // The Settings panel (gear in the header) holds the settings, best times, how to play and how it works. The clock stops while it is open.
 function openSettings() {
-  settingsOpen = true; $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
+  settingsOpen = true; showBest(); $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
   $("settingsPanel").focus({ preventScroll: true });   // Tab then reaches the close button and the settings
 }
 function closeSettings() {
@@ -2183,22 +2232,24 @@ function resultText(name, newBest) {
 async function share(text, url, btn, title = GAME === "mirror" ? "Mirror Sudoku" : "Sudoku") {
   const data = { title, text, url };
   if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
-    try { await navigator.share(data); return; }
-    catch (e) { if (e.name === "AbortError") return; }      // closed the share sheet: nothing to do
+    try { await navigator.share(data); return true; }
+    catch (e) { if (e.name === "AbortError") return false; }      // closed the share sheet: nothing to do
   }
   const label = btn.querySelector("span"), was = label.textContent;
+  let ok = false;
   try {
     await navigator.clipboard.writeText(`${text} ${url}`);
-    label.textContent = "Copied ✓"; say("Copied. Paste it into a message or a post to share it.", "ok");
+    label.textContent = "Copied ✓"; say("Copied. Paste it into a message or a post to share it.", "ok"); ok = true;
   } catch (e) {
     say(`To share, send this link: ${url}`);
   }
   setTimeout(() => { label.textContent = was; }, 2200);
+  return ok;
 }
 const pageUrl = () => location.origin + location.pathname;                     // this game, without ?source=app or #…
 const appUrl = () => new URL(APP_ROOT || "./", location.href).href;           // the Sudoku app (Classic side)
-$("btnShareWin").addEventListener("click", e => share(winShare || "I solved a Sudoku. Try one:", pageUrl(), e.currentTarget));
-$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic and Mirror. Fresh puzzles with exactly one solution, hints that explain, and it works offline.", appUrl(), e.currentTarget, "Sudoku"));
+$("btnShareWin").addEventListener("click", e => share(winShare || "I solved a Sudoku. Try one:", pageUrl(), e.currentTarget).then(ok => ok && countHit("sudoku-share-result", "Shared a result")));
+$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic and Mirror. Fresh puzzles with exactly one solution, hints that explain, and it works offline.", appUrl(), e.currentTarget, "Sudoku").then(ok => ok && countHit("sudoku-share-app", "Shared the app")));
 $("btnLostRetry").addEventListener("click", restart);
 $("btnLostNew").addEventListener("click", openSheet);
 $("btnSolution").addEventListener("click", showSolution);
@@ -2306,6 +2357,56 @@ $("btnInstall3").addEventListener("click", install);
 $("btnInstallOk").addEventListener("click", () => { $("installCover").hidden = true; });
 $("installCover").addEventListener("click", e => { if (e.target === $("installCover")) $("installCover").hidden = true; });
 showInstall();
+
+// ───────────────────────── Anonymous counts ─────────────────────────
+// How many people open, install and play Sudoku, counted with GoatCounter (goatcounter.com): no cookies and no personal
+// data stored, and no third-party script; each count is one small request to the site's GoatCounter endpoint. Games and
+// best times stay in this browser. Nothing is sent from localhost or automated browsers, and opening the page with
+// #toggle-goatcounter at the end of its address stops counting this browser (or starts it again).
+const GC_CODE = "";                           // the GoatCounter site code (CODE.goatcounter.com); empty sends nothing
+function countHit(path, title, event = true) {
+  try {
+    if (!GC_CODE || navigator.webdriver || location.protocol === "file:" || /^(localhost|127\.|\[::1\])/.test(location.hostname)
+        || localStorage.getItem("skipgc") === "t") return false;
+    const q = { p: path, t: title, e: event ? "true" : "", r: event ? "" : document.referrer, q: event ? "" : location.search,
+                s: screen.width, rnd: Math.random().toString(36).slice(2, 7) };
+    const url = `https://${GC_CODE}.goatcounter.com/count?` + Object.keys(q).filter(k => q[k] !== "").map(k => `${k}=${encodeURIComponent(q[k])}`).join("&");
+    if (!navigator.sendBeacon || !navigator.sendBeacon(url)) new Image().src = url;
+    return true;
+  } catch (e) { return false; }               // counting never gets in the way of playing
+}
+// One app with two games: event names say which game, size, level and play style.
+function countGame(what) {
+  const verb = { start: "Started", solve: "Solved", lose: "Lost" }[what];
+  countHit(`sudoku-${what}-${GAME}-${G.n}x${G.n}-${G.level}${G.coached ? "-coach" : ""}`,
+    `${verb} ${GAME === "mirror" ? "Mirror" : "Classic"} ${levelName(G)}${G.coached ? " (Coach)" : ""}`);
+}
+// An install counts once per device: when the browser reports it, or the first time Sudoku opens as an installed app
+// (iPhones and iPads report nothing, and an installed app there has its own storage).
+function countInstall() {
+  try { if (localStorage.getItem("icerm-sudoku-installed")) return; } catch (e) { return; }
+  if (countHit("sudoku-install", "Installed the app")) try { localStorage.setItem("icerm-sudoku-installed", new Date().toISOString().slice(0, 10)); } catch (e) {}
+}
+window.addEventListener("appinstalled", countInstall);
+function toggleCounting() {
+  if (location.hash !== "#toggle-goatcounter") return;
+  try {
+    const off = localStorage.getItem("skipgc") === "t";
+    if (off) localStorage.removeItem("skipgc"); else localStorage.setItem("skipgc", "t");
+    say(off ? "This browser is counted again." : "This browser is no longer counted.", "ok");
+  } catch (e) {}
+  window.history.replaceState(null, "", location.pathname + location.search);   // "history" is the undo stack here
+}
+toggleCounting();
+window.addEventListener("hashchange", toggleCounting);                          // also when typed onto an open page
+$("countNote").hidden = !GC_CODE;
+if (!window.__leaving) {
+  countHit(location.pathname, document.title, false);
+  if (standalone()) {
+    countInstall();
+    try { if (!sessionStorage.getItem("icerm-sudoku-open")) { sessionStorage.setItem("icerm-sudoku-open", "1"); countHit("sudoku-app-open", "Opened the installed app"); } } catch (e) {}
+  }
+}
 
 // Arriving from the other game's "Which Sudoku?": open the New game sheet with the play style chosen there.
 if (!window.__leaving) try { localStorage.setItem("icerm-sudoku-game", GAME); } catch (e) {}
