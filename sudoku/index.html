@@ -7,6 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sudoku">
+<script>
+// Opened as the installed app: hide the links to the rest of the website, so Sudoku stands on its own.
+if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true) document.documentElement.classList.add("installed");
+</script>
 <title>Sudoku · ICERM showcase</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -63,6 +67,8 @@
 
   .bar { grid-area: bar; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 40px; }
   .back { justify-self: start; text-decoration: none; font-size: 14px; padding: 8px 4px; }
+  .installed .back { visibility: hidden; }              /* keeps the title centred */
+  .installed .site-links, .installed .install-help { display: none; }
   .bar h1 { margin: 0; font-size: 19px; font-weight: 680; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   .tag { font-size: 12px; font-weight: 600; color: var(--text-secondary); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; letter-spacing: 0; }
   .timer {
@@ -456,12 +462,12 @@
       <p><b>Hearts.</b> You start with three hearts. A wrong digit breaks one and turns red, and so does every hint you use. When all three are broken the game is over: you can try the same puzzle again, start a new one, or see the solution.</p>
       <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. A hint looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution. Hints wait until no wrong digit is on the board, and they are not offered on your last heart, since that would end the game.</p>
       <p><b>Classic and Mirror.</b> Sudoku and Mirror Sudoku are one app. The New game screen asks which one you want and switches between them, and each keeps its own saved game and best times.</p>
-      <p><b>Install.</b> The download button at the top installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
+      <p class="install-help"><b>Install.</b> The download button at the top installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level; the ∞ Coach button above the board switches it during a game. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
       <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles. The small sizes can be checked here by brute force: there are 288 completed 4×4 grids and 28,200,960 completed 6×6 grids, and no 4×4 puzzle with 3 clues has a unique solution, so 4 is the fewest.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
-      <p><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
+      <p class="site-links"><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
     <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 10 (Dec 15, 2026).</span></footer>
   </section>
