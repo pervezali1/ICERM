@@ -526,7 +526,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
       <p id="countNote" hidden><b>Anonymous counts.</b> To see how many people play, the app counts page opens, installs, games started, solved and lost, and shares with GoatCounter (goatcounter.com). It sets no cookies and stores no personal data, and your games and best times stay in this browser.</p>
       <p class="site-links"><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 14 (Dec 15, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 15 (Dec 15, 2026).</span></footer>
   </section>
   </div>
 </div>
@@ -1691,7 +1691,7 @@ showInstall();
 // data stored, and no third-party script; each count is one small request to the site's GoatCounter endpoint. Games and
 // best times stay in this browser. Nothing is sent from localhost or automated browsers, and opening the page with
 // #toggle-goatcounter at the end of its address stops counting this browser (or starts it again).
-const GC_CODE = "";                           // the GoatCounter site code (CODE.goatcounter.com); empty sends nothing
+const GC_CODE = "pervezali";                         // the GoatCounter site code (CODE.goatcounter.com); empty sends nothing
 function countHit(path, title, event = true) {
   try {
     if (!GC_CODE || navigator.webdriver || location.protocol === "file:" || /^(localhost|127\.|\[::1\])/.test(location.hostname)
