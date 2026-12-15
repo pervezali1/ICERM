@@ -463,6 +463,64 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     .home-title img { width: 40px; height: 40px; border-radius: 10px; }
     .home .big { min-height: 50px; }
   }
+  /* Settings menu: grouped rows that open their own pages (Awards, Statistics, Game settings, How to play, Rules, About). */
+  #settingsPanel { background: #edf0f5; }
+  #settingsPanel .info-head { display: grid; grid-template-columns: 40px 1fr 40px; padding: 10px 8px; }
+  #settingsPanel .info-head h2 { grid-column: 2; text-align: center; }
+  #btnSettingsBack { grid-column: 1; color: var(--accent); }
+  #btnSettingsBack svg { width: 24px; height: 24px; stroke-width: 2.4; }
+  #btnSettingsClose { grid-column: 3; }
+  .mgroup { margin: 14px 0 0; background: var(--surface-1); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+  .mgroup > * { position: relative; }
+  .mgroup > * + *::before { content: ""; position: absolute; z-index: 1; top: 0; left: 62px; right: 0; border-top: 1px solid #e3e7ed; }
+  .mrow {
+    width: 100%; display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 8px 12px 8px 14px; border: 0; background: transparent;
+    color: var(--text-primary); font: inherit; font-size: 16.5px; text-align: left; text-decoration: none; cursor: pointer;
+  }
+  .mi { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 9px; background: var(--c); color: #fff; font-style: normal; }
+  .mi svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mlabel { flex: 1; min-width: 0; }
+  .mval { color: var(--text-secondary); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mchev { width: 18px; height: 18px; flex: none; fill: none; stroke: #a3abb6; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mbig { display: grid; gap: 10px; margin-top: 14px; }
+  .mbig .mrow { min-height: 82px; padding: 10px 12px 10px 14px; border-radius: 14px; background: var(--surface-1); font-size: 19px; font-weight: 620; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+  .mi-circle { width: 58px; height: 58px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #e3ecfa; }
+  .mi-circle svg { width: 36px; height: 36px; }
+  .pg-card { margin: 14px 0 0; padding: 2px 16px 14px; background: var(--surface-1); border-radius: 14px; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+  .pg-card > h2:first-child { margin-top: 14px; }
+  .pg-card .about p:first-child { margin-top: 12px; }
+  #settingsPanel footer { margin: 18px 6px 0; text-align: center; }
+  @media (hover: hover) { .mrow:hover { background: #f6f8fb; } .mbig .mrow:hover { background: #fbfcfe; } }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; background: var(--surface-2); text-align: center; }
+  .tile b { font-size: 23px; font-weight: 750; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 12px; line-height: 1.25; color: var(--text-secondary); }
+  .tile.fire b { color: #d2600f; }
+  table.best.stat-table { width: 100%; }
+  table.stat-table td { font-weight: 600; color: var(--text-primary); }
+  .aw-sum { margin: 14px 0 0; font-size: 14px; color: var(--text-secondary); }
+  .aw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 8px; margin: 4px 0 4px; }
+  .aw { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+  .aw-badge { width: 58px; height: 58px; display: grid; place-items: center; margin-bottom: 4px; border-radius: 50%; background: #e4e8ee; color: #aab2bd; }
+  .aw-badge svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .aw b { font-size: 13px; font-weight: 650; line-height: 1.25; color: var(--text-secondary); }
+  .aw-how { font-size: 11.5px; line-height: 1.3; color: #8a929c; }
+  .aw-prog { font-size: 11.5px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .aw.got b { color: var(--text-primary); }
+  .aw.got .aw-badge { color: #fff; box-shadow: 0 4px 10px rgba(16, 24, 40, .16); }
+  .aw.got.daily .aw-badge { background: linear-gradient(150deg, #f7a541, #e2651c); }
+  .aw.got.classic .aw-badge { background: linear-gradient(150deg, #4f8de6, #2a63bd); }
+  .aw.got.mirror .aw-badge { background: linear-gradient(150deg, #9b70e3, #6741bd); }
+  .aw.got.skill .aw-badge { background: linear-gradient(150deg, #3db47c, #17814f); }
+  .medal .aw-badge { background: transparent; }
+  .medal .aw-badge svg { width: 58px; height: 58px; stroke: none; }
+  .medal .ring-bg { fill: #f3f5f8; stroke: #e1e6ec; stroke-width: 5; }
+  .medal .ring { fill: none; stroke: #f2b01e; stroke-width: 5; stroke-linecap: round; }
+  .medal text { font: 700 11px system-ui, -apple-system, sans-serif; fill: var(--text-secondary); text-anchor: middle; }
+  .medal text.sm { font-size: 10px; font-weight: 600; }
+  .medal.got .aw-badge { box-shadow: none; }
+  .medal.got .ring-bg { fill: #f5b82a; stroke: #e39b16; }
+  .medal.got text { fill: #fff; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
 
@@ -679,45 +737,91 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   </div>
   <div class="cover" id="settingsCover" hidden>
   <section class="info" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1">
-    <div class="info-head"><h2 id="settingsTitle">Settings</h2><button class="close" id="btnSettingsClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="install-row" id="installRow" hidden>
-      <span><b>Install as an app.</b> Sudoku gets its own icon, and both games work offline.</span>
-      <button class="btn" id="btnInstall2">Install</button>
+    <div class="info-head"><button class="close" id="btnSettingsBack" aria-label="Back to Settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h2 id="settingsTitle">Settings</h2><button class="close" id="btnSettingsClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="pg" data-page="menu">
+      <div class="mbig">
+        <button class="mrow" data-go="awards"><i class="mi-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6h12v7a6 6 0 0 1-12 0Z" fill="#f5b82a"/><path d="M10 8.2H7a3.3 3.3 0 0 0 3.6 5.1M22 8.2h3a3.3 3.3 0 0 1-3.6 5.1" fill="none" stroke="#e39b16" stroke-width="2" stroke-linecap="round"/><path d="M14.6 18.6h2.8V22h-2.8Z" fill="#e39b16"/><rect x="10.5" y="22" width="11" height="4" rx="1.3" fill="#2f6fd0"/><path d="m16 8.4.95 1.9 2.1.3-1.5 1.5.35 2.1-1.9-1-1.9 1 .35-2.1-1.5-1.5 2.1-.3Z" fill="#fff"/></svg></i><span class="mlabel">Awards</span><span class="mval" id="awVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="mrow" data-go="stats"><i class="mi-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6.5" y="17" width="5" height="9" rx="1.3" fill="#9dbcec"/><rect x="13.5" y="11.5" width="5" height="14.5" rx="1.3" fill="#5b8fe0"/><rect x="20.5" y="6" width="5" height="20" rx="1.3" fill="#2f6fd0"/></svg></i><span class="mlabel">Statistics</span><span class="mval" id="stVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+      <div class="mgroup">
+      <button class="mrow" data-go="options"><i class="mi" style="--c: #5f6b7a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i><span class="mlabel">Game settings</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="mrow" data-go="howto"><i class="mi" style="--c: #ee8a22"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.3 8.6v6.8l5.4-3.4Z" fill="currentColor"/></svg></i><span class="mlabel">How to play</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="mrow" data-go="rules"><i class="mi" style="--c: #1f9e93"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.6 4 5.1v13c3-.5 6-.1 8 1.4 2-1.5 5-1.9 8-1.4v-13c-3-.5-6-.1-8 1.4Z"/><path d="M12 6.5v13"/></svg></i><span class="mlabel">Rules</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+      <div class="mgroup">
+        <button class="mrow" id="btnShareApp"><i class="mi" style="--c: #2f6fd0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></i><span class="mlabel">Share Sudoku</span></button>
+        <div id="installRow" hidden><button class="mrow" id="btnInstall2"><i class="mi" style="--c: #1a8754"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></i><span class="mlabel">Install as an app</span></button></div>
+      </div>
+      <div class="mgroup">
+      <button class="mrow" data-go="about"><i class="mi" style="--c: #5a5fd6"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.7v.1"/></svg></i><span class="mlabel">About Sudoku</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <a class="mrow" href="privacy.html"><i class="mi" style="--c: #8a56c9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.2v5.3c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6.2Z"/><path d="m9 12 2.2 2.2L15.3 10"/></svg></i><span class="mlabel">Privacy policy</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="mgroup site-links">
+        <a class="mrow" href="../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      </div>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 19 (Dec 15, 2026).</span></footer>
     </div>
-    <div class="install-row" id="shareRow">
-      <span><b>Share Sudoku.</b> Send the game to friends: Classic and Mirror, on any phone or computer.</span>
-      <button class="btn share" id="btnShareApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg><span>Share</span></button>
+    <div class="pg" data-page="awards" hidden>
+      <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
+      <div class="pg-card"><h2>Monthly medals</h2><p class="stats">A medal for each month of daily puzzles. Its ring fills with the days you solve, in either game, and turns gold when every day is solved.</p><div class="aw-grid" id="awMonths"></div></div>
     </div>
-    <label class="check"><input type="checkbox" id="optSame"> <span>Highlight every copy of the selected digit, in the grid and in your notes</span></label>
-    <label class="check"><input type="checkbox" id="optAutoNotes"> <span>When you place a digit, remove it from the notes in its row, column and box</span></label>
-    <h2 class="best-h">Best times</h2>
-    <div class="best-books" id="bestTimes"></div>
-    <p class="stats best-note" id="bestNote"></p>
-
-    <div class="keys-help">
-      <h2>Keyboard</h2>
-      <p class="about"><kbd>1</kbd>–<kbd>9</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
+    <div class="pg" data-page="stats" hidden>
+      <div class="pg-card">
+        <h2>Daily puzzle</h2>
+        <div class="tiles"><div class="tile fire"><b id="stStreak">0</b><span>Current streak</span></div><div class="tile"><b id="stLongest">0</b><span>Longest streak</span></div><div class="tile"><b id="stDaily">0</b><span>Daily puzzles solved</span></div></div>
+      </div>
+      <div class="pg-card">
+        <h2>Games</h2>
+        <table class="best stat-table" id="statTable"></table>
+        <p class="stats best-note" id="statNote"></p>
+      </div>
+      <div class="pg-card">
+      <h2 class="best-h">Best times</h2>
+      <div class="best-books" id="bestTimes"></div>
+      <p class="stats best-note" id="bestNote"></p>
+      </div>
     </div>
-
-    <h2>How it works</h2>
-    <div class="about">
-      <p><b>Every puzzle has exactly one solution.</b> The generator fills a random complete grid by depth-first search, always branching on the cell with the fewest possible digits, with the digits in random order. Then it removes clues in pairs that are symmetric under a half turn, and keeps a removal only if an exact solver still finds exactly one solution (it stops counting at two).</p>
-      <p><b>Difficulty is graded by technique, not only by clue count.</b> A second solver works the way a person does. It uses naked and hidden singles first; then locked candidates and naked or hidden pairs; then triples, X-wings and swordfish. A clue is only removed if the level's techniques still solve the puzzle, so you never need to guess. Easy and Medium fall to singles alone (on 9×9, Easy keeps 37–40 clues and Medium 30–32). Hard needs a pair or locked candidates at least once, and Expert needs a triple or a fish.</p>
-      <p><b>Three sizes.</b> The New game screen offers 1–4 (a 4×4 grid with 2×2 boxes), 1–6 (6×6 with 2×3 boxes) and the usual 1–9. The rules are the same: every row, column and box holds each digit once. A 4×4 puzzle never needs more than singles, so it has Easy (8 clues) and Medium (4–6 clues). A 6×6 has Easy, Medium and Hard; Expert is left out because fewer than 1 in 4,000 random 6×6 puzzles need a triple or an X-wing. Each size keeps its own best times.</p>
+    <div class="pg" data-page="options" hidden>
+      <div class="pg-card">
+      <label class="check"><input type="checkbox" id="optSame"> <span>Highlight every copy of the selected digit, in the grid and in your notes</span></label>
+      <label class="check"><input type="checkbox" id="optAutoNotes"> <span>When you place a digit, remove it from the notes in its row, column and box</span></label>
+      </div>
+    </div>
+    <div class="pg" data-page="howto" hidden>
+      <div class="pg-card"><div class="about">
+      <p><b>Tap a cell, then a number.</b> Turn on Notes to pencil in candidates, Erase clears a cell and Undo takes back a move. Tap New for another puzzle, or the house at the top left for the home screen.</p>
       <p><b>Hearts.</b> You start with three hearts. A wrong digit breaks one and turns red, and so does every hint you use. When all three are broken the game is over: you can try the same puzzle again, start a new one, or see the solution.</p>
       <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. A hint looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution. Hints wait until no wrong digit is on the board, and they are not offered on your last heart, since that would end the game.</p>
       <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9) and one Mirror puzzle (6×6), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in either game, adds a day to your streak; earlier days still earn their star.</p>
       <p><b>Classic and Mirror.</b> Sudoku and Mirror Sudoku are one app. It opens on a home screen with today's daily puzzle, your streak and a switch between Classic and Mirror; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times.</p>
-      <p class="install-help"><b>Install.</b> The Install button at the top of this panel (also on the home and New game screens, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
+      <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
+      </div></div>
+      <div class="pg-card keys-help">
+        <h2>Keyboard</h2>
+        <p class="about"><kbd>1</kbd>–<kbd>9</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
+      </div>
+    </div>
+    <div class="pg" data-page="rules" hidden>
+      <div class="pg-card"><div class="about">
+      <p><b>Fill the grid so that every row, every column and every box holds each digit exactly once.</b> On the usual 9×9 grid the digits are 1 to 9 and the boxes are 3×3. The New game screen also offers 1–6 (a 6×6 grid with 2×3 boxes) and 1–4 (a 4×4 grid with 2×2 boxes).</p>
+      <p><b>The dark digits are clues</b> and can't be changed: fill in the empty cells. Every puzzle has exactly one solution, and you can always reach it by reasoning, without guessing.</p>
+      <p><b>Levels.</b> Easy and Medium can be solved with singles: a cell where only one digit fits, or a digit with only one place left in a row, column or box. Hard needs a pair or locked candidates at least once, and Expert needs a triple, an X-wing or a swordfish.</p>
+      </div></div>
+    </div>
+    <div class="pg" data-page="about" hidden>
+      <div class="pg-card"><div class="about">
+      <p><b>Every puzzle has exactly one solution.</b> The generator fills a random complete grid by depth-first search, always branching on the cell with the fewest possible digits, with the digits in random order. Then it removes clues in pairs that are symmetric under a half turn, and keeps a removal only if an exact solver still finds exactly one solution (it stops counting at two).</p>
+      <p><b>Difficulty is graded by technique, not only by clue count.</b> A second solver works the way a person does. It uses naked and hidden singles first; then locked candidates and naked or hidden pairs; then triples, X-wings and swordfish. A clue is only removed if the level's techniques still solve the puzzle, so you never need to guess. Easy and Medium fall to singles alone (on 9×9, Easy keeps 37–40 clues and Medium 30–32). Hard needs a pair or locked candidates at least once, and Expert needs a triple or a fish.</p>
+      <p><b>Three sizes.</b> The New game screen offers 1–4 (a 4×4 grid with 2×2 boxes), 1–6 (6×6 with 2×3 boxes) and the usual 1–9. The rules are the same: every row, column and box holds each digit once. A 4×4 puzzle never needs more than singles, so it has Easy (8 clues) and Medium (4–6 clues). A 6×6 has Easy, Medium and Hard; Expert is left out because fewer than 1 in 4,000 random 6×6 puzzles need a triple or an X-wing. Each size keeps its own best times.</p>
+      <p class="install-help"><b>Install.</b> The Install row in the Settings menu (also on the home and New game screens, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
       <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
       <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles. The small sizes can be checked here by brute force: there are 288 completed 4×4 grids and 28,200,960 completed 6×6 grids, and no 4×4 puzzle with 3 clues has a unique solution, so 4 is the fewest.</p>
-      <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p id="countNote" hidden><b>Anonymous counts.</b> To see how many people play, the app counts page opens, installs, games started, solved and lost, and shares with GoatCounter (goatcounter.com). It sets no cookies and stores no personal data, and your games and best times stay in this browser.</p>
       <p class="privacy-link"><a href="privacy.html">Privacy policy</a>: what Sudoku keeps on your device and what it counts.</p>
       <p class="site-links"><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
+      </div></div>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 18 (Dec 15, 2026).</span></footer>
   </section>
   </div>
 </div>
@@ -1674,6 +1778,7 @@ function restart() {
   G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = [];
   if (G.daily && settings.coach) { settings.coach = false; store.set(KEY_SETTINGS, settings); }   // a daily puzzle stays Challenge
   G.coached = !!settings.coach;
+  recordStat("start");                           // a restart is a new attempt in the statistics
   sel = -1; history = []; winShown = false; notesMode = false;
   $("lostCover").hidden = true;
   closeSheet(); closeHome(); say("Same puzzle, three fresh hearts."); save(); render();
@@ -1692,7 +1797,7 @@ let lastTick = performance.now(), sinceSave = 0, timerIconPaused = false;
 function running() { return G && !ended() && !paused && !sheetOpen && !settingsOpen && !homeOpen && !busy && document.visibilityState === "visible"; }
 // The Settings panel (gear in the header) holds the settings, best times, how to play and how it works. The clock stops while it is open.
 function openSettings() {
-  settingsBack = document.activeElement; settingsOpen = true; showBest(); $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
+  settingsBack = document.activeElement; settingsOpen = true; showPage(""); showBest(); $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
   $("settingsPanel").focus({ preventScroll: true });   // Tab then reaches the close button and the settings
 }
 function closeSettings() {
@@ -1800,7 +1905,7 @@ document.addEventListener("keydown", e => {
   if (k === "Escape") {
     if (!$("installCover").hidden) { $("installCover").hidden = true; return; }
     if (dailyOpen) { closeDaily(); e.preventDefault(); return; }
-    if (settingsOpen) { closeSettings(); e.preventDefault(); return; }
+    if (settingsOpen) { if (settingsPage) showPage("", pageBack); else closeSettings(); e.preventDefault(); return; }
     if (sheetOpen && !busy) { cancelSheet(); e.preventDefault(); }
     else if (homeOpen) { if (G && !ended()) continueGame(); }
     else if (!$("winCover").hidden) $("winCover").hidden = true;
@@ -1963,6 +2068,144 @@ $("btnDailyPlay").addEventListener("click", () => {
   if (G && G.daily === k && !ended()) { closeSheet(); continueGame(); } else startDaily(k);
 });
 
+// ───────────────────────── Statistics and awards ─────────────────────────
+// Games started, solved and lost in this browser, under one key for both games (each page writes its own), and awards
+// worked out from these counts, the best times and the daily puzzles. None of it leaves the device.
+const KEY_STATS = "icerm-sudoku-stats";              // { since: "2026-12-15", classic: { started, solved, lost, flawless }, mirror: { … } }
+const statsBook = () => store.get(KEY_STATS) || {};
+const statsOf = (b, g) => Object.assign({ started: 0, solved: 0, lost: 0, flawless: 0 }, b[g]);
+function recordStat(what) {
+  const b = statsBook(), g = b[GAME] = statsOf(b, GAME);
+  if (!b.since) b.since = todayKey();
+  if (what === "start") g.started++;
+  if (what === "solve") { g.solved++; if (!G.broken && !G.hints) g.flawless++; }   // flawless: no wrong digit and no hint
+  if (what === "lose") g.lost++;
+  store.set(KEY_STATS, b);
+}
+const dailyCount = () => Object.values(dailyBook()).reduce((a, g) => a + Object.keys(g || {}).length, 0);
+function showStats() {
+  const s = streak(), b = statsBook(), games = [["classic", "Classic"], ["mirror", "Mirror"]].sort((x, y) => (y[0] === GAME) - (x[0] === GAME));
+  $("stStreak").textContent = s.now; $("stLongest").textContent = s.longest; $("stDaily").textContent = dailyCount();
+  const row = (label, f) => `<tr><th scope="row">${label}</th>${games.map(([g]) => `<td>${f(statsOf(b, g))}</td>`).join("")}</tr>`;
+  $("statTable").innerHTML = `<thead><tr><td></td>${games.map(([, n]) => `<th scope="col">${n}</th>`).join("")}</tr></thead><tbody>`
+    + row("Games started", g => g.started) + row("Solved", g => g.solved)
+    + row("Win rate", g => g.started ? `${Math.round(100 * Math.min(1, g.solved / g.started))}%` : "–")
+    + row("Flawless", g => g.flawless) + row("Lost", g => g.lost) + "</tbody>";
+  $("statNote").textContent = `Counted in this browser ${b.since ? "since " + fromKey(b.since).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "from now on"}, daily and Coach games included. Flawless means solved with no wrong digit and no hint.`;
+  showBest();
+}
+// Each award: name, how to earn it, badge, and [what you have, what it needs].
+const AWARDS = [
+  ["Daily puzzle", "daily", [
+    ["First daily", "Solve a daily puzzle", "cal", d => [d.daily, 1]],
+    ["3-day streak", "Solve the daily puzzle 3 days in a row", "flame", d => [d.longest, 3]],
+    ["7-day streak", "Solve the daily puzzle 7 days in a row", "flame", d => [d.longest, 7]],
+    ["30-day streak", "Solve the daily puzzle 30 days in a row", "flame", d => [d.longest, 30]]]],
+  ["Classic", "classic", [
+    ["Easy", "Solve an Easy Classic", "stars1", d => [+!!d.classic.easy, 1]],
+    ["Medium", "Solve a Medium Classic", "stars2", d => [+!!d.classic.medium, 1]],
+    ["Hard", "Solve a Hard Classic", "stars3", d => [+!!d.classic.hard, 1]],
+    ["Expert", "Solve an Expert Classic", "stars4", d => [+!!d.classic.expert, 1]],
+    ["Every size", "Solve a Classic 4×4, 6×6 and 9×9", "sizes", d => [d.classic.sizes.size, 3]],
+    ["Quick Easy", "Solve a 9×9 Easy Classic in under 5 minutes", "bolt", d => [+(d.classic.time("easy", 9) < 300000), 1]],
+    ["Quick Medium", "Solve a 9×9 Medium Classic in under 10 minutes", "bolt", d => [+(d.classic.time("medium", 9) < 600000), 1]]]],
+  ["Mirror", "mirror", [
+    ["Easy", "Solve an Easy Mirror", "stars1", d => [+!!d.mirror.easy, 1]],
+    ["Medium", "Solve a Medium Mirror", "stars2", d => [+!!d.mirror.medium, 1]],
+    ["Hard", "Solve a Hard Mirror", "stars3", d => [+!!d.mirror.hard, 1]],
+    ["Every size", "Solve a Mirror 4×4, 6×6 and 9×9", "sizes", d => [d.mirror.sizes.size, 3]],
+    ["Quick Medium", "Solve a 6×6 Medium Mirror in under 5 minutes", "bolt", d => [+(d.mirror.time("medium", 6) < 300000), 1]]]],
+  ["Skill", "skill", [
+    ["Flawless", "Solve a puzzle with no wrong digit and no hint", "heart", d => [d.flawless, 1]],
+    ["10 flawless", "Solve 10 puzzles with no wrong digit and no hint", "heart", d => [d.flawless, 10]],
+    ["Both games", "Solve a Classic and a Mirror puzzle", "both", d => [+d.classic.any + +d.mirror.any, 2]],
+    ["25 solved", "Solve 25 puzzles, any game or level", "n25", d => [d.solved, 25]]]],
+];
+// Levels and sizes count Challenge solves (the best times) and daily puzzles, so awards reach back to earlier games.
+function awardData() {
+  const days = dailyBook(), st = statsBook(), d = { longest: streak().longest, daily: dailyCount(), solved: 0, flawless: 0 };
+  for (const book of BEST_BOOKS) {
+    const g = { sizes: new Set() }, c = statsOf(st, book.game);
+    for (const [l, ns] of Object.entries(book.levels)) for (const n of ns) if (bestOf(book, n, l)) { g[l] = true; g.sizes.add(n); }
+    for (const k in days[book.game] || {}) { g[dailyLevel(k)] = true; g.sizes.add(book.game === "mirror" ? 6 : 9); }
+    g.any = g.sizes.size > 0 || c.solved > 0;
+    g.time = (l, n) => bestOf(book, n, l) || Infinity;
+    d[book.game] = g; d.solved += c.solved; d.flawless += c.flawless;
+  }
+  return d;
+}
+function starPath(cx, cy, r) {
+  let p = "";
+  for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; p += `${i ? "L" : "M"}${(cx + q * Math.cos(a)).toFixed(2)} ${(cy + q * Math.sin(a)).toFixed(2)}`; }
+  return `<path d="${p}Z" fill="currentColor" stroke="none"/>`;
+}
+const STAR_SPOTS = { 1: [[12, 12.5, 9]], 2: [[7, 12.5, 5.6], [17, 12.5, 5.6]], 3: [[12, 7, 5], [6.6, 16.5, 5], [17.4, 16.5, 5]], 4: [[7, 7.2, 4.8], [17, 7.2, 4.8], [7, 17.2, 4.8], [17, 17.2, 4.8]] };
+function badgeSvg(icon) {
+  const art = {
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m12 11.6 1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3Z" fill="currentColor" stroke="none"/>',
+    flame: FLAME.replace(/^<svg[^>]*>|<\/svg>$/g, "").replace("<path", '<path fill="currentColor" stroke="none"'),
+    bolt: '<path d="M13.5 2.5 5 13.5h6l-1.5 8 8.5-11h-6Z" fill="currentColor" stroke="none"/>',
+    heart: '<path d="M12 20.5s-7.6-4.6-7.6-10.3A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 7.6 2.7c0 5.7-7.6 10.3-7.6 10.3Z" fill="currentColor" stroke="none"/>',
+    sizes: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><rect x="6.8" y="6.8" width="10.4" height="10.4" rx="1.6"/><rect x="10.3" y="10.3" width="3.4" height="3.4" rx=".8" fill="currentColor"/>',
+    both: '<rect x="3" y="4.5" width="11" height="11" rx="2"/><path d="M3 8.2h11M3 11.8h11M6.7 4.5v11M10.3 4.5v11" stroke-width="1.2"/><path d="M10 8.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2"/>',
+    n25: '<text x="12" y="16.6" font-size="12.5" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui, sans-serif">25</text>',
+  }[icon] || (STAR_SPOTS[icon.slice(5)] || []).map(([x, y, r]) => starPath(x, y, r)).join("");
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg>`;
+}
+function awardCount() {
+  const d = awardData(); let got = 0, all = 0;
+  for (const [, , list] of AWARDS) for (const a of list) { const [have, need] = a[3](d); all++; if (have >= need) got++; }
+  return [got, all];
+}
+function showAwards() {
+  const d = awardData(); let got = 0, all = 0;
+  $("awGroups").innerHTML = AWARDS.map(([group, c, list]) => `<h2>${group}</h2><div class="aw-grid">` + list.map(([name, how, icon, f]) => {
+    const [have, need] = f(d), ok = have >= need;
+    all++; if (ok) got++;
+    const prog = !ok && need > 1 && have > 0 ? `<span class="aw-prog">${have} of ${need}</span>` : "";
+    return `<div class="aw${ok ? " got " + c : ""}"><span class="aw-badge">${badgeSvg(icon)}</span><b>${name}</b><span class="sr">${ok ? "Earned." : "Not yet."}</span><span class="aw-how">${how}</span>${prog}</div>`;
+  }).join("") + "</div>").join("");
+  $("awSum").textContent = got ? `${got} of ${all} awards earned in this browser. Levels and sizes count Challenge games and daily puzzles.`
+    : `Solve puzzles to earn these ${all} awards. Levels and sizes count Challenge games and daily puzzles.`;
+  // A medal for each month of daily puzzles: its ring fills with the days solved, in either game, and turns gold when every day is.
+  const days = dailyBook(), months = [], today = todayKey();
+  for (let m = DAILY_FIRST.slice(0, 7); m <= today.slice(0, 7); m = shiftMonth(m, 1)) months.unshift(m);
+  $("awMonths").innerHTML = months.map(m => {
+    const [y, mo] = m.split("-").map(Number), len = new Date(y, mo, 0).getDate(), first = new Date(y, mo - 1, 1, 12);
+    let n = 0;
+    for (let i = 1; i <= len; i++) { const k = `${m}-${String(i).padStart(2, "0")}`; if (Object.values(days).some(g => g && g[k])) n++; }
+    const full = n === len, r = 25, C = 2 * Math.PI * r;
+    return `<div class="aw medal${full ? " got" : ""}"><span class="aw-badge"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="ring-bg" cx="30" cy="30" r="${r}"/>`
+      + (n && !full ? `<circle class="ring" cx="30" cy="30" r="${r}" stroke-dasharray="${(C * n / len).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 30 30)"/>` : "")
+      + `<text x="30" y="28">${first.toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</text><text class="sm" x="30" y="41">${n}/${len}</text></svg></span>`
+      + `<b>${first.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</b><span class="aw-how">${full ? "Every day solved" : m === today.slice(0, 7) ? `${n} day${n === 1 ? "" : "s"} so far` : `${n} of ${len} days`}</span></div>`;
+  }).join("");
+}
+
+// ───────────────────────── Settings menu ─────────────────────────
+// The gear opens a menu of grouped rows; each row opens its own page in the same panel, with a back arrow to the menu.
+const PAGE_TITLES = { awards: "Awards", stats: "Statistics", options: "Game settings", howto: "How to play", rules: "Rules", about: "About Sudoku" };
+let settingsPage = "", pageBack = null;
+function showMenu() {
+  const [got, all] = awardCount(), b = statsBook(), solved = statsOf(b, "classic").solved + statsOf(b, "mirror").solved;
+  $("awVal").textContent = `${got}/${all}`;
+  $("stVal").textContent = solved ? `${solved} solved` : "";
+}
+function showPage(name, back) {
+  settingsPage = name;
+  document.querySelectorAll("#settingsPanel .pg").forEach(pg => { pg.hidden = pg.dataset.page !== (name || "menu"); });
+  $("settingsTitle").textContent = name ? PAGE_TITLES[name] : "Settings";
+  $("btnSettingsBack").hidden = !name;
+  if (name === "stats") showStats();
+  else if (name === "awards") showAwards();
+  else if (!name) showMenu();
+  $("settingsCover").scrollTop = 0;
+  if (name) { pageBack = back || null; $("btnSettingsBack").focus({ preventScroll: true }); }
+  else if (back) refocus(back, $("settingsPanel"));
+}
+$("settingsPanel").addEventListener("click", e => { const r = e.target.closest("[data-go]"); if (r) showPage(r.dataset.go, r); });
+$("btnSettingsBack").addEventListener("click", () => showPage("", pageBack));
+
 // ───────────────────────── Home screen ─────────────────────────
 // Sudoku opens on a home screen: today's daily puzzle with the streak in the corner, the switch between Classic and
 // Mirror, Continue for a game in progress and New game. The house button in the header comes back to it, and the clock
@@ -2082,6 +2325,7 @@ function countHit(path, title, event = true) {
 }
 // One app with two games: event names say which game, size, level and play style.
 function countGame(what) {
+  recordStat(what);                              // this browser's statistics (kept on the device)
   const verb = { start: "Started", solve: "Solved", lose: "Lost" }[what];
   countHit(`sudoku-${what}-${GAME}-${G.daily ? "daily-" : ""}${G.n}x${G.n}-${G.level}${G.coached ? "-coach" : ""}`,
     `${verb} ${GAME === "mirror" ? "Mirror" : "Classic"}${G.daily ? " daily" : ""} ${levelName(G)}${G.coached ? " (Coach)" : ""}`);
