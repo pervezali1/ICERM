@@ -1696,7 +1696,7 @@ showInstall();
 // data stored, and no third-party script; each count is one small request to the site's GoatCounter endpoint. Games and
 // best times stay in this browser. Nothing is sent from localhost or automated browsers, and opening the page with
 // #toggle-goatcounter at the end of its address stops counting this browser (or starts it again).
-const GC_CODE = "";                           // the GoatCounter site code (CODE.goatcounter.com); empty sends nothing
+const GC_CODE = "pervezali";                         // the GoatCounter site code (CODE.goatcounter.com); empty sends nothing
 function countHit(path, title, event = true) {
   try {
     if (!GC_CODE || navigator.webdriver || location.protocol === "file:" || /^(localhost|127\.|\[::1\])/.test(location.hostname)
