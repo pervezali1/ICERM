@@ -215,9 +215,15 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   .sheet-install { margin: 10px auto 0; font-size: 13.5px; }
   .sheet-install svg { width: 17px; height: 17px; }
   @media (min-width: 640px) { .install span { display: inline; } }
-  @media (max-width: 359px) { .bar-end .install { display: none; } }   /* too narrow beside the title: the New game sheet and Settings still offer it */
+  @media (max-width: 469px) { .bar-end .install { display: none; } }   /* phones: the gear's Settings panel and the New game sheet offer it */
+  @media (max-width: 379px) {   /* small phones: let the title sit between the link and the buttons */
+    .bar { grid-template-columns: auto 1fr auto; column-gap: 4px; }
+    .bar h1 { justify-self: center; }
+    .timer, .hbtn { padding-left: 4px; padding-right: 4px; }
+    .bar h1 { font-size: 16.5px; }
+  }
   @media (hover: hover) { .install:hover { background: var(--surface-2); } }
-  .install-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 10px 12px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; }
+  .install-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 14px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
   .install-row span { color: var(--text-secondary); font-size: 14px; }
   .install-row b { color: var(--text-primary); }
   .install-row .btn { flex: none; min-height: 40px; padding: 8px 14px; }
@@ -314,7 +320,30 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  .info { grid-area: info; margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 14px; }
+  /* Settings, how to play and how it works live in a full-page panel opened by the gear in the header, so the game screen stays clean. */
+  .hbtn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 7px; border: 1px solid transparent; border-radius: 8px;
+    background: transparent; color: var(--text-secondary); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .hbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .hbtn span { display: none; }
+  @media (min-width: 640px) { .hbtn span { display: inline; } }
+  @media (hover: hover) { .hbtn:hover { background: var(--surface-2); color: var(--text-primary); } }
+  #settingsCover { position: fixed; inset: 0; z-index: 20; border-radius: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+  .info {
+    margin: auto; width: min(100%, 560px); background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(16, 24, 40, .14); padding: 0 18px 16px; font-size: 14px; text-align: left;
+  }
+  .info-head {
+    position: sticky; top: -16px; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+    margin: 0 -18px 4px; padding: 12px 10px 10px 18px; background: var(--surface-1); border-bottom: 1px solid var(--border); border-radius: 12px 12px 0 0;
+  }
+  .info .info-head h2 { margin: 0; font-size: 18px; font-weight: 680; text-transform: none; letter-spacing: 0; color: var(--text-primary); }
+  .info:focus { outline: none; }
+  .close { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+  .close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  @media (hover: hover) { .close:hover { background: var(--surface-2); color: var(--text-primary); } }
+  @media (max-width: 480px) { #settingsCover { padding: 0; } .info { border-radius: 0; border: 0; min-height: 100%; } .info-head { top: 0; border-radius: 0; } }
   .info h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); margin: 18px 0 8px; font-weight: 600; }
   .check { display: flex; align-items: flex-start; gap: 10px; margin: 9px 0; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
@@ -333,7 +362,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
       --board: min(calc(100vh - 112px), calc(100vw - 420px), 600px);
       grid-template-columns: var(--board) minmax(280px, 360px);
       grid-template-rows: auto auto auto auto auto auto 1fr;
-      grid-template-areas: "bar bar" "strip ." "board twins" "board pad" "board tools" "board msg" "board info";
+      grid-template-areas: "bar bar" "strip ." "board twins" "board pad" "board tools" "board msg" "board .";
       column-gap: 28px; row-gap: 10px; padding-top: max(12px, env(safe-area-inset-top));
     }
     @supports (height: 100dvh) {
@@ -346,7 +375,6 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
     .key { height: clamp(46px, 9vh, 68px); }
     .key b { font-size: 28px; }
     .msg { text-align: left; justify-content: flex-start; min-height: 3.2em; }
-    .info { margin-top: 0; }
   }
   /* Phones held sideways: the nine keys go in one row so the tools and message stay on screen. */
   @media (orientation: landscape) and (min-width: 700px) and (max-height: 520px) {
@@ -378,6 +406,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
       <svg id="timerIcon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/></svg>
       <span id="timerText">0:00</span>
     </button>
+      <button class="hbtn" id="btnSettings" aria-label="Settings" title="Settings, how to play and how it works" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>Settings</span></button>
     </div>
   </header>
 
@@ -496,15 +525,9 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
 
   <div class="pad" id="pad" aria-label="Number pad"></div>
 
-  <section class="info">
-    <h2>Rules</h2>
-    <div class="about">
-      <p><b>Fill the grid so every row, every column and every outlined region holds the digits 1 to <span id="ruleMax">6</span> once each.</b> Choose 1–4, 1–6 or 1–9 under New.</p>
-      <p><b>Regions of the same color are twins.</b> One is the other turned or flipped (the chips under the grid say which, and tapping a chip shows the move). Lay one twin on the other, and matching cells hold the same digit. Tap a cell to see its twin outlined.</p>
-      <p><b>You have three hearts.</b> A wrong digit breaks one, and so does every hint. Easy games have no hints, Medium has one, Hard has two. When all three hearts are broken the game is over: try the same puzzle again, start a new one, or see the solution.</p>
-    </div>
-
-    <h2>Settings</h2>
+  <div class="cover" id="settingsCover" hidden>
+  <section class="info" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1">
+    <div class="info-head"><h2 id="settingsTitle">Settings</h2><button class="close" id="btnSettingsClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="install-row" id="installRow" hidden>
       <span><b>Install as an app.</b> Sudoku gets its own icon, and both games work offline.</span>
       <button class="btn" id="btnInstall2">Install</button>
@@ -513,6 +536,13 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
     <label class="check"><input type="checkbox" id="optSame"> <span>Highlight every copy of the selected digit, in the grid and in your notes</span></label>
     <label class="check"><input type="checkbox" id="optAutoNotes"> <span>When you place a digit, remove it from the notes in its row, column and region</span></label>
     <p class="stats" id="bestTimes"></p>
+
+    <h2>How to play</h2>
+    <div class="about">
+      <p><b>Fill the grid so every row, every column and every outlined region holds the digits 1 to <span id="ruleMax">6</span> once each.</b> Choose 1–4, 1–6 or 1–9 under New.</p>
+      <p><b>Regions of the same color are twins.</b> One is the other turned or flipped (the chips under the grid say which, and tapping a chip shows the move). Lay one twin on the other, and matching cells hold the same digit. Tap a cell to see its twin outlined.</p>
+      <p><b>You have three hearts.</b> A wrong digit breaks one, and so does every hint. Easy games have no hints, Medium has one, Hard has two. When all three hearts are broken the game is over: try the same puzzle again, start a new one, or see the solution.</p>
+    </div>
 
     <div class="keys-help">
       <h2>Keyboard</h2>
@@ -529,12 +559,13 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
       <p><b>Levels are graded by technique.</b> A human-style solver copies digits between twins and uses singles: a cell where only one digit fits, or a digit with one place left in a row, column or region. Easy and Medium need nothing more: Easy keeps extra clues (6 on 4×4, 9 on 6×6, 30 on 9×9), Medium keeps as few as the checks allow. Hard needs <b>twin logic</b> at least once: a cell and its twin hold the same digit, so the cell can only take digits that neither its own row, column and region nor its twin's row and column already hold.</p>
       <p><b>Hints explain the next step:</b> a digit to copy from a twin, then a single, then a twin single (with both lists of ruled-out digits). Each hint costs a heart, so hints are not offered on your last heart, and they wait until no wrong digit is on the board. Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><b>Classic and Mirror.</b> Sudoku and Mirror Sudoku are one app. The New game screen asks which one you want and switches between them, and each keeps its own saved game and best times.</p>
-      <p class="install-help"><b>Install.</b> The download button at the top installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
+      <p class="install-help"><b>Install.</b> The Install button at the top of this panel (also on the New game screen, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level; the ∞ Coach button above the board switches it during a game. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p class="site-links"><a href="../../">← All apps</a> · Also here: <a href="../">Sudoku</a>, <a href="../../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../../langevin/">Langevin Sampling Lab</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 11 (Dec 15, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 12 (Dec 15, 2026).</span></footer>
   </section>
+  </div>
 </div>
 
 <script>
@@ -1276,7 +1307,7 @@ for (const l of Object.keys(LEVELS)) if (best[l] && !best["6-" + l]) { best["6-"
 let G = null;               // the game: n, level, layout (region, twin, pairs), puzzle, solution, values, notes, elapsed, hints, mistakes, broken, won, lost, revealed
 let BRD = null;             // board structure for G's layout
 let sel = -1, focusDigit = 0, sheetSize = settings.size;
-let notesMode = false, paused = false, sheetOpen = false, busy = false, winShown = false;
+let notesMode = false, paused = false, sheetOpen = false, busy = false, winShown = false, settingsOpen = false;
 let history = [];
 let firstTip = true, msgKind = "";
 
@@ -2067,7 +2098,19 @@ function setPaused(p) {
 }
 
 let lastTick = performance.now(), sinceSave = 0, timerIconPaused = false;
-function running() { return G && !ended() && !paused && !sheetOpen && !busy && document.visibilityState === "visible"; }
+function running() { return G && !ended() && !paused && !sheetOpen && !settingsOpen && !busy && document.visibilityState === "visible"; }
+// The Settings panel (gear in the header) holds the settings, best times, how to play and how it works. The clock stops while it is open.
+function openSettings() {
+  settingsOpen = true; $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
+  $("settingsPanel").focus({ preventScroll: true });   // Tab then reaches the close button and the settings
+}
+function closeSettings() {
+  settingsOpen = false; $("settingsCover").hidden = true; lastTick = performance.now();
+  $("btnSettings").focus({ preventScroll: true });
+}
+$("btnSettings").addEventListener("click", openSettings);
+$("btnSettingsClose").addEventListener("click", closeSettings);
+$("settingsCover").addEventListener("click", e => { if (e.target === e.currentTarget) closeSettings(); });
 function tick() {
   const now = performance.now(), dt = Math.min(now - lastTick, 2000);
   lastTick = now;
@@ -2135,6 +2178,7 @@ document.addEventListener("keydown", e => {
   const k = e.key;
   if (k === "Escape") {
     if (!$("installCover").hidden) { $("installCover").hidden = true; return; }
+    if (settingsOpen) { closeSettings(); e.preventDefault(); return; }
     if (sheetOpen && G && !busy) { closeSheet(); e.preventDefault(); }
     else if (!$("winCover").hidden) $("winCover").hidden = true;
     else if (!$("lostCover").hidden) $("lostCover").hidden = true;
@@ -2142,6 +2186,7 @@ document.addEventListener("keydown", e => {
     else if (sel >= 0) { sel = -1; render(); }
     return;
   }
+  if (settingsOpen) return;
   if ((e.metaKey || e.ctrlKey) && (k === "z" || k === "Z")) { e.preventDefault(); undo(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
