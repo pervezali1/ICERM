@@ -71,7 +71,6 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
 
   .bar { grid-area: bar; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 40px; }
   .back { justify-self: start; text-decoration: none; font-size: 14px; padding: 8px 4px; }
-  .installed .back { visibility: hidden; }              /* keeps the title centred */
   .installed .site-links, .installed .install-help { display: none; }
   .bar h1 { margin: 0; font-size: 19px; font-weight: 680; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   .tag { font-size: 12px; font-weight: 600; color: var(--text-secondary); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; letter-spacing: 0; }
@@ -194,7 +193,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .install span { display: none; }
   .sheet-install { margin: 10px auto 0; font-size: 13.5px; }
   .sheet-install svg { width: 17px; height: 17px; }
-  @media (min-width: 640px) { .install span { display: inline; } }
+  @media (min-width: 760px), (min-width: 640px) and (orientation: landscape) { .install span { display: inline; } }   /* labels where the header has room */
   @media (max-width: 469px) { .bar-end .install { display: none; } }   /* phones: the gear's Settings panel and the New game sheet offer it */
   @media (max-width: 379px) {   /* small phones: let the title sit between the link and the buttons */
     .bar { grid-template-columns: auto 1fr auto; column-gap: 4px; }
@@ -292,7 +291,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   }
   .hbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .hbtn span { display: none; }
-  @media (min-width: 640px) { .hbtn span { display: inline; } }
+  @media (min-width: 760px), (min-width: 640px) and (orientation: landscape) { .hbtn span { display: inline; } }
   @media (hover: hover) { .hbtn:hover { background: var(--surface-2); color: var(--text-primary); } }
   #settingsCover { position: fixed; inset: 0; z-index: 20; border-radius: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
   .info {
@@ -377,6 +376,93 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .daily-info { margin: 12px 0 10px; font-size: 14px; color: var(--text-secondary); text-align: center; min-height: 2.7em; }
   .daily-play { width: 100%; }
   .info .daily-about { margin: 12px 0 0; font-size: 12.5px; }
+  /* Home screen: Sudoku opens here. Today's daily puzzle, the streak, the switch between Classic and Mirror, Continue and New game. */
+  .home {
+    position: fixed; inset: 0; z-index: 15; overflow-y: auto; overscroll-behavior: contain;
+    background:
+      radial-gradient(110% 55% at 100% 0%, rgba(47, 111, 208, .09), transparent 62%),
+      radial-gradient(90% 45% at 0% 100%, rgba(47, 111, 208, .07), transparent 60%),
+      var(--bg);
+  }
+  .home-in {
+    min-height: 100%; width: min(100%, 460px); margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 18px;
+    padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  .home-top { align-self: stretch; display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+  .home-gear svg { width: 25px; height: 25px; }
+  .home-streak { gap: 3px; padding: 6px 8px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 20px; font-weight: 750; cursor: pointer; }
+  .home-streak svg { width: 28px; height: 28px; }
+  .daily-card, .home-brand, .home-actions { margin-top: auto; }
+  .daily-card {
+    position: relative; overflow: hidden; isolation: isolate; width: min(100%, 290px); padding: 20px 18px 18px; text-align: center; color: #fff;
+    border-radius: 22px; background: linear-gradient(160deg, #3f7fdc 0%, #2a63bd 78%); box-shadow: 0 14px 30px rgba(47, 111, 208, .28);
+  }
+  .daily-card::after {       /* a faint Sudoku grid in the corner */
+    content: ""; position: absolute; z-index: -1; right: -34px; bottom: -42px; width: 150px; height: 150px; transform: rotate(-14deg); opacity: .17;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90' fill='none' stroke='white' stroke-width='2.4'%3E%3Crect x='2' y='2' width='86' height='86' rx='9'/%3E%3Cpath d='M31 2v86M59 2v86M2 31h86M2 59h86'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .dc-badge { width: 52px; height: 52px; margin: 0 auto 10px; display: grid; place-items: center; border-radius: 15px; background: #fff; box-shadow: 0 4px 10px rgba(16, 24, 40, .16); }
+  .dc-badge svg { width: 32px; height: 32px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dc-badge .star { fill: #f2b01e; stroke: none; }
+  .daily-card p { margin: 0; }
+  .daily-card .dc-kicker { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .9); }
+  .daily-card .dc-date { margin-top: 2px; font-size: 25px; font-weight: 720; letter-spacing: -.01em; line-height: 1.2; }
+  .daily-card .dc-sub { margin: 2px 0 14px; font-size: 13.5px; color: rgba(255, 255, 255, .92); }
+  .dc-play {
+    min-width: 136px; min-height: 44px; padding: 8px 26px; border: 0; border-radius: 999px; background: #fff; color: var(--accent);
+    font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 8px rgba(16, 24, 40, .18);
+  }
+  .home-brand { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .home .home-title { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 46px; font-weight: 780; letter-spacing: -.03em; line-height: 1; color: var(--text-primary); }
+  .home-title img { width: 52px; height: 52px; border-radius: 12px; box-shadow: 0 4px 12px rgba(47, 111, 208, .25); }
+  .home-games { display: grid; grid-template-columns: 1fr 1fr; width: 224px; padding: 3px; background: #e4e9f0; border-radius: 999px; }
+  .home-games button { min-height: 38px; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font-size: 15px; font-weight: 650; cursor: pointer; }
+  .home-games button[aria-pressed="true"] { background: var(--surface-1); color: var(--accent); box-shadow: 0 1px 3px rgba(16, 24, 40, .16); cursor: default; }
+  .home-actions { width: min(100%, 340px); display: flex; flex-direction: column; gap: 12px; }
+  .home .big {
+    width: 100%; min-height: 58px; padding: 6px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2;
+    border: 1.5px solid var(--accent); border-radius: 999px; background: var(--surface-1); color: var(--accent); font-size: 18px; font-weight: 700; cursor: pointer;
+  }
+  .home .big.primary { background: var(--accent); color: #fff; box-shadow: 0 10px 24px rgba(47, 111, 208, .32); }
+  .home .big small { font-size: 12.5px; font-weight: 550; opacity: .88; }
+  .home-links { margin: 0; min-height: 36px; display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 14px; }
+  .home-links a { text-decoration: none; padding: 6px 2px; }
+  .installed .home-links { display: none; }
+  .home-btn { justify-self: start; }
+  @media (hover: hover) {
+    .home .big:hover, .dc-play:hover { filter: brightness(1.06); }
+    .home .big:not(.primary):hover { background: #f3f7fd; filter: none; }
+    .home-games button:not([aria-pressed="true"]):hover { color: var(--text-primary); }
+    .home-streak:hover { background: var(--surface-2); }
+  }
+  @media (max-height: 660px) and (orientation: portrait) {   /* short phones */
+    .home-in { gap: 12px; }
+    .daily-card { padding: 14px 16px; }
+    .dc-badge { width: 42px; height: 42px; margin-bottom: 6px; border-radius: 12px; }
+    .dc-badge svg { width: 26px; height: 26px; }
+    .daily-card .dc-date { font-size: 22px; }
+    .daily-card .dc-sub { margin-bottom: 10px; }
+    .dc-play { min-height: 40px; }
+    .home .home-title { font-size: 38px; }
+    .home-title img { width: 42px; height: 42px; border-radius: 10px; }
+    .home-brand { gap: 10px; }
+    .home .big { min-height: 52px; }
+  }
+  @media (orientation: landscape) and (max-height: 560px) {   /* sideways phones: the daily card beside the title and buttons */
+    .home-in {
+      width: min(100%, 780px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; row-gap: 12px;
+      grid-template-rows: auto 1fr auto auto auto 1fr; grid-template-areas: "top top" "card ." "card brand" "card actions" "card links" "card .";
+      align-items: center; justify-items: center;
+    }
+    .home-top { grid-area: top; min-height: 40px; justify-self: stretch; }
+    .daily-card { grid-area: card; margin: 0; }
+    .home-brand { grid-area: brand; margin: 0; gap: 10px; }
+    .home-actions { grid-area: actions; margin: 0; }
+    .home-links { grid-area: links; }
+    .home .home-title { font-size: 36px; }
+    .home-title img { width: 40px; height: 40px; border-radius: 10px; }
+    .home .big { min-height: 50px; }
+  }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
 
@@ -414,7 +500,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
 <body>
 <div class="app">
   <header class="bar">
-    <a class="back" href="../">← All apps</a>
+    <button class="hbtn home-btn" id="btnHome" aria-label="Home" title="Home: daily puzzle, Classic or Mirror, new game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg><span>Home</span></button>
     <h1>Sudoku</h1>
     <div class="bar-end">
       <button class="install" id="btnInstall" hidden aria-label="Install Sudoku as an app" title="Install Sudoku as an app (works offline)">
@@ -449,51 +535,6 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
 
   <div class="board-wrap">
     <div class="board" id="board" role="grid" aria-label="Sudoku board" tabindex="0"></div>
-
-    <div class="cover" id="sheet" hidden>
-      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-        <div id="sheetChoose">
-          <h2 id="sheetTitle">New game</h2>
-          <button class="daily-row" id="btnDaily">
-            <svg class="cal-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="star" d="m12 11.6 1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3Z"/></svg>
-            <span class="dr-text"><b>Daily puzzle</b><span id="dailySub"></span></span>
-            <span class="streak" id="dailyStreak"></span>
-            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-          </button>
-          <p class="ask" id="askGame">Which Sudoku?</p>
-          <div class="modes" id="games" role="group" aria-labelledby="askGame">
-            <button data-game="classic" aria-pressed="true"><b>Classic</b><span>boxes · 4×4 to 9×9</span></button>
-            <button data-game="mirror" aria-pressed="false"><b>Mirror</b><span>twin regions · 4×4 to 9×9</span></button>
-          </div>
-          <p class="ask" id="askMode">How do you want to play?</p>
-          <div class="modes" id="modes" role="group" aria-labelledby="askMode">
-            <button data-coach="0" aria-pressed="true"><b><i class="hrt" aria-hidden="true">♥</i> Challenge</b><span>limited hints · best times</span></button>
-            <button data-coach="1" aria-pressed="false"><b><i aria-hidden="true">∞</i> Coach</b><span>free hints · no best time</span></button>
-          </div>
-          <div class="sizes" id="sizes" role="group" aria-label="Size">
-            <button data-n="4" aria-pressed="false"><b>1–4</b><span>4×4</span></button>
-            <button data-n="6" aria-pressed="false"><b>1–6</b><span>6×6</span></button>
-            <button data-n="9" aria-pressed="true"><b>1–9</b><span>9×9</span></button>
-          </div>
-          <div class="levels" id="levels">
-            <button data-level="easy"><b>Easy</b><span>37–40 clues · no hints</span><i class="pb"></i></button>
-            <button data-level="medium"><b>Medium</b><span>30–32 clues · 1 hint</span><i class="pb"></i></button>
-            <button data-level="hard"><b>Hard</b><span>needs pairs · 2 hints</span><i class="pb"></i></button>
-            <button data-level="expert"><b>Expert</b><span>needs triples · 2 hints</span><i class="pb"></i></button>
-          </div>
-          <div class="row2">
-            <button class="btn" id="btnRestart">Restart this one</button>
-            <button class="btn" id="btnCancel">Keep playing</button>
-          </div>
-          <button class="install sheet-install" id="btnInstall3" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install as an app, works offline</button>
-        </div>
-        <div id="sheetBusy" hidden>
-          <div class="spinner" aria-hidden="true"></div>
-          <p id="busyText" style="margin: 0">Making a puzzle…</p>
-        </div>
-      </div>
-    </div>
 
     <div class="cover opaque" id="pauseCover" hidden>
       <div class="sheet">
@@ -545,6 +586,78 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
 
   <div class="pad" id="pad" aria-label="Number pad"></div>
 
+  <!-- The New game sheet is a full-page overlay at the page level, above the home screen. -->
+  <div class="cover" id="sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div id="sheetChoose">
+        <h2 id="sheetTitle">New game</h2>
+        <button class="daily-row" id="btnDaily">
+          <svg class="cal-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="star" d="m12 11.6 1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3Z"/></svg>
+          <span class="dr-text"><b>Daily puzzle</b><span id="dailySub"></span></span>
+          <span class="streak" id="dailyStreak"></span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <p class="ask" id="askGame">Which Sudoku?</p>
+        <div class="modes" id="games" role="group" aria-labelledby="askGame">
+          <button data-game="classic" aria-pressed="true"><b>Classic</b><span>boxes · 4×4 to 9×9</span></button>
+          <button data-game="mirror" aria-pressed="false"><b>Mirror</b><span>twin regions · 4×4 to 9×9</span></button>
+        </div>
+        <p class="ask" id="askMode">How do you want to play?</p>
+        <div class="modes" id="modes" role="group" aria-labelledby="askMode">
+          <button data-coach="0" aria-pressed="true"><b><i class="hrt" aria-hidden="true">♥</i> Challenge</b><span>limited hints · best times</span></button>
+          <button data-coach="1" aria-pressed="false"><b><i aria-hidden="true">∞</i> Coach</b><span>free hints · no best time</span></button>
+        </div>
+        <div class="sizes" id="sizes" role="group" aria-label="Size">
+          <button data-n="4" aria-pressed="false"><b>1–4</b><span>4×4</span></button>
+          <button data-n="6" aria-pressed="false"><b>1–6</b><span>6×6</span></button>
+          <button data-n="9" aria-pressed="true"><b>1–9</b><span>9×9</span></button>
+        </div>
+        <div class="levels" id="levels">
+          <button data-level="easy"><b>Easy</b><span>37–40 clues · no hints</span><i class="pb"></i></button>
+          <button data-level="medium"><b>Medium</b><span>30–32 clues · 1 hint</span><i class="pb"></i></button>
+          <button data-level="hard"><b>Hard</b><span>needs pairs · 2 hints</span><i class="pb"></i></button>
+          <button data-level="expert"><b>Expert</b><span>needs triples · 2 hints</span><i class="pb"></i></button>
+        </div>
+        <div class="row2">
+          <button class="btn" id="btnRestart">Restart this one</button>
+          <button class="btn" id="btnCancel">Keep playing</button>
+        </div>
+        <button class="install sheet-install" id="btnInstall3" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install as an app, works offline</button>
+      </div>
+      <div id="sheetBusy" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="busyText" style="margin: 0">Making a puzzle…</p>
+      </div>
+    </div>
+  </div>
+  <section class="home" id="home" aria-label="Sudoku home" hidden>
+    <div class="home-in">
+      <div class="home-top">
+        <button class="hbtn home-gear" id="btnHomeSettings" aria-label="Settings" title="Settings, best times and how it works" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+        <button class="streak home-streak" id="homeStreak"></button>
+      </div>
+      <div class="daily-card">
+        <div class="dc-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="star" d="m12 11.6 1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3Z"/></svg></div>
+        <p class="dc-kicker">Daily puzzle</p>
+        <p class="dc-date" id="homeDate"></p>
+        <p class="dc-sub" id="homeDailySub"></p>
+        <button class="dc-play" id="btnHomeDaily">Play</button>
+      </div>
+      <div class="home-brand">
+        <h2 class="home-title"><img src="icons/icon-192.png" alt="" width="52" height="52">Sudoku</h2>
+        <div class="home-games" id="homeGames" role="group" aria-label="Which Sudoku?">
+          <button data-game="classic" aria-pressed="false">Classic</button>
+          <button data-game="mirror" aria-pressed="false">Mirror</button>
+        </div>
+      </div>
+      <div class="home-actions">
+        <button class="big primary" id="btnContinue" hidden>Continue<small id="continueSub"></small></button>
+        <button class="big primary" id="btnHomeNew">New game</button>
+      </div>
+      <p class="home-links"><a class="site-links" href="../">← All apps</a><button class="install" id="btnInstallHome" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install app</button></p>
+    </div>
+  </section>
   <div class="cover" id="dailyCover" hidden>
   <section class="info daily" id="dailyPanel" role="dialog" aria-modal="true" aria-labelledby="dailyTitle" tabindex="-1">
     <div class="info-head"><h2 id="dailyTitle">Daily puzzle</h2><button class="close" id="btnDailyClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -594,8 +707,8 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <p><b>Hearts.</b> You start with three hearts. A wrong digit breaks one and turns red, and so does every hint you use. When all three are broken the game is over: you can try the same puzzle again, start a new one, or see the solution.</p>
       <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. A hint looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution. Hints wait until no wrong digit is on the board, and they are not offered on your last heart, since that would end the game.</p>
       <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9) and one Mirror puzzle (6×6), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in either game, adds a day to your streak; earlier days still earn their star.</p>
-      <p><b>Classic and Mirror.</b> Sudoku and Mirror Sudoku are one app. The New game screen asks which one you want and switches between them, and each keeps its own saved game and best times.</p>
-      <p class="install-help"><b>Install.</b> The Install button at the top of this panel (also on the New game screen, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
+      <p><b>Classic and Mirror.</b> Sudoku and Mirror Sudoku are one app. It opens on a home screen with today's daily puzzle, your streak and a switch between Classic and Mirror; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times.</p>
+      <p class="install-help"><b>Install.</b> The Install button at the top of this panel (also on the home and New game screens, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
       <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles. The small sizes can be checked here by brute force: there are 288 completed 4×4 grids and 28,200,960 completed 6×6 grids, and no 4×4 puzzle with 3 clues has a unique solution, so 4 is the fewest.</p>
@@ -604,7 +717,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <p class="privacy-link"><a href="privacy.html">Privacy policy</a>: what Sudoku keeps on your device and what it counts.</p>
       <p class="site-links"><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 17 (Dec 15, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 18 (Dec 15, 2026).</span></footer>
   </section>
   </div>
 </div>
@@ -925,7 +1038,8 @@ const best = store.get(KEY_BEST) || {};
 let G = null;               // the game: level, puzzle, solution, values, notes, elapsed, hints, mistakes, broken, won, lost, revealed
 let sel = -1;               // selected cell
 let focusDigit = 0;         // digit picked on the pad with no cell selected
-let notesMode = false, paused = false, sheetOpen = false, busy = false, winShown = false, settingsOpen = false;
+let notesMode = false, paused = false, sheetOpen = false, busy = false, winShown = false, settingsOpen = false, homeOpen = false;
+let settingsBack = null, dailyBack = null;   // the buttons that opened the Settings and daily panels
 let history = [];
 let firstTip = true;
 
@@ -1521,8 +1635,7 @@ function openSheet() {
   $("winCover").hidden = true; $("lostCover").hidden = true;
   $("sheet").hidden = false; $("sheetChoose").hidden = false; $("sheetBusy").hidden = true;
   $("btnRestart").hidden = !G || G.won;
-  $("btnCancel").textContent = G && !ended() ? "Keep playing" : "Cancel";
-  $("btnCancel").hidden = !G;
+  $("btnCancel").textContent = homeOpen || !G ? "Back" : ended() ? "Cancel" : "Keep playing";
   sheetCoach = !!settings.coach;
   showDailyRow();
   sheetSize = SIZES.includes(settings.size) ? settings.size : 9;
@@ -1531,11 +1644,12 @@ function openSheet() {
   first.focus({ preventScroll: true });
 }
 function closeSheet() { sheetOpen = false; $("sheet").hidden = true; lastTick = performance.now(); }
+function cancelSheet() { closeSheet(); if (!G && !homeOpen) openHome(); }   // with no game to go back to, go home
 
 function startNew(level, n = settings.size, daily = "") {
   if (!SIZES.includes(n)) n = 9;
   if (!LEVELS[level].sizes.includes(n)) level = "medium";
-  busy = true; sheetOpen = true;
+  busy = true; sheetOpen = true; closeHome();
   if (!daily) { settings.size = n; store.set(KEY_SETTINGS, settings); }
   $("winCover").hidden = true; $("lostCover").hidden = true; $("sheet").hidden = false; $("sheetChoose").hidden = true; $("sheetBusy").hidden = false;
   $("busyText").textContent = daily ? `Making the daily puzzle for ${dayText(daily)}…` : `Making a ${n}×${n} ${LEVELS[level].name.toLowerCase()} puzzle with one solution…`;
@@ -1562,7 +1676,7 @@ function restart() {
   G.coached = !!settings.coach;
   sel = -1; history = []; winShown = false; notesMode = false;
   $("lostCover").hidden = true;
-  closeSheet(); say("Same puzzle, three fresh hearts."); save(); render();
+  closeSheet(); closeHome(); say("Same puzzle, three fresh hearts."); save(); render();
 }
 
 function setPaused(p) {
@@ -1575,15 +1689,15 @@ function setPaused(p) {
 }
 
 let lastTick = performance.now(), sinceSave = 0, timerIconPaused = false;
-function running() { return G && !ended() && !paused && !sheetOpen && !settingsOpen && !busy && document.visibilityState === "visible"; }
+function running() { return G && !ended() && !paused && !sheetOpen && !settingsOpen && !homeOpen && !busy && document.visibilityState === "visible"; }
 // The Settings panel (gear in the header) holds the settings, best times, how to play and how it works. The clock stops while it is open.
 function openSettings() {
-  settingsOpen = true; showBest(); $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
+  settingsBack = document.activeElement; settingsOpen = true; showBest(); $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
   $("settingsPanel").focus({ preventScroll: true });   // Tab then reaches the close button and the settings
 }
 function closeSettings() {
   settingsOpen = false; $("settingsCover").hidden = true; lastTick = performance.now();
-  $("btnSettings").focus({ preventScroll: true });
+  refocus(settingsBack, $("btnSettings"));
 }
 $("btnSettings").addEventListener("click", openSettings);
 $("btnSettingsClose").addEventListener("click", closeSettings);
@@ -1633,8 +1747,8 @@ $("games").addEventListener("click", e => {
   location.href = `${OTHER_GAME}#new&coach=${sheetCoach ? 1 : 0}`;
 });
 $("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetCoach = b.dataset.coach === "1"; showSheetMode(); } });
-$("btnCancel").addEventListener("click", closeSheet);
-$("sheet").addEventListener("click", e => { if (e.target === $("sheet") && G && !busy) closeSheet(); });
+$("btnCancel").addEventListener("click", cancelSheet);
+$("sheet").addEventListener("click", e => { if (e.target === $("sheet") && !busy) cancelSheet(); });
 $("timer").addEventListener("click", () => setPaused(!paused));
 $("btnResume").addEventListener("click", () => setPaused(false));
 $("pauseCover").addEventListener("click", e => { if (e.target === $("pauseCover")) setPaused(false); });
@@ -1675,7 +1789,7 @@ $("btnLostNew").addEventListener("click", openSheet);
 $("btnSolution").addEventListener("click", showSolution);
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") { if (G && !ended() && !sheetOpen && !busy) setPaused(true); save(); }
+  if (document.visibilityState === "hidden") { if (G && !ended() && !sheetOpen && !homeOpen && !busy) setPaused(true); save(); }
   else lastTick = performance.now();
 });
 window.addEventListener("pagehide", save);
@@ -1687,13 +1801,14 @@ document.addEventListener("keydown", e => {
     if (!$("installCover").hidden) { $("installCover").hidden = true; return; }
     if (dailyOpen) { closeDaily(); e.preventDefault(); return; }
     if (settingsOpen) { closeSettings(); e.preventDefault(); return; }
-    if (sheetOpen && G && !busy) { closeSheet(); e.preventDefault(); }
+    if (sheetOpen && !busy) { cancelSheet(); e.preventDefault(); }
+    else if (homeOpen) { if (G && !ended()) continueGame(); }
     else if (!$("winCover").hidden) $("winCover").hidden = true;
     else if (paused) setPaused(false);
     else if (sel >= 0) { sel = -1; render(); }
     return;
   }
-  if (settingsOpen || dailyOpen) return;
+  if (settingsOpen || dailyOpen || homeOpen) return;
   if ((e.metaKey || e.ctrlKey) && (k === "z" || k === "Z")) { e.preventDefault(); undo(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
@@ -1791,11 +1906,11 @@ function showDailyRow() {
 }
 let dailyOpen = false, calMonth = "", calSel = "";
 function openDaily() {
-  dailyOpen = true; calSel = todayKey(); calMonth = calSel.slice(0, 7);
+  dailyBack = document.activeElement; dailyOpen = true; calSel = todayKey(); calMonth = calSel.slice(0, 7);
   drawDaily(); $("dailyCover").hidden = false; $("dailyCover").scrollTop = 0;
   $("dailyPanel").focus({ preventScroll: true });
 }
-function closeDaily() { dailyOpen = false; $("dailyCover").hidden = true; showDailyRow(); $("btnDaily").focus({ preventScroll: true }); }
+function closeDaily() { dailyOpen = false; $("dailyCover").hidden = true; showDailyRow(); if (homeOpen) showHome(); refocus(dailyBack, $("btnDaily")); }
 function drawDaily() {
   const s = streak(), today = todayKey(), book = dailyBook()[GAME] || {};
   $("streakBox").classList.toggle("on", s.now > 0);
@@ -1845,7 +1960,57 @@ $("calNext").addEventListener("click", () => { calMonth = shiftMonth(calMonth, 1
 $("btnDailyPlay").addEventListener("click", () => {
   const k = calSel;
   dailyOpen = false; $("dailyCover").hidden = true;
-  if (G && G.daily === k && !ended()) closeSheet(); else startDaily(k);
+  if (G && G.daily === k && !ended()) { closeSheet(); continueGame(); } else startDaily(k);
+});
+
+// ───────────────────────── Home screen ─────────────────────────
+// Sudoku opens on a home screen: today's daily puzzle with the streak in the corner, the switch between Classic and
+// Mirror, Continue for a game in progress and New game. The house button in the header comes back to it, and the clock
+// stops while it is open.
+function showHome() {
+  const k = todayKey(), r = dailyOf(k), s = streak(), playing = !!G && !ended(), onDaily = playing && G.daily === k;
+  $("homeDate").textContent = fromKey(k).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  $("homeDailySub").textContent = r ? `Solved in ${fmtTime(r.t)} ✓` : onDaily ? `In progress · ${fmtTime(G.elapsed)}`
+    : `${gameWord()} ${DAILY_N}×${DAILY_N} · ${LEVELS[dailyLevel(k)].name}`;
+  $("btnHomeDaily").textContent = r ? "Calendar" : onDaily ? "Continue" : "Play";
+  $("btnHomeDaily").setAttribute("aria-label", r ? "Open the daily calendar" : `${onDaily ? "Continue" : "Play"} today's daily puzzle`);
+  const st = $("homeStreak");
+  st.className = "streak home-streak" + (s.now ? " on" : "");
+  st.innerHTML = FLAME + s.now;
+  st.setAttribute("aria-label", `Streak: ${s.now} day${s.now === 1 ? "" : "s"}. Open the daily calendar`);
+  st.title = s.now ? `${s.now}-day streak: open the calendar` : "Solve today's daily puzzle to start a streak";
+  $("btnContinue").hidden = !playing;
+  $("continueSub").textContent = playing ? `${G.daily ? "Daily · " : ""}${levelName(G)} · ${fmtTime(G.elapsed)}` : "";
+  $("btnHomeNew").classList.toggle("primary", !playing);
+}
+function openHome(focus = true) {
+  if (busy) return;
+  homeOpen = true; showHome();
+  $("home").hidden = false; $("home").scrollTop = 0;
+  if (focus) ($("btnContinue").hidden ? $("btnHomeNew") : $("btnContinue")).focus({ preventScroll: true });
+}
+function closeHome() { if (!homeOpen) return; homeOpen = false; $("home").hidden = true; lastTick = performance.now(); }
+function continueGame() { closeHome(); if (paused) setPaused(false); }
+// Back from a panel: focus the button that opened it, if it is still on screen.
+function refocus(el, fallback) { (el && el.isConnected && el.getClientRects().length ? el : fallback).focus({ preventScroll: true }); }
+$("btnHome").addEventListener("click", () => { if (!busy) openHome(); });
+$("btnContinue").addEventListener("click", continueGame);
+$("btnHomeNew").addEventListener("click", openSheet);
+$("btnHomeSettings").addEventListener("click", openSettings);
+$("homeStreak").addEventListener("click", () => { if (!busy) openDaily(); });
+$("btnHomeDaily").addEventListener("click", () => {
+  const k = todayKey();
+  if (busy) return;
+  if (dailyOf(k)) openDaily();
+  else if (G && G.daily === k && !ended()) continueGame();
+  else startDaily(k);
+});
+document.querySelectorAll("#homeGames button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.game === GAME)));
+$("homeGames").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || busy || b.dataset.game === GAME) return;
+  if (G) save();
+  location.href = OTHER_GAME;               // the other game opens on its own home screen
 });
 
 // ───────────────────────── Start ─────────────────────────
@@ -1864,8 +2029,6 @@ if (G) {
     $("lostText").textContent = lostText();
     $("lostCover").hidden = false;
   }
-} else {
-  openSheet();             // first visit: choose how to play and a level
 }
 // ───────────────────────── Install as an app ─────────────────────────
 // Sudoku is an installable web app: a manifest, icons and a service worker that keeps both pages for offline play.
@@ -1873,10 +2036,10 @@ const APP_ROOT = "";
 if ("serviceWorker" in navigator) navigator.serviceWorker.register(APP_ROOT + "sw.js").catch(() => {});
 let installPrompt = null;
 const standalone = () => inPlayApp() || matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-function showInstall() { const on = !standalone(); for (const id of ["btnInstall", "installRow", "btnInstall3"]) $(id).hidden = !on; }
+function showInstall() { const on = !standalone(); for (const id of ["btnInstall", "installRow", "btnInstall3", "btnInstallHome"]) $(id).hidden = !on; }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; showInstall(); });
 window.addEventListener("appinstalled", () => {
-  installPrompt = null; for (const id of ["btnInstall", "installRow", "btnInstall3"]) $(id).hidden = true;
+  installPrompt = null; for (const id of ["btnInstall", "installRow", "btnInstall3", "btnInstallHome"]) $(id).hidden = true;
   say("Installed: Sudoku now has its own icon and works offline.", "ok");
 });
 function installHelp() {
@@ -1895,6 +2058,7 @@ async function install() {
 $("btnInstall").addEventListener("click", install);
 $("btnInstall2").addEventListener("click", install);
 $("btnInstall3").addEventListener("click", install);
+$("btnInstallHome").addEventListener("click", install);
 $("btnInstallOk").addEventListener("click", () => { $("installCover").hidden = true; });
 $("installCover").addEventListener("click", e => { if (e.target === $("installCover")) $("installCover").hidden = true; });
 showInstall();
@@ -1957,6 +2121,7 @@ if (location.hash.startsWith("#new")) {
   if (!sheetOpen) openSheet();
   if (m) { sheetCoach = m[1] === "1"; showSheetMode(); }
 }
+if (!window.__leaving && !sheetOpen) openHome(false);   // Sudoku opens on its home screen (arriving with #new shows the New game sheet)
 setInterval(tick, 250);
 </script>
 </body>
