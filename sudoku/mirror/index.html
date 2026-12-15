@@ -527,7 +527,7 @@
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level; the ∞ Coach button above the board switches it during a game. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p><a href="../../">← All apps</a> · Also here: <a href="../">Sudoku</a>, <a href="../../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../../langevin/">Langevin Sampling Lab</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 10 (Dec 13, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 11 (Dec 15, 2026).</span></footer>
   </section>
 </div>
 
@@ -1868,8 +1868,9 @@ function checkWin() {
 }
 
 // Confetti pops over the board when a puzzle is solved: six bursts, then a light shower from the top. Time-based physics, so it looks the same at any frame rate.
+// When the device asks for reduced motion, the pops stay calm: the same six pops and shower appear and fade in place, with nothing flying, falling or spinning.
 function celebrate() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
   document.getElementById("confetti")?.remove();
   const cv = document.createElement("canvas");
@@ -1892,6 +1893,13 @@ function celebrate() {
   }
   function burst(fx, fy) {
     const x = b.left + fx * b.width, y = b.top + fy * b.height;
+    if (calm) {                          // a still ring of confetti around the pop's centre
+      for (let k = 0; k < 44; k++) {
+        const a = R() * 2 * Math.PI, r = (0.15 + 0.85 * Math.sqrt(R())) * 0.26 * b.width;
+        particle(x + Math.cos(a) * r, y + Math.sin(a) * r, 0, 0, 1.9 + R() * 0.6);
+      }
+      return;
+    }
     for (let k = 0; k < 64; k++) {
       const a = R() * 2 * Math.PI, sp = (260 + R() * 640) * scale;
       particle(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 120 * scale, 1.3 + R() * 1.0);
@@ -1904,12 +1912,22 @@ function celebrate() {
     while (plan.length && plan[0][2] <= t) { const [fx, fy] = plan.shift(); burst(fx, fy); }
     if (!showered && t > 1.1) {
       showered = true;
-      for (let k = 0; k < 110; k++) particle(R() * W, -20 - R() * H * 0.35, (R() - 0.5) * 80, 60 + R() * 120, 3.4 + R() * 1.2);
+      if (calm) for (let k = 0; k < 70; k++) particle(R() * W, R() * H, 0, 0, 2.2 + R() * 1.0);
+      else for (let k = 0; k < 110; k++) particle(R() * W, -20 - R() * H * 0.35, (R() - 0.5) * 80, 60 + R() * 120, 3.4 + R() * 1.2);
     }
     ctx.clearRect(0, 0, W, H);
     for (const p of parts) {
       p.age += dt;
       if (p.age > p.life) continue;
+      if (calm) {                        // fade in, hold, fade out; no movement
+        ctx.globalAlpha = Math.min(1, p.age / 0.18, (p.life - p.age) / 0.6);
+        ctx.fillStyle = p.color;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        if (p.shape === "dot") { ctx.beginPath(); ctx.arc(0, 0, p.size, 0, 2 * Math.PI); ctx.fill(); }
+        else { const w = p.shape === "strip" ? p.size * 0.35 : p.size, h = p.shape === "strip" ? p.size * 1.6 : p.size * 0.6; ctx.fillRect(-w / 2, -h / 2, w, h); }
+        ctx.restore();
+        continue;
+      }
       const drag = Math.exp(-(p.shape === "dot" ? 2.2 : p.shape === "strip" ? 3.6 : 3.2) * dt);   // paper flutters down slowly
       p.vx *= drag; p.vy = p.vy * drag + 900 * scale * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
