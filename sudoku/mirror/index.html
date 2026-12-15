@@ -379,6 +379,53 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   table.best td.none { color: #a3abb6; }
   table.best td.na { background: var(--surface-2); }
   .info .best-note { margin: 8px 0 0; }
+  /* Daily puzzle: a row on the New game sheet, and a full-page panel with the streak and a month calendar. */
+  .daily-row {
+    width: 100%; display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 9px 10px 9px 12px; text-align: left;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; color: inherit; font: inherit;
+  }
+  .daily-row .cal-ico { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .daily-row .cal-ico .star { fill: #f2b01e; stroke: none; }
+  .tag .cal-tag { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
+  .dr-text { flex: 1; display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+  .dr-text b { font-size: 15px; font-weight: 650; }
+  .dr-text span { font-size: 12px; color: var(--text-secondary); }
+  .daily-row.done .dr-text span { color: var(--ok); font-weight: 600; }
+  .streak { display: inline-flex; align-items: center; gap: 1px; font-weight: 700; font-size: 15px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .streak svg { width: 20px; height: 20px; }
+  .streak svg, .streak-box .flame { fill: #bcc3cc; }
+  .streak.on { color: #d2600f; }
+  .streak.on svg, .streak-box.on .flame { fill: #f07c1b; }
+  .daily-row .chev { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--text-secondary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #dailyCover { position: fixed; inset: 0; z-index: 25; border-radius: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+  .info.daily { width: min(100%, 440px); }
+  @media (max-width: 480px) { #dailyCover { padding: 0; } }
+  .streak-box { display: flex; align-items: center; gap: 12px; margin: 12px 0 4px; padding: 10px 12px; background: var(--surface-2); border-radius: 12px; }
+  .streak-box .flame { width: 36px; height: 36px; flex: none; }
+  .streak-box b { display: block; font-size: 16px; font-weight: 680; }
+  .streak-box span { font-size: 13px; color: var(--text-secondary); line-height: 1.35; display: block; }
+  .cal-head { display: flex; align-items: center; gap: 2px; margin: 14px 0 6px; }
+  .cal-head b { font-size: 16px; font-weight: 650; min-width: 8.6em; text-align: center; }
+  .cal-count { margin-left: auto; font-weight: 650; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .cal-count i { font-style: normal; color: #f2b01e; }
+  .cal-nav { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 8px; cursor: pointer; color: var(--text-primary); }
+  .cal-nav:disabled { opacity: .3; cursor: default; }
+  .cal-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; text-align: center; align-items: center; }
+  .cal .wd { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); padding: 2px 0 4px; }
+  .day {
+    position: relative; justify-self: center; width: min(100%, 44px); aspect-ratio: 1; border: 0; border-radius: 50%; padding: 0;
+    background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: var(--text-primary); cursor: pointer; font-variant-numeric: tabular-nums;
+  }
+  .day:disabled { color: #c3c9d1; font-weight: 500; cursor: default; }
+  .day.today { box-shadow: inset 0 0 0 2px var(--accent); }
+  .day.sel { background: var(--accent); color: #fff; }
+  .day.solved::after { content: "★"; position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); font-size: 10px; line-height: 1; color: #f2b01e; }
+  .day.sel.solved::after { color: #ffd76a; }
+  @media (hover: hover) { .day:not(:disabled):not(.sel):hover, .cal-nav:not(:disabled):hover { background: var(--surface-2); } .daily-row:hover { border-color: #98a1ad; } }
+  .daily-info { margin: 12px 0 10px; font-size: 14px; color: var(--text-secondary); text-align: center; min-height: 2.7em; }
+  .daily-play { width: 100%; }
+  .info .daily-about { margin: 12px 0 0; font-size: 12.5px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
 
@@ -467,6 +514,12 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
         <div id="sheetChoose">
           <h2 id="sheetTitle">New game</h2>
+          <button class="daily-row" id="btnDaily">
+            <svg class="cal-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="star" d="m12 11.6 1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3Z"/></svg>
+            <span class="dr-text"><b>Daily puzzle</b><span id="dailySub"></span></span>
+            <span class="streak" id="dailyStreak"></span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
           <p class="ask" id="askGame">Which Sudoku?</p>
           <div class="modes" id="games" role="group" aria-labelledby="askGame">
             <button data-game="classic" aria-pressed="false"><b>Classic</b><span>boxes · 4×4 to 9×9</span></button>
@@ -553,6 +606,25 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
 
   <div class="pad" id="pad" aria-label="Number pad"></div>
 
+  <div class="cover" id="dailyCover" hidden>
+  <section class="info daily" id="dailyPanel" role="dialog" aria-modal="true" aria-labelledby="dailyTitle" tabindex="-1">
+    <div class="info-head"><h2 id="dailyTitle">Daily puzzle</h2><button class="close" id="btnDailyClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="streak-box" id="streakBox">
+      <svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.4 2.6 1.7 4.3 3.1 5.9 1.5 1.7 3 3.4 3 6.1A6.1 6.1 0 0 1 12 20.6a6.1 6.1 0 0 1-6.1-6.1c0-2.4 1.2-4.2 2.6-5.6.2 1.6.9 2.8 2 3.4-.4-3.3.5-6.4 1.5-9.8Z"/></svg>
+      <div><b id="streakNow"></b><span id="streakTip"></span></div>
+    </div>
+    <div class="cal-head">
+      <button class="cal-nav" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+      <b id="calMonth" aria-live="polite"></b>
+      <button class="cal-nav" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <span class="cal-count" id="calCount"></span>
+    </div>
+    <div class="cal" id="calGrid"></div>
+    <p class="daily-info" id="dailyInfo"></p>
+    <button class="btn primary daily-play" id="btnDailyPlay">Play</button>
+    <p class="about daily-about">One Classic puzzle (9×9) and one Mirror puzzle (6×6) a day, the same for every player, played with three hearts. Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Solve the day's puzzle on that day, in either game, to grow your streak; earlier days still earn their star.</p>
+  </section>
+  </div>
   <div class="cover" id="settingsCover" hidden>
   <section class="info" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1">
     <div class="info-head"><h2 id="settingsTitle">Settings</h2><button class="close" id="btnSettingsClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -593,6 +665,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <p><b>Every puzzle has exactly one solution.</b> From a random filled grid, the generator gives at most one cell of each twin pair as a clue (the other follows from it), then removes clues in random order, keeping a removal only if the level's techniques still solve the puzzle and the exact solver still finds exactly one solution (it stops counting at two), so you never need to guess. Twins carry a lot of information: a 9×9 Hard puzzle usually has 10 to 14 clues, while ordinary 9×9 Sudoku needs at least 17 (McGuire, Tugemann and Civario, 2012).</p>
       <p><b>Levels are graded by technique.</b> A human-style solver copies digits between twins and uses singles: a cell where only one digit fits, or a digit with one place left in a row, column or region. Easy and Medium need nothing more: Easy keeps extra clues (6 on 4×4, 9 on 6×6, 30 on 9×9), Medium keeps as few as the checks allow. Hard needs <b>twin logic</b> at least once: a cell and its twin hold the same digit, so the cell can only take digits that neither its own row, column and region nor its twin's row and column already hold.</p>
       <p><b>Hints explain the next step:</b> a digit to copy from a twin, then a single, then a twin single (with both lists of ruled-out digits). Each hint costs a heart, so hints are not offered on your last heart, and they wait until no wrong digit is on the board. Your game is saved in this browser, so you can close the page and pick it up later.</p>
+      <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9) and one Mirror puzzle (6×6), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in either game, adds a day to your streak; earlier days still earn their star.</p>
       <p><b>Classic and Mirror.</b> Sudoku and Mirror Sudoku are one app. The New game screen asks which one you want and switches between them, and each keeps its own saved game and best times.</p>
       <p class="install-help"><b>Install.</b> The Install button at the top of this panel (also on the New game screen, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
@@ -1293,19 +1366,23 @@ function pickSpec(level, rand) {
   return { kind, pairs, three: kind === "three" };
 }
 const FALLBACK = { 4: { pairs: [2] }, 6: { pairs: [2, 2] }, 9: { library: true } };
+const SEED_TRIES = 3000, SEED_SPEC_TRIES = 80;     // a seeded run's limits, in tries (about what the clock allows on a phone)
 
 // Generate in short slices so the page stays responsive on a phone.
-function generateAsync(level, n, done, budgetMs = 8000) {
+// With a seed (a daily puzzle) it counts tries where it would watch the clock, so every device makes the same puzzle.
+function generateAsync(level, n, done, budgetMs = 8000, seed = null) {
   setSize(n);
-  const L = LEVELS[level], t0 = performance.now(), rand = Math.random;
-  let best = null, spec = null, specStart = 0, layout = null;
+  const L = LEVELS[level], t0 = performance.now(), rand = seed || Math.random;
+  let best = null, spec = null, specStart = 0, layout = null, tries = 0, specTries = 0;
+  const late = f => seed ? tries > SEED_TRIES * f : performance.now() - t0 > budgetMs * f;
   function slice() {
     if (N !== 9) { buildShapes(); buildPlacements(); }
     const ts = performance.now();
     do {
-      if (!spec || performance.now() - specStart > 1500) {     // a rare combination is slow: switch
-        spec = performance.now() - t0 > budgetMs * 0.6 ? FALLBACK[N] : pickSpec(level, rand);
-        specStart = performance.now(); layout = null;
+      tries++;
+      if (!spec || (seed ? ++specTries > SEED_SPEC_TRIES : performance.now() - specStart > 1500)) {     // a rare combination is slow: switch
+        spec = late(0.6) ? FALLBACK[N] : pickSpec(level, rand);
+        specStart = performance.now(); specTries = 0; layout = null;
       }
       let sol = null;
       if (!layout) { layout = tryLayout(spec, rand); if (!layout) continue; sol = layout.sol; }
@@ -1321,7 +1398,7 @@ function generateAsync(level, n, done, budgetMs = 8000) {
       const cand = { layout, puzzle, solution: sol, clues, grade };
       if (!best || grade > best.grade || (grade === best.grade && clues < best.clues)) best = cand;
       if (grade >= L.need) return done(cand);
-      if (performance.now() - t0 > budgetMs && best) return done(best);
+      if (late(1) && best) return done(best);
       if (rand() < 0.5) spec = null;          // half the time a fresh layout, else another grid on this one
     } while (performance.now() - ts < 30);
     setTimeout(slice, 0);
@@ -1510,7 +1587,11 @@ function render() {
   $("btnNotes").disabled = ended();
   $("btnHint").disabled = ended();
   $("btnHint").classList.toggle("off", !!hintBlocked());
-  $("levelTag").textContent = levelName(G);
+  const tagText = G.daily ? `${dayText(G.daily)} daily ${LEVELS[G.level].name}` : levelName(G);   // a daily shows the calendar icon, to fit beside the hearts
+  if ($("levelTag").dataset.text !== tagText) {
+    $("levelTag").innerHTML = G.daily ? `${CAL_ICON}<span class="sr">Daily puzzle, </span>${LEVELS[G.level].name}` : levelName(G);
+    $("levelTag").dataset.text = tagText; $("levelTag").title = G.daily ? `Daily puzzle for ${dayText(G.daily)}` : "";
+  }
   const coach = !!settings.coach, hl = Math.max(0, LEVELS[G.level].hints - G.hints);
   $("btnCoach").classList.toggle("on", coach);
   $("btnCoach").classList.toggle("locked", !coach);
@@ -1632,6 +1713,7 @@ function hintBlocked() {
 function coachInfo() {
   if (blocked()) return;
   if (ended()) say("Tap New to choose ♥ Challenge or ∞ Coach for your next game.");
+  else if (G.daily) say("Daily puzzles are always played as Challenge: three hearts and the level's hints. Coach is for the other games under New.");
   else if (settings.coach) say("This is a Coach game: hints are free and don't cost a heart. To play for a best time, tap New and choose ♥ Challenge.", "ok");
   else say("This is a Challenge game, so Coach stays locked until it ends. To play with unlimited hints, tap New and choose ∞ Coach.");
 }
@@ -1926,7 +2008,7 @@ const bestKey = g => `${g.n}-${g.level}`;
 function checkWin() {
   if (ended() || !G.values.every((x, i) => x === G.solution[i])) return;
   G.won = true; sel = -1; notesMode = false; history = [];
-  const prev = best[bestKey(G)], record = !G.coached && (!prev || G.elapsed < prev);
+  const prev = best[bestKey(G)], record = !G.coached && !G.daily && (!prev || G.elapsed < prev);
   if (record) { best[bestKey(G)] = G.elapsed; store.set(KEY_BEST, best); }
   showBest();
   const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`, name = levelName(G);
@@ -1935,6 +2017,7 @@ function checkWin() {
     : `${name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(HEARTS - G.broken, "heart")} left.`
     + (record ? (prev ? ` A new best ${name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
   winShare = resultText(name, record && !!prev);
+  if (G.daily) $("winText").textContent = dailyWin();
   countGame("solve");
   say("Solved!", "ok");
   winShown = true;
@@ -2092,7 +2175,7 @@ function showSheetSize() {
     const t = bestOf(BEST_BOOKS.find(k => k.game === GAME), sheetSize, b.dataset.level);
     b.querySelector(".pb").textContent = t ? `★ Best ${fmtTime(t)}` : "";
     b.disabled = b.dataset.level === "hard" && sheetSize === 4;
-    b.classList.toggle("current", !!G && G.n === sheetSize && b.dataset.level === G.level);
+    b.classList.toggle("current", !!G && !G.daily && G.n === sheetSize && b.dataset.level === G.level);
   });
 }
 // How to play, chosen on the New game sheet: Challenge (the level's hints, best times) or Coach (unlimited free hints). It takes effect when a game starts.
@@ -2113,6 +2196,7 @@ function openSheet() {
   $("btnCancel").textContent = G && !ended() ? "Keep playing" : "Cancel";
   $("btnCancel").hidden = !G;
   sheetCoach = !!settings.coach;
+  showDailyRow();
   sheetSize = settings.size;
   showSheetMode();
   const first = document.querySelector("#levels button.current") || document.querySelector("#levels button");
@@ -2130,25 +2214,31 @@ function startGame(g) {
   drawWalls(); buildTwins(); countLayout();
 }
 
-function startNew(level, n = settings.size) {
+function startNew(level, n = settings.size, daily = "") {
   if (level === "hard" && n === 4) level = "medium";
   busy = true; sheetOpen = true;
-  settings.size = n; store.set(KEY_SETTINGS, settings);
+  if (!daily) { settings.size = n; store.set(KEY_SETTINGS, settings); }
   $("winCover").hidden = true; $("lostCover").hidden = true; $("sheet").hidden = false; $("sheetChoose").hidden = true; $("sheetBusy").hidden = false;
-  $("busyText").textContent = `Making ${level === "easy" ? "an" : "a"} ${sizeName(n)} ${LEVELS[level].name.toLowerCase()} puzzle with one solution…`;
+  $("busyText").textContent = daily ? `Making the daily puzzle for ${dayText(daily)}…` : `Making ${level === "easy" ? "an" : "a"} ${sizeName(n)} ${LEVELS[level].name.toLowerCase()} puzzle with one solution…`;
   generateAsync(level, n, p => {
-    startGame(newGameState(level, p));
+    const g = newGameState(level, p);
+    if (daily) g.daily = daily;
+    startGame(g);
     countGame("start");
     sel = -1; focusDigit = 0; notesMode = false; history = []; winShown = false; paused = false;
     busy = false; closeSheet();
-    say(firstTip ? "Same-colored regions are twins: one is the other turned or flipped, and matching cells hold the same digit." : `New ${levelName(G)} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints." : ""}`, firstTip ? "info" : "");
+    say(firstTip ? "Same-colored regions are twins: one is the other turned or flipped, and matching cells hold the same digit."
+      : daily ? `Daily puzzle for ${dayText(daily)}: ${levelName(G)}, ${p.clues} clues, three hearts.`
+      : `New ${levelName(G)} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints." : ""}`, firstTip ? "info" : "");
     save(); render();
-  });
+  }, 8000, daily ? seededRandom(`${GAME} ${daily}`) : null);
 }
 
 function restart() {
   G.values = G.puzzle.slice(); G.notes = new Array(NN).fill(0);
-  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = []; G.coached = !!settings.coach;
+  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = [];
+  if (G.daily && settings.coach) { settings.coach = false; store.set(KEY_SETTINGS, settings); }   // a daily puzzle stays Challenge
+  G.coached = !!settings.coach;
   sel = -1; history = []; winShown = false; notesMode = false;
   $("lostCover").hidden = true;
   closeSheet(); say("Same puzzle, three fresh hearts."); save(); render();
@@ -2276,6 +2366,7 @@ document.addEventListener("keydown", e => {
   const k = e.key;
   if (k === "Escape") {
     if (!$("installCover").hidden) { $("installCover").hidden = true; return; }
+    if (dailyOpen) { closeDaily(); e.preventDefault(); return; }
     if (settingsOpen) { closeSettings(); e.preventDefault(); return; }
     if (sheetOpen && G && !busy) { closeSheet(); e.preventDefault(); }
     else if (!$("winCover").hidden) $("winCover").hidden = true;
@@ -2284,7 +2375,7 @@ document.addEventListener("keydown", e => {
     else if (sel >= 0) { sel = -1; render(); }
     return;
   }
-  if (settingsOpen) return;
+  if (settingsOpen || dailyOpen) return;
   if ((e.metaKey || e.ctrlKey) && (k === "z" || k === "Z")) { e.preventDefault(); undo(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
@@ -2327,6 +2418,127 @@ for (const [id, key] of [["optMoves", "showMoves"], ["optLink", "twinLink"], ["o
   box.addEventListener("change", () => { settings[key] = box.checked; store.set(KEY_SETTINGS, settings); showMoves(); if (G) render(); });
 }
 showMoves();
+
+// ───────────────────────── Daily puzzle and streak ─────────────────────────
+// Every day has one Classic and one Mirror puzzle, the same for every player and made on the device: the generator's random
+// numbers come from a seed made of the game and the date (the player's own calendar day), so no server is needed. The level
+// follows the weekday. Solving a day's puzzle on that day adds to the streak (either game counts); earlier days still earn
+// their star on the calendar. Daily puzzles are played as Challenge and keep their own times instead of best times.
+const KEY_DAILY = "icerm-sudoku-daily";              // shared by both games: { classic: { "2026-12-15": { t, at } }, mirror: { … } }
+const DAILY_FIRST = "2026-12-01";                    // the calendar starts in December 2026
+const DAILY_N = GAME === "mirror" ? 6 : 9;
+const DAILY_WEEK = ["hard", "easy", "medium", "easy", "medium", "hard", "medium"];   // Sunday first
+const CAL_ICON = '<svg class="cal-tag" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.4 2.6 1.7 4.3 3.1 5.9 1.5 1.7 3 3.4 3 6.1A6.1 6.1 0 0 1 12 20.6a6.1 6.1 0 0 1-6.1-6.1c0-2.4 1.2-4.2 2.6-5.6.2 1.6.9 2.8 2 3.4-.4-3.3.5-6.4 1.5-9.8Z"/></svg>';
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const fromKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d, 12); };
+const todayKey = () => dayKey(new Date());
+const dailyLevel = k => DAILY_WEEK[fromKey(k).getDay()];
+const dayText = (k, long) => fromKey(k).toLocaleDateString("en-US", long ? { weekday: "long", month: "long", day: "numeric" } : { weekday: "short", month: "short", day: "numeric" });
+const shiftMonth = (ym, dm) => { const [y, m] = ym.split("-").map(Number); return dayKey(new Date(y, m - 1 + dm, 1, 12)).slice(0, 7); };
+// Seeded random numbers: xmur3 hashes the text to a 32-bit seed and mulberry32 makes the stream. Integer arithmetic only,
+// so every browser draws the same numbers and builds the same puzzle.
+function seededRandom(text) {
+  let h = 1779033703 ^ text.length;
+  for (let i = 0; i < text.length; i++) { h = Math.imul(h ^ text.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909);
+  let a = (h ^ h >>> 16) >>> 0;
+  return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const dailyBook = () => store.get(KEY_DAILY) || {};
+const dailyOf = k => (dailyBook()[GAME] || {})[k];
+function saveDaily(k, ms) {                          // returns the earlier record, if the day was solved before
+  const b = dailyBook(), g = b[GAME] || (b[GAME] = {}), prev = g[k];
+  g[k] = { t: prev ? Math.min(prev.t, ms) : ms, at: prev ? prev.at : todayKey() };
+  store.set(KEY_DAILY, b);
+  return prev;
+}
+// The streak: days in a row, up to today (or up to yesterday while today's puzzle is still open), with a daily puzzle solved on its own day.
+function streak() {
+  const days = new Set();
+  for (const g of Object.values(dailyBook())) for (const k in g) if (g[k] && g[k].at === k) days.add(k);
+  const d = fromKey(todayKey()), done = days.has(dayKey(d));
+  if (!done) d.setDate(d.getDate() - 1);
+  let now = 0;
+  for (; days.has(dayKey(d)); d.setDate(d.getDate() - 1)) now++;
+  let longest = 0;
+  for (const k of days) {
+    const p = fromKey(k); p.setDate(p.getDate() - 1);
+    if (days.has(dayKey(p))) continue;              // only count from the first day of each run
+    let len = 0;
+    for (const q = fromKey(k); days.has(dayKey(q)); q.setDate(q.getDate() + 1)) len++;
+    longest = Math.max(longest, len);
+  }
+  return { now, longest, done };
+}
+const gameWord = () => GAME === "mirror" ? "Mirror" : "Classic";
+// The row at the top of the New game sheet: today's puzzle and the streak.
+function showDailyRow() {
+  const k = todayKey(), r = dailyOf(k), s = streak();
+  $("dailySub").textContent = r ? `Solved today in ${fmtTime(r.t)} ✓` : `${dayText(k)} · ${gameWord()} ${LEVELS[dailyLevel(k)].name}`;
+  $("btnDaily").classList.toggle("done", !!r);
+  $("dailyStreak").className = "streak" + (s.now ? " on" : "");
+  $("dailyStreak").innerHTML = FLAME + s.now;
+  $("btnDaily").setAttribute("aria-label", `Daily puzzle, ${$("dailySub").textContent}. Streak: ${s.now} day${s.now === 1 ? "" : "s"}.`);
+}
+let dailyOpen = false, calMonth = "", calSel = "";
+function openDaily() {
+  dailyOpen = true; calSel = todayKey(); calMonth = calSel.slice(0, 7);
+  drawDaily(); $("dailyCover").hidden = false; $("dailyCover").scrollTop = 0;
+  $("dailyPanel").focus({ preventScroll: true });
+}
+function closeDaily() { dailyOpen = false; $("dailyCover").hidden = true; showDailyRow(); $("btnDaily").focus({ preventScroll: true }); }
+function drawDaily() {
+  const s = streak(), today = todayKey(), book = dailyBook()[GAME] || {};
+  $("streakBox").classList.toggle("on", s.now > 0);
+  $("streakNow").textContent = `${s.now}-day streak`;
+  $("streakTip").textContent = (s.done ? "Today's puzzle is solved: come back tomorrow to keep it going." : s.now ? "Solve today's puzzle to keep it going." : "Solve today's puzzle to start one.")
+    + (s.longest > s.now ? ` Your longest: ${s.longest} days.` : "");
+  const [y, m] = calMonth.split("-").map(Number), first = new Date(y, m - 1, 1, 12), days = new Date(y, m, 0).getDate();
+  $("calMonth").textContent = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  let solved = 0, html = ["S", "M", "T", "W", "T", "F", "S"].map(w => `<span class="wd" aria-hidden="true">${w}</span>`).join("") + "<span></span>".repeat(first.getDay());
+  for (let d = 1; d <= days; d++) {
+    const k = `${calMonth}-${String(d).padStart(2, "0")}`, r = book[k], off = k > today || k < DAILY_FIRST;
+    if (r) solved++;
+    const cls = ["day", r && "solved", k === today && "today", k === calSel && "sel"].filter(Boolean).join(" ");
+    html += `<button class="${cls}" data-k="${k}"${off ? " disabled" : ""} aria-pressed="${k === calSel}" aria-label="${dayText(k, true)}${r ? `, solved in ${fmtTime(r.t)}` : ""}">${d}</button>`;
+  }
+  $("calGrid").innerHTML = html;
+  $("calCount").innerHTML = `<i aria-hidden="true">★</i> ${solved}/${days}`;
+  $("calCount").setAttribute("aria-label", `${solved} of ${days} days solved`);
+  $("calPrev").disabled = calMonth <= DAILY_FIRST.slice(0, 7);
+  $("calNext").disabled = calMonth >= today.slice(0, 7);
+  const r = book[calSel], playing = G && G.daily === calSel && !ended();
+  $("dailyInfo").textContent = `${dayText(calSel, true)} · ${gameWord()} ${DAILY_N}×${DAILY_N} ${LEVELS[dailyLevel(calSel)].name}` + (r ? ` · solved in ${fmtTime(r.t)}` : "");
+  $("btnDailyPlay").textContent = playing ? "Keep playing" : r ? "Play again" : calSel === today ? "Play today's puzzle" : `Play ${dayText(calSel)}`;
+}
+function startDaily(k) {
+  if (settings.coach) { settings.coach = false; store.set(KEY_SETTINGS, settings); }   // daily puzzles are played as Challenge
+  startNew(dailyLevel(k), DAILY_N, k);
+}
+// Solved a daily puzzle: keep its time, and say how the streak stands.
+function dailyWin() {
+  const k = G.daily, prev = saveDaily(k, G.elapsed), s = streak(), n = (c, w) => `${c} ${w}${c === 1 ? "" : "s"}`;
+  let text = `Daily puzzle for ${dayText(k)} (${LEVELS[G.level].name}) in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(HEARTS - G.broken, "heart")} left.`;
+  if (prev) text += G.elapsed < prev.t ? ` Faster than your earlier ${fmtTime(prev.t)}.` : ` Your time for this day is ${fmtTime(prev.t)}.`;
+  else if (k === todayKey()) text += s.now > 1 ? ` That makes a ${s.now}-day streak 🔥` : " Your streak starts today 🔥";
+  else text += " Its star is on your calendar.";
+  const hearts = "❤️".repeat(HEARTS - G.broken) + "🤍".repeat(G.broken);
+  winShare = `I solved the ${dayText(k)} daily ${GAME === "mirror" ? "Mirror Sudoku" : "Sudoku"} in ${fmtTime(G.elapsed)} ${hearts}${s.done && s.now > 1 ? ` 🔥${s.now}` : ""} Can you beat it?`;
+  showDailyRow();
+  return text;
+}
+$("btnDaily").addEventListener("click", () => { if (!busy) openDaily(); });
+$("btnDailyClose").addEventListener("click", closeDaily);
+$("dailyCover").addEventListener("click", e => { if (e.target === e.currentTarget) closeDaily(); });
+$("calGrid").addEventListener("click", e => { const b = e.target.closest(".day"); if (b && !b.disabled) { calSel = b.dataset.k; drawDaily(); } });
+$("calPrev").addEventListener("click", () => { calMonth = shiftMonth(calMonth, -1); drawDaily(); });
+$("calNext").addEventListener("click", () => { calMonth = shiftMonth(calMonth, 1); drawDaily(); });
+$("btnDailyPlay").addEventListener("click", () => {
+  const k = calSel;
+  dailyOpen = false; $("dailyCover").hidden = true;
+  if (G && G.daily === k && !ended()) closeSheet(); else startDaily(k);
+});
 
 // ───────────────────────── Start ─────────────────────────
 buildBoard();
@@ -2397,8 +2609,8 @@ function countHit(path, title, event = true) {
 // One app with two games: event names say which game, size, level and play style.
 function countGame(what) {
   const verb = { start: "Started", solve: "Solved", lose: "Lost" }[what];
-  countHit(`sudoku-${what}-${GAME}-${G.n}x${G.n}-${G.level}${G.coached ? "-coach" : ""}`,
-    `${verb} ${GAME === "mirror" ? "Mirror" : "Classic"} ${levelName(G)}${G.coached ? " (Coach)" : ""}`);
+  countHit(`sudoku-${what}-${GAME}-${G.daily ? "daily-" : ""}${G.n}x${G.n}-${G.level}${G.coached ? "-coach" : ""}`,
+    `${verb} ${GAME === "mirror" ? "Mirror" : "Classic"}${G.daily ? " daily" : ""} ${levelName(G)}${G.coached ? " (Coach)" : ""}`);
 }
 // An install counts once per device: when the browser reports it, or the first time Sudoku opens as an installed app
 // (iPhones and iPads report nothing, and an installed app there has its own storage).
