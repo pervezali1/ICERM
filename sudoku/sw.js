@@ -1,8 +1,8 @@
-// Service worker for the Sudoku app (Classic at ./ and Mirror at mirror/): it lets both pages open with no
+// Service worker for the Sudoku app (Classic at ./, Mirror at mirror/, Slider at slider/): it lets all three pages open with no
 // connection once they have been visited or the app installed. Network first, so a new version shows as soon
 // as there is a connection; the cache is only the fallback. Bump CACHE when the list of files changes.
-const CACHE = "icerm-sudoku-v1";
-const FILES = ["./", "mirror/", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
+const CACHE = "icerm-sudoku-v2";
+const FILES = ["./", "mirror/", "slider/", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const SCOPE = new URL("./", self.location).pathname;
 
 self.addEventListener("install", e => {
