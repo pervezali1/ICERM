@@ -8,8 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sudoku">
 <script>
-// Opened as the installed app: hide the links to the rest of the website, so Sudoku stands on its own.
-if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true) document.documentElement.classList.add("installed");
+// Opened as the installed app: hide the links to the rest of the website, so Sudoku stands on its own. That is the app
+// installed from the browser (display-mode standalone) or the Android app from Google Play, which opens ?via=play.
+// The Play app is remembered for the visit, since moving between Classic and Mirror drops the query.
+try { if (new URLSearchParams(location.search).get("via") === "play") sessionStorage.setItem("icerm-sudoku-play", "1"); } catch (e) {}
+function inPlayApp() { try { return sessionStorage.getItem("icerm-sudoku-play") === "1"; } catch (e) { return false; } }
+if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true) document.documentElement.classList.add("installed");
 </script>
 <title>Sudoku · ICERM showcase</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -524,9 +528,10 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
       <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles. The small sizes can be checked here by brute force: there are 288 completed 4×4 grids and 28,200,960 completed 6×6 grids, and no 4×4 puzzle with 3 clues has a unique solution, so 4 is the fewest.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p id="countNote" hidden><b>Anonymous counts.</b> To see how many people play, the app counts page opens, installs, games started, solved and lost, and shares with GoatCounter (goatcounter.com). It sets no cookies and stores no personal data, and your games and best times stay in this browser.</p>
+      <p class="privacy-link"><a href="privacy.html">Privacy policy</a>: what Sudoku keeps on your device and what it counts.</p>
       <p class="site-links"><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 14 (Dec 15, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 16 (Dec 15, 2026).</span></footer>
   </section>
   </div>
 </div>
@@ -1659,7 +1664,7 @@ if (G) {
 const APP_ROOT = "";
 if ("serviceWorker" in navigator) navigator.serviceWorker.register(APP_ROOT + "sw.js").catch(() => {});
 let installPrompt = null;
-const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const standalone = () => inPlayApp() || matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function showInstall() { const on = !standalone(); for (const id of ["btnInstall", "installRow", "btnInstall3"]) $(id).hidden = !on; }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; showInstall(); });
 window.addEventListener("appinstalled", () => {
