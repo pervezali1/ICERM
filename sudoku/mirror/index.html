@@ -230,6 +230,9 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   .install-row span { color: var(--text-secondary); font-size: 14px; }
   .install-row b { color: var(--text-primary); }
   .install-row .btn { flex: none; min-height: 40px; padding: 8px 14px; }
+  .btn.share { display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: var(--accent); font-weight: 600; }
+  .btn.share svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #btnShareWin { width: 100%; margin-top: 8px; }
   #installCover { position: fixed; inset: 0; z-index: 30; border-radius: 0; display: flex; overflow-y: auto; padding: 16px; }
   #installCover .sheet { margin: auto; }
   .ask { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
@@ -505,6 +508,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
           <button class="btn" id="btnWinClose">See the grid</button>
           <button class="btn primary" id="btnWinNew">New game</button>
         </div>
+        <button class="btn share" id="btnShareWin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg><span>Share your result</span></button>
       </div>
     </div>
   </div>
@@ -534,6 +538,10 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
     <div class="install-row" id="installRow" hidden>
       <span><b>Install as an app.</b> Sudoku gets its own icon, and both games work offline.</span>
       <button class="btn" id="btnInstall2">Install</button>
+    </div>
+    <div class="install-row" id="shareRow">
+      <span><b>Share Sudoku.</b> Send the game to friends: Classic and Mirror, on any phone or computer.</span>
+      <button class="btn share" id="btnShareApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg><span>Share</span></button>
     </div>
     <label class="check"><input type="checkbox" id="optLink"> <span>When you place a digit or a note, write it in the twin cell too</span></label>
     <label class="check"><input type="checkbox" id="optSame"> <span>Highlight every copy of the selected digit, in the grid and in your notes</span></label>
@@ -566,7 +574,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p class="site-links"><a href="../../">← All apps</a> · Also here: <a href="../">Sudoku</a>, <a href="../../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../../langevin/">Langevin Sampling Lab</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 13 (Dec 15, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 14 (Dec 15, 2026).</span></footer>
   </section>
   </div>
 </div>
@@ -1903,6 +1911,7 @@ function checkWin() {
     ? `${name} in ${fmtTime(G.elapsed)} with the coach: ${n(G.hints, "hint")} and ${n(HEARTS - G.broken, "heart")} left. Coached games don't set a best time.`
     : `${name} in ${fmtTime(G.elapsed)}, with ${n(G.hints, "hint")} and ${n(HEARTS - G.broken, "heart")} left.`
     + (record ? (prev ? ` A new best ${name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
+  winShare = resultText(name, record && !!prev);
   say("Solved!", "ok");
   winShown = true;
   celebrate();
@@ -2168,6 +2177,34 @@ $("btnResume").addEventListener("click", () => setPaused(false));
 $("pauseCover").addEventListener("click", e => { if (e.target === $("pauseCover")) setPaused(false); });
 $("btnWinNew").addEventListener("click", openSheet);
 $("btnWinClose").addEventListener("click", () => { $("winCover").hidden = true; });
+
+// Sharing: the phone's or browser's share sheet where there is one, otherwise the text and link are copied to paste anywhere.
+let winShare = "";
+function resultText(name, newBest) {
+  const game = GAME === "mirror" ? "Mirror Sudoku" : "Sudoku";
+  if (G.coached) return `I solved a ${name} ${game} in ${fmtTime(G.elapsed)} with the coach. Try one:`;
+  const hearts = "❤️".repeat(HEARTS - G.broken) + "🤍".repeat(G.broken);
+  return `I solved a ${name} ${game} in ${fmtTime(G.elapsed)} ${hearts}${newBest ? " A new best time!" : ""} Can you beat it?`;
+}
+async function share(text, url, btn, title = GAME === "mirror" ? "Mirror Sudoku" : "Sudoku") {
+  const data = { title, text, url };
+  if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+    try { await navigator.share(data); return; }
+    catch (e) { if (e.name === "AbortError") return; }      // closed the share sheet: nothing to do
+  }
+  const label = btn.querySelector("span"), was = label.textContent;
+  try {
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    label.textContent = "Copied ✓"; say("Copied. Paste it into a message or a post to share it.", "ok");
+  } catch (e) {
+    say(`To share, send this link: ${url}`);
+  }
+  setTimeout(() => { label.textContent = was; }, 2200);
+}
+const pageUrl = () => location.origin + location.pathname;                     // this game, without ?source=app or #…
+const appUrl = () => new URL(APP_ROOT || "./", location.href).href;           // the Sudoku app (Classic side)
+$("btnShareWin").addEventListener("click", e => share(winShare || "I solved a Sudoku. Try one:", pageUrl(), e.currentTarget));
+$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic and Mirror. Fresh puzzles with exactly one solution, hints that explain, and it works offline.", appUrl(), e.currentTarget, "Sudoku"));
 $("btnLostRetry").addEventListener("click", restart);
 $("btnLostNew").addEventListener("click", openSheet);
 $("btnSolution").addEventListener("click", showSolution);
