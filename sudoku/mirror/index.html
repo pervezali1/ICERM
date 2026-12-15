@@ -123,11 +123,9 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   .cell::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
   .cell .v, .cell .notes { position: relative; }
   .cell.given { color: var(--text-primary); font-weight: 640; }
-  .cell.peer::before, .cell.tpeer::before { background: rgba(27, 31, 36, .055); }
+  .cell.peer::before { background: rgba(27, 31, 36, .055); }
   .cell.same::before { background: rgba(47, 111, 208, .2); }
   .cell.sel::before { background: rgba(47, 111, 208, .28); box-shadow: inset 0 0 0 2px var(--accent); }
-  .cell.twin::before { background: rgba(255, 255, 255, .35); outline: 2.5px dashed var(--pc); outline-offset: -5px; }
-  .cell.twin.same::before { background: rgba(47, 111, 208, .2); }
   .cell.bad { color: var(--bad); }
   .cell.bad:not(.given)::before { background: rgba(200, 50, 47, .14); }
   .cell.bad.sel:not(.given)::before { background: rgba(200, 50, 47, .26); }
@@ -551,7 +549,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
     <h2>How to play</h2>
     <div class="about">
       <p><b>Fill the grid so every row, every column and every outlined region holds the digits 1 to <span id="ruleMax">6</span> once each.</b> Choose 1–4, 1–6 or 1–9 under New.</p>
-      <p><b>Regions of the same color are twins.</b> One is the other turned or flipped (the chips under the grid say which, and tapping a chip shows the move). Lay one twin on the other, and matching cells hold the same digit. Tap a cell to see its twin outlined.</p>
+      <p><b>Regions of the same color are twins.</b> One is the other turned or flipped (the chips under the grid say which, and tapping a chip shows the move). Lay one twin on the other, and matching cells hold the same digit.</p>
       <p><b>You have three hearts.</b> A wrong digit breaks one, and so does every hint. Easy games have no hints, Medium has one, Hard has two. When all three hearts are broken the game is over: try the same puzzle again, start a new one, or see the solution.</p>
     </div>
 
@@ -574,7 +572,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p class="site-links"><a href="../../">← All apps</a> · Also here: <a href="../">Sudoku</a>, <a href="../../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../../poincare/">Poincaré Disk Geodesic Explorer</a>, <a href="../../langevin/">Langevin Sampling Lab</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 14 (Dec 15, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 15 (Dec 15, 2026).</span></footer>
   </section>
   </div>
 </div>
@@ -1443,7 +1441,7 @@ function conflicts() {
 }
 
 function render() {
-  const v = G.values, sol = G.solution, bad = conflicts(), tw = sel >= 0 ? BRD.twin[sel] : -1;
+  const v = G.values, sol = G.solution, bad = conflicts();   // the selected cell's twin is not marked: players find it themselves
   const sv = sel >= 0 ? v[sel] : 0;
   const hi = settings.sameDigit ? (sv || focusDigit) : 0;
   const counts = new Array(N + 1).fill(0), revealed = new Set(G.revealed);
@@ -1451,11 +1449,10 @@ function render() {
     const el = cells[i], given = G.puzzle[i] !== 0, val = v[i], p = pairOf(i);
     counts[val]++;
     const peer = sel >= 0 && i !== sel && (ROW(i) === ROW(sel) || COL(i) === COL(sel) || BRD.region[i] === BRD.region[sel]);
-    const tpeer = tw >= 0 && i !== tw && (ROW(i) === ROW(tw) || COL(i) === COL(tw));
     const wrong = !given && val && (bad[i] || val !== sol[i]) && !revealed.has(i);
     el.className = `cell` + (COL(i) === N - 1 ? " cL" : "") + (ROW(i) === N - 1 ? " rL" : "") + (p >= 0 ? ` t${p}` : "")
       + (given ? " given" : "") + (i === sel ? " sel" : "")
-      + (i === tw ? " twin" : "") + (peer ? " peer" : "") + (tpeer ? " tpeer" : "")
+      + (peer ? " peer" : "")
       + (hi && val === hi && i !== sel ? " same" : "") + (wrong || (given && bad[i]) ? " bad" : "")
       + (revealed.has(i) ? " revealed" : "") + (el.dataset.anim ? " " + el.dataset.anim : "");
     el.firstChild.textContent = val || "";
@@ -1467,7 +1464,7 @@ function render() {
     });
     let label = `${cellName(i)}, ${val ? (given ? "clue " : "") + val : "empty"}`;
     if (!val && m) label += `, notes ${digitsList(m).join(" ")}`;
-    if (p >= 0) label += `, ${COLOR_NAMES[p]} twin of ${cellName(BRD.twin[i])}`;
+    if (p >= 0) label += `, in a ${COLOR_NAMES[p]} twin region`;
     el.setAttribute("aria-label", label);
     el.setAttribute("aria-selected", i === sel ? "true" : "false");
   }
@@ -1729,10 +1726,7 @@ function pushHistory() {
 function select(i) {
   if (blocked()) return;
   sel = i; focusDigit = 0;
-  const p = i >= 0 ? pairOf(i) : -1;
-  if (p >= 0 && (!msgKind || msgKind === "twin" || msgKind === "info"))
-    say(`Its twin is outlined. The ${COLOR_NAMES[p]} regions are ${TWIN_WORD[G.pairs[p].t]} twins, so these two cells hold the same digit.`, "twin");
-  else if (p < 0 && msgKind === "twin") say("");
+  if (msgKind === "twin") say("");
   render();
 }
 
@@ -2088,7 +2082,7 @@ function startNew(level, n = settings.size) {
     startGame(newGameState(level, p));
     sel = -1; focusDigit = 0; notesMode = false; history = []; winShown = false; paused = false;
     busy = false; closeSheet();
-    say(firstTip ? "Same-colored regions are twins: matching cells hold the same digit. Tap a cell to see its twin." : `New ${levelName(G)} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints." : ""}`, firstTip ? "info" : "");
+    say(firstTip ? "Same-colored regions are twins: one is the other turned or flipped, and matching cells hold the same digit. Tap a chip under the grid to see the move." : `New ${levelName(G)} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints." : ""}`, firstTip ? "info" : "");
     save(); render();
     if (!store.get(KEY_SEEN)) { store.set(KEY_SEEN, 1); setTimeout(() => G.pairs.forEach((_, k) => showTwin(k, true)), 350); }
   });
