@@ -92,8 +92,11 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
     color: var(--text-secondary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 999px;
   }
   .coach .inf { font-size: 17px; line-height: 1; font-weight: 500; margin-top: -1px; }
-  .coach[aria-pressed="true"] { color: #fff; background: var(--ok); border-color: var(--ok); }
-  @media (hover: hover) { .coach:hover:not([aria-pressed="true"]) { background: var(--surface-2); } }
+  .coach.on { color: #fff; background: var(--ok); border-color: var(--ok); }
+  .coach .lock { display: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+  .coach.locked { color: #8a929c; background: transparent; border-style: dashed; }   /* a Challenge game: Coach stays off until it ends */
+  .coach.locked .inf { display: none; }
+  .coach.locked .lock { display: inline; }
   .tool .badge.inf { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 11px; padding: 0 4px; }
 
   .board-wrap { grid-area: board; position: relative; width: var(--board); height: var(--board); }
@@ -367,7 +370,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   <div class="strip">
     <span class="tag" id="levelTag">Easy</span>
     <div class="hearts" id="hearts" role="img" aria-label="3 of 3 hearts left"></div>
-    <button class="coach" id="btnCoach" aria-pressed="false" title="Unlimited hints that don't cost a heart"><span class="inf" aria-hidden="true">∞</span><span>Coach</span></button>
+    <button class="coach" id="btnCoach" title="Coach: unlimited hints that don't cost a heart. Chosen when a game starts."><span class="inf" aria-hidden="true">∞</span><svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.6"/><path d="M5.3 7V5.1a2.7 2.7 0 0 1 5.4 0V7"/></svg><span>Coach</span></button>
   </div>
   <svg width="0" height="0" style="position: absolute" aria-hidden="true">
     <defs>
@@ -480,7 +483,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
 
     <div class="keys-help">
       <h2>Keyboard</h2>
-      <p class="about"><kbd>1</kbd>–<kbd>9</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>C</kbd> coach · <kbd>P</kbd> pause</p>
+      <p class="about"><kbd>1</kbd>–<kbd>9</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
     </div>
 
     <h2>How it works</h2>
@@ -492,13 +495,13 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
       <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. A hint looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution. Hints wait until no wrong digit is on the board, and they are not offered on your last heart, since that would end the game.</p>
       <p><b>Classic and Mirror.</b> Sudoku and Mirror Sudoku are one app. The New game screen asks which one you want and switches between them, and each keeps its own saved game and best times.</p>
       <p class="install-help"><b>Install.</b> The Install button at the top of this panel (also on the New game screen, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then Classic and Mirror both work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
-      <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level; the ∞ Coach button above the board switches it during a game. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
+      <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
       <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles. The small sizes can be checked here by brute force: there are 288 completed 4×4 grids and 28,200,960 completed 6×6 grids, and no 4×4 puzzle with 3 clues has a unique solution, so 4 is the fewest.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p class="site-links"><a href="../">← All apps</a> · Also here: <a href="../langevin/">Langevin Sampling Lab</a>, <a href="../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
     </div>
-    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 11 (Dec 15, 2026).</span></footer>
+    <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 12 (Dec 15, 2026).</span></footer>
   </section>
   </div>
 </div>
@@ -945,7 +948,9 @@ function render() {
   $("btnHint").classList.toggle("off", !!hintBlocked());
   $("levelTag").textContent = levelName(G);
   const coach = !!settings.coach, hl = Math.max(0, LEVELS[G.level].hints - G.hints);
-  $("btnCoach").setAttribute("aria-pressed", String(coach));
+  $("btnCoach").classList.toggle("on", coach);
+  $("btnCoach").classList.toggle("locked", !coach);
+  $("btnCoach").setAttribute("aria-label", coach ? "Coach game: unlimited free hints" : "Challenge game: Coach is locked");
   $("hintBadge").textContent = coach ? "∞" : hl;
   $("hintBadge").classList.toggle("inf", coach);
   $("btnHint").setAttribute("aria-label", coach ? "Hint, unlimited" : `Hint, ${hl} left`);
@@ -995,13 +1000,13 @@ function hintBlocked() {
   return "";
 }
 
-// Coach: unlimited hints that don't cost a heart. It stays on for new games until turned off; a game that used it doesn't set a best time.
-function toggleCoach() {
+// Coach (unlimited hints that don't cost a heart) or Challenge is chosen on the New game screen and stays fixed for the whole game:
+// a Challenge game can't switch to Coach halfway. The pill above the board shows which; tapping it (or C) says how to change it.
+function coachInfo() {
   if (blocked()) return;
-  settings.coach = !settings.coach; store.set(KEY_SETTINGS, settings);
-  if (settings.coach && !ended()) G.coached = true;
-  if (!ended()) say(settings.coach ? "Coach on: unlimited hints, and they don't cost a heart. This game won't set a best time." : "Coach off: hints are limited again, and each one costs a heart.", settings.coach ? "ok" : "");
-  save(); render();
+  if (ended()) say("Tap New to choose ♥ Challenge or ∞ Coach for your next game.");
+  else if (settings.coach) say("This is a Coach game: hints are free and don't cost a heart. To play for a best time, tap New and choose ♥ Challenge.", "ok");
+  else say("This is a Challenge game, so Coach stays locked until it ends. To play with unlimited hints, tap New and choose ∞ Coach.");
 }
 
 function breakHeart() {
@@ -1468,7 +1473,7 @@ $("btnUndo").addEventListener("click", undo);
 $("btnErase").addEventListener("click", erase);
 $("btnNotes").addEventListener("click", toggleNotes);
 $("btnHint").addEventListener("click", hint);
-$("btnCoach").addEventListener("click", toggleCoach);
+$("btnCoach").addEventListener("click", coachInfo);
 $("btnNew").addEventListener("click", () => { if (!busy) openSheet(); });
 $("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { applyMode(); startNew(b.dataset.level, sheetSize); } });
 $("sizes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetSize = +b.dataset.n; showSheetSize(); } });
@@ -1533,7 +1538,7 @@ document.addEventListener("keydown", e => {
   if (k === "Backspace" || k === "Delete") { e.preventDefault(); return erase(); }
   if (k === "n" || k === "N") return toggleNotes();
   if (k === "h" || k === "H") return hint();
-  if (k === "c" || k === "C") return toggleCoach();
+  if (k === "c" || k === "C") return coachInfo();
   if (k === "z" || k === "Z" || k === "u" || k === "U") return undo();
 });
 
@@ -1545,6 +1550,7 @@ for (const [id, key] of [["optSame", "sameDigit"], ["optAutoNotes", "autoNotes"]
 
 // ───────────────────────── Start ─────────────────────────
 G = loadGame();
+if (G && !G.won && !G.lost && !!settings.coach !== !!G.coached) { settings.coach = !!G.coached; store.set(KEY_SETTINGS, settings); }   // the saved game keeps its play style
 useSize(G ? G.n : SIZES.includes(settings.size) ? settings.size : 9);
 showBest();
 if (G) {
