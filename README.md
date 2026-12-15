@@ -13,6 +13,7 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `sliding-puzzle/index.html` | Sliding Puzzle (pictures in `sliding-puzzle/paintings/`, `photos/`, `thumbs/`) |
 | `sliding-puzzle/manifest.webmanifest`, `sliding-puzzle/sw.js`, `sliding-puzzle/icons/` | Makes the Sliding Puzzle installable and playable offline |
 | `sudoku/mirror/index.html` | Sudoku, Mirror side (one app with Sudoku); `mirror-sudoku/` redirects here |
+| `sudoku/slider/index.html` | Slider Sudoku, the third game of the Sudoku app |
 | `sudoku/manifest.webmanifest`, `sudoku/sw.js`, `sudoku/icons/` | Makes the Sudoku app installable and playable offline |
 | `handout/index.html` | One-page printable handout with QR codes for the Random Walk Maze and Mirror Sudoku |
 | `slides/index.html` | Showcase slide deck, "From prompt to app" |
@@ -114,6 +115,17 @@ Sudoku and Mirror Sudoku (below) are one app with one card on the home page. The
 - **Coach (version 6).** The same ∞ Coach button as Sudoku: unlimited hints that don't cost a heart, and no best time for a coached game. Since version 13, as in Sudoku, the play style is fixed once a game starts (a Challenge game can't switch to Coach).
 - **Challenge or Coach (version 7).** As in Sudoku, the New game sheet asks how you want to play before the size and level.
 - **One app with Sudoku (version 8).** The New game sheet starts with "Which Sudoku?", Classic or Mirror, as described in the Sudoku section. Since version 10 its Classic button reads "boxes · 4×4 to 9×9", as Classic now has the same three sizes.
+
+## Slider Sudoku
+
+`sudoku/slider/index.html` is the third game of the Sudoku app, next to Classic and Mirror (same home screen, New game sheet, Settings menu, daily puzzle, statistics, awards, install and counting). A solved Sudoku has been mixed up by sliding whole rows and columns round, the way a cylinder turns: a digit that leaves one end comes back at the other. The player drags any digit sideways to slide its row, or up and down to slide its column, and the puzzle is solved when the grid is a Sudoku again (any Sudoku counts, not only the one that was mixed). One HTML file, plain JavaScript, no dependencies.
+
+- **Dragging.** The first few pixels of a drag decide row or column. The line is lifted into a strip with three copies of its digits, so it wraps round with no gap while it moves; the box edges stay put on top. Letting go snaps to the nearest step. While dragging, the red digits (a digit that repeats in its row, column or box) and the clash count under the board show what the grid would be if it were let go there. Keyboard: arrows move a cursor, Shift+arrows slide its row or column one step.
+- **Puzzles.** A random complete grid (Classic's generator) is mixed by the level's slides in runs (a run is row slides only or column slides only; slides in a run commute): Easy 2 slides in one run; Medium 3 in two runs; Hard 4 (5 on 9×9) in two runs; Expert 4 / 5 / 6 on 4×4 / 6×6 / 9×9 in three runs. A mix is rejected if it passes through a Sudoku, or if a depth-first search finds any Sudoku within fewer slides (up to 4 slides on 4×4, 3 on 6×6 and 9×9), so par, the number of mixing slides, is the true minimum within that search. A greedy player who always takes the slide that removes the most clashes solves about 95% of 9×9 Easy puzzles, under half of Medium and almost no Hard or Expert, which is how the levels were set.
+- **Counting slides.** The counter shows slides and par; sliding the same line again straight away merges into one slide, and a slide back to where it started drops out. Undo takes back the last slide.
+- **Hints.** A hint plays the first slide of a route back: the player's slides undone, then the mix undone, tidied (slides of one line in a run add up, cancelling ones drop out); if a search finds a Sudoku within two slides, it uses that instead. Hints count as slides. Challenge: Easy 0, Medium 1, Hard and Expert 2; Coach: unlimited, no best time.
+- **Group theory.** Row and column slides generate the alternating group A₈₁ on the 81 cells of a 9×9 grid and the full symmetric groups S₁₆ and S₃₆ on 4×4 and 6×6 (checked with sympy's Schreier–Sims). Because every digit appears N times, every arrangement of the digits, so every Sudoku grid, can be reached from any mixed grid.
+- **Shared with Classic and Mirror.** "Which Sudoku?" on the New game sheet and the home switch have three choices; each game keeps its own saved game, settings and best times (`localStorage` keys `icerm-slider-sudoku-v1`, `-settings`, `-best`), and the daily puzzle book, streak and statistics are shared (one Slider 9×9 daily a day, seeded with `"slider 2026-12-15"`). Statistics show three columns (Slider has no lost games; flawless there means no hint and par or better), and Awards add a Slider group (each level, every size, a 9×9 Medium under 3 minutes) and "All three" in Skill, 27 in all. The service worker caches `slider/` (cache `icerm-sudoku-v2`). Counts are tagged `sudoku-solve-slider-9x9-medium` and so on. Classic is version 20, Mirror 23, Slider 1.
 
 ## Interactive Calculus Laboratory
 

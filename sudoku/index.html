@@ -10,7 +10,7 @@
 <script>
 // Opened as the installed app: hide the links to the rest of the website, so Sudoku stands on its own. That is the app
 // installed from the browser (display-mode standalone) or the Android app from Google Play, which opens ?via=play.
-// The Play app is remembered for the visit, since moving between Classic and Mirror drops the query.
+// The Play app is remembered for the visit, since moving between Classic, Mirror and Slider drops the query.
 try { if (new URLSearchParams(location.search).get("via") === "play") sessionStorage.setItem("icerm-sudoku-play", "1"); } catch (e) {}
 function inPlayApp() { try { return sessionStorage.getItem("icerm-sudoku-play") === "1"; } catch (e) { return false; } }
 if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true) document.documentElement.classList.add("installed");
@@ -217,6 +217,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.2;
   }
   .modes button + button { border-left: 1px solid var(--border); }
+  #games { grid-template-columns: repeat(3, 1fr); }
   .modes button b { font-size: 15px; font-weight: 650; }
   .modes button i { font-style: normal; }
   .modes .hrt { color: #e0393e; }
@@ -376,7 +377,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .daily-info { margin: 12px 0 10px; font-size: 14px; color: var(--text-secondary); text-align: center; min-height: 2.7em; }
   .daily-play { width: 100%; }
   .info .daily-about { margin: 12px 0 0; font-size: 12.5px; }
-  /* Home screen: Sudoku opens here. Today's daily puzzle, the streak, the switch between Classic and Mirror, Continue and New game. */
+  /* Home screen: Sudoku opens here. Today's daily puzzle, the streak, the switch between Classic, Mirror and Slider, Continue and New game. */
   .home {
     position: fixed; inset: 0; z-index: 15; overflow-y: auto; overscroll-behavior: contain;
     background:
@@ -415,7 +416,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .home-brand { display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .home .home-title { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 46px; font-weight: 780; letter-spacing: -.03em; line-height: 1; color: var(--text-primary); }
   .home-title img { width: 52px; height: 52px; border-radius: 12px; box-shadow: 0 4px 12px rgba(47, 111, 208, .25); }
-  .home-games { display: grid; grid-template-columns: 1fr 1fr; width: 224px; padding: 3px; background: #e4e9f0; border-radius: 999px; }
+  .home-games { display: grid; grid-template-columns: repeat(3, 1fr); width: min(100%, 312px); padding: 3px; background: #e4e9f0; border-radius: 999px; }
   .home-games button { min-height: 38px; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font-size: 15px; font-weight: 650; cursor: pointer; }
   .home-games button[aria-pressed="true"] { background: var(--surface-1); color: var(--accent); box-shadow: 0 1px 3px rgba(16, 24, 40, .16); cursor: default; }
   .home-actions { width: min(100%, 340px); display: flex; flex-direction: column; gap: 12px; }
@@ -511,6 +512,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .aw.got.daily .aw-badge { background: linear-gradient(150deg, #f7a541, #e2651c); }
   .aw.got.classic .aw-badge { background: linear-gradient(150deg, #4f8de6, #2a63bd); }
   .aw.got.mirror .aw-badge { background: linear-gradient(150deg, #9b70e3, #6741bd); }
+  .aw.got.slider .aw-badge { background: linear-gradient(150deg, #ec6fa8, #b83f7a); }
   .aw.got.skill .aw-badge { background: linear-gradient(150deg, #3db47c, #17814f); }
   .medal .aw-badge { background: transparent; }
   .medal .aw-badge svg { width: 58px; height: 58px; stroke: none; }
@@ -657,8 +659,9 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
         </button>
         <p class="ask" id="askGame">Which Sudoku?</p>
         <div class="modes" id="games" role="group" aria-labelledby="askGame">
-          <button data-game="classic" aria-pressed="true"><b>Classic</b><span>boxes · 4×4 to 9×9</span></button>
-          <button data-game="mirror" aria-pressed="false"><b>Mirror</b><span>twin regions · 4×4 to 9×9</span></button>
+          <button data-game="classic" aria-pressed="true"><b>Classic</b><span>boxes</span></button>
+          <button data-game="mirror" aria-pressed="false"><b>Mirror</b><span>twin regions</span></button>
+          <button data-game="slider" aria-pressed="false"><b>Slider</b><span>slide lines</span></button>
         </div>
         <p class="ask" id="askMode">How do you want to play?</p>
         <div class="modes" id="modes" role="group" aria-labelledby="askMode">
@@ -707,6 +710,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
         <div class="home-games" id="homeGames" role="group" aria-label="Which Sudoku?">
           <button data-game="classic" aria-pressed="false">Classic</button>
           <button data-game="mirror" aria-pressed="false">Mirror</button>
+          <button data-game="slider" aria-pressed="false">Slider</button>
         </div>
       </div>
       <div class="home-actions">
@@ -732,7 +736,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     <div class="cal" id="calGrid"></div>
     <p class="daily-info" id="dailyInfo"></p>
     <button class="btn primary daily-play" id="btnDailyPlay">Play</button>
-    <p class="about daily-about">One Classic puzzle (9×9) and one Mirror puzzle (6×6) a day, the same for every player, played with three hearts. Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Solve the day's puzzle on that day, in either game, to grow your streak; earlier days still earn their star.</p>
+    <p class="about daily-about">One Classic (9×9), one Mirror (6×6) and one Slider (9×9) puzzle a day, the same for every player and played as Challenge. Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Solve the day's puzzle on that day, in any of the three games, to grow your streak; earlier days still earn their star.</p>
   </section>
   </div>
   <div class="cover" id="settingsCover" hidden>
@@ -759,11 +763,11 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <div class="mgroup site-links">
         <a class="mrow" href="../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
-      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 19 (Dec 15, 2026).</span></footer>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 20 (Dec 15, 2026).</span></footer>
     </div>
     <div class="pg" data-page="awards" hidden>
       <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
-      <div class="pg-card"><h2>Monthly medals</h2><p class="stats">A medal for each month of daily puzzles. Its ring fills with the days you solve, in either game, and turns gold when every day is solved.</p><div class="aw-grid" id="awMonths"></div></div>
+      <div class="pg-card"><h2>Monthly medals</h2><p class="stats">A medal for each month of daily puzzles. Its ring fills with the days you solve, in any game, and turns gold when every day is solved.</p><div class="aw-grid" id="awMonths"></div></div>
     </div>
     <div class="pg" data-page="stats" hidden>
       <div class="pg-card">
@@ -792,8 +796,8 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <p><b>Tap a cell, then a number.</b> Turn on Notes to pencil in candidates, Erase clears a cell and Undo takes back a move. Tap New for another puzzle, or the house at the top left for the home screen.</p>
       <p><b>Hearts.</b> You start with three hearts. A wrong digit breaks one and turns red, and so does every hint you use. When all three are broken the game is over: you can try the same puzzle again, start a new one, or see the solution.</p>
       <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. A hint looks for a cell where only one digit fits (a naked single) or a digit with only one place left in a row, column or box (a hidden single), fills it in and says why. When the next step needs more than a single, it fills a cell from the solution. Hints wait until no wrong digit is on the board, and they are not offered on your last heart, since that would end the game.</p>
-      <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9) and one Mirror puzzle (6×6), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in either game, adds a day to your streak; earlier days still earn their star.</p>
-      <p><b>Classic and Mirror.</b> Sudoku and Mirror Sudoku are one app. It opens on a home screen with today's daily puzzle, your streak and a switch between Classic and Mirror; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times.</p>
+      <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9), one Mirror puzzle (6×6) and one Slider puzzle (9×9), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in any of the three games, adds a day to your streak; earlier days still earn their star.</p>
+      <p><b>Classic, Mirror and Slider.</b> Sudoku, Mirror Sudoku and Slider Sudoku are one app. It opens on a home screen with today's daily puzzle, your streak and a switch between Classic, Mirror and Slider; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again.</p>
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       </div></div>
@@ -828,7 +832,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
 
 <script>
 // Opened from the installed app's icon: go to the side played last.
-try { if (new URLSearchParams(location.search).get("source") === "app" && localStorage.getItem("icerm-sudoku-game") === "mirror") { window.__leaving = true; location.replace("mirror/"); } } catch (e) {}
+try { const last = localStorage.getItem("icerm-sudoku-game"); if (new URLSearchParams(location.search).get("source") === "app" && (last === "mirror" || last === "slider")) { window.__leaving = true; location.replace(last + "/"); } } catch (e) {}
 "use strict";
 
 // ───────────────────────── Engine ─────────────────────────
@@ -1679,6 +1683,8 @@ const BEST_BOOKS = [
     id: (n, l) => n === 9 ? l : `${n}-${l}` },                       // Classic 9×9 keeps the keys of its first versions
   { game: "mirror", name: "Mirror", key: "icerm-mirror-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9] },
     id: (n, l) => `${n}-${l}`, old: (n, l) => n === 6 ? l : "" },    // Mirror version 1 (6×6 only) used "easy"
+  { game: "slider", name: "Slider", key: "icerm-slider-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [4, 6, 9], expert: [4, 6, 9] },
+    id: (n, l) => `${n}-${l}` },
 ];
 const LEVEL_WORD = { easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
 function bestOf(book, n, l) {
@@ -1709,8 +1715,8 @@ function tipDone() { firstTip = false; }
 // ───────────────────────── New game, pause, timer ─────────────────────────
 // How to play, chosen on the New game sheet: Challenge (the level's hints, best times) or Coach (unlimited free hints). It takes effect when a game starts.
 let sheetCoach = false;
-// Classic Sudoku and Mirror Sudoku are one app: the New game sheet's "Which Sudoku?" switches page, carrying the play style.
-const GAME = "classic", OTHER_GAME = "mirror/";
+// Classic, Mirror and Slider Sudoku are one app: the New game sheet's "Which Sudoku?" switches page, carrying the play style.
+const GAME = "classic", GAME_URL = { classic: "./", mirror: "mirror/", slider: "slider/" };   // each game's page, from this one
 function showSheetMode() {
   document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.coach === "1") === sheetCoach)));
   showSheetSize();
@@ -1849,7 +1855,7 @@ $("games").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b || busy || b.dataset.game === GAME) return;
   if (G) save();
-  location.href = `${OTHER_GAME}#new&coach=${sheetCoach ? 1 : 0}`;
+  location.href = `${GAME_URL[b.dataset.game]}#new&coach=${sheetCoach ? 1 : 0}`;
 });
 $("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetCoach = b.dataset.coach === "1"; showSheetMode(); } });
 $("btnCancel").addEventListener("click", cancelSheet);
@@ -1888,7 +1894,7 @@ async function share(text, url, btn, title = GAME === "mirror" ? "Mirror Sudoku"
 const pageUrl = () => location.origin + location.pathname;                     // this game, without ?source=app or #…
 const appUrl = () => new URL(APP_ROOT || "./", location.href).href;           // the Sudoku app (Classic side)
 $("btnShareWin").addEventListener("click", e => share(winShare || "I solved a Sudoku. Try one:", pageUrl(), e.currentTarget).then(ok => ok && countHit("sudoku-share-result", "Shared a result")));
-$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic and Mirror. Fresh puzzles with exactly one solution, hints that explain, and it works offline.", appUrl(), e.currentTarget, "Sudoku").then(ok => ok && countHit("sudoku-share-app", "Shared the app")));
+$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic, Mirror and Slider. Fresh puzzles every time, a daily puzzle, and it works offline.", appUrl(), e.currentTarget, "Sudoku").then(ok => ok && countHit("sudoku-share-app", "Shared the app")));
 $("btnLostRetry").addEventListener("click", restart);
 $("btnLostNew").addEventListener("click", openSheet);
 $("btnSolution").addEventListener("click", showSolution);
@@ -1948,9 +1954,9 @@ for (const [id, key] of [["optSame", "sameDigit"], ["optAutoNotes", "autoNotes"]
 }
 
 // ───────────────────────── Daily puzzle and streak ─────────────────────────
-// Every day has one Classic and one Mirror puzzle, the same for every player and made on the device: the generator's random
+// Every day has one Classic, one Mirror and one Slider puzzle, the same for every player and made on the device: the generator's random
 // numbers come from a seed made of the game and the date (the player's own calendar day), so no server is needed. The level
-// follows the weekday. Solving a day's puzzle on that day adds to the streak (either game counts); earlier days still earn
+// follows the weekday. Solving a day's puzzle on that day adds to the streak (any game counts); earlier days still earn
 // their star on the calendar. Daily puzzles are played as Challenge and keep their own times instead of best times.
 const KEY_DAILY = "icerm-sudoku-daily";              // shared by both games: { classic: { "2026-12-15": { t, at } }, mirror: { … } }
 const DAILY_FIRST = "2026-12-01";                    // the calendar starts in December 2026
@@ -2084,14 +2090,14 @@ function recordStat(what) {
 }
 const dailyCount = () => Object.values(dailyBook()).reduce((a, g) => a + Object.keys(g || {}).length, 0);
 function showStats() {
-  const s = streak(), b = statsBook(), games = [["classic", "Classic"], ["mirror", "Mirror"]].sort((x, y) => (y[0] === GAME) - (x[0] === GAME));
+  const s = streak(), b = statsBook(), games = [["classic", "Classic"], ["mirror", "Mirror"], ["slider", "Slider"]].sort((x, y) => (y[0] === GAME) - (x[0] === GAME));
   $("stStreak").textContent = s.now; $("stLongest").textContent = s.longest; $("stDaily").textContent = dailyCount();
-  const row = (label, f) => `<tr><th scope="row">${label}</th>${games.map(([g]) => `<td>${f(statsOf(b, g))}</td>`).join("")}</tr>`;
+  const row = (label, f) => `<tr><th scope="row">${label}</th>${games.map(([g]) => `<td>${f(statsOf(b, g), g)}</td>`).join("")}</tr>`;
   $("statTable").innerHTML = `<thead><tr><td></td>${games.map(([, n]) => `<th scope="col">${n}</th>`).join("")}</tr></thead><tbody>`
     + row("Games started", g => g.started) + row("Solved", g => g.solved)
     + row("Win rate", g => g.started ? `${Math.round(100 * Math.min(1, g.solved / g.started))}%` : "–")
-    + row("Flawless", g => g.flawless) + row("Lost", g => g.lost) + "</tbody>";
-  $("statNote").textContent = `Counted in this browser ${b.since ? "since " + fromKey(b.since).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "from now on"}, daily and Coach games included. Flawless means solved with no wrong digit and no hint.`;
+    + row("Flawless", g => g.flawless) + row("Lost", (g, k) => k === "slider" ? "–" : g.lost) + "</tbody>";
+  $("statNote").textContent = `Counted in this browser ${b.since ? "since " + fromKey(b.since).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "from now on"}, daily and Coach games included. Flawless means solved with no wrong digit and no hint; in Slider, with no hint and in par or fewer slides.`;
   showBest();
 }
 // Each award: name, how to earn it, badge, and [what you have, what it needs].
@@ -2115,10 +2121,18 @@ const AWARDS = [
     ["Hard", "Solve a Hard Mirror", "stars3", d => [+!!d.mirror.hard, 1]],
     ["Every size", "Solve a Mirror 4×4, 6×6 and 9×9", "sizes", d => [d.mirror.sizes.size, 3]],
     ["Quick Medium", "Solve a 6×6 Medium Mirror in under 5 minutes", "bolt", d => [+(d.mirror.time("medium", 6) < 300000), 1]]]],
+  ["Slider", "slider", [
+    ["Easy", "Solve an Easy Slider", "stars1", d => [+!!d.slider.easy, 1]],
+    ["Medium", "Solve a Medium Slider", "stars2", d => [+!!d.slider.medium, 1]],
+    ["Hard", "Solve a Hard Slider", "stars3", d => [+!!d.slider.hard, 1]],
+    ["Expert", "Solve an Expert Slider", "stars4", d => [+!!d.slider.expert, 1]],
+    ["Every size", "Solve a Slider 4×4, 6×6 and 9×9", "sizes", d => [d.slider.sizes.size, 3]],
+    ["Quick Medium", "Solve a 9×9 Medium Slider in under 3 minutes", "bolt", d => [+(d.slider.time("medium", 9) < 180000), 1]]]],
   ["Skill", "skill", [
     ["Flawless", "Solve a puzzle with no wrong digit and no hint", "heart", d => [d.flawless, 1]],
     ["10 flawless", "Solve 10 puzzles with no wrong digit and no hint", "heart", d => [d.flawless, 10]],
     ["Both games", "Solve a Classic and a Mirror puzzle", "both", d => [+d.classic.any + +d.mirror.any, 2]],
+    ["All three", "Solve a Classic, a Mirror and a Slider puzzle", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any, 3]],
     ["25 solved", "Solve 25 puzzles, any game or level", "n25", d => [d.solved, 25]]]],
 ];
 // Levels and sizes count Challenge solves (the best times) and daily puzzles, so awards reach back to earlier games.
@@ -2187,7 +2201,7 @@ function showAwards() {
 const PAGE_TITLES = { awards: "Awards", stats: "Statistics", options: "Game settings", howto: "How to play", rules: "Rules", about: "About Sudoku" };
 let settingsPage = "", pageBack = null;
 function showMenu() {
-  const [got, all] = awardCount(), b = statsBook(), solved = statsOf(b, "classic").solved + statsOf(b, "mirror").solved;
+  const [got, all] = awardCount(), b = statsBook(), solved = ["classic", "mirror", "slider"].reduce((a, g) => a + statsOf(b, g).solved, 0);
   $("awVal").textContent = `${got}/${all}`;
   $("stVal").textContent = solved ? `${solved} solved` : "";
 }
@@ -2253,7 +2267,7 @@ $("homeGames").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b || busy || b.dataset.game === GAME) return;
   if (G) save();
-  location.href = OTHER_GAME;               // the other game opens on its own home screen
+  location.href = GAME_URL[b.dataset.game];   // the other game opens on its own home screen
 });
 
 // ───────────────────────── Start ─────────────────────────
