@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+<title>Intelligent Coach · Sudoku</title>
+<meta name="description" content="Learn the logic of Sudoku: short lessons from naked singles to X-wings and swordfish, and Killer Sudoku's cage sums and rule of 45, each with a real example and a board to try.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='%23ffffff' stroke='%231b1f24' stroke-width='2'/%3E%3Cpath d='M11.3 2v28M20.7 2v28M2 11.3h28M2 20.7h28' stroke='%231b1f24' stroke-width='1.5'/%3E%3Crect x='11.3' y='11.3' width='9.4' height='9.4' fill='%232f6fd0'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6f8; --surface-1: #ffffff; --surface-2: #eef1f5; --border: #d6dbe2;
+    --text-primary: #1b1f24; --text-secondary: #5a636e; --accent: #2f6fd0; --link: #1f5fbf; --ok: #1a8754; --bad: #c8322f;
+    --line: #cfd5dd; --line-strong: #3a4350; --sel: #b9d0f4; --cage: #6b7480; --fill: #2f6fd0; --ok-fill: #1a8754;
+    --ic-band: #fff1c9; --ic-band2: #fff8e8; --ic-key: #7a4fd0; --ic-key-bg: #efe8fb; --ic-key-text: #5b34b0; --ic-ok-bg: #ddf2e6; --ic-ok-text: #136b42;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .head { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; min-height: 56px;
+    padding: env(safe-area-inset-top) max(6px, env(safe-area-inset-right)) 0 max(6px, env(safe-area-inset-left)); background: var(--surface-1); border-bottom: 1px solid var(--border); }
+  .head h1 { margin: 0; text-align: center; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; color: var(--accent); text-decoration: none; }
+  .icon-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) { .icon-btn:hover { background: var(--surface-2); } }
+  main { max-width: 560px; margin: 0 auto; padding: 14px max(14px, env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .card { background: var(--surface-1); border-radius: 14px; padding: 12px 16px 14px; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+  .switch { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .switch b { flex: 1; font-size: 16px; }
+  .switch input { appearance: none; -webkit-appearance: none; margin: 0; width: 48px; height: 28px; border-radius: 999px; background: #c5ccd5; position: relative; flex: none; cursor: pointer; transition: background .15s; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; }
+  .switch input:checked { background: var(--ok-fill); }
+  .switch input:checked::after { transform: translateX(20px); }
+  .switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .note { margin: 8px 0 0; color: var(--text-secondary); font-size: 14px; }
+  .ls-top { display: flex; margin: 20px 4px 0; font-size: 13px; color: var(--text-secondary); }
+  .ls-top b { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; } .ls-top span { margin-left: auto; }
+  .ls-h { margin: 14px 4px 6px; font-size: 13px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+  .group { background: var(--surface-1); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+  .ls { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 58px; color: inherit; text-decoration: none; position: relative; }
+  .ls + .ls::before { content: ""; position: absolute; top: 0; left: 60px; right: 0; border-top: 1px solid #e3e7ed; }
+  @media (hover: hover) { .ls:hover { background: #f6f8fb; } }
+  .mini { width: 34px; height: 34px; flex: none; border-radius: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; padding: 3px; background: var(--surface-2); }
+  .mini i { border-radius: 2px; background: var(--surface-1); }
+  .mini i.a { background: var(--ic-band); } .mini i.k { background: #c9b6f0; } .mini i.t { background: #9fdcb9; }
+  .t1 { flex: 1; min-width: 0; } .t1 b { display: block; font-size: 15.5px; font-weight: 620; } .t1 span { font-size: 13px; color: var(--text-secondary); }
+  .done { width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--ok-fill); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+  .chev { width: 18px; height: 18px; flex: none; fill: none; stroke: #9aa3ad; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .lesson-top { margin: 0 2px 2px; color: var(--text-secondary); font-size: 13px; }
+  #intro p { margin: 8px 0 0; }
+  /* The board: the same look as the games. */
+  .wrap { position: relative; margin: 14px auto 0; width: min(100%, 460px); }
+  .board { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); grid-template-rows: repeat(9, minmax(0, 1fr)); aspect-ratio: 1; background: var(--surface-1); border: 2px solid var(--line-strong); border-radius: 6px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  .cell { position: relative; min-width: 0; min-height: 0; overflow: hidden; display: grid; place-items: center; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: min(6.2vw, 29px); font-weight: 500; color: var(--accent); cursor: default; }
+  .cell:nth-child(9n) { border-right: 0; } .cell:nth-last-child(-n + 9) { border-bottom: 0; }
+  .cell.bx { border-right: 2px solid var(--line-strong); } .cell.by { border-bottom: 2px solid var(--line-strong); }
+  .cell.given { color: var(--text-primary); font-weight: 620; }
+  .cell .v { line-height: 1; }
+  .cell .notes { position: absolute; inset: 1px 2px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); font-size: min(2.5vw, 11.5px); line-height: 1; color: var(--text-secondary); font-weight: 600; pointer-events: none; }
+  .cell .notes span { display: grid; place-items: center; }
+  .killer .cell .notes { inset: 26% 3px 2px 3px; }
+  .try .cell:not(.given) { cursor: pointer; }
+  .cell.ic-band2 { background: var(--ic-band2); }
+  .cell.ic-band { background: var(--ic-band); }
+  .cell.sel { background: var(--sel); }
+  .cell.ic-key { box-shadow: inset 0 0 0 2.5px var(--ic-key); }
+  .cell.ic-target { background: var(--ic-ok-bg); box-shadow: inset 0 0 0 3px var(--ok); }
+  .cell.wrong { box-shadow: inset 0 0 0 3px var(--bad); }
+  .cell .notes span.ic-k { color: var(--ic-key); font-weight: 800; }
+  .cell .notes span.ic-x { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 2px; }
+  .cell .notes span.ic-g { color: var(--ok); font-weight: 800; }
+  .cell .notes span.ic-f { color: var(--accent); font-weight: 800; }
+  .cages { position: absolute; left: 2px; top: 2px; pointer-events: none; overflow: visible; }
+  .cage-line { fill: none; stroke: var(--cage); stroke-width: 1.15; stroke-dasharray: 3.4 2.6; }
+  .cage-ic { fill: none; stroke: var(--ic-key); stroke-width: 2.4; stroke-dasharray: 4.5 2.6; }
+  .cage-sum { fill: var(--text-primary); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 650; }
+  /* The step card, as in the game's hint. */
+  .ic-card { margin-top: 12px; background: var(--surface-1); border-radius: 16px; padding: 11px 14px 13px; box-shadow: 0 2px 10px rgba(16, 24, 40, .08), 0 0 0 1px var(--border); }
+  .ic-head { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+  .ic-chip { font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--ic-key-bg); color: var(--ic-key-text); white-space: nowrap; }
+  .ic-chip.final, .ic-chip.you { background: var(--ic-ok-bg); color: var(--ic-ok-text); }
+  .ic-step { flex: 1; color: var(--text-secondary); font-size: 13px; }
+  .ic-dots { display: flex; gap: 4px; } .ic-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border); } .ic-dots i.on { background: var(--accent); }
+  .ic-card p { margin: 7px 0 0; font-size: 15px; }
+  .ic-card p.dim { color: var(--text-secondary); }
+  .btns { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; margin-top: 12px; }
+  .btn { font: inherit; font-size: 16px; font-weight: 600; min-height: 46px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); cursor: pointer; }
+  .btn.primary { background: var(--fill); border-color: var(--fill); color: #fff; }
+  .btn.place { background: var(--ok-fill); border-color: var(--ok-fill); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .say { min-height: 1.45em; margin: 8px 0 0; font-size: 14.5px; color: var(--text-secondary); }
+  .say.bad { color: var(--bad); }
+  .done-note { margin: 10px 0 0; color: var(--ok); font-weight: 650; }
+  .pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; margin: 12px auto 0; width: min(100%, 460px); }
+  .key { font: inherit; font-size: 24px; font-weight: 500; color: var(--accent); height: 52px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-1); cursor: pointer; }
+  @media (hover: hover) { .btn:not(:disabled):hover, .key:hover { background: var(--surface-2); } .btn.primary:hover { background: var(--fill); filter: brightness(1.08); } .btn.place:hover { background: var(--ok-fill); } }
+  footer { margin-top: 22px; color: var(--text-secondary); font-size: 12px; }
+</style>
+<style id="darkTheme" media="(prefers-color-scheme: dark)">
+  /* Dark mode. Auto (the default) follows the phone's or computer's light or dark setting through this element's media;
+     Appearance in a game's Settings can pin Light or Dark, and the script below then sets the media to "not all" or "all". */
+  :root {
+    color-scheme: dark;
+    --bg: #121418; --surface-1: #1c1f25; --surface-2: #262a31; --border: #363b44;
+    --text-primary: #e6e9ed; --text-secondary: #9ba3ae; --accent: #7aa7f7; --link: #86b2ff; --ok: #45c486; --bad: #ff7a73;
+    --line: #333840; --line-strong: #7d8794; --sel: #284570; --cage: #8a939f;
+    --ic-band: #4a3d17; --ic-band2: #2a2618; --ic-key: #b592ff; --ic-key-bg: #352a52; --ic-key-text: #d2bcff; --ic-ok-bg: #173a2a; --ic-ok-text: #7fe0ad;
+  }
+  .ls + .ls::before { border-top-color: #2d3139; }
+  .switch input { background: #4a515b; }
+  .mini i.k { background: #6b55a8; } .mini i.t { background: #2f7a52; }
+  @media (hover: hover) { .ls:hover { background: #23272f; } }
+  .cage-sum { fill: #d3d8de; }
+  .ic-card { box-shadow: 0 2px 10px rgba(0, 0, 0, .4), 0 0 0 1px var(--border); }
+</style>
+<script>
+// Appearance: Auto (the default) follows the phone's or computer's light or dark setting through the media of the style above;
+// Light or Dark, chosen in a game's Settings, is kept for every Sudoku page in localStorage icerm-sudoku-theme and pins it.
+function applyTheme(mode) {
+  try { mode = mode || localStorage.getItem("icerm-sudoku-theme"); } catch (e) {}
+  mode = mode === "light" || mode === "dark" ? mode : "auto";
+  const css = document.getElementById("darkTheme");
+  if (css) css.media = mode === "dark" ? "all" : mode === "light" ? "not all" : "(prefers-color-scheme: dark)";
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = mode === "dark" || (mode === "auto" && /dark/.test(m.media)) ? "#121418" : "#f5f6f8"; });
+  return mode;
+}
+applyTheme();
+</script>
+</head>
+<body>
+<header class="head">
+  <a class="icon-btn" id="btnBack" href="../" aria-label="Back to the game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>
+  <h1 id="title">Intelligent Coach</h1>
+  <a class="icon-btn" id="btnHome" href="../" aria-label="Play" title="Back to your game"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg></a>
+</header>
+<main>
+  <section id="list">
+    <div class="card">
+      <label class="switch"><b>Explain my hints</b><input type="checkbox" id="explain" checked></label>
+      <p class="note">When you tap Hint in Classic or Killer, the coach names the technique, lights up the cells that prove it and walks you through it one step at a time. Then you place the digit. A hint costs the same either way. Turn this off for hints that fill a cell straight away.</p>
+    </div>
+    <div class="ls-top"><b>Lessons</b><span id="doneCount"></span></div>
+    <div id="groups"></div>
+    <footer>Each lesson shows a real position from the app's own puzzles, found by the same step finder the hints use, then gives you a board to try. Finish one board right and the lesson is done. <span id="version">Coach version 1 (Dec 16, 2026).</span></footer>
+  </section>
+
+  <section id="lessonView" hidden>
+    <p class="lesson-top" id="lessonTop"></p>
+    <div id="intro"></div>
+    <div class="wrap"><div class="board" id="board" role="grid" aria-label="Example board"></div></div>
+    <div class="ic-card" id="walkCard" aria-live="polite">
+      <div class="ic-head"><span class="ic-chip" id="wChip"></span><span class="ic-step" id="wStep"></span><span class="ic-dots" id="wDots" aria-hidden="true"></span></div>
+      <p id="wSee"></p>
+      <p id="wSo"></p>
+      <p class="done-note" id="doneNote" hidden>Right! Lesson done ✓</p>
+      <div class="btns"><button class="btn" id="wBack">Back</button><button class="btn primary" id="wNext">Next</button></div>
+    </div>
+    <div class="ic-card" id="tryCard" hidden>
+      <div class="ic-head"><span class="ic-chip you" id="tTitle">Your turn</span></div>
+      <p id="tText"></p>
+      <p class="say" id="tSay" aria-live="polite"></p>
+      <div class="btns"><button class="btn" id="tOther">New board</button><button class="btn primary" id="tShow">Show me</button></div>
+    </div>
+    <div class="pad" id="pad" hidden aria-label="Digits"></div>
+  </section>
+</main>
+<script>
+let N = 9, NN = 81, BR = 3, BC = 3, ALL = 0x1ff;
+let ROW_OF, COL_OF, BOX_OF;
+let UNITS = [];            // 3N units: rows 0..N−1, columns N..2N−1, boxes 2N..3N−1
+let PEERS = [];            // the cells that share a unit with each cell
+let UNITS_OF = [];         // the three units of each cell
+function setSize(n) {
+  N = n; NN = n * n; BR = n === 6 ? 2 : Math.round(Math.sqrt(n)); BC = n / BR; ALL = (1 << n) - 1;
+  const per = N / BC;      // boxes side by side in a band
+  ROW_OF = new Uint8Array(NN); COL_OF = new Uint8Array(NN); BOX_OF = new Uint8Array(NN);
+  for (let i = 0; i < NN; i++) {
+    const r = (i / N) | 0, c = i % N;
+    ROW_OF[i] = r; COL_OF[i] = c; BOX_OF[i] = per * ((r / BR) | 0) + ((c / BC) | 0);
+  }
+  UNITS = [];
+  for (let u = 0; u < N; u++) UNITS.push(Array.from({ length: N }, (_, k) => N * u + k));
+  for (let u = 0; u < N; u++) UNITS.push(Array.from({ length: N }, (_, k) => N * k + u));
+  for (let b = 0; b < N; b++) {
+    const r0 = BR * ((b / per) | 0), c0 = BC * (b % per);
+    UNITS.push(Array.from({ length: N }, (_, k) => N * (r0 + ((k / BC) | 0)) + c0 + (k % BC)));
+  }
+  PEERS = []; UNITS_OF = [];
+  for (let i = 0; i < NN; i++) {
+    UNITS_OF.push([ROW_OF[i], N + COL_OF[i], 2 * N + BOX_OF[i]]);
+    const set = new Set();
+    for (const u of UNITS_OF[i]) for (const j of UNITS[u]) if (j !== i) set.add(j);
+    PEERS.push([...set]);
+  }
+}
+setSize(9);
+const POP = new Uint8Array(512), LOW = new Uint8Array(512);   // popcount; smallest digit in a mask
+for (let m = 1; m < 512; m++) { POP[m] = POP[m >> 1] + (m & 1); LOW[m] = (m & 1) ? 1 : LOW[m >> 1] + 1; }
+
+function shuffle(a, rand) {
+  for (let i = a.length - 1; i > 0; i--) { const j = (rand() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// Exact solver: depth-first search, branching on the cell with the fewest candidates.
+// Returns the number of solutions, stopping at `limit`; writes the first one into `out`.
+// With `rand`, digits are tried in random order (used to make random complete grids).
+function solve(grid, limit = 2, out = null, rand = null) {
+  const g = Int8Array.from(grid);
+  const rows = new Uint16Array(N), cols = new Uint16Array(N), boxes = new Uint16Array(N);
+  for (let i = 0; i < NN; i++) {
+    const v = g[i]; if (!v) continue;
+    const bit = 1 << (v - 1);
+    if ((rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]) & bit) return 0;
+    rows[ROW_OF[i]] |= bit; cols[COL_OF[i]] |= bit; boxes[BOX_OF[i]] |= bit;
+  }
+  let count = 0;
+  const order = Array.from({ length: N }, (_, k) => k + 1);
+  function rec() {
+    let best = -1, bestMask = 0, bestN = N + 1;
+    for (let i = 0; i < NN; i++) {
+      if (g[i]) continue;
+      const m = ALL & ~(rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]);
+      if (POP[m] < bestN) { best = i; bestMask = m; bestN = POP[m]; if (bestN <= 1) break; }
+    }
+    if (best < 0) { if (count === 0 && out) out.set(g); count++; return count >= limit; }
+    if (bestN === 0) return false;
+    const r = ROW_OF[best], c = COL_OF[best], b = BOX_OF[best];
+    for (const d of rand ? shuffle(order.slice(), rand) : order) {
+      const bit = 1 << (d - 1);
+      if (!(bestMask & bit)) continue;
+      g[best] = d; rows[r] |= bit; cols[c] |= bit; boxes[b] |= bit;
+      const stop = rec();
+      g[best] = 0; rows[r] &= ~bit; cols[c] &= ~bit; boxes[b] &= ~bit;
+      if (stop) return true;
+    }
+    return false;
+  }
+  rec();
+  return count;
+}
+
+function candidates(grid) {
+  const cand = new Uint16Array(NN);
+  for (let i = 0; i < NN; i++) {
+    if (grid[i]) continue;
+    let used = 0;
+    for (const j of PEERS[i]) if (grid[j]) used |= 1 << (grid[j] - 1);
+    cand[i] = ALL & ~used;
+  }
+  return cand;
+}
+
+// ───────────────────────── Cages ─────────────────────────
+// Killer Sudoku splits the grid into cages: each cage shows the sum of its digits, and no digit repeats inside a cage.
+// A cage is { cells, sum }. The usual rules still hold: every row, column and box holds each digit once.
+const SUMS = new Uint8Array(512);                   // the sum of the digits in a mask
+for (let m = 1; m < 512; m++) SUMS[m] = SUMS[m & (m - 1)] + LOW[m];
+const HIGH = new Uint8Array(512);                   // the largest digit in a mask
+for (let m = 1; m < 512; m++) HIGH[m] = HIGH[m >> 1] + 1;
+const comboCache = {};
+// The sets of k different digits from 1..N that add up to s, as masks (bit d−1 for digit d).
+function combos(k, s) {
+  const key = `${N} ${k} ${s}`;
+  if (!comboCache[key]) { const list = []; for (let m = 1; m <= ALL; m++) if (POP[m] === k && SUMS[m] === s) list.push(m); comboCache[key] = list; }
+  return comboCache[key];
+}
+function cageIndex(cages) {
+  const of = new Int16Array(NN).fill(-1);
+  cages.forEach((k, c) => { for (const i of k.cells) of[i] = c; });
+  return of;
+}
+
+// Sum constraints: a cage, or a group of cells whose sum the rule of 45 gives. For each pair of cells in it, `dif` says
+// whether they must differ (a cage: always; other groups: when they share a row, column, box or cage).
+function sumCon(cells, sum, cageOf, all) {
+  const dif = cells.map((a, p) => { let m = 0; cells.forEach((b, q) => { if (q !== p && (all || cageOf[a] === cageOf[b] || PEERS[a].includes(b))) m |= 1 << q; }); return m; });
+  return { cells, sum, dif };
+}
+// Every way to fill the open cells of a sum constraint that fits the candidates. Writes, for each cell, the digits that
+// appear in some fill (0 = none) into poss, and returns the digits every fill uses, or −1 when no fill fits.
+function fits(con, g, cand, poss) {
+  const cells = con.cells, k = cells.length, open = [], val = new Int8Array(k);
+  let rest = con.sum;
+  for (let p = 0; p < k; p++) { poss[p] = 0; if (g[cells[p]]) { val[p] = g[cells[p]]; rest -= val[p]; } else open.push(p); }
+  if (!open.length) return rest === 0 ? 0 : -1;
+  for (const p of open) {                          // a placed digit is out for the cells that must differ from it
+    let m = cand[cells[p]];
+    for (let q = 0; q < k; q++) if (val[q] && (con.dif[p] & (1 << q))) m &= ~(1 << (val[q] - 1));
+    poss[p] = m;
+  }
+  open.sort((a, b) => POP[poss[a]] - POP[poss[b]]);
+  const masks = open.map(p => poss[p]), n = open.length, lo = new Int16Array(n + 1), hi = new Int16Array(n + 1);
+  for (let t = n - 1; t >= 0; t--) { if (!masks[t]) return -1; lo[t] = lo[t + 1] + LOW[masks[t]]; hi[t] = hi[t + 1] + HIGH[masks[t]]; }
+  const got = new Uint16Array(n), pick = new Int8Array(n);
+  let must = ALL, any = false;
+  (function rec(t, left) {
+    if (t === n) {
+      if (left) return;
+      any = true; let used = 0;
+      for (let u = 0; u < n; u++) { got[u] |= 1 << (pick[u] - 1); used |= 1 << (pick[u] - 1); }
+      must &= used; return;
+    }
+    if (left < lo[t] || left > hi[t]) return;
+    let m = masks[t];
+    const p = open[t];
+    for (let u = 0; u < t; u++) if (con.dif[p] & (1 << open[u])) m &= ~(1 << (pick[u] - 1));
+    for (; m; m &= m - 1) {
+      const d = LOW[m];
+      if (d > left) break;
+      pick[t] = d; rec(t + 1, left - d);
+    }
+  })(0, rest);
+  if (!any) return -1;
+  for (let p = 0; p < k; p++) poss[p] = 0;
+  for (let t = 0; t < n; t++) poss[open[t]] = got[t];
+  return must;
+}
+
+// The rule of 45: a row, column or box holds 1..N once, so its digits add up to N(N+1)/2. Take away the cages that lie wholly
+// inside a group of such units: the cells left inside ("innies") add up to the rest, and the cells of the cages that stick out
+// ("outies") add up to what those cages hold beyond it. Small groups of innies or outies become sum constraints of their own.
+// wide = false: single rows, columns and boxes; true: two or three neighbouring rows or columns.
+function ruleOf45(cages, cageOf, wide, most) {
+  const groups = [], total = N * (N + 1) / 2, out = [];
+  if (!wide) for (const u of UNITS) groups.push([u, 1]);
+  else for (const span of [2, 3]) for (let a = 0; a + span <= N; a++) {
+    for (const byRow of [true, false]) {
+      const cells = [];
+      for (let s = a; s < a + span; s++) for (let k = 0; k < N; k++) cells.push(byRow ? N * s + k : N * k + s);
+      groups.push([cells, span]);
+    }
+  }
+  const seen = new Set();
+  for (const [cells, units] of groups) {
+    const inside = new Set(cells), hit = new Map();
+    for (const i of cells) hit.set(cageOf[i], (hit.get(cageOf[i]) || 0) + 1);
+    let sumIn = units * total, sumOut = 0;
+    const innies = [], outies = [];
+    for (const [c, n] of hit) {
+      const cage = cages[c];
+      if (n === cage.cells.length) { sumIn -= cage.sum; continue; }
+      sumOut += cage.sum;
+      for (const i of cage.cells) (inside.has(i) ? innies : outies).push(i);
+    }
+    sumOut -= sumIn;
+    for (const [list, s] of [[innies, sumIn], [outies, sumOut]]) {
+      if (!list.length || list.length > most) continue;
+      const key = list.slice().sort((a, b) => a - b).join(",");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(sumCon(list, s, cageOf, false));
+    }
+  }
+  return out;
+}
+setSize(9);
+
+// ───────────────────────── Intelligent Coach: the step finder ─────────────────────────
+// The next digit a person can find from the board as it stands, and why. It starts from the candidates the placed digits
+// leave (in Killer, also the digits already in each cage), looks for a single, and when there is none applies the
+// techniques that cross candidates out, easiest tier first as the grader has them, then looks again. Of the singles it
+// then finds it takes the one that needs the fewest steps (the selected cell `prefer` first; with `only`, that cell
+// alone), and returns just those steps: { steps, place: { kind: "naked" | "hidden", i, d, unit } }, or null.
+// A step is { kind, units, cells, digits, targets, elims, ... }: the pattern, the candidates it rules out, and the ones it
+// actually crossed out then. Every step is a sound deduction, so it never crosses out a digit of the solution.
+function coachStep(values, prefer = -1, cages = null, only = -1) {
+  const g = values, cand = candidates(g), cageOf = cages ? cageIndex(cages) : null;
+  if (cages) for (let i = 0; i < NN; i++) if (g[i]) for (const k of cages[cageOf[i]].cells) if (k !== i) cand[k] &= ~(1 << (g[i] - 1));
+  const by = new Int16Array(NN * N).fill(-1);     // the step that crossed candidate d out of cell i (−1: a placed digit did)
+  const steps = [];
+  const at = (i, d) => i * N + d - 1;
+  const bit = d => 1 << (d - 1);
+  const digitsOf = m => { const a = []; for (; m; m &= m - 1) a.push(LOW[m]); return a; };
+  function record(step) {               // keep a step only if it crosses something out
+    const s = steps.length;
+    let any = false;
+    for (const [j, m] of step.elims) for (const d of digitsOf(cand[j] & m)) { by[at(j, d)] = s; any = true; }
+    if (!any) return false;
+    step.targets = step.elims;
+    step.elims = step.elims.map(([j, m]) => [j, cand[j] & m]).filter(([, m]) => m);
+    for (const [j, m] of step.elims) cand[j] &= ~m;
+    steps.push(step);
+    return true;
+  }
+  // The steps a list of crossed-out candidates [cell, digit] rests on, with everything those steps rest on in turn.
+  // A step may say, per candidate it crossed out, which crossed-out candidates that one needed (preFor); else all need pre.
+  function needs(pre) {
+    const set = new Set(), seen = new Set(), todo = pre.slice();
+    while (todo.length) {
+      const [j, d] = todo.pop(), k = at(j, d);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const s = by[k];
+      if (s < 0) continue;
+      set.add(s);
+      const st = steps[s];
+      for (const q of (st.preFor && st.preFor.get(k)) || st.pre) todo.push(q);
+    }
+    return [...set].sort((a, b) => a - b);
+  }
+  // Every single on the board now, with the crossed-out candidates it rests on.
+  function singles() {
+    const out = [];
+    for (let i = 0; i < NN; i++) if (!g[i] && POP[cand[i]] === 1) {
+      const d = LOW[cand[i]], pre = [];
+      for (let e = 1; e <= N; e++) if (e !== d) pre.push([i, e]);
+      out.push({ kind: "naked", i, d, pre });
+    }
+    for (let u = 0; u < 3 * N; u++) for (let d = 1; d <= N; d++) {
+      const unit = UNITS[u];
+      if (unit.some(j => g[j] === d)) continue;
+      const spots = unit.filter(j => !g[j] && (cand[j] & bit(d)));
+      if (spots.length !== 1) continue;
+      const i = spots[0];
+      if (POP[cand[i]] === 1) continue;              // already found as a naked single
+      out.push({ kind: "hidden", i, d, unit: u, pre: unit.filter(j => !g[j] && j !== i).map(j => [j, d]) });
+    }
+    return out;
+  }
+  function pick(list) {                 // the single with the fewest steps behind it, the selected cell first
+    let bestS = null, bestK = Infinity;
+    for (const s of list) {
+      s.need = needs(s.pre);
+      if (s.kind === "naked" && s.need.length > 1) {   // a cage or rule-of-45 sum that fixes this cell alone is reason enough
+        const dec = steps.findIndex(st => st.decides && st.decides[0] === s.i);
+        if (dec >= 0) s.need = [dec];
+      }
+      const k = s.need.length * 4 + (s.i === prefer ? -2 : 0) + (prefer >= 0 && PEERS[prefer].includes(s.i) ? -1 : 0) + (s.kind === "hidden" ? 0.5 : 0);
+      if (k < bestK) { bestK = k; bestS = s; }
+    }
+    return bestS;
+  }
+  const find = {
+    pointing() {                         // a digit's places in a box all lie in one row or column of it
+      for (let b = 0; b < N; b++) for (let d = 1; d <= N; d++) {
+        const box = UNITS[2 * N + b], cells = box.filter(j => cand[j] & bit(d));
+        if (cells.length < 2) continue;
+        for (const line of [ROW_OF[cells[0]], N + COL_OF[cells[0]]]) {
+          if (!cells.every(j => UNITS_OF[j].includes(line))) continue;
+          const elims = UNITS[line].filter(j => BOX_OF[j] !== b).map(j => [j, bit(d)]);
+          const pre = box.filter(j => !g[j] && !UNITS_OF[j].includes(line)).map(j => [j, d]);
+          if (record({ kind: "pointing", units: [2 * N + b, line], cells, digits: [d], elims, pre })) return true;
+        }
+      }
+      return false;
+    },
+    claiming() {                         // a digit's places in a row or column all lie in one box
+      for (let u = 0; u < 2 * N; u++) for (let d = 1; d <= N; d++) {
+        const cells = UNITS[u].filter(j => cand[j] & bit(d));
+        if (cells.length < 2 || !cells.every(j => BOX_OF[j] === BOX_OF[cells[0]])) continue;
+        const b = 2 * N + BOX_OF[cells[0]];
+        const elims = UNITS[b].filter(j => !UNITS_OF[j].includes(u)).map(j => [j, bit(d)]);
+        const pre = UNITS[u].filter(j => !g[j] && BOX_OF[j] !== BOX_OF[cells[0]]).map(j => [j, d]);
+        if (record({ kind: "claiming", units: [u, b], cells, digits: [d], elims, pre })) return true;
+      }
+      return false;
+    },
+    nakedPair() { return nakedSet(2); }, nakedTriple() { return nakedSet(3); },
+    hiddenPair() { return hiddenSet(2); }, hiddenTriple() { return hiddenSet(3); },
+    xwing() { return fish(2); }, swordfish() { return fish(3); },
+  };
+  function nakedSet(size) {              // size cells of a unit that between them hold only size digits
+    for (let u = 0; u < 3 * N; u++) {
+      const unit = UNITS[u], open = unit.filter(j => !g[j] && POP[cand[j]] <= size), pickd = [];
+      const rec = (start, mask) => {
+        if (pickd.length === size) {
+          if (POP[mask] !== size) return false;
+          const pre = [];
+          for (const j of pickd) for (let e = 1; e <= N; e++) if (!(mask & bit(e))) pre.push([j, e]);
+          return record({ kind: size === 2 ? "nakedPair" : "nakedTriple", units: [u], cells: pickd.slice(), digits: digitsOf(mask),
+            elims: unit.filter(j => !pickd.includes(j)).map(j => [j, mask]), pre });
+        }
+        for (let k = start; k < open.length; k++) {
+          const m = mask | cand[open[k]];
+          if (POP[m] > size) continue;
+          pickd.push(open[k]);
+          if (rec(k + 1, m)) return true;
+          pickd.pop();
+        }
+        return false;
+      };
+      if (rec(0, 0)) return true;
+    }
+    return false;
+  }
+  function hiddenSet(size) {             // size digits of a unit that fit only in the same size cells
+    for (let u = 0; u < 3 * N; u++) {
+      const unit = UNITS[u], digits = [];
+      for (let d = 1; d <= N; d++) {
+        let m = 0;
+        for (let k = 0; k < N; k++) if (!g[unit[k]] && (cand[unit[k]] & bit(d))) m |= 1 << k;
+        if (m && POP[m] <= size) digits.push([d, m]);
+      }
+      const pickd = [];
+      const rec = (start, pos) => {
+        if (pickd.length === size) {
+          if (POP[pos] !== size) return false;
+          let dm = 0; for (const d of pickd) dm |= bit(d);
+          const cells = unit.filter((j, k) => pos & (1 << k));
+          const pre = [];
+          for (const d of pickd) for (const j of unit) if (!g[j] && !cells.includes(j)) pre.push([j, d]);
+          return record({ kind: size === 2 ? "hiddenPair" : "hiddenTriple", units: [u], cells, digits: pickd.slice().sort((a, b) => a - b),
+            elims: cells.map(j => [j, ALL & ~dm]), pre });
+        }
+        for (let k = start; k < digits.length; k++) {
+          const p = pos | digits[k][1];
+          if (POP[p] > size) continue;
+          pickd.push(digits[k][0]);
+          if (rec(k + 1, p)) return true;
+          pickd.pop();
+        }
+        return false;
+      };
+      if (rec(0, 0)) return true;
+    }
+    return false;
+  }
+  function fish(size) {                  // X-wing (2) and swordfish (3): a digit's places in size rows lie in size columns
+    for (let d = 1; d <= N; d++) for (const byRow of [true, false]) {
+      const cell = (a, b) => byRow ? N * a + b : N * b + a, lines = [];
+      for (let a = 0; a < N; a++) {
+        let m = 0;
+        for (let b = 0; b < N; b++) if (cand[cell(a, b)] & bit(d)) m |= 1 << b;
+        if (POP[m] >= 2 && POP[m] <= size) lines.push([a, m]);
+      }
+      const pickd = [];
+      const rec = (start, cover) => {
+        if (pickd.length === size) {
+          if (POP[cover] !== size) return false;
+          const across = []; for (let b = 0; b < N; b++) if (cover & (1 << b)) across.push(b);
+          const cells = [], elims = [], pre = [];
+          for (const a of pickd) for (let b = 0; b < N; b++) {
+            const j = cell(a, b);
+            if (cover & (1 << b)) { if (cand[j] & bit(d)) cells.push(j); }
+            else if (!g[j]) pre.push([j, d]);
+          }
+          for (const b of across) for (let a = 0; a < N; a++) if (!pickd.includes(a)) elims.push([cell(a, b), bit(d)]);
+          const base = pickd.map(a => byRow ? a : N + a).sort((x, y) => x - y), cov = across.map(b => byRow ? N + b : b);
+          return record({ kind: size === 2 ? "xwing" : "swordfish", units: base, cover: cov, cells, digits: [d], elims, pre });
+        }
+        for (let k = start; k < lines.length; k++) {
+          const cv = cover | lines[k][1];
+          if (POP[cv] > size) continue;
+          pickd.push(lines[k][0]);
+          if (rec(k + 1, cv)) return true;
+          pickd.pop();
+        }
+        return false;
+      };
+      if (rec(0, 0)) return true;
+    }
+    return false;
+  }
+  if (cages) Object.assign(find, coachKiller({ g, cand, record, bit, by, at, cages, cageOf, steps }));
+  // Tiers as the grader has them. Each round runs the easiest tier that crosses anything out, every one of its steps until
+  // none is left (easier tiers too), then looks for singles again and takes the one with the fewest steps behind it.
+  const tiers = cages ? [["cage"], ["rule45"], ["pointing", "claiming", "nakedPair", "hiddenPair"], ["rule45wide", "cageLine", "nakedTriple", "hiddenTriple", "xwing", "swordfish"]]
+    : [["pointing", "claiming", "nakedPair", "hiddenPair"], ["nakedTriple", "hiddenTriple", "xwing", "swordfish"]];
+  for (let round = 0; round < 100; round++) {
+    const found = singles().filter(s => only < 0 || s.i === only);
+    if (found.length) {
+      const s = pick(found);
+      return { steps: s.need.map(k => steps[k]), place: s };
+    }
+    let moved = false;
+    for (let t = 0; t < tiers.length && !moved; t++) {
+      for (let again = true; again;) {
+        again = false;
+        for (let u = 0; u <= t; u++) for (const k of tiers[u]) while (find[k]()) { again = moved = true; }
+      }
+    }
+    if (!moved) return null;
+  }
+  return null;
+}
+
+// Killer steps for the Intelligent Coach: cage sums, the rule of 45 and cage lines. Called by coachStep with its context.
+// Each finder records one step at a time (a cage, or one innie/outie group), so every step can be explained by itself.
+function coachKiller(ctx) {
+  const { g, cand, record, bit, by, at, cages, cageOf } = ctx;
+  const total = N * (N + 1) / 2, poss = new Uint16Array(NN);
+  // A sum with one empty cell left decides that cell outright (the sum less the digits placed): no candidate it rests on.
+  // Mark the step so the finder can give that digit this step alone, and let it cross out every other digit there.
+  function decide(cells, ok) {
+    if (!ok) return false;
+    const open = cells.filter(j => !g[j]), j = open[0];
+    if (open.length !== 1 || POP[cand[j]] !== 1) return true;
+    const v = LOW[cand[j]], st = ctx.steps[ctx.steps.length - 1];
+    st.decides = [j, v];
+    st.targets = st.targets.filter(([x]) => x !== j).concat([[j, ALL & ~bit(v)]]);
+    return true;
+  }
+  const crossedIn = cells => { const pre = []; for (const j of cells) if (!g[j]) for (let e = 1; e <= N; e++) if (!(cand[j] & bit(e))) pre.push([j, e]); return pre; };
+  // The digit sets that can still fill the open cells of a cage, given their candidates.
+  function cageSets(k) {
+    const open = k.cells.filter(j => !g[j]);
+    let rest = k.sum, used = 0;
+    for (const j of k.cells) if (g[j]) { rest -= g[j]; used |= bit(g[j]); }
+    const out = [], con = sumCon(open, rest, cageOf, true), saved = open.map(j => cand[j]);
+    for (const m of combos(open.length, rest)) {
+      if (m & used) continue;
+      open.forEach((j, p) => { cand[j] = saved[p] & m; });
+      if (fits(con, g, cand, poss) >= 0) out.push(m);
+    }
+    open.forEach((j, p) => { cand[j] = saved[p]; });
+    return { open, rest, sets: out };
+  }
+  // For each candidate a sum constraint crosses out, the fewest earlier crossings-out it needs: put back, one at a time,
+  // each candidate an earlier step crossed out of the constraint's cells, and keep it back if the candidate stays impossible.
+  function preFor(con, elims) {
+    const out = new Map(), back = [];
+    for (const j of con.cells) if (!g[j]) for (let e = 1; e <= N; e++) if (!(cand[j] & bit(e)) && by[at(j, e)] >= 0) back.push([j, e]);
+    const saved = con.cells.map(j => cand[j]);
+    for (const [j, m] of elims) for (let ms = m; ms; ms &= ms - 1) {
+      const e = LOW[ms], p = con.cells.indexOf(j), need = [];
+      for (const [x, f] of back) {
+        cand[x] |= bit(f);
+        const ok = fits(con, g, cand, poss) < 0 || !(poss[p] & bit(e));
+        if (!ok) { cand[x] &= ~bit(f); need.push([x, f]); }
+      }
+      con.cells.forEach((x, q) => { cand[x] = saved[q]; });
+      out.set(at(j, e), need);
+    }
+    return out;
+  }
+  function narrow(kind, con, info) {      // apply one sum constraint; record it if it crosses something out
+    const must = fits(con, g, cand, poss);
+    if (must < 0) return false;
+    const elims = [];
+    con.cells.forEach((j, p) => { if (!g[j] && (cand[j] & ~poss[p])) elims.push([j, cand[j] & ~poss[p]]); });
+    if (!elims.length) return false;
+    return decide(con.cells, record(Object.assign({ kind, cells: con.cells.filter(j => !g[j]), digits: [], elims, pre: crossedIn(con.cells), preFor: preFor(con, elims) }, info)));
+  }
+  // Rule of 45 groups: single rows, columns and boxes, or (wide) two or three neighbouring rows or columns.
+  function groups(wide) {
+    const out = [];
+    if (!wide) for (let u = 0; u < 3 * N; u++) out.push({ cells: UNITS[u], units: [u], n: 1 });
+    else for (const span of [2, 3]) for (let a = 0; a + span <= N; a++) for (const byRow of [true, false]) {
+      const cells = [], units = [];
+      for (let s = a; s < a + span; s++) { units.push(byRow ? s : N + s); for (let k = 0; k < N; k++) cells.push(byRow ? N * s + k : N * k + s); }
+      out.push({ cells, units, n: span });
+    }
+    return out;
+  }
+  function rule45(wide, most) {
+    for (const grp of groups(wide)) {
+      const inside = new Set(grp.cells), hit = new Map();
+      for (const i of grp.cells) hit.set(cageOf[i], (hit.get(cageOf[i]) || 0) + 1);
+      let whole = 0, touch = 0;
+      const innies = [], outies = [], wholeCages = [], touchCages = [];
+      for (const [c, n] of hit) {
+        const k = cages[c];
+        if (n === k.cells.length) { whole += k.sum; wholeCages.push(c); continue; }
+        touch += k.sum; touchCages.push(c);
+        for (const i of k.cells) (inside.has(i) ? innies : outies).push(i);
+      }
+      const sumIn = grp.n * total - whole, sumOut = touch - sumIn;
+      for (const [side, list, s] of [["in", innies, sumIn], ["out", outies, sumOut]]) {
+        if (!list.length || list.length > most) continue;
+        if (narrow(wide ? "rule45wide" : "rule45", sumCon(list, s, cageOf, false),
+          { units: grp.units, side, sum: s, whole, touch, groupTotal: grp.n * total, wholeCages, touchCages, sumCells: list.slice() })) return true;
+      }
+    }
+    return false;
+  }
+  return {
+    cage() {
+      for (let c = 0; c < cages.length; c++) {
+        const k = cages[c];
+        if (!k.cells.some(j => !g[j])) continue;
+        const elims = [], con = sumCon(k.cells, k.sum, cageOf, true);
+        if (fits(con, g, cand, poss) < 0) continue;
+        k.cells.forEach((j, p) => { if (!g[j] && (cand[j] & ~poss[p])) elims.push([j, cand[j] & ~poss[p]]); });
+        if (!elims.length) continue;
+        const { rest, sets } = cageSets(k);
+        if (record({ kind: "cage", cage: c, units: [], cells: k.cells.filter(j => !g[j]), digits: [], sum: k.sum, rest, sets, elims, pre: crossedIn(k.cells), preFor: preFor(con, elims) })) return decide(k.cells, true);
+      }
+      return false;
+    },
+    rule45() { return rule45(false, 3); },
+    rule45wide() { return rule45(true, 4); },
+    cageLine() {               // a digit every fill of a cage uses, whose places in the cage share a row, column or box
+      for (let c = 0; c < cages.length; c++) {
+        const k = cages[c], must = fits(sumCon(k.cells, k.sum, cageOf, true), g, cand, poss);
+        if (!(must > 0)) continue;
+        for (let m = must; m; m &= m - 1) {
+          const d = LOW[m], at = k.cells.filter(j => !g[j] && (cand[j] & bit(d)));
+          if (!at.length) continue;
+          for (const u of UNITS_OF[at[0]]) {
+            if (!at.every(j => UNITS_OF[j].includes(u))) continue;
+            const elims = UNITS[u].filter(j => cageOf[j] !== c).map(j => [j, bit(d)]);
+            if (record({ kind: "cageLine", cage: c, units: [u], cells: at, digits: [d], sum: k.sum, elims, pre: crossedIn(k.cells) })) return true;
+          }
+        }
+      }
+      return false;
+    },
+  };
+}
+
+const cellName = i => `row ${ROW_OF[i] + 1}, column ${COL_OF[i] + 1}`;
+function boxName(b) {
+  const per = N / BC, bands = N / BR, v = (bands === 2 ? ["top", "bottom"] : ["top", "middle", "bottom"])[(b / per) | 0];
+  const h = (per === 2 ? ["left", "right"] : ["left", "middle", "right"])[b % per];
+  return v === "middle" && h === "middle" ? "centre" : `${v}-${h}`;
+}
+const unitName = u => u < N ? `row ${u + 1}` : u < 2 * N ? `column ${u - N + 1}` : `the ${boxName(u - 2 * N)} box`;
+
+// ───────────────────────── Intelligent Coach: words and pictures ─────────────────────────
+// icPages turns the step finder's answer into the pages a person steps through: one per step, then the digit. Each page
+// has a technique name, what to see, what follows, and what to light up on the board. The candidates it shows are worked
+// out again from the placed digits and the steps on the pages before, so every digit shown or crossed out is explained.
+const IC_NAMES = {
+  naked: "Naked single", hidden: "Hidden single", pointing: "Pointing", claiming: "Claiming",
+  nakedPair: "Naked pair", hiddenPair: "Hidden pair", nakedTriple: "Naked triple", hiddenTriple: "Hidden triple",
+  xwing: "X-wing", swordfish: "Swordfish", cage: "Cage sum", rule45: "Rule of 45", rule45wide: "Rule of 45", cageLine: "Cage digit",
+};
+const icDigits = m => { const a = []; for (; m; m &= m - 1) a.push(LOW[m]); return a; };
+const icList = (a, word = "and") => a.length < 2 ? String(a[0]) : `${a.slice(0, -1).join(", ")} ${word} ${a[a.length - 1]}`;
+const icCap = t => t.charAt(0).toUpperCase() + t.slice(1);
+// Some cells, named the short way when they share a row or a column: "row 1, columns 2 and 6".
+function icCells(list) {
+  const a = list.slice().sort((x, y) => x - y);
+  if (a.length === 1) return cellName(a[0]);
+  if (a.every(i => ROW_OF[i] === ROW_OF[a[0]])) return `row ${ROW_OF[a[0]] + 1}, columns ${icList(a.map(i => COL_OF[i] + 1))}`;
+  if (a.every(i => COL_OF[i] === COL_OF[a[0]])) return `column ${COL_OF[a[0]] + 1}, rows ${icList(a.map(i => ROW_OF[i] + 1))}`;
+  return icList(a.map(cellName));
+}
+// The same cells inside a unit that is already named: "the cells in columns 2 and 6".
+function icCellsIn(u, list) {
+  const a = list.slice().sort((x, y) => x - y);
+  if (u < N) return a.length === 1 ? `the cell in column ${COL_OF[a[0]] + 1}` : `the cells in columns ${icList(a.map(i => COL_OF[i] + 1))}`;
+  if (u < 2 * N) return a.length === 1 ? `the cell in row ${ROW_OF[a[0]] + 1}` : `the cells in rows ${icList(a.map(i => ROW_OF[i] + 1))}`;
+  const line = a.every(i => ROW_OF[i] === ROW_OF[a[0]]) || a.every(i => COL_OF[i] === COL_OF[a[0]]);
+  return a.length < 2 ? icCells(a) : line ? `the cells in ${icCells(a)}` : `the ${["", "", "two", "three", "four"][a.length]} cells in purple`;
+}
+const icUnitShort = u => u >= 2 * N ? "the box" : unitName(u);
+function icLines(units) {              // "rows 3 and 8", "columns 1, 4 and 7", "rows 4 to 6"
+  const rows = units[0] < N, nums = units.map(u => (rows ? u : u - N) + 1).sort((a, b) => a - b);
+  const word = rows ? "row" : "column";
+  if (nums.length === 1) return `${word} ${nums[0]}`;
+  if (nums.length === 3 && nums[2] - nums[0] === 2) return `${word}s ${nums[0]} to ${nums[2]}`;
+  return `${word}s ${icList(nums)}`;
+}
+
+// The digit sets that can fill a cage's empty cells, given the candidates the card shows.
+function icCageSets(k, cand, values) {
+  const open = k.cells.filter(j => !values[j]), c = new Uint16Array(NN), poss = new Uint16Array(NN), out = [];
+  let rest = k.sum, used = 0;
+  for (const j of k.cells) if (values[j]) { rest -= values[j]; used |= 1 << (values[j] - 1); }
+  const con = sumCon(open, rest, null, true);
+  for (const m of combos(open.length, rest)) {
+    if (m & used) continue;
+    for (const j of open) c[j] = cand[j] & m;
+    if (fits(con, values, c, poss) >= 0) out.push(m);
+  }
+  return out;
+}
+function icPages(r, values, cages) {
+  const cageOf = cages ? cageIndex(cages) : null, killer = !!cages;
+  const base = candidates(values);
+  if (killer) for (let i = 0; i < NN; i++) if (values[i]) for (const k of cages[cageOf[i]].cells) if (k !== i) base[k] &= ~(1 << (values[i] - 1));
+  const now = Uint16Array.from(base), pages = [];
+  const bit = d => 1 << (d - 1);
+  let steps = r.steps.slice();
+  // A cage or rule-of-45 step that leaves one cell a single digit is the reason for that digit: show it as the last page.
+  const last = steps[steps.length - 1], merge = last && r.place.kind === "naked" && ["cage", "rule45", "rule45wide"].includes(last.kind)
+    && last.cells.includes(r.place.i) && (last.cells.length === 1 || last.side);
+  // What each step crosses out on the card. A sum step's crossing-out can rest on candidates other steps crossed out; the
+  // finder only keeps the steps the digit needs, so show a crossing-out only when the candidates it rests on are already
+  // crossed out on the board as the card shows it (a sum that fixes its last empty cell rests on nothing).
+  const shown = new Map(), chk = Uint16Array.from(base);
+  for (const st of steps) {
+    let t = st.targets;
+    if (st.preFor) t = st.targets.map(([j, m]) => {
+      if (st.decides && st.decides[0] === j) return [j, m];
+      let keep = 0;
+      for (let e = 1; e <= N; e++) if (m & chk[j] & bit(e)) {
+        const pre = st.preFor.get(j * N + e - 1) || st.pre;
+        if (pre.every(([x, f]) => !(chk[x] & bit(f)))) keep |= bit(e);
+      }
+      return [j, keep];
+    }).filter(([, m]) => m);
+    shown.set(st, t);
+    for (const [j, m] of t) chk[j] &= ~m;
+  }
+  // Runs of cage-sum steps become one page, so a long Killer chain reads in fewer steps.
+  const groups = [];
+  for (const st of steps) {
+    const prev = groups[groups.length - 1];
+    if (st.kind === "cage" && st.cells.length > 1 && prev && prev[0].kind === "cage" && prev[0].cells.length > 1) prev.push(st);
+    else groups.push([st]);
+  }
+  for (const grp of groups) {
+    const st = grp.length > 1 ? { kind: "cages", list: grp, digits: [], units: [], cells: grp.flatMap(x => x.cells) } : grp[0];
+    const before = Uint16Array.from(now), cross = new Map();
+    for (const [j, m] of grp.flatMap(x => shown.get(x))) if (before[j] & m) cross.set(j, (cross.get(j) || 0) | (before[j] & m));
+    for (const [j, m] of cross) now[j] &= ~m;
+    const p = { kind: st.kind, name: IC_NAMES[st.kind], band: [], band2: [], key: [], show: new Map(), cross, cages: [], step: st };
+    const show = (cells, k = 0) => { for (const j of cells) if (!values[j]) p.show.set(j, { mask: before[j], k: (p.show.get(j) || {}).k | k }); };
+    const d = st.digits[0], U = st.units;
+    switch (st.kind) {
+      case "pointing": {
+        const line = U[1], lineName = unitName(line);
+        p.band = UNITS[U[0]]; p.band2 = UNITS[line].filter(j => !UNITS[U[0]].includes(j)); p.key = st.cells;
+        p.see = `In ${unitName(U[0])}, the ${d} can only go in ${lineName}.`;
+        p.so = `So the ${d} of ${lineName} is in this box: cross ${d} out of the rest of ${lineName}.`;
+        break;
+      }
+      case "claiming": {
+        const line = U[0], box = U[1], lineName = unitName(line);
+        p.band = UNITS[line]; p.band2 = UNITS[box].filter(j => !UNITS[line].includes(j)); p.key = st.cells;
+        p.see = `In ${lineName}, the ${d} can only go inside ${unitName(box)}.`;
+        p.so = `So that box's ${d} is in ${lineName}: cross ${d} out of the box's other cells.`;
+        break;
+      }
+      case "nakedPair": case "nakedTriple": {
+        const u = U[0], ds = st.digits, three = st.kind === "nakedTriple";
+        p.band = UNITS[u]; p.key = st.cells;
+        p.see = three ? `In ${unitName(u)}, ${icCellsIn(u, st.cells)} hold only ${icList(ds)} between them.`
+          : `In ${unitName(u)}, ${icCellsIn(u, st.cells)} can each only be ${icList(ds, "or")}.`;
+        p.so = `Between them they take the ${icList(ds)} of ${icUnitShort(u)}, so no other cell there can be ${icList(ds, "or")}: cross ${three ? "those" : "them"} out.`;
+        break;
+      }
+      case "hiddenPair": case "hiddenTriple": {
+        const u = U[0], ds = st.digits, three = st.kind === "hiddenTriple";
+        p.band = UNITS[u]; p.key = st.cells;
+        p.see = `In ${unitName(u)}, the ${icList(ds)} fit only in ${icCellsIn(u, st.cells)}.`;
+        p.so = `So those ${three ? "three" : "two"} cells must hold the ${icList(ds)}, and nothing else: cross out their other digits.`;
+        break;
+      }
+      case "xwing": case "swordfish": {
+        const rows = U[0] < N, lines = U, cover = st.cover;
+        p.band = lines.flatMap(u => UNITS[u]); p.band2 = cover.flatMap(u => UNITS[u]).filter(j => !p.band.includes(j)); p.key = st.cells;
+        p.see = `In ${icLines(lines)}, the ${d} fits only in ${icLines(cover)}` + (st.kind === "xwing" ? ": four places on the corners of a rectangle." : ".");
+        p.so = st.kind === "xwing"
+          ? `Whichever way the ${d}s go, ${icLines(cover)} each get their ${d} from these two ${rows ? "rows" : "columns"}: cross ${d} out of the rest of both ${rows ? "columns" : "rows"}.`
+          : `These three ${rows ? "rows" : "columns"} put their ${d}s in those three ${rows ? "columns" : "rows"}, one in each: cross ${d} out of the rest of them.`;
+        break;
+      }
+      case "cage": {
+        const k = cages[st.cage], open = k.cells.filter(j => !values[j]);
+        p.band = k.cells; p.cages = [st.cage]; p.key = [];
+        const sets = icCageSets(k, before, values).map(m => icDigits(m).join("+"));
+        const placed = open.length < k.cells.length;
+        if (open.length === 1) {
+          p.see = `${icCap(cellName(open[0]))} is the last empty cell of its cage of ${k.sum}.`;
+          p.so = `The other digits in the cage add up to ${k.sum - st.rest}, so it must be ${st.rest}.`;
+        } else {
+          p.see = `The cage of ${k.sum} has ${open.length} empty cells` + (placed ? `, which must add up to ${st.rest}.` : ".")
+            + (sets.length === 1 ? ` With what its cells allow, the only way is ${sets[0]}.` : sets.length <= 4 ? ` With what its cells allow, the ways are ${icList(sets, "or")}.` : ` ${sets.length} sets of digits can still make it.`);
+          p.so = `Cross out each digit that none of these ways can put in its cell.`;
+        }
+        break;
+      }
+      case "rule45": case "rule45wide": {
+        const many = U.length > 1, grp = many ? icCap(icLines(U)) : icCap(unitName(U[0])), cells = st.sumCells, one = cells.length === 1;
+        p.band = U.flatMap(u => UNITS[u]); p.key = cells; p.cages = st.side === "in" ? [] : st.wholeCages.concat(st.touchCages);
+        const u0 = U[0], inLine = !many && st.side === "in" && u0 < 2 * N;
+        const named = one ? cellName(cells[0]) : !inLine && cells.length > 2 ? "in purple" : inLine ? (u0 < N ? "columns " : "rows ") + icList(cells.map(i => (u0 < N ? COL_OF[i] : ROW_OF[i]) + 1).sort((a, b) => a - b)) : icCells(cells);
+        const count = one ? "cell" : `${["", "", "two", "three", "four"][cells.length]} cells`, verb = one ? "is" : "add up to";
+        p.see = st.side === "in"
+          ? `${grp} ${many ? "add" : "adds"} up to ${st.groupTotal}. The cages wholly inside ${many ? "them" : "it"} add up to ${st.whole}, so the ${count} left over (${named}) ${verb} ${st.groupTotal} − ${st.whole} = ${st.sum}.`
+          : `${grp} ${many ? "add" : "adds"} up to ${st.groupTotal}, and the cages that cover ${many ? "them" : "it"} add up to ${st.whole + st.touch}. So the ${count} of those cages outside (${named}) ${verb} ${st.whole + st.touch} − ${st.groupTotal} = ${st.sum}.`;
+        p.so = one ? `So it must be ${st.sum}.` : `Cross out the digits that can't help make ${st.sum}.`;
+        if (one) p.leaves = cells[0];
+        const filled = cells.filter(j => values[j]), open = cells.filter(j => !values[j]), fsum = filled.reduce((a, j) => a + values[j], 0);
+        if (!one && filled.length && open.length) {   // a digit already placed among them: say what is left for the empty ones
+          const has = filled.length === 1 ? `${icCap(cellName(filled[0]))} is already ${values[filled[0]]}` : `${icCap(icList(filled.map(j => values[j])))} are already placed there`;
+          if (open.length === 1) { p.so = `${has}, so ${cellName(open[0])} must be ${st.sum} − ${filled.map(j => values[j]).join(" − ")} = ${st.sum - fsum}.`; p.leaves = open[0]; }
+          else p.so = `${has}, so the other ${["", "", "two", "three", "four"][open.length] || open.length} add up to ${st.sum - fsum}: cross out the digits that can't help make it.`;
+        }
+        break;
+      }
+      case "cages": {
+        p.name = "Cage sums";
+        p.band = st.list.flatMap(x => cages[x.cage].cells); p.cages = st.list.map(x => x.cage);
+        p.see = `The cages of ${icList(st.list.map(x => cages[x.cage].sum))} can each be made only a few ways with what their cells allow.`;
+        p.so = `Cross out each digit that none of those ways can put in its cell.`;
+        break;
+      }
+      case "cageLine": {
+        const k = cages[st.cage], u = U[0];
+        p.band = UNITS[u]; p.cages = [st.cage]; p.key = st.cells;
+        p.see = `Every way to make ${k.sum} in this cage uses a ${d}, and inside the cage the ${d} can only go in ${unitName(u)}.`;
+        p.so = `So no other cell of ${unitName(u)} can be ${d}: cross it out.`;
+        break;
+      }
+    }
+    show(p.key.length ? p.key : st.cells, st.digits.reduce((m, x) => m | bit(x), 0));
+    show(st.cells);
+    show([...cross.keys()]);
+    pages.push(p);
+  }
+  // The digit.
+  const { i, d, kind } = r.place, fp = { kind, name: IC_NAMES[kind], final: true, i, d, band: [], band2: [], key: [], show: new Map(), cross: new Map(), cages: [] };
+  const where = killer ? "row, column, box and cage" : "row, column and box";
+  if (merge) {
+    const p = pages.pop();
+    Object.assign(fp, { kind: p.kind, name: p.name, band: p.band, band2: p.band2, key: p.key.filter(j => j !== i), cages: p.cages, step: p.step, see: p.see });
+    fp.so = (p.kind === "cage" && p.step.cells.length === 1) || p.leaves === i ? p.so : `That leaves only ${d} for ${cellName(i)}.`;
+    fp.show = p.show; fp.cross = p.cross;
+  } else if (kind === "naked") {
+    const gone = base[i] & ~bit(d);          // crossed out by the steps before: the placed digits alone leave base[i]
+    fp.band2 = PEERS[i].concat(killer ? cages[cageOf[i]].cells.filter(j => j !== i) : []);
+    fp.cages = killer ? [cageOf[i]] : [];
+    const byStep = gone;
+    if (!byStep) {
+      fp.see = `Only ${d} fits at ${cellName(i)}: its ${where} already hold every other digit.`;
+      fp.so = "";
+    } else if (POP[base[i]] > 4) {
+      fp.see = `After the steps above, only ${d} is left for ${cellName(i)}.`;
+      fp.so = "";
+    } else {
+      fp.see = `${icCap(cellName(i))} could only be ${icList(icDigits(base[i]), "or")} by its ${where}.`;
+      fp.so = `With ${icList(icDigits(byStep))} crossed out ${pages.length > 1 ? "above" : "in the last step"}, it must be ${d}.`;
+    }
+    fp.show.set(i, { mask: base[i], k: 0 });
+    if (gone) fp.cross.set(i, gone);
+  } else {
+    const u = r.place.unit, others = UNITS[u].filter(j => !values[j] && j !== i);
+    const byStep = others.filter(j => (base[j] & bit(d)));
+    fp.band = UNITS[u];
+    fp.see = `In ${unitName(u)}, the ${d} has only one place left: ${icCellsIn(u, [i]).replace(/^the cell in /, "")}.`;
+    fp.so = !others.length ? `It is the last empty cell there.`
+      : !byStep.length ? `Every other empty cell there already sees a ${d} in its ${killer ? "row, column, box or cage" : "row, column or box"}.`
+      : `The other empty cells either see a ${d} already or had it crossed out ${pages.length > 1 ? "above" : "in the last step"}.`;
+    for (const j of byStep) { fp.show.set(j, { mask: now[j] | bit(d), k: 0 }); fp.cross.set(j, bit(d)); }
+    fp.show.set(i, { mask: now[i], k: 0 });
+  }
+  pages.push(fp);
+  return pages;
+}
+
+// Lesson examples: positions from generated puzzles where the next digit needs exactly the lesson's technique.
+// v = the board (base 36 per cell, 0 empty), s = the solution, c = Killer cages (two base-36 characters per cell, and the sums).
+const POOLS = {"naked":[{"v":"050400003000900000007036100070309020638254917020708050005180400000003000100002060","s":"856471293314925678297836145571369824638254917429718356965187432742693581183542769"},{"v":"609400030000060900570931206800200609190683052006094008400326097902070060060049820","s":"689452731321867945574931286843215679197683452256794318418326597932578164765149823"},{"v":"200060000437100060500000793700010280800203001062040009975000006080009540000050008","s":"298367415437195862516482793753916284849273651162548379975834126381629547624751938"},{"v":"000030790039070201150800634010008006000050000700900010040006079208010560075080000","s":"426135798839674251157892634513748926964251387782963415341526879298417563675389142"},{"v":"600400020092803000800006030087100000509738604000002870040300006000601540070009001","s":"613495728792813465854276139387164952529738614461952873145387296938621547276549381"},{"v":"610000004407028000508007009200000016859040237170000008900700302000230600300000090","s":"612953874497128563538467129243875916859641237176392458965714382781239645324586791"}],"hidden":[{"v":"050401003000905000007836100070309020638254917020708050005187400000603000100502060","s":"856471293314925678297836145571369824638254917429718356965187432742693581183542769"},{"v":"609400030000060900570001006800200600190683052006004008400306097002070000060009800","s":"689452731321867945574931286843215679197683452256794318418326597932578164765149823"},{"v":"218500300405000021000210605000140830020000010034028000901062000500000207002003100","s":"218596374465837921397214685756149832829375416134628759981762543543981267672453198"},{"v":"497000600006040700010607002070013006069080370300060080700304060001020800002000094","s":"497231658256849713813657942578913426169482375324765189785394261941526837632178594"},{"v":"700800209900001048210000000827654391651379824394218576400000080170900002502006007","s":"745863219936521748218497653827654391651379824394218576469732185173985462582146937"},{"v":"008009517700084003000070090007001006021708930300900100090030000200810009013600700","s":"438269517759184623162573498947321856621758934385946172596437281274815369813692745"}],"pointing":[{"v":"495010060318460000672000080030600020800000007040009006054006270003051640000040530","s":"495218763318467952672593184139674825826135497547829316954386271283751649761942538"},{"v":"600190275790500001150470093976205308405060900300009056800054000500000030201907504","s":"684193275793582461152476893976215348415368927328749156839654712547821639261937584"},{"v":"010000358008400207000003600070041980800309720950728460000100806106002500789004132","s":"412976358638415297597283614273641985864359721951728463325197846146832579789564132"},{"v":"034800702621745398078030060080500000400080007000004080862417935005623870307958206","s":"934861752621745398578239461786592143419386527253174689862417935195623874347958216"},{"v":"003812050501004080800905001006589070900106508085203609300608005008050204050400800","s":"463812957591764382872935461246589173937146528185273649324698715618357294759421836"},{"v":"600025007007009420000708060000080371070391040143057000090502000021800000700910208","s":"619425837387169425452738169965284371278391546143657982896542713521873694734916258"}],"nakedPair":[{"v":"760090080025480060000067000541738296372050418689124070050370821000015640010040009","s":"764593182925481763138267954541738296372956418689124375456379821293815647817642539"},{"v":"060937542425168700793254861000800604000600000206503100600700015072310400019480000","s":"168937542425168739793254861931872654857641923246593187684729315572316498319485276"},{"v":"680000570740650903053700640070065130165803097030179065428917356516004709397506014","s":"689431572741652983253798641974265138165843297832179465428917356516384729397526814"},{"v":"304000068108600005000438109001004080480000007020980514815327006000541800040800051","s":"374159268198672345652438179531764982489215637726983514815327496967541823243896751"},{"v":"090050000580934021010000000040005083758300004623840000075400030460273050030510040","s":"396152478587934621214687395149765283758321964623849517875496132461273859932518746"},{"v":"430100090160040302280503600328000106976010038514300000802601003701030060643009000","s":"437162895165948372289573614328497156976215438514386927892651743751834269643729581"}],"hiddenPair":[{"v":"463819500500436000981725030308574001600193005150682300830001000700008003205367098","s":"463819572572436819981725634328574961647193285159682347834951726796248153215367498"},{"v":"060987125907502080050400907500000000671253849000000052706328590000675008085149000","s":"463987125917562384258431967524896713671253849839714652746328591192675438385149276"},{"v":"000700316300600580006300200090000408037080652008000190009004800083002701010807900","s":"952748316371629584846315279195276438437981652268453197729134865683592741514867923"},{"v":"640008270800002003207006845301020000056080412482000937520900700100200000064800020","s":"649538271815742693237196845371429568956387412482615937523961784198274356764853129"},{"v":"704000003030147000605000704001500067500760041376418000007001209203894170100070430","s":"714685923932147658685932714841529367529763841376418592467351289253894176198276435"},{"v":"040000000035008000801050000159324786080010954764985312008070403000800170000000060","s":"247163598635798241891452637159324786382617954764985312918576423426839175573241869"}],"triple":[{"v":"500002070002390510000500002198473256276000100050261789800004020045028000020700000","s":"519842673462397518783516492198473256276985134354261789837654921945128367621739845"},{"v":"058300400300002000002051000000970568805020179796518040080230900000180004001005830","s":"658397421319462785472851396123974568845623179796518243584236917237189654961745832"},{"v":"207100863680200471134867259970500140840010005516002038408920317720000084300000000","s":"297145863685293471134867259972538146843619725516472938458926317729351684361784592"},{"v":"300004560405026310601000480008600951060050273503002846000000604000060108006900705","s":"397814562485726319621539487248673951169458273573192846712385694954267138836941725"},{"v":"000857900738946125095231780000170809087029510901084000076012490043790000009460000","s":"612857943738946125495231786254173869387629514961584237576312498143798652829465371"},{"v":"129005000400000000305600004002083700748561239003720800830057402000000003000300578","s":"129435687467819325385672914652983741748561239913724856836157492574298163291346578"}],"xwing":[{"v":"009020080000500927000009541030200100008060200004005870781400000390007410460010700","s":"579124683143586927826379541637248159958761234214935876781492365392657418465813792"},{"v":"846013075031080460270046138180405026460001080020860041698104053314650890752398614","s":"846213975931587462275946138189435726463721589527869341698174253314652897752398614"},{"v":"235400107104072530700513240040037015000045070570090400057004001410750800908301754","s":"235468197184972536796513248849237615621845379573196482357684921412759863968321754"},{"v":"604100903013009467790436000301098004087604139940300002000063040430500096000042308","s":"654187923813259467792436815321798654587624139946315782279863541438571296165942378"},{"v":"000324000030000090002950830060509013300000005571236080006493108080005040000782000","s":"897324561135867492642951837468579213329148675571236984756493128283615749914782356"},{"v":"004230090000009347030704052408090200320400019007020405040078520500042000080516904","s":"174235698265189347839764152458691273326457819917823465643978521591342786782516934"}],"swordfish":[{"v":"015230846028540193430800275047080650590702384083054907350408700074020508860075430","s":"715239846628547193439861275247983651596712384183654927351498762974326518862175439"},{"v":"804000910060000002120408006200159000300000001000637200400723169700000020632900578","s":"874265913569371482123498756246159837357842691918637245485723169791586324632914578"},{"v":"010346958090702641040091273058629704060400000024170860570010400480207090030004087","s":"712346958893752641645891273358629714167485329924173865576918432481237596239564187"},{"v":"045098010810400509096150248163875492504910803089034150631589724908041005450300981","s":"745298316812463579396157248163875492574912863289634157631589724928741635457326981"},{"v":"963812457007004960054679001600001070002700600070206009700060020028407006306028705","s":"963812457187354962254679381635941278492785613871236549719563824528497136346128795"},{"v":"980407561650018940401569080518070694009684100046195038890701406064850019120946800","s":"983427561652318947471569382518273694239684175746195238895731426364852719127946853"}],"cage":[{"v":"000006700000000000000070000002300000008600000000700000000000000000000000000003000","s":"541936728897425136326178459472391865138654297965782341653847912714269583289513674","c":{"id":"00000101020303040400000002020506060708080909050506070708080a0a050b0c0c0d0e0e0f0f0g0b0c0d0d0h0e0i0i0g0b0c0j0k0h0l0l0i0m0n0o0j0k0h0l0p0p0m0n0o0q0k0h0r0r0s0s0s0o0q0k","sums":[33,10,9,13,10,29,8,20,16,7,5,7,19,21,10,14,13,24,20,5,10,9,10,16,20,6,15,17,9]}},{"v":"000000007600000005000000009000000004000000000000000000000000000000000000000000002","s":"352961487698247315417835269236719854841523796579486123165372948724698531983154672","c":{"id":"00000000010102020300040405050607070308080409090607070a08080409090b0b0b0a0c0c0d0d090b0e0e0e0f0c0c0g0g0h0h0h0e0f0i0i0g0g0j0k0k0k0i0i0l0l0g0j0k0m0m0n0n0o0o0j0j0p0p0m","sums":[25,7,12,12,30,6,12,12,10,21,13,25,28,6,25,6,31,9,20,19,26,10,6,17,4,13]}},{"v":"000100000000000000000000500000000000000000000000000010000000020000000000000000005","s":"259138674634795281817642539721589463496317852385426917543961728172854396968273145","c":{"id":"000000000101020303040505010106020708040509090a060b070804050c0c0a0a0b0d0e040f0f0g0g0a0b0d0e0f0f0f0g0g0h0h0i0j0k0l0m0n0n0o0h0i0j0k0l0m0n0o0o0p0j0j0q0q0m0r0r0o0p0p0p","sums":[17,27,8,11,25,10,7,11,10,13,28,17,6,11,5,31,10,22,3,30,6,11,13,23,13,13,15,9]}},{"v":"000000000000000000000000000000000000000000000021000000050000000000000000000000000","s":"163259784874136529592748163645327891789461235321895476258913647917684352436572918","c":{"id":"0000000101020203030405010101020203030405060607020808090a0a060707080808090a0a0a0b0b0c0c0c090d0e0e0f0f0f0c0c0g0d0e0h0h0i0i0j0j0g0k0k0h0l0l0m0m0n0n0k0k0h0h0l0m0o0o0o","sums":[10,15,35,23,13,16,14,9,31,9,34,10,17,5,8,22,13,35,4,10,17,21,9,7,18]}},{"v":"000000000000000000000004000000000000000000000000000000000000000000030000000000000","s":"859276341467381925132594867524719683381625479976843512795168234248937156613452798","c":{"id":"0000010203030404050600010207070805050609090a0a08080b0b0606090c0d0e0e0b0b0f0g090c0d0e0h0i0i0f0g0j0j0d0d0h0k0k0l0g0g0j0m0m0n0k0o0l0p0p0p0q0m0n0n0o0r0r0r0r0q0s0s0s0s","sums":[19,16,5,13,7,8,12,9,21,10,14,24,13,10,20,12,29,9,16,15,6,9,21,8,10,21,8,14,26]}},{"v":"350000000000000000000000000031000000000000000000000000000007000000000000000000000","s":"354729816692381457178654932731546298845972361926138574413897625587263149269415783","c":{"id":"000001010203030405060601010207070405080606090a0a0b0c0c080d0d090e0e0b0f0f080g0h0h0h0e0i0i0i080g0h0j0j0j0k0k0i0l0g0m0n0n0j0k0k0o0l0p0m0q0n0r0r0r0o0l0p0p0q0q0q0s0s0s","sums":[8,16,10,17,6,13,30,5,25,11,9,11,5,4,12,17,7,27,14,19,20,11,10,23,14,23,12,8,18]}}],"rule45":[{"v":"000000007000000005000000009000000004000000000000000000000000000000000000000000002","s":"352961487698247315417835269236719854841523796579486123165372948724698531983154672","c":{"id":"00000000010102020300040405050607070308080409090607070a08080409090b0b0b0a0c0c0d0d090b0e0e0e0f0c0c0g0g0h0h0h0e0f0i0i0g0g0j0k0k0k0i0i0l0l0g0j0k0m0m0n0n0o0o0j0j0p0p0m","sums":[25,7,12,12,30,6,12,12,10,21,13,25,28,6,25,6,31,9,20,19,26,10,6,17,4,13]}},{"v":"000000000000000000000000000000000000000000000000000000000000000000000000000000000","s":"259138674634795281817642539721589463496317852385426917543961728172854396968273145","c":{"id":"000000000101020303040505010106020708040509090a060b070804050c0c0a0a0b0d0e040f0f0g0g0a0b0d0e0f0f0f0g0g0h0h0i0j0k0l0m0n0n0o0h0i0j0k0l0m0n0o0o0p0j0j0q0q0m0r0r0o0p0p0p","sums":[17,27,8,11,25,10,7,11,10,13,28,17,6,11,5,31,10,22,3,30,6,11,13,23,13,13,15,9]}},{"v":"000000000000000000000000000005000000000000005321000000250000000000000000000500000","s":"163259784874136529592748163645327891789461235321895476258913647917684352436572918","c":{"id":"0000000101020203030405010101020203030405060607020808090a0a060707080808090a0a0a0b0b0c0c0c090d0e0e0f0f0f0c0c0g0d0e0h0h0i0i0j0j0g0k0k0h0l0l0m0m0n0n0k0k0h0h0l0m0o0o0o","sums":[10,15,35,23,13,16,14,9,31,9,34,10,17,5,8,22,13,35,4,10,17,21,9,7,18]}},{"v":"000000000000000000000000000000000000000000000000000000000000000000000000000000000","s":"847392516536148297912567384124836759768925431359471628693284175481753962275619843","c":{"id":"00010102030404050500060202030708090a0006060b0b0708090a0c0c060b0d070e0f0f0g0g0g0b0d0d0e0h0h0i0j0g0k0k0l0l0m0m0i0j0n0n0k0o0p0p0p0q0j0r0r0o0o0s0s0p0q0j0r0t0t0t0t0u0u","sums":[22,11,10,13,7,7,10,21,5,17,11,28,3,10,11,14,30,4,9,29,19,7,10,5,12,15,6,13,15,24,7]}},{"v":"000000000000000000000000000000000000000000000000000000000000000000000000000000000","s":"912356478684271593357489216596132784423798651178564329749823165835617942261945837","c":{"id":"00010102030304040500000102060307070508080202060609090a0b0b0c0d0d0609090a0c0c0c0e0e0f0f090a0c0g0g0g0e0h0h0h0i0j0j0g0k0e0e0h0i0i0j0j0l0k0m0n0n0n0n0l0l0l0k0m0m0n0o0o","sums":[23,7,16,12,11,11,26,14,8,23,11,14,16,4,27,14,29,10,20,22,23,14,10,30,10]}},{"v":"000140035000000000000000000000000000000800000003400000000050000000000000000000000","s":"867142935415938276329567184948325761276819453153476829784651392591283647632794518","c":{"id":"000001020203030404000001010503060708090a0a050506060708090a0a0b0b0b0c07080d0e0e0e0b0f0c07080d0d0g0g0f0f0c0c0h0i0i0j0k0f0l0l0l0h0i0i0j0k0m0m0n0n0o0j0j0j0k0k0k0n0n0o","sums":[19,21,5,19,8,14,10,26,14,12,23,11,21,8,21,27,7,11,29,16,28,13,11,16,15]}}]};
+
+// ───────────────────────── The lessons ─────────────────────────
+const LESSONS = [
+  { id: "naked", tech: ["naked"], name: "Naked single", level: "Easy and Medium", sub: "Only one digit fits the cell", icon: "aaa.t....",
+    intro: ["Pick an empty cell and look at the digits already in its row, its column and its box. If they use up every digit but one, the one left must go in the cell.",
+            "It is the first thing to look for, and on Easy and Medium puzzles it is often all you need."] },
+  { id: "hidden", tech: ["hidden"], name: "Hidden single", level: "Easy and Medium", sub: "Only one cell is left for the digit", icon: "a..a..at.",
+    intro: ["Turn it around: pick a row, column or box and a digit it still needs. If every empty cell there but one already sees that digit in its row, column or box, the digit must go in the one that's left.",
+            "The cell may still have room for other digits. That is why it is called hidden."] },
+  { id: "pointing", tech: ["pointing", "claiming"], name: "Pointing and claiming", level: "Hard", sub: "A digit locked in one line of a box", icon: "kk.aaa...",
+    intro: ["Sometimes you can't place a digit yet, but you can say where it can't go. If inside a box a digit can only go in one row, that row's copy of the digit must be in this box, so cross it out of the rest of the row. That is pointing, and it works with columns too.",
+            "Claiming is the same idea turned around: if inside a row or column a digit can only go in one box, cross it out of the rest of that box."] },
+  { id: "nakedPair", tech: ["nakedPair"], name: "Naked pair", level: "Hard", sub: "Two cells that share the same two digits", icon: "k.kaaa...",
+    intro: ["If two cells in the same row, column or box can each only be the same two digits, say 1 or 6, then one of them is 1 and the other is 6. You don't know which yet, but no other cell there can be 1 or 6.",
+            "From here on the board shows each empty cell's candidates: the digits its row, column and box still allow."] },
+  { id: "hiddenPair", tech: ["hiddenPair"], name: "Hidden pair", level: "Hard", sub: "Two digits with only the same two cells", icon: "kk.......",
+    intro: ["If two digits can go in only the same two cells of a row, column or box, those two cells must hold those two digits. Whatever else could go in them can be crossed out.",
+            "It often frees a digit somewhere else on the board."] },
+  { id: "triple", tech: ["nakedTriple", "hiddenTriple"], name: "Triples", level: "Expert", sub: "The same idea with three cells", icon: "kkk.aa...",
+    intro: ["A naked triple is three cells of a unit that between them can only hold three digits; each cell may allow just two of them. Those three digits are used up there.",
+            "A hidden triple is three digits that fit only in the same three cells of a unit: those cells hold them and nothing else."] },
+  { id: "xwing", tech: ["xwing"], name: "X-wing", level: "Expert", sub: "A rectangle of four places for one digit", icon: "k.k...k.k",
+    intro: ["Take one digit. If in two rows it can go in only two places, and those places sit in the same two columns, the four places are the corners of a rectangle.",
+            "Each row needs the digit once, so the two rows take opposite corners. Either way, both columns get their copy from these rows, so no other cell in those columns can have it. It works with rows and columns swapped too."] },
+  { id: "swordfish", tech: ["swordfish"], name: "Swordfish", level: "Expert", sub: "An X-wing across three rows", icon: "k.k.k.kk.",
+    intro: ["A swordfish is an X-wing with three rows and three columns. If in three rows a digit can only go in the same three columns, two or three places in each row, those rows fill the digit in those columns, one each.",
+            "So cross the digit out of the rest of those three columns. It is rare: most Expert puzzles never need one."] },
+  { id: "cage", tech: ["cage"], killer: true, name: "Cage sums", level: "Killer", sub: "Which digits can make the cage's sum", icon: "tt.t.....",
+    intro: ["In Killer Sudoku the digits in a cage add up to its number and never repeat. Only a few sets of digits make each sum: 17 in two cells can only be 8+9, and 6 in three cells can only be 1+2+3.",
+            "Put those sets together with what each cell's row, column and box allow, and many digits drop out."] },
+  { id: "rule45", tech: ["rule45", "rule45wide"], killer: true, name: "Rule of 45", level: "Killer", sub: "Every row, column and box adds up to 45", icon: "aaaaaaat.",
+    intro: ["1 to 9 add up to 45, so every row, column and box adds up to 45. Add up the cages that lie wholly inside a row: what is left of 45 belongs to the row's cells in cages that stick out.",
+            "With one or two such cells, that often pins a digit straight away. It works for boxes and columns, and for two or three rows together (90 or 135)."] },
+];
+const KEY_LESSONS = "icerm-sudoku-lessons";
+const NO_CANDS = ["naked", "hidden", "cage", "rule45"];     // lessons whose boards show only the cells a step is about
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+};
+const doneList = () => { const d = (store.get(KEY_LESSONS) || {}).done; return Array.isArray(d) ? d : []; };
+function markDone(id) { const d = doneList(); if (!d.includes(id)) { d.push(id); store.set(KEY_LESSONS, { done: d }); } }
+
+const $ = id => document.getElementById(id);
+const dec = t => Int8Array.from(t, ch => parseInt(ch, 36));
+function exampleOf(id, k) {
+  const list = POOLS[id], e = list[((k % list.length) + list.length) % list.length];
+  const ex = { values: dec(e.v), solution: dec(e.s), cages: null };
+  if (e.c) {
+    const ids = []; for (let i = 0; i < 81; i++) ids.push(parseInt(e.c.id.substr(2 * i, 2), 36));
+    ex.cages = e.c.sums.map((sum, c) => ({ cells: ids.map((x, i) => x === c ? i : -1).filter(i => i >= 0), sum }));
+  }
+  return ex;
+}
+
+// ───────────────────────── The board ─────────────────────────
+const boardEl = $("board"), cells = [], noteSpans = [];
+const SVG_NS = "http://www.w3.org/2000/svg", cagesEl = document.createElementNS(SVG_NS, "svg");
+cagesEl.setAttribute("class", "cages"); cagesEl.setAttribute("aria-hidden", "true");
+for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+  const i = N * r + c, el = document.createElement("div");
+  el.className = "cell"; el.dataset.i = i;
+  el.classList.toggle("bx", c % 3 === 2 && c < 8); el.classList.toggle("by", r % 3 === 2 && r < 8);
+  const v = document.createElement("span"); v.className = "v";
+  const notes = document.createElement("div"); notes.className = "notes";
+  const spans = [];
+  for (let d = 1; d <= N; d++) { const s = document.createElement("span"); notes.appendChild(s); spans.push(s); }
+  el.append(v, notes); boardEl.appendChild(el); cells.push(el); noteSpans.push(spans);
+}
+boardEl.after(cagesEl);
+let cagePaths = [];
+function drawCages(cages) {
+  boardEl.parentElement.classList.toggle("killer", !!cages);
+  if (!cages) { cagesEl.innerHTML = ""; cagePaths = []; return; }
+  const W = boardEl.clientWidth, cs = W / N, d = Math.max(2.5, cs * 0.085), fs = Math.max(8.5, cs * 0.25), cageOf = cageIndex(cages);
+  const f = x => +x.toFixed(1), same = (i, r, c) => r >= 0 && c >= 0 && r < N && c < N && cageOf[N * r + c] === cageOf[i];
+  const lab = new Set(cages.map(k => Math.min(...k.cells)));
+  cagePaths = cages.map(() => "");
+  let sums = "";
+  for (let i = 0; i < NN; i++) {
+    const r = ROW_OF[i], c = COL_OF[i], x = c * cs, y = r * cs, k = cageOf[i];
+    const T = !same(i, r - 1, c), B = !same(i, r + 1, c), L = !same(i, r, c - 1), R = !same(i, r, c + 1);
+    const ext = (side, dr, dc) => side ? d : same(i, r + dr, c + dc) ? -d : 0;
+    let tx = x + ext(L, -1, -1), ly = y + ext(T, -1, -1);
+    if (lab.has(i)) {
+      const sum = cages[k].sum, lx = x + d * 0.55, top = y + d * 0.45;
+      sums += `<text class="cage-sum" x="${f(lx)}" y="${f(top + fs * 0.8)}" font-size="${f(fs)}">${sum}</text>`;
+      tx = lx + fs * 0.6 * String(sum).length + d * 0.6; ly = top + fs * 0.9 + d * 0.5;
+    }
+    let p = "";
+    const right = x + cs - ext(R, -1, 1);
+    if (T && tx < right) p += `M${f(tx)} ${f(y + d)}H${f(right)}`;
+    if (B) p += `M${f(x + ext(L, 1, -1))} ${f(y + cs - d)}H${f(x + cs - ext(R, 1, 1))}`;
+    if (L) p += `M${f(x + d)} ${f(ly)}V${f(y + cs - ext(B, 1, -1))}`;
+    if (R) p += `M${f(x + cs - d)} ${f(y + ext(T, -1, 1))}V${f(y + cs - ext(B, 1, 1))}`;
+    cagePaths[k] += p;
+  }
+  cagesEl.setAttribute("viewBox", `0 0 ${f(W)} ${f(W)}`);
+  cagesEl.setAttribute("width", f(W)); cagesEl.setAttribute("height", f(W));
+  cagesEl.innerHTML = `<path class="cage-line" d="${cagePaths.join("")}"/><path class="cage-ic" d=""/>${sums}`;
+}
+// Draw a board: placed digits, and for each empty cell the candidates given (shown: Map cell → { mask, k, x, g }).
+function paint(ex, look) {
+  const bit = d => 1 << (d - 1);
+  for (let i = 0; i < NN; i++) {
+    const el = cells[i], v = ex.values[i] || (look.placed && look.placed.i === i ? look.placed.d : 0);
+    el.className = "cell" + (COL_OF[i] % 3 === 2 && COL_OF[i] < 8 ? " bx" : "") + (ROW_OF[i] % 3 === 2 && ROW_OF[i] < 8 ? " by" : "")
+      + (ex.given && ex.given[i] ? " given" : "") + (look.band2.has(i) ? " ic-band2" : "") + (look.band.has(i) ? " ic-band" : "")
+      + (look.key.has(i) ? " ic-key" : "") + (look.target === i ? " ic-target" : "") + (look.sel === i ? " sel" : "")
+      + (look.placed && look.placed.i === i ? " placed" : "") + (look.wrong === i ? " wrong" : "");
+    el.firstChild.textContent = v || "";
+    const s = !v && look.show.get(i);
+    noteSpans[i].forEach((sp, k) => {
+      const d = k + 1, here = s && (s.mask & bit(d));
+      sp.textContent = here ? d : "";
+      sp.className = !here ? "" : (s.x & bit(d)) ? "ic-x" : (s.g & bit(d)) ? "ic-g" : (s.k & bit(d)) ? "ic-k" : look.focus === d ? "ic-f" : "";
+    });
+    el.setAttribute("aria-label", `${cellName(i)}, ${v || "empty"}`);
+  }
+  const p = cagesEl.querySelector(".cage-ic");
+  if (p) p.setAttribute("d", (look.cages || []).map(c => cagePaths[c] || "").join(""));
+}
+const emptyLook = () => ({ band: new Set(), band2: new Set(), key: new Set(), show: new Map(), cages: [], target: -1, sel: -1 });
+function baseCands(ex) {
+  const c = candidates(ex.values);
+  if (ex.cages) { const of = cageIndex(ex.cages); for (let i = 0; i < NN; i++) if (ex.values[i]) for (const j of ex.cages[of[i]].cells) if (j !== i) c[j] &= ~(1 << (ex.values[i] - 1)); }
+  return c;
+}
+// One page of a walk-through. Pattern pages come in two halves: what to see, then what it crosses out.
+function lookOf(ex, page, half, showAll) {
+  const L = emptyLook();
+  page.band.forEach(j => L.band.add(j)); page.band2.forEach(j => L.band2.add(j)); page.key.forEach(j => L.key.add(j));
+  L.cages = page.cages;
+  if (page.step && page.step.digits && page.step.digits.length === 1) L.focus = page.step.digits[0];   // one digit: show it everywhere
+  if (showAll) { const c = page.now || baseCands(ex); for (let i = 0; i < NN; i++) if (!ex.values[i]) L.show.set(i, { mask: c[i], k: 0, x: 0, g: 0 }); }
+  for (const [j, s] of page.show) L.show.set(j, { mask: s.mask, k: s.k, x: half ? page.cross.get(j) || 0 : 0, g: 0 });
+  if (page.final) {
+    L.target = page.i;
+    const s = L.show.get(page.i) || { mask: 1 << (page.d - 1), k: 0, x: 0 };
+    s.g = 1 << (page.d - 1); s.x = page.cross.get(page.i) || 0; L.show.set(page.i, s);
+    for (const [j, m] of page.cross) if (j !== page.i) { const t = L.show.get(j); if (t) t.x = m; }
+  }
+  return L;
+}
+
+// ───────────────────────── Screens ─────────────────────────
+let lesson = null;     // { L, ex, pages, k, half, mode: "walk" | "try", exIndex, tryEx, pick }
+let from = new URLSearchParams(location.search).get("from") || "classic";
+const GAME_URL = { classic: "../", mirror: "../mirror/", slider: "../slider/", killer: "../killer/" };
+if (!GAME_URL[from]) from = "classic";
+$("btnHome").href = GAME_URL[from];
+
+function showList() {
+  lesson = null;
+  document.title = "Intelligent Coach · Sudoku";
+  $("title").textContent = "Intelligent Coach";
+  $("list").hidden = false; $("lessonView").hidden = true;
+  $("explain").checked = store.get("icerm-sudoku-explain") !== "off";
+  const done = doneList();
+  $("doneCount").textContent = `${LESSONS.filter(L => done.includes(L.id)).length} of ${LESSONS.length} done`;
+  const groups = [["Singles", "Easy and Medium"], ["Hard", "Hard"], ["Expert", "Expert"], ["Killer", "Killer"]];
+  $("groups").innerHTML = groups.map(([h, lv]) => `<h3 class="ls-h">${h}</h3><div class="group">` + LESSONS.filter(L => L.level === lv).map(L =>
+    `<a class="ls" href="#${L.id}"><span class="mini">${L.icon.split("").map(ch => `<i class="${ch === "." ? "" : ch}"></i>`).join("")}</span>`
+    + `<span class="t1"><b>${L.name}</b><span>${L.sub}</span></span>`
+    + (done.includes(L.id) ? '<span class="done" aria-label="done">✓</span>' : '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>') + "</a>").join("") + "</div>").join("");
+  window.scrollTo(0, 0);
+}
+function openLesson(id) {
+  const L = LESSONS.find(x => x.id === id);
+  if (!L) return showList();
+  const n = LESSONS.indexOf(L) + 1;
+  document.title = `${L.name} · Intelligent Coach`;
+  $("title").textContent = L.name;
+  $("list").hidden = true; $("lessonView").hidden = false;
+  $("lessonTop").textContent = `Lesson ${n} of ${LESSONS.length} · ${L.level}`;
+  $("intro").innerHTML = L.intro.map(t => `<p>${t}</p>`).join("");
+  lesson = { L, exIndex: 0 };
+  walk(exampleOf(L.id, 0), false);
+  window.scrollTo(0, 0);
+}
+// The walk-through of an example (or of the practice board, after an answer).
+function walk(ex, practice) {
+  const r = coachStep(ex.values, -1, ex.cages, practice ? lesson.pick : -1);
+  ex.given = Int8Array.from(ex.values, v => v ? 1 : 0);
+  const pages = r ? icPages(r, ex.values, ex.cages) : [];
+  // Each page's candidates: the base ones with every earlier page's crossings-out taken away.
+  const now = baseCands(ex);
+  for (const p of pages) { p.now = Uint16Array.from(now); for (const [j, m] of p.cross) if (!p.final) now[j] &= ~m; }
+  const subs = [];
+  pages.forEach((p, k) => { if (p.final) subs.push([k, 1]); else { subs.push([k, 0]); subs.push([k, 1]); } });
+  Object.assign(lesson, { ex, pages, subs, k: 0, mode: "walk", practice, placed: null });
+  boardEl.parentElement.classList.remove("try");
+  drawCages(ex.cages);
+  $("tryCard").hidden = true; $("walkCard").hidden = false; $("pad").hidden = true;
+  showWalk();
+}
+function showWalk() {
+  const { ex, pages, subs, k } = lesson, [pk, half] = subs[k], p = pages[pk], last = k === subs.length - 1;
+  const showAll = !NO_CANDS.includes(lesson.L.id);
+  paint(ex, Object.assign(lookOf(ex, p, half, showAll), { placed: lesson.placed }));
+  $("wChip").textContent = p.name; $("wChip").classList.toggle("final", !!p.final);
+  $("wStep").textContent = `Step ${k + 1} of ${subs.length}`;
+  $("wDots").innerHTML = subs.length <= 10 ? subs.map((x, j) => `<i${j <= k ? ' class="on"' : ""}></i>`).join("") : "";
+  $("wSee").textContent = p.see; $("wSee").classList.toggle("dim", !p.final && half === 1);
+  $("wSo").textContent = p.so; $("wSo").hidden = !p.so || (!p.final && half === 0);
+  $("wBack").disabled = k === 0;
+  $("wNext").textContent = !last ? "Next" : lesson.practice ? "Another board" : "Your turn";
+  $("wNext").classList.toggle("place", last);
+}
+function walkNext() {
+  if (lesson.k < lesson.subs.length - 1) { lesson.k++; return showWalk(); }
+  startTry(1);
+}
+function walkBack() { if (lesson.k > 0) { lesson.k--; showWalk(); } }
+
+// Practice: a new board from the lesson's pool; tap the cell, then the digit.
+function startTry(step) {
+  $("doneNote").hidden = true;
+  lesson.exIndex = (lesson.exIndex || 0) + (step || 1);
+  if (lesson.exIndex % POOLS[lesson.L.id].length === 0) lesson.exIndex++;   // the first example is the lesson's own
+  const ex = exampleOf(lesson.L.id, lesson.exIndex);
+  ex.given = Int8Array.from(ex.values, v => v ? 1 : 0);
+  Object.assign(lesson, { mode: "try", tryEx: ex, pick: -1, wrong: -1, placed: null, practice: false });
+  boardEl.parentElement.classList.add("try");
+  drawCages(ex.cages);
+  $("walkCard").hidden = true; $("tryCard").hidden = false; $("pad").hidden = false;
+  const L = lesson.L;
+  $("tTitle").textContent = "Your turn";
+  $("tText").textContent = L.id === "naked" || L.id === "hidden"
+    ? `Find a digit that a ${L.name.toLowerCase()} gives. Tap its cell, then the digit.`
+    : `Find the digit that ${L.id === "triple" ? "a triple" : L.id === "pointing" ? "pointing or claiming" : L.id === "cage" ? "a cage sum" : L.id === "rule45" ? "the rule of 45" : "the " + L.name.toLowerCase()} gives. Tap its cell, then the digit.`;
+  $("tSay").textContent = NO_CANDS.includes(L.id) ? "" : "Each empty cell shows the digits its row, column and box still allow.";
+  $("tSay").className = "say";
+  paintTry();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function paintTry() {
+  const ex = lesson.tryEx, L = emptyLook(), showAll = !NO_CANDS.includes(lesson.L.id);
+  if (showAll) { const c = baseCands(ex); for (let i = 0; i < NN; i++) if (!ex.values[i]) L.show.set(i, { mask: c[i], k: 0, x: 0, g: 0 }); }
+  L.sel = lesson.pick;
+  paint(ex, Object.assign(L, { wrong: lesson.wrong }));
+}
+function tapCell(i) {
+  if (!lesson || lesson.mode !== "try" || lesson.tryEx.values[i]) return;
+  lesson.pick = i; lesson.wrong = -1; paintTry();
+}
+function answer(d) {
+  if (!lesson || lesson.mode !== "try") return;
+  const ex = lesson.tryEx, i = lesson.pick, L = lesson.L;
+  if (i < 0) { say("Tap an empty cell first, then the digit.", "bad"); return; }
+  if (ex.solution[i] !== d) {
+    const c = baseCands(ex)[i];
+    lesson.wrong = i; paintTry();
+    say(!(c & (1 << (d - 1))) ? `${d} can't go there: its row, column, box${ex.cages ? " or cage" : ""} already rules it out.` : `Not ${d} there. Look again, or tap Show me.`, "bad");
+    return;
+  }
+  const r = coachStep(ex.values, -1, ex.cages, i), kinds = r ? r.steps.map(s => s.kind) : [];
+  const fits = L.id === "naked" || L.id === "hidden" ? r && !kinds.length : L.tech.some(t => kinds.includes(t));
+  if (!fits) {
+    say(`${d} is right there, but it takes ${kinds.length ? "other steps" : "only a " + (r ? IC_NAMES[r.place.kind].toLowerCase() : "single")} to find. Look for the ${L.name.toLowerCase()}.`, "bad");
+    return;
+  }
+  markDone(L.id);
+  say("");
+  walk(ex, true);
+  $("doneNote").hidden = false;
+}
+function showMe() {
+  if (!lesson || lesson.mode !== "try") return;
+  lesson.pick = -1;
+  walk(lesson.tryEx, true);
+}
+function say(t, kind = "") { $("tSay").textContent = t; $("tSay").className = "say" + (kind ? " " + kind : ""); }
+
+// ───────────────────────── Wiring ─────────────────────────
+for (let d = 1; d <= N; d++) { const k = document.createElement("button"); k.className = "key"; k.textContent = d; k.addEventListener("click", () => answer(d)); $("pad").appendChild(k); }
+boardEl.addEventListener("click", e => { const el = e.target.closest(".cell"); if (el) tapCell(+el.dataset.i); });
+$("wNext").addEventListener("click", walkNext);
+$("wBack").addEventListener("click", walkBack);
+$("tShow").addEventListener("click", showMe);
+$("tOther").addEventListener("click", () => startTry(1));
+$("explain").addEventListener("change", e => { if (e.target.checked) { try { localStorage.removeItem("icerm-sudoku-explain"); } catch (x) {} } else store.set("icerm-sudoku-explain", "off"); });
+document.addEventListener("keydown", e => {
+  if (!lesson) return;
+  if (lesson.mode === "walk") {
+    if (e.key === "ArrowRight" || e.key === "Enter") { if (e.target.closest("button, a")) return; e.preventDefault(); walkNext(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); walkBack(); }
+  } else if (/^[1-9]$/.test(e.key)) answer(+e.key);
+  if (e.key === "Escape") location.hash = "";
+});
+function route() {
+  const id = location.hash.slice(1);
+  $("doneNote").hidden = true;
+  if (id && LESSONS.some(L => L.id === id)) { openLesson(id); $("btnBack").setAttribute("aria-label", "Back to the lessons"); $("btnBack").href = "#"; }
+  else { showList(); $("btnBack").setAttribute("aria-label", "Back to the game"); $("btnBack").href = GAME_URL[from]; }
+}
+window.addEventListener("hashchange", route);
+new ResizeObserver(() => { if (lesson) { drawCages((lesson.mode === "try" ? lesson.tryEx : lesson.ex).cages); lesson.mode === "try" ? paintTry() : showWalk(); } }).observe(boardEl);
+route();
+</script>
+</body>
+</html>
