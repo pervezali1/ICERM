@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f6f8">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sudoku">
@@ -564,6 +565,94 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     .cell.hinted { background: rgba(26, 135, 84, .2); }
     .spinner { animation-duration: 2.4s; }
   }
+  /* Back up progress: a page of the Settings menu that saves or restores every game's progress in this browser. */
+  .bk-sum { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; line-height: 1.4; }
+  .bk-sum span { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+  .bk-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bk-btns .btn, .bk-one { display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-weight: 600; }
+  .bk-btns svg, .bk-one svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .bk-one { width: 100%; }
+  #bkFile:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .bk-text {
+    display: block; width: 100%; min-height: 72px; margin: 10px 0 8px; padding: 8px 10px; resize: vertical;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); color: var(--text-primary);
+    font: 16px/1.35 ui-monospace, Menlo, Consolas, monospace; word-break: break-all;   /* 16px: phones don't zoom in on it */
+  }
+  .bk-text:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .bk-msg { margin: 8px 0 0; font-size: 13.5px; color: var(--text-secondary); }
+  .bk-msg:empty { display: none; }
+  .bk-msg.ok { color: var(--ok); font-weight: 600; }
+  .bk-msg.bad { color: var(--bad); }
+  .bk-confirm { margin: 12px 0 0; padding: 12px; border: 1.5px solid #e3b25a; border-radius: 12px; background: #fff6e5; }
+  .bk-confirm p { margin: 0 0 8px; font-size: 14px; }
+  .bk-confirm .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  /* Dark mode: follows the phone's or computer's own light or dark setting (prefers-color-scheme). */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #121418;
+      --surface-1: #1c1f25;
+      --surface-2: #262a31;
+      --border: #363b44;
+      --text-primary: #e6e9ed;
+      --text-secondary: #9ba3ae;
+      --accent: #7aa7f7;
+      --link: #86b2ff;
+      --ok: #45c486;
+      --bad: #ff7a73;
+      --line: #333840;
+      --line-strong: #7d8794;
+      --peer: #242a33;
+      --same: #233452;
+      --sel: #284570;
+      --bad-bg: #45252a;
+      --fill: #2f6fd0;              /* blue behind white text: buttons, chosen options, today's day */
+      --ok-fill: #1a8754;
+    }
+    .cover { background: rgba(18, 20, 24, .9); }
+    .cover.light { background: rgba(18, 20, 24, .55); }
+    .sheet, .info { box-shadow: 0 10px 32px rgba(0, 0, 0, .5); }
+    .heart-off { fill: #474e58; }
+    .cell.revealed { color: #b592ff; }
+    .tool[aria-pressed="true"] { background: rgba(122, 167, 247, .14); }
+    .btn.primary, .modes button[aria-pressed="true"], .sizes button[aria-pressed="true"], .day.sel, .home .big.primary,
+    .tool[aria-pressed="true"] .badge { background: var(--fill); border-color: var(--fill); color: #fff; }
+    .coach.on, .tool .badge.inf, .modes button[data-coach="1"][aria-pressed="true"] { background: var(--ok-fill); border-color: var(--ok-fill); }
+    .pad.pencil .key { border-color: #525b68; }
+    .key:active:not(:disabled) { background: var(--same); }
+    table.best td.none { color: #5f6773; }
+    .streak svg, .streak-box .flame { fill: #4a515b; }
+    .streak.on, .tile.fire b { color: #ff9a4d; }
+    .day:disabled { color: #4c535d; }
+    .home {
+      background:
+        radial-gradient(110% 55% at 100% 0%, rgba(80, 140, 240, .15), transparent 62%),
+        radial-gradient(90% 45% at 0% 100%, rgba(80, 140, 240, .1), transparent 60%),
+        var(--bg);
+    }
+    .daily-card { box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
+    .dc-play { color: #2a63bd; }
+    .dc-badge svg { stroke: #2f6fd0; }
+    .home-games { background: #23272e; }
+    .home-games button[aria-pressed="true"] { background: #363c47; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+    #settingsPanel { background: var(--bg); }
+    .mgroup > * + *::before { border-top-color: #2d3139; }
+    .mchev { stroke: #5d6571; }
+    .mi-circle { background: #243450; }
+    .aw-badge { background: #2a2f37; color: #5d6571; }
+    .aw-how { color: #858e9a; }
+    .medal .ring-bg { fill: #23272e; stroke: #333943; }
+    .bk-confirm { background: #3a2c12; border-color: #8a6420; }
+    .tool .badge.bank { background: #4a3812; border-color: #8a6420; color: #ffd78a; }
+    .bulbs svg { stroke: #5d6571; }
+    .sheet p.bank-note { background: #3a2c12; border-color: #8a6420; color: #ffd78a; }
+    @media (hover: hover) {
+      .key:hover:not(:disabled), .levels button:hover:not(:disabled), .btn:hover, .daily-row:hover { border-color: #5b6470; }
+      .btn.primary:hover { border-color: var(--fill); }
+      .home .big:not(.primary):hover { background: #1e2736; }
+      .mrow:hover, .mbig .mrow:hover { background: #23272f; }
+    }
+  }
 </style>
 </head>
 <body>
@@ -765,6 +854,9 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <button class="mrow" data-go="rules"><i class="mi" style="--c: #1f9e93"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.6 4 5.1v13c3-.5 6-.1 8 1.4 2-1.5 5-1.9 8-1.4v-13c-3-.5-6-.1-8 1.4Z"/><path d="M12 6.5v13"/></svg></i><span class="mlabel">Rules</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
       <div class="mgroup">
+        <button class="mrow" data-go="backup"><i class="mi" style="--c: #2f8fc9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17v4h-17Z"/><path d="M5 8.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5"/><path d="M12 11.5v6M9.3 14.8 12 17.5l2.7-2.7"/></svg></i><span class="mlabel">Back up progress</span><span class="mval" id="bkVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+      <div class="mgroup">
         <button class="mrow" id="btnShareApp"><i class="mi" style="--c: #2f6fd0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></i><span class="mlabel">Share Sudoku</span></button>
         <div id="installRow" hidden><button class="mrow" id="btnInstall2"><i class="mi" style="--c: #1a8754"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></i><span class="mlabel">Install as an app</span></button></div>
       </div>
@@ -775,7 +867,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <div class="mgroup site-links">
         <a class="mrow" href="../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
-      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 22 (Dec 16, 2026).</span></footer>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 23 (Dec 16, 2026).</span></footer>
     </div>
     <div class="pg" data-page="awards" hidden>
       <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
@@ -818,6 +910,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <p><b>Classic, Mirror and Slider.</b> Sudoku, Mirror Sudoku and Slider Sudoku are one app. It opens on a home screen with today's daily puzzle, your streak and a switch between Classic, Mirror and Slider; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again.</p>
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. In a Coach game a Fill button also sits beside Notes: it pencils every digit that still fits into every empty cell, so you only cross notes off (Undo takes it back).</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
+      <p><b>Moving to another device.</b> Your progress stays in this browser. To take it to a new phone or another browser, open Settings, then Back up progress: save a backup there, and restore it on the other device.</p>
       </div></div>
       <div class="pg-card keys-help">
         <h2>Keyboard</h2>
@@ -830,6 +923,36 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <p><b>The dark digits are clues</b> and can't be changed: fill in the empty cells. Every puzzle has exactly one solution, and you can always reach it by reasoning, without guessing.</p>
       <p><b>Levels.</b> Easy and Medium can be solved with singles: a cell where only one digit fits, or a digit with only one place left in a row, column or box. Hard needs a pair or locked candidates at least once, and Expert needs a triple, an X-wing or a swordfish.</p>
       </div></div>
+    </div>
+    <div class="pg" data-page="backup" hidden>
+      <div class="pg-card">
+        <div class="about"><p>Your streak, awards, statistics, best times and saved games are kept only in this browser. Save a backup to keep them safe, or to move them to a new phone or another browser. One backup holds all three games.</p></div>
+        <p class="bk-sum"><span>In this browser</span><b id="bkNow"></b></p>
+        <p class="bk-msg" id="bkTopMsg" role="status"></p>
+      </div>
+      <div class="pg-card">
+        <h2>Save a backup</h2>
+        <div class="bk-btns">
+          <button class="btn primary" id="btnBkFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Save as a file</button>
+          <button class="btn" id="btnBkCopy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5A1.5 1.5 0 0 0 14 3.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5"/></svg>Copy as text</button>
+        </div>
+        <textarea class="bk-text" id="bkOut" rows="3" readonly hidden aria-label="Backup text"></textarea>
+        <p class="bk-msg" id="bkSaveMsg" role="status"></p>
+      </div>
+      <div class="pg-card">
+        <h2>Restore</h2>
+        <p class="stats">Open a backup file, or paste the text of a backup. Restoring replaces the progress in this browser.</p>
+        <input type="file" class="sr" id="bkFile" accept=".txt,text/plain">
+        <label class="btn bk-one" for="bkFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.2l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18Z"/></svg>Open a backup file</label>
+        <textarea class="bk-text" id="bkIn" rows="3" placeholder="…or paste a backup here" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Paste a backup"></textarea>
+        <button class="btn bk-one" id="btnBkPaste">Restore from the text</button>
+        <div class="bk-confirm" id="bkConfirm" hidden>
+          <p id="bkWhat"></p>
+          <p id="bkWarn"></p>
+          <div class="row2"><button class="btn" id="btnBkCancel">Cancel</button><button class="btn primary" id="btnBkRestore">Replace my progress</button></div>
+        </div>
+        <p class="bk-msg" id="bkMsg" role="status"></p>
+      </div>
     </div>
     <div class="pg" data-page="about" hidden>
       <div class="pg-card"><div class="about">
@@ -2052,9 +2175,9 @@ function saveDaily(k, ms) {                          // returns the earlier reco
   return prev;
 }
 // The streak: days in a row, up to today (or up to yesterday while today's puzzle is still open), with a daily puzzle solved on its own day.
-function streak() {
+function streak(book = dailyBook()) {
   const days = new Set();
-  for (const g of Object.values(dailyBook())) for (const k in g) if (g[k] && g[k].at === k) days.add(k);
+  for (const g of Object.values(book)) for (const k in g) if (g[k] && g[k].at === k) days.add(k);
   const d = fromKey(todayKey()), done = days.has(dayKey(d));
   if (!done) d.setDate(d.getDate() - 1);
   let now = 0;
@@ -2279,6 +2402,7 @@ function showPage(name, back) {
   $("settingsTitle").textContent = name ? PAGE_TITLES[name] : "Settings";
   $("btnSettingsBack").hidden = !name;
   if (name === "stats") showStats();
+  else if (name === "backup") showBackup();
   else if (name === "awards") showAwards();
   else if (!name) showMenu();
   $("settingsCover").scrollTop = 0;
@@ -2287,6 +2411,164 @@ function showPage(name, back) {
 }
 $("settingsPanel").addEventListener("click", e => { const r = e.target.closest("[data-go]"); if (r) showPage(r.dataset.go, r); });
 $("btnSettingsBack").addEventListener("click", () => showPage("", pageBack));
+
+// ───────────────────────── Back up and restore ─────────────────────────
+// Progress lives only in this browser's local storage, so Settings has a page to carry it to another device or browser. A backup
+// holds every Sudoku key of all three games (saved games, settings, best times, daily puzzles and statistics; the streak and the
+// awards are worked out from these) as JSON in base64: one line of text that survives being pasted into a chat or a note. It is
+// saved as a .txt file or copied. Restoring replaces this browser's progress and reloads the page. Nothing is sent anywhere.
+PAGE_TITLES.backup = "Back up progress";
+const BK_HEAD = "SUDOKU-BACKUP-1", BK_KEYS = /^icerm-(sudoku|mirror-sudoku|slider-sudoku)-/;
+const BK_SKIP = ["icerm-sudoku-installed", "icerm-sudoku-backed-up"];   // flags about this device, not progress
+let bkPending = null;
+function bkData() {
+  save();
+  const data = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (BK_KEYS.test(k) && !BK_SKIP.includes(k)) data[k] = localStorage.getItem(k);
+    }
+  } catch (e) { /* storage blocked */ }
+  return data;
+}
+function bkEncode(s) {
+  const u = new TextEncoder().encode(s);
+  let t = "";
+  for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(t);
+}
+const bkDecode = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+function bkMake() {
+  const at = new Date();
+  return { at, code: `${BK_HEAD} ${bkEncode(JSON.stringify({ app: "icerm-sudoku", v: 1, at: at.toISOString(), data: bkData() }))}` };
+}
+// Reads a backup from a file or pasted text (any text around the code is fine). Only Sudoku keys with plain values are kept,
+// so a damaged or doctored backup can't put markup into the pages.
+function bkRead(text) {
+  const m = new RegExp(BK_HEAD + "\\s+([A-Za-z0-9+/=\\s]+)").exec(text || "");
+  if (!m) return null;
+  const plain = v => typeof v === "string" ? !/[<>"'`&]/.test(v) : Array.isArray(v) ? v.every(plain)
+    : v && typeof v === "object" ? Object.entries(v).every(([k, x]) => plain(k) && plain(x)) : true;
+  // The code may be wrapped over lines, with words after it (also letters): use the longest run of pieces that decodes.
+  const parts = m[1].trim().split(/\s+/);
+  let b = null;
+  for (let k = parts.length; k > 0 && !b; k--) try { b = JSON.parse(bkDecode(parts.slice(0, k).join(""))); } catch (e) { /* try fewer */ }
+  try {
+    if (!b || b.app !== "icerm-sudoku" || !b.data || typeof b.data !== "object") return null;
+    const data = {};
+    for (const [k, v] of Object.entries(b.data)) {
+      if (!BK_KEYS.test(k) || BK_SKIP.includes(k) || typeof v !== "string") continue;
+      let x = v;
+      try { x = JSON.parse(v); } catch (e) { /* a plain string, like the last game played */ }
+      if (!plain(x)) return null;
+      data[k] = v;
+    }
+    return Object.keys(data).length ? { at: b.at, data } : null;
+  } catch (e) { return null; }
+}
+// One line about a set of progress: the streak it gives today, daily puzzles, games solved, best times and games in progress.
+function bkSummary(data) {
+  const get = k => { try { return JSON.parse(data[k]) || {}; } catch (e) { return {}; } };
+  const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`, daily = get(KEY_DAILY), stats = get(KEY_STATS), parts = [];
+  const s = streak(daily).now;
+  if (s) parts.push(`${s}-day streak`);
+  const d = Object.values(daily).reduce((a, g) => a + Object.keys(g || {}).length, 0);
+  if (d) parts.push(n(d, "daily puzzle"));
+  const solved = ["classic", "mirror", "slider"].reduce((a, g) => a + (+statsOf(stats, g).solved || 0), 0);
+  if (solved) parts.push(`${n(solved, "game")} solved`);
+  const times = ["icerm-sudoku-best", "icerm-mirror-sudoku-best", "icerm-slider-sudoku-best"].reduce((a, k) => a + Object.values(get(k)).filter(t => t > 0).length, 0);
+  if (times) parts.push(n(times, "best time"));
+  const playing = [["icerm-sudoku-v1", "Classic"], ["icerm-mirror-sudoku-v1", "Mirror"], ["icerm-slider-sudoku-v1", "Slider"]]
+    .filter(([k]) => { const g = get(k); return Array.isArray(g.values) && !g.won && !g.lost; }).map(([, w]) => w);
+  if (playing.length) parts.push(playing.length === 1 ? `a ${playing[0]} game in progress` : `${playing.join(" and ").replace(/ and (?=.* and )/, ", ")} games in progress`);
+  return parts.join(" · ");
+}
+const bkWhen = at => { const d = new Date(at); return isNaN(d) ? "" : d.toLocaleString("en-US", { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); };
+function bkSay(id, text, kind = "") { $(id).textContent = text; $(id).className = "bk-msg" + (kind ? " " + kind : ""); }
+function bkLast() {
+  let k = null;
+  try { k = localStorage.getItem("icerm-sudoku-backed-up"); } catch (e) {}
+  $("bkVal").textContent = k ? "Last " + fromKey(k).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+  return k;
+}
+function showBackup() {
+  $("bkNow").textContent = bkSummary(bkData()) || "Nothing yet: play a game and it shows here.";
+  const k = bkLast();
+  bkSay("bkSaveMsg", k ? `Last backup from this browser: ${fromKey(k).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.` : "");
+  $("bkOut").hidden = true; $("bkConfirm").hidden = true; bkPending = null; bkSay("bkMsg", ""); bkSay("bkTopMsg", "");
+}
+function bkSaved(text) {
+  try { localStorage.setItem("icerm-sudoku-backed-up", todayKey()); } catch (e) {}
+  bkLast(); bkSay("bkSaveMsg", text, "ok");
+}
+// A file: shared on iPhones and iPads (Save to Files, AirDrop, Mail), where a download can strand an installed app; downloaded elsewhere.
+async function bkSaveFile() {
+  const { at, code } = bkMake(), name = `sudoku-backup-${todayKey()}.txt`;
+  const body = `Sudoku backup from ${bkWhen(at)}.\nTo restore it, open Sudoku, then Settings, Back up progress, Open a backup file. Or paste this whole text there.\n\n${code}\n`;
+  const file = new File([body], name, { type: "text/plain" });
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); bkSaved("Backup saved. Keep the file somewhere safe, such as Files or iCloud Drive."); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  bkSaved(`Saved ${name} to your downloads. Keep it somewhere safe, or send it to your other device.`);
+}
+async function bkCopy() {
+  const { code } = bkMake(), out = $("bkOut");
+  out.value = code; out.hidden = false;
+  let ok = false;
+  try { await navigator.clipboard.writeText(code); ok = true; } catch (e) { /* no clipboard access */ }
+  if (!ok) { out.focus(); out.select(); try { ok = document.execCommand("copy"); } catch (e) {} }
+  if (ok) bkSaved("Copied ✓ Paste it into a note or a message to yourself, then paste it here on the other device.");
+  else bkSay("bkSaveMsg", "Select all of the text below and copy it.");
+}
+function bkCheck(text) {
+  const b = bkRead(text);
+  bkPending = b;
+  $("bkConfirm").hidden = !b;
+  if (!b) {
+    bkSay("bkMsg", text.trim() ? "That isn't a Sudoku backup, or part of it is missing. Copy all of it, from SUDOKU-BACKUP-1 to the end." : "Paste a backup above first, or open a backup file.", "bad");
+    return;
+  }
+  const when = bkWhen(b.at), now = bkSummary(bkData());
+  $("bkWhat").textContent = `Backup${when ? " from " + when : ""}: ${bkSummary(b.data) || "no games yet"}.`;
+  $("bkWarn").textContent = now ? `It replaces the progress in this browser now: ${now}.` : "This browser has no progress yet, so nothing is lost.";
+  bkSay("bkMsg", "");
+  $("bkConfirm").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  $("btnBkRestore").focus({ preventScroll: true });
+}
+function bkRestore() {
+  const b = bkPending;
+  if (!b) return;
+  const old = bkData();
+  try {
+    for (const k of Object.keys(old)) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(b.data)) localStorage.setItem(k, v);
+  } catch (e) {
+    try { for (const k of Object.keys(b.data)) localStorage.removeItem(k); for (const [k, v] of Object.entries(old)) localStorage.setItem(k, v); } catch (e2) {}
+    bkSay("bkMsg", "This browser wouldn't store the backup (it may be full, or in private mode). Nothing was changed.", "bad");
+    return;
+  }
+  G = null;                                   // so leaving the page can't save the old game over the restored one
+  try { sessionStorage.setItem("icerm-sudoku-restored", JSON.stringify({ at: b.at || "" })); } catch (e) {}
+  location.reload();
+}
+$("btnBkFile").addEventListener("click", bkSaveFile);
+$("btnBkCopy").addEventListener("click", bkCopy);
+$("bkFile").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (f) bkCheck(f.size < 4e6 ? await f.text().catch(() => "") : "");
+});
+$("btnBkPaste").addEventListener("click", () => bkCheck($("bkIn").value));
+$("btnBkCancel").addEventListener("click", () => { bkPending = null; $("bkConfirm").hidden = true; });
+$("btnBkRestore").addEventListener("click", bkRestore);
+bkLast();
 
 // ───────────────────────── Home screen ─────────────────────────
 // Sudoku opens on a home screen: today's daily puzzle with the streak in the corner, the switch between Classic and
@@ -2448,6 +2730,16 @@ if (location.hash.startsWith("#new")) {
   if (m) { sheetCoach = m[1] === "1"; showSheetMode(); }
 }
 if (!window.__leaving && !sheetOpen) openHome(false);   // Sudoku opens on its home screen (arriving with #new shows the New game sheet)
+// Back from restoring a backup: open the Back up page, which now shows the restored progress, with a note on where it came from.
+try {
+  const r = !window.__leaving && sessionStorage.getItem("icerm-sudoku-restored");
+  if (r) {
+    sessionStorage.removeItem("icerm-sudoku-restored");
+    const when = bkWhen(JSON.parse(r).at || NaN);
+    openSettings(); showPage("backup"); $("settingsPanel").focus({ preventScroll: true });
+    bkSay("bkTopMsg", `Restored ✓ Your progress is back${when ? ", from the backup of " + when : ""}.`, "ok");
+  }
+} catch (e) {}
 setInterval(tick, 250);
 </script>
 </body>
