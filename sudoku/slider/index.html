@@ -18,7 +18,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
 <title>Slider Sudoku · ICERM showcase</title>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<meta name="description" content="Slider Sudoku: a solved Sudoku has been mixed up by sliding whole rows and columns round. Slide them back until every row, column and box holds each digit once. 4×4, 6×6 and 9×9, Easy to Expert, made for phones too.">
+<meta name="description" content="Slider Sudoku: a solved Sudoku has been mixed up by sliding whole rows and columns round. Slide them back until every row, column and box holds each digit once. 4×4, 6×6 and 9×9, from a one-slide Starter to Expert, made for phones too.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='%23ffffff' stroke='%231b1f24' stroke-width='2'/%3E%3Crect x='3' y='11.3' width='26' height='9.4' fill='%232f6fd0'/%3E%3Cpath d='M11.3 2v28M20.7 2v28M2 11.3h28M2 20.7h28' stroke='%231b1f24' stroke-width='1.5'/%3E%3Cpath d='M9 16h14M19.5 13.2 23 16l-3.5 2.8M12.5 13.2 9 16l3.5 2.8' stroke='%23ffffff' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -40,6 +40,8 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     --same: #d6e3f7;
     --sel: #b9d0f4;
     --bad-bg: #fbe7e6;
+    --off: #fcefd6;          /* a digit that is out of place (not where it was before the mix) */
+    --off-lift: #f5e6c9;     /* the same, on a line that is picked up */
   }
   * { box-sizing: border-box; }
   html {
@@ -119,6 +121,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .cell.cl { border-right: 0; }
   .cell.by { border-bottom: 2px solid var(--line-strong); }
   .cell.rl { border-bottom: 0; }
+  .cell.off { background: var(--off); }
   .cell.peer { background: var(--peer); }
   .cell.same { background: var(--same); }
   .cell.bad { color: var(--bad); }
@@ -140,6 +143,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .lift .sc { flex: none; display: grid; place-items: center; font-size: calc(var(--board) * var(--fs)); line-height: 1; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; box-shadow: inset -1px 0 0 #b8c8e2; }
   .lift.lift-col .sc { box-shadow: inset 0 -1px 0 #b8c8e2; }
   .lift .sc.bad { color: var(--bad); }
+  .lift .sc.off { background: var(--off-lift); }
   .lift .sep { position: absolute; background: var(--line-strong); }
   .lift.lift-row .sep { top: 0; bottom: 0; width: 2px; margin-left: -1px; }
   .lift.lift-col .sep { left: 0; right: 0; height: 2px; margin-top: -1px; }
@@ -163,7 +167,9 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   }
   .levels button b { font-size: 16px; font-weight: 650; }
   .levels button span { font-size: 11.5px; color: var(--text-secondary); line-height: 1.25; }
-  .levels button.current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .levels button.current, .levels button.suggest { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .levels button[data-level="starter"] { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 8px; min-height: 46px; }
+  .levels .new-pill { font-style: normal; font-size: 11px; font-weight: 700; line-height: 1; color: #fff; background: var(--accent); border-radius: 999px; padding: 3px 8px; }
   .levels .pb { font-style: normal; font-size: 11.5px; font-weight: 650; color: var(--accent); line-height: 1.25; }
   .levels .pb:empty { display: none; }
   /* The New game sheet covers the whole page (not just the board), so it fits and scrolls on small and sideways phones. */
@@ -629,6 +635,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
           <button data-n="9" aria-pressed="true"><b>1–9</b><span>9×9</span></button>
         </div>
         <div class="levels" id="levels">
+          <button data-level="starter"><b>Starter</b><span></span><em class="new-pill" hidden>Start here</em><i class="pb"></i></button>
           <button data-level="easy"><b>Easy</b><span></span><i class="pb"></i></button>
           <button data-level="medium"><b>Medium</b><span></span><i class="pb"></i></button>
           <button data-level="hard"><b>Hard</b><span></span><i class="pb"></i></button>
@@ -718,7 +725,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <div class="mgroup site-links">
         <a class="mrow" href="../../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
-      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Slider version 1 (Dec 15, 2026).</span></footer>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Slider version 2 (Dec 16, 2026).</span></footer>
     </div>
     <div class="pg" data-page="awards" hidden>
       <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
@@ -743,14 +750,17 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     <div class="pg" data-page="options" hidden>
       <div class="pg-card">
       <label class="check"><input type="checkbox" id="optClashes"> <span>Show clashes: a digit turns red when it repeats in its row, column or box, and the line under the board counts the clashes left</span></label>
+      <label class="check"><input type="checkbox" id="optTint"> <span>Tint what is out of place: a digit that is not where it was before the mix gets a light amber background, so the tinted rows and columns are the ones to slide back</span></label>
       </div>
     </div>
     <div class="pg" data-page="howto" hidden>
       <div class="pg-card"><div class="about">
+      <p><b>New to Slider?</b> Start with a 4×4 <b>Starter</b>: only one row or one column has slid out of place. Find it, then slide it home.</p>
       <p><b>Drag to slide.</b> Put your finger (or the mouse) on any digit and drag it sideways to slide its whole row, or up and down to slide its column. A digit that leaves one end comes back at the other. Let go and the line snaps to the nearest step. While you drag, the red digits and the count under the board change, so you can see where the line fits.</p>
       <p><b>Clashes.</b> A digit is red when it repeats in its row, column or box. The puzzle is solved when nothing is red: every row, column and box holds each digit once. For a harder game, turn the red off under Game settings.</p>
+      <p><b>Out of place.</b> A light amber tint marks every digit that is not where it was before the mix, so the tinted rows and columns are the ones to slide. A line loses its tint as soon as it slides home, and you see it happen while you drag. Turn the tint off under Game settings for a harder game.</p>
       <p><b>Slides and par.</b> Each puzzle is a solved Sudoku that was mixed up by a few slides, and par is how many. The counter above the board counts your slides; sliding the same line again straight away still counts as one slide, and Undo takes back the last one. Finish on par, or under it if you find a shortcut.</p>
-      <p><b>Hints.</b> A hint makes one slide for you, on a route back to a Sudoku, and counts as a slide. Easy games have no hints, Medium has one, Hard and Expert have two.</p>
+      <p><b>Hints.</b> A hint makes one slide for you, on a route back to a Sudoku, and counts as a slide. Starter and Easy games have no hints, Medium has one, Hard and Expert have two.</p>
       <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9), one Mirror puzzle (6×6) and one Slider puzzle (9×9), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in any of the three games, adds a day to your streak; earlier days still earn their star.</p>
       <p><b>Classic, Mirror and Slider.</b> Sudoku, Mirror Sudoku and Slider Sudoku are one app. It opens on a home screen with today's daily puzzle, your streak and a switch between Classic, Mirror and Slider; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again.</p>
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints and keeps your best times. Coach gives unlimited hints at every level and doesn't set a best time. The choice is fixed once the game starts (the pill above the board shows a locked Coach in a Challenge game); choose again on the New game screen.</p>
@@ -766,7 +776,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <p><b>Slide the rows and columns until the grid is a Sudoku:</b> every row, every column and every box holds each digit exactly once. The digits are 1 to 9 on the usual 9×9 grid with 3×3 boxes, 1 to 6 on a 6×6 with 2×3 boxes, and 1 to 4 on a 4×4 with 2×2 boxes.</p>
       <p><b>A slide moves a whole row or a whole column</b> any number of steps, and the digits that leave one end come back at the other, as if the grid were wrapped round a doughnut. Digits never change; only their places do.</p>
       <p><b>Every puzzle starts as a solved Sudoku</b> that was mixed up by a few slides. Par is how many. Any Sudoku counts as solved, even one that differs from the grid that was mixed.</p>
-      <p><b>Levels.</b> Easy is mixed by 2 slides, all of rows or all of columns. Medium uses 3 slides, rows and columns. Hard uses 4 slides (5 on 9×9) in two runs, and Expert 4, 5 or 6 slides in three runs, criss-crossing, so a column slide carries pieces of the rows slid before it.</p>
+      <p><b>Levels.</b> Starter is mixed by a single slide, of one row or one column, to learn how sliding works. Easy is mixed by 2 slides, all of rows or all of columns. Medium uses 3 slides, rows and columns. Hard uses 4 slides (5 on 9×9) in two runs, and Expert 4, 5 or 6 slides in three runs, criss-crossing, so a column slide carries pieces of the rows slid before it.</p>
       </div></div>
     </div>
     <div class="pg" data-page="about" hidden>
@@ -934,7 +944,9 @@ const inverse = moves => moves.slice().reverse().map(([t, i, k]) => [t, i, (N - 
 
 // Levels: how many slides mix the grid, in how many runs (a run is row slides only or column slides only), and the hints
 // a Challenge game gets. More runs criss-cross more: a column slide after a row slide carries pieces of that row away.
+// Starter is one slide of one line, to learn how sliding works (and the tint shows which line it is).
 const LEVELS = {
+  starter: { name: "Starter", hints: 0, runs: 1, slides: { 4: 1, 6: 1, 9: 1 } },
   easy:   { name: "Easy",   hints: 0, runs: 1, slides: { 4: 2, 6: 2, 9: 2 } },
   medium: { name: "Medium", hints: 1, runs: 2, slides: { 4: 3, 6: 3, 9: 3 } },
   hard:   { name: "Hard",   hints: 2, runs: 2, slides: { 4: 4, 6: 4, 9: 5 } },
@@ -956,6 +968,8 @@ function mix(K, runs, rand) {
 }
 // A puzzle: a random Sudoku mixed by the level's slides. A mix is thrown away if it passes through a Sudoku on the way, or
 // if some shorter sequence of slides (up to CHECK_DEPTH) reaches any Sudoku, so par is the true fewest within that search.
+// With one slide (Starter) there is nothing shorter to look for: the search depth is 0, and the one check that matters is
+// that the slide leaves the Sudoku (it always does: the other lines pin every digit of the slid line to its place).
 function generate(level, rand) {
   const L = LEVELS[level], K = L.slides[N];
   for (let tries = 0; ; tries++) {
@@ -979,7 +993,8 @@ const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
 };
-const settings = Object.assign({ clashes: true, size: 9 }, store.get(KEY_SETTINGS) || {});
+// A first visit (no settings saved yet) opens on 4×4, the gentlest size; after that the last size played is kept.
+const settings = Object.assign({ clashes: true, tint: true, size: 4 }, store.get(KEY_SETTINGS) || {});
 const SIZES = [4, 6, 9];
 const levelName = g => `${g.n}×${g.n} ${LEVELS[g.level].name}`;
 const bestKey = g => `${g.n}-${g.level}`;
@@ -1047,19 +1062,22 @@ function buildBoard() {
   }
 }
 
+// Out of place: the digits that are not where they were before the mix (Settings "Tint what is out of place"). A slid line
+// is out of place in every cell, so the tint shows whole rows and columns, and a line loses it when it slides home.
+const offCells = values => settings.tint && G && !G.won ? values.map((v, i) => v !== G.solution[i]) : null;
 const clashSay = g => { const c = clashCount(g); return c ? `${plural(c, "clash", "clashes")} left` : "No clashes"; };
 function afterSlide() { return settings.clashes ? `${clashSay(G.values)}.` : ""; }
 
 // Draw the grid: G.values, or a grid that is only being tried while a line is dragged.
 function render(values = G.values) {
-  const bad = settings.clashes ? clashCells(values) : null;
+  const bad = settings.clashes ? clashCells(values) : null, off = offCells(values);
   const lift = lifted ? new Set(lifted.idx) : null;
   for (let i = 0; i < NN; i++) {
     const el = cells[i], line = sel >= 0 && i !== sel && (ROW_OF[i] === ROW_OF[sel] || COL_OF[i] === COL_OF[sel]);
     el.className = "cell" + edgeClass[i] + (i === sel ? " sel" : "") + (line ? " peer" : "") + (bad && bad[i] ? " bad" : "")
-      + (lift && lift.has(i) ? " lifted" : "") + (el.dataset.anim ? " " + el.dataset.anim : "");
+      + (off && off[i] ? " off" : "") + (lift && lift.has(i) ? " lifted" : "") + (el.dataset.anim ? " " + el.dataset.anim : "");
     el.firstChild.textContent = values[i];
-    el.setAttribute("aria-label", `${cellName(i)}, ${values[i]}${bad && bad[i] ? ", clashes" : ""}`);
+    el.setAttribute("aria-label", `${cellName(i)}, ${values[i]}${bad && bad[i] ? ", clashes" : ""}${off && off[i] ? ", out of place" : ""}`);
     el.setAttribute("aria-selected", i === sel ? "true" : "false");
   }
   if (values !== G.values) return;
@@ -1146,8 +1164,12 @@ function tryOffset(L, steps) {
   const k = ((steps % N) + N) % N, g = slide(G.values.slice(), L.t, L.i, k);
   L.k = k;
   render(g);
-  const bad = settings.clashes ? clashCells(g) : null;
-  L.clones.forEach((c, j) => c.classList.toggle("bad", !!bad && !!bad[L.idx[(j % N + k) % N]]));
+  const bad = settings.clashes ? clashCells(g) : null, off = offCells(g);
+  L.clones.forEach((c, j) => {
+    const at = L.idx[(j % N + k) % N];               // where this copy's digit lands if let go here
+    c.classList.toggle("bad", !!bad && !!bad[at]);
+    c.classList.toggle("off", !!off && off[at]);
+  });
   if (settings.clashes) say(valid(g) ? "No clashes: let go!" : `${clashSay(g)}.`, valid(g) ? "ok" : "");
 }
 function drop(L) { L.el.remove(); if (lifted === L) lifted = null; }
@@ -1350,10 +1372,10 @@ const BEST_BOOKS = [
     id: (n, l) => n === 9 ? l : `${n}-${l}` },                       // Classic 9×9 keeps the keys of its first versions
   { game: "mirror", name: "Mirror", key: "icerm-mirror-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9] },
     id: (n, l) => `${n}-${l}`, old: (n, l) => n === 6 ? l : "" },    // Mirror version 1 (6×6 only) used "easy"
-  { game: "slider", name: "Slider", key: "icerm-slider-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [4, 6, 9], expert: [4, 6, 9] },
+  { game: "slider", name: "Slider", key: "icerm-slider-sudoku-best", levels: { starter: [4, 6, 9], easy: [4, 6, 9], medium: [4, 6, 9], hard: [4, 6, 9], expert: [4, 6, 9] },
     id: (n, l) => `${n}-${l}` },
 ];
-const LEVEL_WORD = { easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
+const LEVEL_WORD = { starter: "Starter", easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
 function bestOf(book, n, l) {
   const times = book.game === GAME ? best : (store.get(book.key) || {});
   return times[book.id(n, l)] || (book.old && times[book.old(n, l)]) || 0;
@@ -1391,15 +1413,20 @@ function showSheetMode() {
 let sheetSize = 9;
 function levelInfo(level, n) {
   const L = LEVELS[level], h = L.hints;
-  return `${L.slides[n]} slides · ${sheetCoach ? "∞ hints" : h ? h + " hint" + (h > 1 ? "s" : "") : "no hints"}`;
+  return `${plural(L.slides[n], "slide")} · ${sheetCoach ? "∞ hints" : h ? h + " hint" + (h > 1 ? "s" : "") : "no hints"}`;
 }
+// A player who has never started a Slider game sees Starter marked "Start here".
+const newPlayer = () => !statsOf(statsBook(), GAME).started;
 function showSheetSize() {
+  const fresh = newPlayer();
   document.querySelectorAll("#sizes button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === sheetSize)));
   document.querySelectorAll("#levels button").forEach(b => {
     b.querySelector("span").textContent = levelInfo(b.dataset.level, sheetSize);
     const t = bestOf(BEST_BOOKS.find(k => k.game === GAME), sheetSize, b.dataset.level);
     b.querySelector(".pb").textContent = t ? `★ Best ${fmtTime(t)}` : "";
     b.classList.toggle("current", !!G && !G.daily && G.n === sheetSize && b.dataset.level === G.level);
+    const pill = b.querySelector(".new-pill");
+    if (pill) { pill.hidden = !fresh; b.classList.toggle("suggest", fresh); }
   });
 }
 function applyMode() { if (!!settings.coach !== sheetCoach) { settings.coach = sheetCoach; store.set(KEY_SETTINGS, settings); } }
@@ -1414,7 +1441,7 @@ function openSheet() {
   showDailyRow();
   sheetSize = SIZES.includes(settings.size) ? settings.size : 9;
   showSheetMode();
-  const first = document.querySelector("#levels button.current") || document.querySelector("#levels button:not(:disabled)");
+  const first = document.querySelector("#levels button.current, #levels button.suggest") || document.querySelector("#levels button:not(:disabled)");
   first.focus({ preventScroll: true });
 }
 function closeSheet() { sheetOpen = false; $("sheet").hidden = true; lastTick = performance.now(); }
@@ -1426,7 +1453,7 @@ function startNew(level, n = settings.size, daily = "") {
   busy = true; sheetOpen = true; closeHome();
   if (!daily) { settings.size = n; store.set(KEY_SETTINGS, settings); }
   $("winCover").hidden = true; $("sheet").hidden = false; $("sheetChoose").hidden = true; $("sheetBusy").hidden = false;
-  $("busyText").textContent = daily ? `Mixing the daily puzzle for ${dayText(daily)}…` : `Mixing a ${n}×${n} Sudoku with ${LEVELS[level].slides[n]} slides…`;
+  $("busyText").textContent = daily ? `Mixing the daily puzzle for ${dayText(daily)}…` : `Mixing a ${n}×${n} Sudoku with ${plural(LEVELS[level].slides[n], "slide")}…`;
   if (G) save();
   G = null; sel = -1;                    // the board is rebuilt for the new size while the puzzle is made
   useSize(n);
@@ -1436,10 +1463,18 @@ function startNew(level, n = settings.size, daily = "") {
     countGame("start");
     sel = -1; winShown = false; paused = false;
     busy = false; closeSheet();
-    say(firstTip ? `Drag a digit sideways to slide its row, or up or down to slide its column, until ${settings.clashes ? "no digit is red" : "the grid is a Sudoku"}.`
+    say(G.level === "starter" ? starterTip() : firstTip ? `Drag a digit sideways to slide its row, or up or down to slide its column, until ${settings.clashes ? "no digit is red" : "the grid is a Sudoku"}.`
       : `${daily ? `Daily puzzle for ${dayText(daily)}: ` : "New "}${levelName(G)}, mixed by ${plural(G.par, "slide")}. ${afterSlide()}`);
     save(); render();
   }, daily ? seededRandom(`${GAME} ${daily}`) : null);
+}
+
+// Starter: one line slid. Say whether it is a row or a column, and how to move it.
+function starterTip() {
+  const col = G.scramble[0][0] === 1, line = col ? "column" : "row", way = col ? "up or down" : "sideways";
+  const goal = settings.clashes ? "no digit is red" : "the grid is a Sudoku";
+  return settings.tint ? `One ${line} has slid out of place: it is tinted. Drag any digit in it ${way} until ${goal}.`
+    : `One ${line} has slid out of place. Find it, then drag any digit in it ${way} until ${goal}.`;
 }
 
 function restart() {
@@ -1634,6 +1669,11 @@ document.addEventListener("keydown", e => {
 });
 
 {
+  const box = $("optTint");
+  box.checked = settings.tint;
+  box.addEventListener("change", () => { settings.tint = box.checked; store.set(KEY_SETTINGS, settings); if (G) render(); });
+}
+{
   const box = $("optClashes");
   box.checked = settings.clashes;
   box.addEventListener("change", () => { settings.clashes = box.checked; store.set(KEY_SETTINGS, settings); if (G) { render(); if (!ended()) say(afterSlide()); } });
@@ -1769,7 +1809,7 @@ function recordStat(what) {
   const b = statsBook(), g = b[GAME] = statsOf(b, GAME);
   if (!b.since) b.since = todayKey();
   if (what === "start") g.started++;
-  if (what === "solve") { g.solved++; if (!G.hints && G.path.length <= G.par) g.flawless++; }   // flawless here: no hint, par or better
+  if (what === "solve") { g.solved++; if (!G.hints && G.path.length <= G.par && G.level !== "starter") g.flawless++; }   // flawless here: no hint, par or better, not a Starter
   if (what === "lose") g.lost++;
   store.set(KEY_STATS, b);
 }
@@ -1782,7 +1822,7 @@ function showStats() {
     + row("Games started", g => g.started) + row("Solved", g => g.solved)
     + row("Win rate", g => g.started ? `${Math.round(100 * Math.min(1, g.solved / g.started))}%` : "–")
     + row("Flawless", g => g.flawless) + row("Lost", (g, k) => k === "slider" ? "–" : g.lost) + "</tbody>";
-  $("statNote").textContent = `Counted in this browser ${b.since ? "since " + fromKey(b.since).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "from now on"}, daily and Coach games included. Flawless means solved with no wrong digit and no hint; in Slider, with no hint and in par or fewer slides.`;
+  $("statNote").textContent = `Counted in this browser ${b.since ? "since " + fromKey(b.since).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "from now on"}, daily and Coach games included. Flawless means solved with no wrong digit and no hint; in Slider, with no hint and in par or fewer slides (Starter puzzles don't count).`;
   showBest();
 }
 // Each award: name, how to earn it, badge, and [what you have, what it needs].
@@ -1825,7 +1865,7 @@ function awardData() {
   const days = dailyBook(), st = statsBook(), d = { longest: streak().longest, daily: dailyCount(), solved: 0, flawless: 0 };
   for (const book of BEST_BOOKS) {
     const g = { sizes: new Set() }, c = statsOf(st, book.game);
-    for (const [l, ns] of Object.entries(book.levels)) for (const n of ns) if (bestOf(book, n, l)) { g[l] = true; g.sizes.add(n); }
+    for (const [l, ns] of Object.entries(book.levels)) if (l !== "starter") for (const n of ns) if (bestOf(book, n, l)) { g[l] = true; g.sizes.add(n); }
     for (const k in days[book.game] || {}) { g[dailyLevel(k)] = true; g.sizes.add(book.game === "mirror" ? 6 : 9); }
     g.any = g.sizes.size > 0 || c.solved > 0;
     g.time = (l, n) => bestOf(book, n, l) || Infinity;
