@@ -642,6 +642,10 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .bk-confirm p { margin: 0 0 8px; font-size: 14px; }
   .bk-confirm .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 
+
+  /* Intelligent Coach card in Settings: a link to the lessons page (coach/), with the lessons done. */
+  .msub { display: block; margin-top: 1px; font-size: 13.5px; font-weight: 450; color: var(--text-secondary); }
+  .ic-circle { background: #e2f3e9; }
 </style>
 <style id="darkTheme" media="(prefers-color-scheme: dark)">
   /* Dark mode. Auto (the default) follows the phone's or computer's light or dark setting through this element's media;
@@ -714,6 +718,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .lift.lift-col .sc { box-shadow: inset 0 -1px 0 #3b4d6b; }
   :root { --off: #3b2f1d; --off-lift: #4a3a22; }
   .levels .new-pill { background: var(--fill); }
+  .ic-circle { background: #1d3a2b; }
 </style>
 <script>
 // Appearance: Auto (the default) follows the phone's or computer's light or dark setting through the media of the style above;
@@ -895,6 +900,7 @@ applyTheme();
       <div class="mbig">
         <button class="mrow" data-go="awards"><i class="mi-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6h12v7a6 6 0 0 1-12 0Z" fill="#f5b82a"/><path d="M10 8.2H7a3.3 3.3 0 0 0 3.6 5.1M22 8.2h3a3.3 3.3 0 0 1-3.6 5.1" fill="none" stroke="#e39b16" stroke-width="2" stroke-linecap="round"/><path d="M14.6 18.6h2.8V22h-2.8Z" fill="#e39b16"/><rect x="10.5" y="22" width="11" height="4" rx="1.3" fill="#2f6fd0"/><path d="m16 8.4.95 1.9 2.1.3-1.5 1.5.35 2.1-1.9-1-1.9 1 .35-2.1-1.5-1.5 2.1-.3Z" fill="#fff"/></svg></i><span class="mlabel">Awards</span><span class="mval" id="awVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <button class="mrow" data-go="stats"><i class="mi-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6.5" y="17" width="5" height="9" rx="1.3" fill="#9dbcec"/><rect x="13.5" y="11.5" width="5" height="14.5" rx="1.3" fill="#5b8fe0"/><rect x="20.5" y="6" width="5" height="20" rx="1.3" fill="#2f6fd0"/></svg></i><span class="mlabel">Statistics</span><span class="mval" id="stVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <a class="mrow" id="coachRow" href="../coach/?from=slider"><i class="mi-circle ic-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7 3.5 13 16 19l12.5-6Z" fill="#1a8754"/><path d="M9 16v5.2c0 1.8 3.1 3.6 7 3.6s7-1.8 7-3.6V16l-7 3.4Z" fill="#136b42"/><path d="M26.5 14v6.5" stroke="#f5b82a" stroke-width="2" stroke-linecap="round"/><circle cx="26.5" cy="21.5" r="1.8" fill="#f5b82a"/></svg></i><span class="mlabel">Intelligent Coach<span class="msub">Learn the logic behind each digit</span></span><span class="mval" id="coachVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
       <div class="mgroup">
       <div class="mrow appear-row style-row"><i class="mi" style="--c: #1a8754"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z"/></svg></i><span class="mlabel" id="styleLabel">Play style</span><span class="seg" id="playStyle" role="group" aria-labelledby="styleLabel"><button data-style="challenge" aria-pressed="true"><i class="hrt" aria-hidden="true">♥</i> Challenge</button><button data-style="coach" aria-pressed="false"><i aria-hidden="true">∞</i> Coach</button></span><span class="style-note" id="styleNote"></span></div>
@@ -918,7 +924,7 @@ applyTheme();
       <div class="mgroup site-links">
         <a class="mrow" href="../../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
-      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Slider version 8 (Dec 16, 2026).</span></footer>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Slider version 9 (Dec 16, 2026).</span></footer>
     </div>
     <div class="pg" data-page="awards" hidden>
       <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
@@ -1727,8 +1733,13 @@ function setPaused(p) {
 let lastTick = performance.now(), sinceSave = 0, timerIconPaused = false;
 function running() { return G && !ended() && !paused && !sheetOpen && !settingsOpen && !homeOpen && !busy && document.visibilityState === "visible"; }
 // The Settings panel (gear in the header) holds the settings, statistics, how to play and how it works. The clock stops while it is open.
+// The Intelligent Coach card in Settings shows how many of its 10 lessons are done (coach/ keeps icerm-sudoku-lessons).
+function showCoachVal() {
+  const done = (store.get("icerm-sudoku-lessons") || {}).done;
+  $("coachVal").textContent = `${Array.isArray(done) ? Math.min(done.length, 10) : 0}/10`;
+}
 function openSettings() {
-  settingsBack = document.activeElement; settingsOpen = true; showPage(""); showBest(); showStyle(); $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
+  settingsBack = document.activeElement; settingsOpen = true; showCoachVal(); showPage(""); showBest(); showStyle(); $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
   $("settingsPanel").focus({ preventScroll: true });   // Tab then reaches the close button and the settings
 }
 function closeSettings() {
