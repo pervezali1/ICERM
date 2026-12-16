@@ -310,6 +310,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     padding: 2px 4px; border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border);
   }
   .tool[aria-pressed="true"] .badge { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tool .badge.bank { right: calc(50% + 10px); background: #fbe2a8; border-color: #e7b24a; color: #6b4300; }   /* hints saved in the hint bank */
 
   .pad { grid-area: pad; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; }
   .pad.n9 { gap: 4px; }
@@ -547,6 +548,13 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; background: var(--surface-2); text-align: center; }
   .tile b { font-size: 23px; font-weight: 750; line-height: 1.15; font-variant-numeric: tabular-nums; }
   .tile span { font-size: 12px; line-height: 1.25; color: var(--text-secondary); }
+  /* Hint bank: a row of five bulbs on the Statistics page, and a note on the Solved card when hints are saved. */
+  .bulbs { display: flex; gap: 6px; margin: 2px 0 8px; }
+  .bulbs svg, .bank-note svg { width: 30px; height: 30px; fill: none; stroke: #b9c1cc; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .bulbs svg.on, .bank-note svg { fill: #f6c445; stroke: #9a6400; }
+  .sheet p.bank-note { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 10px; border-radius: 10px;
+    background: #fff4d9; border: 1px solid #efcf85; color: #5f3d00; font-size: 13.5px; line-height: 1.35; text-align: left; }
+  .bank-note svg { flex: none; width: 24px; height: 24px; }
   .tile.fire b { color: #d2600f; }
   table.best.stat-table { width: 100%; }
   table.stat-table td { font-weight: 600; color: var(--text-primary); }
@@ -692,6 +700,9 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     .aw-how { color: #858e9a; }
     .medal .ring-bg { fill: #23272e; stroke: #333943; }
     .bk-confirm { background: #3a2c12; border-color: #8a6420; }
+    .tool .badge.bank { background: #4a3812; border-color: #8a6420; color: #ffd78a; }
+    .bulbs svg { stroke: #5d6571; }
+    .sheet p.bank-note { background: #3a2c12; border-color: #8a6420; color: #ffd78a; }
     @media (hover: hover) {
       .key:hover:not(:disabled), .levels button:hover:not(:disabled), .btn:hover, .daily-row:hover { border-color: #5b6470; }
       .btn.primary:hover { border-color: var(--fill); }
@@ -778,6 +789,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <div class="sheet">
         <h2>Solved!</h2>
         <p id="winText"></p>
+        <p class="bank-note" id="winBank" hidden></p>
         <div class="row2" style="margin-top: 0">
           <button class="btn" id="btnWinClose">See the grid</button>
           <button class="btn primary" id="btnWinNew">New game</button>
@@ -801,7 +813,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     <button class="tool" id="btnFill" aria-label="Fill notes" title="Fill notes: pencil in every digit that still fits (Coach games)" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path class="dots" d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Fill</button>
     <button class="tool" id="btnHint" aria-label="Hint">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint<span class="badge" id="hintBadge">0</span></button>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint<span class="badge" id="hintBadge">0</span><span class="badge bank" id="bankBadge" hidden></span></button>
     <button class="tool" id="btnNew" aria-label="New game">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>New</button>
   </div>
@@ -927,7 +939,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <div class="mgroup site-links">
         <a class="mrow" href="../../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
-      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 25 (Dec 16, 2026).</span></footer>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 26 (Dec 16, 2026).</span></footer>
     </div>
     <div class="pg" data-page="awards" hidden>
       <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
@@ -937,6 +949,11 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <div class="pg-card">
         <h2>Daily puzzle</h2>
         <div class="tiles"><div class="tile fire"><b id="stStreak">0</b><span>Current streak</span></div><div class="tile"><b id="stLongest">0</b><span>Longest streak</span></div><div class="tile"><b id="stDaily">0</b><span>Daily puzzles solved</span></div></div>
+      </div>
+      <div class="pg-card">
+        <h2>Hint bank</h2>
+        <div class="bulbs" id="bankBulbs"></div>
+        <p class="stats" id="bankText"></p>
       </div>
       <div class="pg-card">
         <h2>Games</h2>
@@ -962,6 +979,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <p><b>Tap a cell, then a number.</b> Turn on Notes to pencil in candidates, Erase clears a cell and Undo takes back a move. Tap New for another puzzle, or the house at the top left for the home screen.</p>
       <p><b>You have three hearts.</b> A wrong digit breaks one, and so does every hint. Easy games have no hints, Medium has one, Hard has two. When all three hearts are broken the game is over: try the same puzzle again, start a new one, or see the solution.</p>
       <p><b>Hints explain the next step:</b> a digit to copy from a twin, then a single, then a twin single (with both lists of ruled-out digits). Each hint costs a heart, so hints are not offered on your last heart, and they wait until no wrong digit is on the board. Your game is saved in this browser, so you can close the page and pick it up later.</p>
+      <p><b>Hint bank.</b> When you solve a Challenge game without using all of its hints, the hints you didn't use go to your hint bank, up to five, shared by Classic and Mirror. Once a game's own hints are used up, the Hint button takes one from the bank, at any level, daily puzzles included; it still costs a heart. The gold number on the Hint button shows how many are saved. Coach games and lost games add nothing to the bank.</p>
       <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9), one Mirror puzzle (6×6) and one Slider puzzle (9×9), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in any of the three games, adds a day to your streak; earlier days still earn their star.</p>
       <p><b>Classic, Mirror and Slider.</b> Sudoku, Mirror Sudoku and Slider Sudoku are one app. It opens on a home screen with today's daily puzzle, your streak and a switch between Classic, Mirror and Slider; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again.</p>
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. In a Coach game a Fill button also sits beside Notes: it pencils every digit that still fits into every empty cell, so you only cross notes off (Undo takes it back).</p>
@@ -1765,6 +1783,12 @@ const settings = Object.assign({ showMoves: false, twinLink: true, sameDigit: tr
 if (!SIZES.includes(settings.size)) settings.size = 6;
 const HEARTS = 3;
 const best = store.get(KEY_BEST) || {};          // keyed "6-easy"; version 1 (6×6 only) used "easy"
+// Hint bank, shared with Classic Sudoku: the hints a solved Challenge game didn't use are saved, up to BANK_MAX,
+// and spent in later Challenge games (any level, daily included) once a game's own hints run out. Each still costs a heart.
+const KEY_BANK = "icerm-sudoku-hintbank", BANK_MAX = 5;   // { hints: 3 }
+const bankHints = () => Math.max(0, Math.min(BANK_MAX, Math.floor(+(store.get(KEY_BANK) || {}).hints) || 0));
+const setBank = k => store.set(KEY_BANK, { hints: Math.max(0, Math.min(BANK_MAX, k)) });
+const ownLeft = () => Math.max(0, LEVELS[G.level].hints - (G.hints - (G.fromBank || 0)));   // this game's own hints still unused
 for (const l of Object.keys(LEVELS)) if (best[l] && !best["6-" + l]) { best["6-" + l] = best[l]; delete best[l]; }
 
 let G = null;               // the game: n, level, layout (region, twin, pairs), puzzle, solution, values, notes, elapsed, hints, mistakes, broken, won, lost, revealed
@@ -1798,7 +1822,7 @@ function newGameState(level, p) {
     n: N, level, clues: p.clues, grade: p.grade,
     region: Array.from(p.layout.region), twin: Array.from(p.layout.twin), pairs: p.layout.pairs,
     puzzle: Array.from(p.puzzle), solution: Array.from(p.solution), values: Array.from(p.puzzle),
-    notes: new Array(NN).fill(0), elapsed: 0, hints: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [], coached: !!settings.coach,
+    notes: new Array(NN).fill(0), elapsed: 0, hints: 0, fromBank: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [], coached: !!settings.coach,
   };
 }
 function save() { if (G) store.set(KEY, G); }
@@ -1944,13 +1968,14 @@ function render() {
     $("levelTag").innerHTML = G.daily ? `${CAL_ICON}<span class="sr">Daily puzzle, </span>${LEVELS[G.level].name}` : levelName(G);
     $("levelTag").dataset.text = tagText; $("levelTag").title = G.daily ? `Daily puzzle for ${dayText(G.daily)}` : "";
   }
-  const coach = !!settings.coach, hl = Math.max(0, LEVELS[G.level].hints - G.hints);
+  const coach = !!settings.coach, hl = G.won ? 0 : ownLeft(), bank = coach ? 0 : bankHints();   // a solved game's spare hints are in the bank
   $("btnCoach").classList.toggle("on", coach);
   $("btnCoach").classList.toggle("locked", !coach);
   $("btnCoach").setAttribute("aria-label", coach ? "Coach game: unlimited free hints" : "Challenge game: Coach is locked");
   $("hintBadge").textContent = coach ? "∞" : hl;
   $("hintBadge").classList.toggle("inf", coach);
-  $("btnHint").setAttribute("aria-label", coach ? "Hint, unlimited" : `Hint, ${hl} left`);
+  $("bankBadge").hidden = !bank; $("bankBadge").textContent = "+" + bank;
+  $("btnHint").setAttribute("aria-label", coach ? "Hint, unlimited" : `Hint, ${hl} left` + (bank ? `, ${bank} more in your hint bank` : ""));
   renderHearts();
   boardEl.classList.toggle("won", G.won && winShown);
   boardEl.classList.toggle("faded", !!G.lost && !G.revealed.length);
@@ -2054,8 +2079,8 @@ const blocked = () => !G || paused || sheetOpen || busy;
 function hintBlocked() {
   const L = LEVELS[G.level];
   if (settings.coach) return "";
-  if (!L.hints) return `${L.name} games have no hints.`;
-  if (G.hints >= L.hints) return L.hints === 1 ? "You have used the one hint for this puzzle." : "You have used both hints for this puzzle.";
+  if (!ownLeft() && !bankHints())
+    return (!L.hints ? `${L.name} games have no hints` : L.hints === 1 ? "You have used this puzzle's one hint" : "You have used both of this puzzle's hints") + ", and your hint bank is empty.";
   if (G.broken >= HEARTS - 1) return "A hint costs a heart, and you are on your last one.";
   return "";
 }
@@ -2363,13 +2388,15 @@ function hint() {
 
 function applyHint(i, d, text) {
   pushHistory();
+  const banked = !settings.coach && !ownLeft();   // this game's own hints are used up: take one from the bank
+  if (banked) { setBank(bankHints() - 1); G.fromBank = (G.fromBank || 0) + 1; }
   G.hints++; sel = i;
   G.values[i] = d; G.notes[i] = 0;
   clearNotesAround(i, d);
   const j = linkedTwin(i);
   if (j >= 0 && !G.values[j]) { G.values[j] = d; G.notes[j] = 0; clearNotesAround(j, d); animate([j], "landed", 900); }
   tipDone();
-  say(settings.coach ? `${text} (Coach: free hint.)` : `${text} (Hint: −1 heart.)`, "ok");
+  say(settings.coach ? `${text} (Coach: free hint.)` : banked ? `${text} (Hint from your bank: −1 heart, ${bankHints()} left there.)` : `${text} (Hint: −1 heart.)`, "ok");
   animate([i], "hinted", 1600);
   if (!settings.coach) breakHeart();
   checkWin(); save(); render();
@@ -2389,11 +2416,25 @@ function checkWin() {
     + (record ? (prev ? ` A new best ${name} time (was ${fmtTime(prev)}).` : "") : ` Your best is ${fmtTime(prev)}.`);
   winShare = resultText(name, record && !!prev);
   if (G.daily) $("winText").textContent = dailyWin();
+  bankSpare();
   countGame("solve");
   say("Solved!", "ok");
   winShown = true;
   celebrate();
   setTimeout(() => { if (G.won) $("winCover").hidden = false; }, 1500);
+}
+
+// A solved Challenge game puts the hints it didn't use into the hint bank, and the Solved card says so.
+const BULB_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5Z"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`;
+function bankSpare() {
+  const spare = G.coached ? 0 : ownLeft(), had = bankHints(), add = Math.min(spare, BANK_MAX - had), el = $("winBank");
+  el.hidden = !spare;
+  if (!spare) return;
+  if (add) setBank(had + add);
+  const hints = k => k === 1 ? "hint" : "hints";
+  el.innerHTML = BULB_SVG + "<span></span>";
+  el.lastChild.textContent = !add ? `Your hint bank is already full (${BANK_MAX} of ${BANK_MAX}), so this game's unused ${hints(spare)} couldn't be saved.`
+    : `${add === 1 ? "Your unused hint" : `Your ${add} unused hints`} went to your hint bank: ${had + add} of ${BANK_MAX} saved${had + add === BANK_MAX ? ", it's full" : ""}.`;
 }
 
 // Confetti pops over the board when a puzzle is solved: six bursts, then a light shower from the top. Time-based physics, so it looks the same at any frame rate.
@@ -2609,7 +2650,7 @@ function startNew(level, n = settings.size, daily = "") {
 
 function restart() {
   G.values = G.puzzle.slice(); G.notes = new Array(NN).fill(0);
-  G.elapsed = 0; G.hints = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = [];
+  G.elapsed = 0; G.hints = 0; G.fromBank = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = [];
   if (G.daily && settings.coach) { settings.coach = false; store.set(KEY_SETTINGS, settings); }   // a daily puzzle stays Challenge
   G.coached = !!settings.coach;
   recordStat("start");                           // a restart is a new attempt in the statistics
@@ -2940,6 +2981,10 @@ function showStats() {
     + row("Games started", g => g.started) + row("Solved", g => g.solved)
     + row("Win rate", g => g.started ? `${Math.round(100 * Math.min(1, g.solved / g.started))}%` : "–")
     + row("Flawless", g => g.flawless) + row("Lost", (g, k) => k === "slider" ? "–" : g.lost) + "</tbody>";
+  const bank = bankHints();
+  $("bankBulbs").innerHTML = Array.from({ length: BANK_MAX }, (_, k) => BULB_SVG.replace("<svg", k < bank ? '<svg class="on"' : "<svg")).join("");
+  $("bankText").textContent = `${bank} of ${BANK_MAX} hints saved. When you solve a Challenge game without using all of its hints, the ones you didn't use are saved here, up to ${BANK_MAX}. `
+    + "They are spent in any Challenge game, daily puzzles included, after its own hints run out, and each still costs a heart. Classic and Mirror share the bank.";
   $("statNote").textContent = `Counted in this browser ${b.since ? "since " + fromKey(b.since).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "from now on"}, daily and Coach games included. Flawless means solved with no wrong digit and no hint; in Slider, with no hint and in par or fewer slides.`;
   showBest();
 }
