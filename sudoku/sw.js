@@ -1,11 +1,11 @@
-// Service worker for the Sudoku app (Classic at ./, Mirror at mirror/, Slider at slider/, Killer at killer/, and the Intelligent Coach
-// lessons at coach/): it lets all these pages open with no
+// Service worker for the Sudoku app (Classic at ./, Mirror at mirror/, Slider at slider/, Killer at killer/, the Mathematics Lab at lab/
+// and the Intelligent Coach lessons at coach/): it lets all six pages open with no
 // connection once they have been visited or the app installed. Network first, so a new version shows as soon
 // as there is a connection; the cache is only the fallback. Bump CACHE when the list of files changes.
 // GitHub Pages lets browsers keep a page for 10 minutes (max-age=600), so the network fetch asks the server every time
 // (cache: "no-cache", a quick 304 when nothing changed); without it a new version could take 10 minutes to show.
-const CACHE = "icerm-sudoku-v4";
-const FILES = ["./", "mirror/", "slider/", "killer/", "coach/", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
+const CACHE = "icerm-sudoku-v5";
+const FILES = ["./", "mirror/", "slider/", "killer/", "lab/", "coach/", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const SCOPE = new URL("./", self.location).pathname;
 
 self.addEventListener("install", e => {
