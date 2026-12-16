@@ -954,7 +954,7 @@ applyTheme();
       <div class="mgroup site-links">
         <a class="mrow" href="../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
-      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 25 (Dec 16, 2026).</span></footer>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 26 (Dec 16, 2026).</span></footer>
     </div>
     <div class="pg" data-page="awards" hidden>
       <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
@@ -2012,9 +2012,14 @@ function showSheetSize() {
   });
 }
 function applyMode() { if (!!settings.coach !== sheetCoach) { settings.coach = sheetCoach; store.set(KEY_SETTINGS, settings); } }
-function openSheet() {
+// The New game sheet. From an Explore tile on the home screen (oneGame true) it is for this game only: no "Which Sudoku?"
+// row, and the title names the game. Everywhere else (New Game, the New button, the Solved and Game over cards) it asks.
+function openSheet(oneGame) {
   if (busy) return;
   sheetOpen = true;
+  const one = oneGame === true;   // click handlers pass an event, which is not a yes
+  $("askGame").hidden = $("games").hidden = one;
+  $("sheetTitle").textContent = one ? `New ${GAMES[GAME][0]} game` : "New game";
   $("winCover").hidden = true; $("lostCover").hidden = true;
   $("sheet").hidden = false; $("sheetChoose").hidden = false; $("sheetBusy").hidden = true;
   $("btnRestart").hidden = !G || G.won;
@@ -2759,7 +2764,7 @@ $("btnHomeDaily").addEventListener("click", () => {
 $("homeGames").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b || busy) return;
-  if (b.dataset.game === GAME) openSheet(); else goGame(b.dataset.game, "#new");
+  if (b.dataset.game === GAME) openSheet(true); else goGame(b.dataset.game, "#new&only");
 });
 // The tabs show while the home screen is (not under the New game sheet) and stay on top of the panels they open.
 function syncTabs() {
@@ -2882,8 +2887,8 @@ if (!window.__leaving) {
   }
 }
 
-// Sudoku opens on its home screen. Arriving from another game: #new (its Explore tile or "Which Sudoku?") opens the New
-// game sheet over the home screen, with the play style chosen there; #continue (Continue on its home) goes straight into the game.
+// Sudoku opens on its home screen. Arriving from another game: #new ("Which Sudoku?") opens the New game sheet over the
+// home screen, with the play style chosen there, and #new&only (its Explore tile) opens it for this game only; #continue (Continue on its home) goes straight into the game.
 if (!window.__leaving) try { localStorage.setItem("icerm-sudoku-game", GAME); } catch (e) {}
 const arrive = location.hash;
 if (arrive.startsWith("#new") || arrive === "#continue") window.history.replaceState(null, "", location.pathname + location.search);   // "history" is the undo stack here
@@ -2891,7 +2896,7 @@ if (!window.__leaving && !(arrive === "#continue" && G && !ended())) {
   openHome(false);
   if (arrive.startsWith("#new") && !sheetOpen) {
     const m = arrive.match(/coach=([01])/);
-    openSheet();
+    openSheet(/&only\b/.test(arrive));
     if (m) { sheetCoach = m[1] === "1"; showSheetMode(); }
   }
 }
