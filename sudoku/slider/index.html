@@ -364,92 +364,155 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .daily-info { margin: 12px 0 10px; font-size: 14px; color: var(--text-secondary); text-align: center; min-height: 2.7em; }
   .daily-play { width: 100%; }
   .info .daily-about { margin: 12px 0 0; font-size: 12.5px; }
-  /* Home screen: Sudoku opens here. Today's daily puzzle, the streak, the switch between Classic, Mirror and Slider, Continue and New game. */
-  .home {
-    position: fixed; inset: 0; z-index: 15; overflow-y: auto; overscroll-behavior: contain;
-    background:
-      radial-gradient(110% 55% at 100% 0%, rgba(47, 111, 208, .09), transparent 62%),
-      radial-gradient(90% 45% at 0% 100%, rgba(47, 111, 208, .07), transparent 60%),
-      var(--bg);
-  }
+  /* Home screen: Sudoku opens here, a hub for all three games. The title, today's daily puzzle with the streak, Continue for
+     the game played last (with a small picture of its board), New Game, the three games to explore, and tabs along the bottom. */
+  body { --tabh: 60px; }
+  .home { position: fixed; inset: 0; z-index: 15; overflow-y: auto; overscroll-behavior: contain; background: var(--surface-1); }
   .home-in {
-    min-height: 100%; width: min(100%, 460px); margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 18px;
-    padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    width: min(100%, 520px); margin: 0 auto; display: flex; flex-direction: column; gap: 16px;
+    padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(var(--tabh) + 16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
-  .home-top { align-self: stretch; display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
-  .home-gear svg { width: 25px; height: 25px; }
-  .home-streak { gap: 3px; padding: 6px 8px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 20px; font-weight: 750; cursor: pointer; }
-  .home-streak svg { width: 28px; height: 28px; }
-  .daily-card, .home-brand, .home-actions { margin-top: auto; }
+  .home-now, .home-play { display: contents; }   /* two columns on wide screens */
+  .home-head { display: flex; align-items: center; gap: 12px; padding-top: 6px; }
+  .home-logo { width: 46px; height: 46px; flex: none; border-radius: 11px; box-shadow: 0 3px 10px rgba(47, 111, 208, .22); }
+  .home-name { flex: 1; min-width: 0; }
+  .home .home-title { margin: 0; font-size: clamp(22px, 7vw, 30px); font-weight: 760; letter-spacing: -.02em; line-height: 1.1; color: var(--text-primary); }
+  .home-tag { margin: 3px 0 0; font-size: 14.5px; color: var(--text-secondary); }
+  .home-gear { flex: none; width: 46px; height: 46px; justify-content: center; border-radius: 12px; color: var(--text-primary); }
+  .home-gear svg { width: 27px; height: 27px; }
   .daily-card {
-    position: relative; overflow: hidden; isolation: isolate; width: min(100%, 290px); padding: 20px 18px 18px; text-align: center; color: #fff;
-    border-radius: 22px; background: linear-gradient(160deg, #3f7fdc 0%, #2a63bd 78%); box-shadow: 0 14px 30px rgba(47, 111, 208, .28);
+    position: relative; overflow: hidden; isolation: isolate; padding: 18px; color: #fff; border-radius: 22px;
+    background: linear-gradient(155deg, #3f7fdc 0%, #2a63bd 80%); box-shadow: 0 12px 28px rgba(47, 111, 208, .26);
   }
   .daily-card::after {       /* a faint Sudoku grid in the corner */
-    content: ""; position: absolute; z-index: -1; right: -34px; bottom: -42px; width: 150px; height: 150px; transform: rotate(-14deg); opacity: .17;
+    content: ""; position: absolute; z-index: -1; right: -30px; bottom: -46px; width: 150px; height: 150px; transform: rotate(-14deg); opacity: .14;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90' fill='none' stroke='white' stroke-width='2.4'%3E%3Crect x='2' y='2' width='86' height='86' rx='9'/%3E%3Cpath d='M31 2v86M59 2v86M2 31h86M2 59h86'/%3E%3C/svg%3E") center / contain no-repeat;
   }
-  .dc-badge { width: 52px; height: 52px; margin: 0 auto 10px; display: grid; place-items: center; border-radius: 15px; background: #fff; box-shadow: 0 4px 10px rgba(16, 24, 40, .16); }
-  .dc-badge svg { width: 32px; height: 32px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .dc-badge .star { fill: #f2b01e; stroke: none; }
   .daily-card p { margin: 0; }
-  .daily-card .dc-kicker { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .9); }
-  .daily-card .dc-date { margin-top: 2px; font-size: 25px; font-weight: 720; letter-spacing: -.01em; line-height: 1.2; }
-  .daily-card .dc-sub { margin: 2px 0 14px; font-size: 13.5px; color: rgba(255, 255, 255, .92); }
+  .dc-top { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+  .dc-cal { width: 26px; height: 26px; flex: none; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dc-cal .dots, .tabbar .dots { stroke-width: 2.4; }
+  .daily-card .dc-kicker { flex: 1; min-width: 0; font-size: 18px; font-weight: 650; }
+  .home-streak {
+    display: inline-flex; align-items: center; gap: 4px; margin: -4px -8px -4px 0; padding: 4px 8px; border: 0; border-radius: 10px;
+    background: transparent; color: #fff; font: inherit; font-size: 18px; font-weight: 650; cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .home-streak[hidden] { display: none; }
+  .home-streak svg { width: 24px; height: 24px; fill: #ffb547; }
+  .daily-card .dc-head { margin-top: 12px; font-size: 25px; font-weight: 720; letter-spacing: -.01em; line-height: 1.2; }
+  .daily-card .dc-sub { margin: 6px 0 16px; font-size: 15px; line-height: 1.35; color: rgba(255, 255, 255, .9); }
   .dc-play {
-    min-width: 136px; min-height: 44px; padding: 8px 26px; border: 0; border-radius: 999px; background: #fff; color: var(--accent);
-    font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 8px rgba(16, 24, 40, .18);
+    width: 100%; min-height: 50px; padding: 8px 16px; border: 0; border-radius: 13px; background: #fff; color: var(--accent);
+    font: inherit; font-size: 18px; font-weight: 650; cursor: pointer; box-shadow: 0 3px 8px rgba(16, 24, 40, .16);
   }
-  .home-brand { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .home .home-title { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 46px; font-weight: 780; letter-spacing: -.03em; line-height: 1; color: var(--text-primary); }
-  .home-title img { width: 52px; height: 52px; border-radius: 12px; box-shadow: 0 4px 12px rgba(47, 111, 208, .25); }
-  .home-games { display: grid; grid-template-columns: repeat(3, 1fr); width: min(100%, 312px); padding: 3px; background: #e4e9f0; border-radius: 999px; }
-  .home-games button { min-height: 38px; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font-size: 15px; font-weight: 650; cursor: pointer; }
-  .home-games button[aria-pressed="true"] { background: var(--surface-1); color: var(--accent); box-shadow: 0 1px 3px rgba(16, 24, 40, .16); cursor: default; }
-  .home-actions { width: min(100%, 340px); display: flex; flex-direction: column; gap: 12px; }
-  .home .big {
-    width: 100%; min-height: 58px; padding: 6px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2;
-    border: 1.5px solid var(--accent); border-radius: 999px; background: var(--surface-1); color: var(--accent); font-size: 18px; font-weight: 700; cursor: pointer;
+  .cont-card {
+    width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px; text-align: left; font: inherit; color: var(--text-primary);
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 18px; cursor: pointer; box-shadow: 0 2px 10px rgba(16, 24, 40, .06);
   }
-  .home .big.primary { background: var(--accent); color: #fff; box-shadow: 0 10px 24px rgba(47, 111, 208, .32); }
-  .home .big small { font-size: 12.5px; font-weight: 550; opacity: .88; }
+  .cont-card[hidden] { display: none; }
+  .cont-board { flex: none; width: clamp(72px, 22vw, 92px); aspect-ratio: 1; }
+  .cont-board svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .mb-bg { fill: var(--surface-1); }
+  .mb-thin { fill: none; stroke: #ccd5e2; stroke-width: .8; }
+  .mb-thick { fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: square; }
+  .mb-frame { fill: none; stroke: var(--accent); stroke-width: 3.2; }
+  .mb-d { fill: var(--text-primary); font-weight: 600; text-anchor: middle; }
+  .mb-d .mb-you { fill: var(--accent); font-weight: 500; }
+  .cont-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .cont-text b { font-size: clamp(16px, 5.2vw, 21px); font-weight: 720; line-height: 1.2; letter-spacing: -.01em; }
+  .cont-text span { font-size: 14.5px; line-height: 1.3; color: var(--text-secondary); }
+  .cont-go { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--fill, var(--accent)); box-shadow: 0 4px 10px rgba(47, 111, 208, .3); }
+  .cont-go svg { width: 22px; height: 22px; fill: #fff; }
+  .home-new {
+    width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 16px;
+    background: var(--fill, var(--accent)); color: #fff; font: inherit; font-size: 21px; font-weight: 680; cursor: pointer; box-shadow: 0 8px 20px rgba(47, 111, 208, .28);
+  }
+  .home-new svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+  .home .home-h { margin: 8px 0 -4px; font-size: 19px; font-weight: 700; color: var(--text-primary); }
+  .explore { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .explore button {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 4px 14px; border: 1px solid var(--border); border-radius: 16px;
+    background: var(--surface-1); color: var(--text-primary); font: inherit; cursor: pointer;
+  }
+  .explore .gi { width: 66px; height: 66px; margin-bottom: 8px; }
+  .explore b { font-size: 18px; font-weight: 700; }
+  .explore span { font-size: 13.5px; color: var(--text-secondary); white-space: nowrap; }
+  .gi-bg { fill: var(--surface-1); }
+  .gi-fill { fill: #b3cbf1; }
+  .gi-thin { fill: none; stroke: #c3cfe0; stroke-width: 1.1; }
+  .gi-thick { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: square; }
+  .gi-frame { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .gi-arrow { fill: none; stroke: #1f4f9e; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .home-links { margin: 0; min-height: 36px; display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 14px; }
   .home-links a { text-decoration: none; padding: 6px 2px; }
   .installed .home-links { display: none; }
   .home-btn { justify-self: start; }
+  /* The tabs: Home, the daily calendar, Statistics, Awards and Settings. They stay on top of the panels they open. */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 27; background: var(--surface-1); border-top: 1px solid var(--border);
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .tabbar[hidden] { display: none; }
+  .tabs-in { width: min(100%, 560px); margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tabbar button {
+    min-height: var(--tabh); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 0;
+    border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .tabbar svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tabbar button[aria-current="page"] { color: var(--accent); }
+  .hub #settingsCover, .hub #dailyCover { bottom: calc(var(--tabh) + 1px + env(safe-area-inset-bottom)); }
   @media (hover: hover) {
-    .home .big:hover, .dc-play:hover { filter: brightness(1.06); }
-    .home .big:not(.primary):hover { background: #f3f7fd; filter: none; }
-    .home-games button:not([aria-pressed="true"]):hover { color: var(--text-primary); }
-    .home-streak:hover { background: var(--surface-2); }
+    .dc-play:hover, .home-new:hover, .cont-card:hover .cont-go { filter: brightness(1.06); }
+    .home-streak:hover { background: rgba(255, 255, 255, .14); }
+    .cont-card:hover, .explore button:hover { border-color: #9fb6da; background: #f7faff; }
+    .tabbar button:not([aria-current]):hover { color: var(--text-primary); }
   }
-  @media (max-height: 660px) and (orientation: portrait) {   /* short phones */
+  @media (max-width: 374px) {   /* small phones */
+    .home-in { gap: 14px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+    .home-logo { width: 40px; height: 40px; border-radius: 10px; }
+    .home-tag { font-size: 13.5px; }
+    .daily-card { padding: 16px; }
+    .daily-card .dc-head { font-size: 22px; }
+    .daily-card .dc-kicker, .home-streak { font-size: 16px; }
+    .daily-card .dc-sub { font-size: 14px; }
+    .cont-text span { font-size: 12.5px; }
+    .cont-card { gap: 11px; padding: 12px; }
+    .cont-go { width: 38px; height: 38px; }
+    .explore { gap: 8px; }
+    .explore .gi { width: 52px; height: 52px; margin-bottom: 4px; }
+    .explore b { font-size: 16px; }
+    .explore span { font-size: 12px; }
+    .tabbar button { font-size: 11.5px; }
+  }
+  @media (max-height: 700px) and (orientation: portrait) {   /* short phones */
     .home-in { gap: 12px; }
-    .daily-card { padding: 14px 16px; }
-    .dc-badge { width: 42px; height: 42px; margin-bottom: 6px; border-radius: 12px; }
-    .dc-badge svg { width: 26px; height: 26px; }
-    .daily-card .dc-date { font-size: 22px; }
-    .daily-card .dc-sub { margin-bottom: 10px; }
-    .dc-play { min-height: 40px; }
-    .home .home-title { font-size: 38px; }
-    .home-title img { width: 42px; height: 42px; border-radius: 10px; }
-    .home-brand { gap: 10px; }
-    .home .big { min-height: 52px; }
+    .daily-card .dc-head { margin-top: 8px; font-size: 22px; }
+    .daily-card .dc-sub { margin-bottom: 12px; }
+    .dc-play { min-height: 46px; }
+    .home-new { min-height: 54px; }
   }
-  @media (orientation: landscape) and (max-height: 560px) {   /* sideways phones: the daily card beside the title and buttons */
-    .home-in {
-      width: min(100%, 780px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; row-gap: 12px;
-      grid-template-rows: auto 1fr auto auto auto 1fr; grid-template-areas: "top top" "card ." "card brand" "card actions" "card links" "card .";
-      align-items: center; justify-items: center;
-    }
-    .home-top { grid-area: top; min-height: 40px; justify-self: stretch; }
-    .daily-card { grid-area: card; margin: 0; }
-    .home-brand { grid-area: brand; margin: 0; gap: 10px; }
-    .home-actions { grid-area: actions; margin: 0; }
-    .home-links { grid-area: links; }
-    .home .home-title { font-size: 36px; }
-    .home-title img { width: 40px; height: 40px; border-radius: 10px; }
-    .home .big { min-height: 50px; }
+  @media (orientation: landscape) and (max-height: 560px), (min-width: 900px) and (orientation: landscape) {   /* sideways phones and computers: two columns */
+    .home-in { width: min(100%, 940px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 14px; align-content: start; }
+    .home-head, .home-links { grid-column: 1 / -1; }
+    .home-now, .home-play { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .home .home-h { margin: 4px 0 -4px; }
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    body { --tabh: 48px; }
+    .home-head { padding-top: 0; }
+    .home .home-title { font-size: 26px; }
+    .daily-card { padding: 14px 16px; }
+    .daily-card .dc-head { margin-top: 6px; font-size: 21px; }
+    .daily-card .dc-sub { margin-bottom: 10px; }
+    .dc-play { min-height: 44px; }
+    .home-new { min-height: 52px; }
+    .home-now, .home-play { gap: 12px; }
+    .cont-card { padding: 10px 12px; }
+    .cont-board { width: 66px; }
+    .explore .gi { width: 50px; height: 50px; margin-bottom: 2px; }
+    .explore button { padding: 12px 4px 10px; }
+    .tabbar button { flex-direction: row; gap: 7px; font-size: 13px; }
+    .tabbar svg { width: 22px; height: 22px; }
   }
   /* Settings menu: grouped rows that open their own pages (Awards, Statistics, Game settings, How to play, Rules, About). */
   #settingsPanel { background: #edf0f5; }
@@ -544,7 +607,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
 <body>
 <div class="app">
   <header class="bar">
-    <button class="hbtn home-btn" id="btnHome" aria-label="Home" title="Home: daily puzzle, Classic or Mirror, new game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg><span>Home</span></button>
+    <button class="hbtn home-btn" id="btnHome" aria-label="Home" title="Home: daily puzzle, the three games, new game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg><span>Home</span></button>
     <h1>Slider Sudoku</h1>
     <div class="bar-end">
       <button class="install" id="btnInstall" hidden aria-label="Install Sudoku as an app" title="Install Sudoku as an app (works offline)">
@@ -656,32 +719,35 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   </div>
   <section class="home" id="home" aria-label="Sudoku home" hidden>
     <div class="home-in">
-      <div class="home-top">
-        <button class="hbtn home-gear" id="btnHomeSettings" aria-label="Settings" title="Settings, best times and how it works" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
-        <button class="streak home-streak" id="homeStreak"></button>
-      </div>
+      <header class="home-head">
+        <img class="home-logo" src="../icons/icon-192.png" alt="" width="46" height="46">
+        <div class="home-name"><h2 class="home-title">Sudoku Universe</h2><p class="home-tag">Think. Solve. Master.</p></div>
+        <button class="hbtn home-gear" id="btnHomeSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+      </header>
+      <div class="home-now">
       <div class="daily-card">
-        <div class="dc-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="star" d="m12 11.6 1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3Z"/></svg></div>
-        <p class="dc-kicker">Daily puzzle</p>
-        <p class="dc-date" id="homeDate"></p>
+        <div class="dc-top"><svg class="dc-cal" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="dots" d="M8 13.6h.01M12 13.6h.01M16 13.6h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><p class="dc-kicker">Daily Challenge</p><button class="home-streak" id="homeStreak" hidden></button></div>
+        <p class="dc-head">A new puzzle every day</p>
         <p class="dc-sub" id="homeDailySub"></p>
-        <button class="dc-play" id="btnHomeDaily">Play</button>
+        <button class="dc-play" id="btnHomeDaily">Play today's puzzle</button>
       </div>
-      <div class="home-brand">
-        <h2 class="home-title"><img src="../icons/icon-192.png" alt="" width="52" height="52">Sudoku</h2>
-        <div class="home-games" id="homeGames" role="group" aria-label="Which Sudoku?">
-          <button data-game="classic" aria-pressed="false">Classic</button>
-          <button data-game="mirror" aria-pressed="false">Mirror</button>
-          <button data-game="slider" aria-pressed="false">Slider</button>
-        </div>
+      <button class="cont-card" id="btnContinue" hidden>
+        <span class="cont-board" id="contBoard" aria-hidden="true"></span>
+        <span class="cont-text"><b>Continue playing</b><span id="continueSub"></span><span id="continueNote"></span></span>
+        <span class="cont-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 7.2v9.6l7.4-4.8Z"/></svg></span>
+      </button>
       </div>
-      <div class="home-actions">
-        <button class="big primary" id="btnContinue" hidden>Continue<small id="continueSub"></small></button>
-        <button class="big primary" id="btnHomeNew">New game</button>
+      <div class="home-play">
+      <button class="home-new" id="btnHomeNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New Game</button>
+      <h3 class="home-h">Explore Sudoku</h3>
+      <div class="explore" id="homeGames" role="group" aria-label="Explore Sudoku: start a new game of">
+        <button data-game="classic"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 32h9.33M41.33 4v9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 32h9.33M41.33 32v9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M4 22.67h9.33M32 4v9.33M4 41.33h9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 41.33h9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 41.33h9.33M32 22.67h9.33M32 32v9.33M32 41.33h9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 41.33h9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 41.33h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Classic</b><span>Traditional</span></button><button data-game="mirror"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="22.67" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="22.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="32" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="32" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="50.67" width="9.33" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M32 4v9.33M4 32h9.33M22.67 13.33v9.33M13.33 22.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M50.67 32v9.33M32 50.67h9.33M41.33 41.33v9.33M41.33 41.33h9.33M32 50.67v9.33M50.67 32h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Mirror</b><span>Twin regions</span></button><button data-game="slider"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="22.67" width="56" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M32 4v9.33M4 32h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M41.33 41.33h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-arrow" d="M12 27.33h40M17 22.83l-5 4.5 5 4.5M47 22.83l5 4.5-5 4.5"/></svg><b>Slider</b><span>Sliding lines</span></button>
+      </div>
       </div>
       <p class="home-links"><a class="site-links" href="../../">← All apps</a><button class="install" id="btnInstallHome" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install app</button></p>
     </div>
   </section>
+  <nav class="tabbar" id="tabbar" aria-label="Sudoku" hidden><div class="tabs-in"><button data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg><span>Home</span></button><button data-tab="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="dots" d="M8 13.6h.01M12 13.6h.01M16 13.6h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span>Daily</span></button><button data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="12.5" width="4" height="7.5" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="16" y="8.5" width="4" height="11.5" rx="1"/></svg><span>Stats</span></button><button data-tab="awards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0Z"/><path d="M7.5 6H5a2.6 2.6 0 0 0 3.1 4.2M16.5 6H19a2.6 2.6 0 0 1-3.1 4.2"/><path d="M12 14v3.5M8.5 20.5h7l-.8-3h-5.4Z"/></svg><span>Awards</span></button><button data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>Settings</span></button></div></nav>
   <div class="cover" id="dailyCover" hidden>
   <section class="info daily" id="dailyPanel" role="dialog" aria-modal="true" aria-labelledby="dailyTitle" tabindex="-1">
     <div class="info-head"><h2 id="dailyTitle">Daily puzzle</h2><button class="close" id="btnDailyClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -725,7 +791,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <div class="mgroup site-links">
         <a class="mrow" href="../../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
-      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Slider version 2 (Dec 16, 2026).</span></footer>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Slider version 3 (Dec 16, 2026).</span></footer>
     </div>
     <div class="pg" data-page="awards" hidden>
       <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
@@ -1514,7 +1580,7 @@ function tick() {
   const now = performance.now(), dt = Math.min(now - lastTick, 2000);
   lastTick = now;
   if (running()) {
-    G.elapsed += dt; sinceSave += dt;
+    G.elapsed += dt; G.played = Date.now(); sinceSave += dt;
     if (sinceSave > 5000) { sinceSave = 0; save(); }
   }
   updateTimer();
@@ -1946,24 +2012,62 @@ $("settingsPanel").addEventListener("click", e => { const r = e.target.closest("
 $("btnSettingsBack").addEventListener("click", () => showPage("", pageBack));
 
 // ───────────────────────── Home screen ─────────────────────────
-// Sudoku opens on a home screen: today's daily puzzle with the streak in the corner, the switch between Classic and
-// Mirror, Continue for a game in progress and New game. The house button in the header comes back to it, and the clock
-// stops while it is open.
+// Sudoku opens on a home screen, the hub for all three games: today's daily puzzle with the streak, Continue for the game
+// played last (in any of the three, with a small picture of its board), New Game, the three games to explore, and tabs
+// along the bottom for the daily calendar, statistics, awards and settings. The house button in the header comes back to
+// it, and the clock stops while it is open.
+const GAMES = { classic: ["Classic", "icerm-sudoku-v1", 9], mirror: ["Mirror", "icerm-mirror-sudoku-v1", 6], slider: ["Slider", "icerm-slider-sudoku-v1", 9] };
+const LEVEL_WORDS = { starter: "Starter", easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
+// The game to continue: the one played last that is not over, in any of the three games (this page's game wins a tie;
+// games saved before the home hub have no time of play).
+function lastGame() {
+  let pick = null;
+  for (const game in GAMES) {
+    const s = game === GAME ? G : store.get(GAMES[game][1]), n = s && (s.n || GAMES[game][2]);
+    if (!s || s.won || s.lost || !Array.isArray(s.values) || s.values.length !== n * n) continue;
+    const at = +s.played || 0;
+    if (!pick || at > pick.at || (at === pick.at && game === GAME)) pick = { game, s, n, at };
+  }
+  return pick;
+}
+// A small picture of a board: its digits (the player's own in blue) and the boxes, or Mirror's regions, in thick lines.
+function miniBoard(s, n) {
+  const c = 100 / n, br = n === 9 ? 3 : 2, bc = n / br, f = x => +x.toFixed(2);
+  const reg = Array.isArray(s.region) && s.region.length === n * n ? s.region : null;
+  const unit = i => reg ? reg[i] : Math.floor(Math.floor(i / n) / br) * (n / bc) + Math.floor(i % n / bc);
+  let thin = "", thick = "", digits = "";
+  for (let r = 0; r < n; r++) for (let k = 1; k < n; k++) {
+    const v = `M${f(k * c)} ${f(r * c)}v${f(c)}`, h = `M${f(r * c)} ${f(k * c)}h${f(c)}`;
+    if (unit(r * n + k - 1) !== unit(r * n + k)) thick += v; else thin += v;
+    if (unit((k - 1) * n + r) !== unit(k * n + r)) thick += h; else thin += h;
+  }
+  for (let i = 0; i < n * n; i++) {
+    const d = s.values[i];
+    if (d) digits += `<text x="${f((i % n + .5) * c)}" y="${f((Math.floor(i / n) + .5) * c + c * .22)}"${Array.isArray(s.puzzle) && !s.puzzle[i] ? ' class="mb-you"' : ""}>${d}</text>`;
+  }
+  return `<svg viewBox="0 0 100 100"><rect class="mb-bg" width="100" height="100" rx="5"/><path class="mb-thin" d="${thin}"/><path class="mb-thick" d="${thick}"/>`
+    + `<rect class="mb-frame" width="100" height="100" rx="5"/><g class="mb-d" font-size="${f(c * .62)}">${digits}</g></svg>`;
+}
 function showHome() {
-  const k = todayKey(), r = dailyOf(k), s = streak(), playing = !!G && !ended(), onDaily = playing && G.daily === k;
-  $("homeDate").textContent = fromKey(k).toLocaleDateString("en-US", { month: "long", day: "numeric" });
-  $("homeDailySub").textContent = r ? `Solved in ${fmtTime(r.t)} ✓` : onDaily ? `In progress · ${fmtTime(G.elapsed)}`
-    : `${gameWord()} ${DAILY_N}×${DAILY_N} · ${LEVELS[dailyLevel(k)].name}`;
-  $("btnHomeDaily").textContent = r ? "Calendar" : onDaily ? "Continue" : "Play";
-  $("btnHomeDaily").setAttribute("aria-label", r ? "Open the daily calendar" : `${onDaily ? "Continue" : "Play"} today's daily puzzle`);
+  const k = todayKey(), r = dailyOf(k), s = streak(), playing = !!G && !ended(), onDaily = playing && G.daily === k, word = gameWord();
+  $("homeDailySub").textContent = r ? `Today's ${word} completed in ${fmtTime(r.t)} ✓` : onDaily ? `Today's ${word} puzzle, in progress · ${fmtTime(G.elapsed)}`
+    : `Today: ${word} ${DAILY_N}×${DAILY_N} · ${LEVELS[dailyLevel(k)].name}`;
+  $("btnHomeDaily").textContent = r ? "View daily challenges" : onDaily ? "Continue today's puzzle" : "Play today's puzzle";
   const st = $("homeStreak");
-  st.className = "streak home-streak" + (s.now ? " on" : "");
-  st.innerHTML = FLAME + s.now;
+  st.hidden = !s.now;
+  st.innerHTML = FLAME + `${s.now} day${s.now === 1 ? "" : "s"}`;
   st.setAttribute("aria-label", `Streak: ${s.now} day${s.now === 1 ? "" : "s"}. Open the daily calendar`);
-  st.title = s.now ? `${s.now}-day streak: open the calendar` : "Solve today's daily puzzle to start a streak";
-  $("btnContinue").hidden = !playing;
-  $("continueSub").textContent = playing ? `${G.daily ? "Daily · " : ""}${levelName(G)} · ${fmtTime(G.elapsed)}` : "";
-  $("btnHomeNew").classList.toggle("primary", !playing);
+  st.title = `${s.now}-day streak: open the calendar`;
+  const last = lastGame(), btn = $("btnContinue");
+  btn.hidden = !last;
+  if (last) {
+    const { game, s: g, n } = last, what = `${GAMES[game][0]} · ${n}×${n} · ${LEVEL_WORDS[g.level] || ""}${g.daily ? " · Daily" : ""}`;
+    $("contBoard").innerHTML = miniBoard(g, n);
+    $("continueSub").textContent = what;
+    $("continueNote").textContent = g.daily ? (g.daily === k ? "Today's daily puzzle" : `Daily puzzle, ${dayText(g.daily)}`) : "Your progress is saved";
+    btn.dataset.game = game;
+    btn.setAttribute("aria-label", `Continue playing: ${what}, ${fmtTime(g.elapsed || 0)}`);
+  }
 }
 function openHome(focus = true) {
   if (busy) return;
@@ -1975,8 +2079,13 @@ function closeHome() { if (!homeOpen) return; homeOpen = false; $("home").hidden
 function continueGame() { closeHome(); if (paused) setPaused(false); }
 // Back from a panel: focus the button that opened it, if it is still on screen.
 function refocus(el, fallback) { (el && el.isConnected && el.getClientRects().length ? el : fallback).focus({ preventScroll: true }); }
+// Another game's page: it opens on its New game sheet (#new) or straight into its game (#continue).
+function goGame(game, hash) { if (G) save(); location.href = GAME_URL[game] + hash; }
 $("btnHome").addEventListener("click", () => { if (!busy) openHome(); });
-$("btnContinue").addEventListener("click", continueGame);
+$("btnContinue").addEventListener("click", () => {
+  const game = $("btnContinue").dataset.game;
+  if (game === GAME) continueGame(); else goGame(game, "#continue");
+});
 $("btnHomeNew").addEventListener("click", openSheet);
 $("btnHomeSettings").addEventListener("click", openSettings);
 $("homeStreak").addEventListener("click", () => { if (!busy) openDaily(); });
@@ -1987,12 +2096,29 @@ $("btnHomeDaily").addEventListener("click", () => {
   else if (G && G.daily === k && !ended()) continueGame();
   else startDaily(k);
 });
-document.querySelectorAll("#homeGames button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.game === GAME)));
 $("homeGames").addEventListener("click", e => {
   const b = e.target.closest("button");
-  if (!b || busy || b.dataset.game === GAME) return;
-  if (G) save();
-  location.href = GAME_URL[b.dataset.game];   // the other game opens on its own home screen
+  if (!b || busy) return;
+  if (b.dataset.game === GAME) openSheet(); else goGame(b.dataset.game, "#new");
+});
+// The tabs show while the home screen is (not under the New game sheet) and stay on top of the panels they open.
+function syncTabs() {
+  const on = homeOpen && !sheetOpen && !busy;
+  $("tabbar").hidden = !on;
+  document.body.classList.toggle("hub", on);
+  const tab = dailyOpen ? "daily" : settingsOpen ? (settingsPage === "stats" || settingsPage === "awards" ? settingsPage : "settings") : "home";
+  document.querySelectorAll("#tabbar button").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+}
+const tabWatch = new MutationObserver(syncTabs);
+for (const id of ["home", "sheet", "settingsCover", "dailyCover", "settingsPanel"]) tabWatch.observe($(id), { attributes: true, attributeFilter: ["hidden"], subtree: id === "settingsPanel" });
+$("tabbar").addEventListener("click", e => {
+  const b = e.target.closest("button"), tab = b && b.dataset.tab;
+  if (!tab || busy) return;
+  if (tab !== "daily" && dailyOpen) closeDaily();
+  if (tab === "home") { if (settingsOpen) closeSettings(); return; }
+  if (tab === "daily") { if (settingsOpen) closeSettings(); if (!dailyOpen) openDaily(); return; }
+  if (!settingsOpen) openSettings();
+  showPage(tab === "settings" ? "" : tab, b);
 });
 
 // ───────────────────────── Start ─────────────────────────
@@ -2090,15 +2216,19 @@ if (!window.__leaving) {
   }
 }
 
-// Arriving from the other game's "Which Sudoku?": open the New game sheet with the play style chosen there.
+// Sudoku opens on its home screen. Arriving from another game: #new (its Explore tile or "Which Sudoku?") opens the New
+// game sheet over the home screen, with the play style chosen there; #continue (Continue on its home) goes straight into the game.
 if (!window.__leaving) try { localStorage.setItem("icerm-sudoku-game", GAME); } catch (e) {}
-if (location.hash.startsWith("#new")) {
-  const m = location.hash.match(/coach=([01])/);
-  window.history.replaceState(null, "", location.pathname + location.search);   // "history" is the undo stack here
-  if (!sheetOpen) openSheet();
-  if (m) { sheetCoach = m[1] === "1"; showSheetMode(); }
+const arrive = location.hash;
+if (arrive.startsWith("#new") || arrive === "#continue") window.history.replaceState(null, "", location.pathname + location.search);   // "history" is the undo stack here
+if (!window.__leaving && !(arrive === "#continue" && G && !ended())) {
+  openHome(false);
+  if (arrive.startsWith("#new") && !sheetOpen) {
+    const m = arrive.match(/coach=([01])/);
+    openSheet();
+    if (m) { sheetCoach = m[1] === "1"; showSheetMode(); }
+  }
 }
-if (!window.__leaving && !sheetOpen) openHome(false);   // Sudoku opens on its home screen (arriving with #new shows the New game sheet)
 setInterval(tick, 250);
 </script>
 </body>
