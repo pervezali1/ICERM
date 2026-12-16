@@ -635,6 +635,12 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .seg { margin-left: auto; display: inline-grid; grid-template-columns: repeat(3, auto); padding: 2px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); }
   .seg button { min-width: 54px; min-height: 34px; padding: 4px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 3px rgba(16, 24, 40, .16); }
+  /* Play style in the Settings menu: Challenge or Coach for the next new game, with a line under it on what that means. */
+  #playStyle { grid-template-columns: repeat(2, auto); }
+  #playStyle button { padding: 4px 8px; }            /* fits beside its label on a 390-wide phone */
+  .seg i { font-style: normal; }
+  .seg .hrt { color: #e0393e; }
+  .style-note { flex-basis: 100%; margin: -4px 0 2px 48px; font-size: 13px; line-height: 1.35; color: var(--text-secondary); }
   /* Back up progress: a page of the Settings menu that saves or restores every game's progress in this browser. */
   .bk-sum { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; line-height: 1.4; }
   .bk-sum span { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
@@ -765,7 +771,7 @@ applyTheme();
   <div class="strip">
     <span class="tag" id="levelTag">Easy</span>
     <div class="hearts" id="hearts" role="img" aria-label="3 of 3 hearts left"></div>
-    <button class="coach" id="btnCoach" title="Coach: unlimited hints that don't cost a heart, and Fill notes. Chosen when a game starts."><span class="inf" aria-hidden="true">∞</span><svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.6"/><path d="M5.3 7V5.1a2.7 2.7 0 0 1 5.4 0V7"/></svg><span>Coach</span></button>
+    <button class="coach" id="btnCoach" title="Coach: unlimited hints that don't cost a heart, and Fill notes. Set Play style in Settings."><span class="inf" aria-hidden="true">∞</span><svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.6"/><path d="M5.3 7V5.1a2.7 2.7 0 0 1 5.4 0V7"/></svg><span>Coach</span></button>
   </div>
   <svg width="0" height="0" style="position: absolute" aria-hidden="true">
     <defs>
@@ -846,11 +852,6 @@ applyTheme();
           <button data-game="classic" aria-pressed="true"><b>Classic</b><span>boxes</span></button>
           <button data-game="mirror" aria-pressed="false"><b>Mirror</b><span>twin regions</span></button>
           <button data-game="slider" aria-pressed="false"><b>Slider</b><span>slide lines</span></button>
-        </div>
-        <p class="ask" id="askMode">How do you want to play?</p>
-        <div class="modes" id="modes" role="group" aria-labelledby="askMode">
-          <button data-coach="0" aria-pressed="true"><b><i class="hrt" aria-hidden="true">♥</i> Challenge</b><span>limited hints · best times</span></button>
-          <button data-coach="1" aria-pressed="false"><b><i aria-hidden="true">∞</i> Coach</b><span>free hints · no best time</span></button>
         </div>
         <div class="sizes" id="sizes" role="group" aria-label="Size">
           <button data-n="4" aria-pressed="false"><b>1–4</b><span>4×4</span></button>
@@ -935,6 +936,7 @@ applyTheme();
         <button class="mrow" data-go="stats"><i class="mi-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6.5" y="17" width="5" height="9" rx="1.3" fill="#9dbcec"/><rect x="13.5" y="11.5" width="5" height="14.5" rx="1.3" fill="#5b8fe0"/><rect x="20.5" y="6" width="5" height="20" rx="1.3" fill="#2f6fd0"/></svg></i><span class="mlabel">Statistics</span><span class="mval" id="stVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
       <div class="mgroup">
+      <div class="mrow appear-row style-row"><i class="mi" style="--c: #1a8754"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z"/></svg></i><span class="mlabel" id="styleLabel">Play style</span><span class="seg" id="playStyle" role="group" aria-labelledby="styleLabel"><button data-style="challenge" aria-pressed="true"><i class="hrt" aria-hidden="true">♥</i> Challenge</button><button data-style="coach" aria-pressed="false"><i aria-hidden="true">∞</i> Coach</button></span><span class="style-note" id="styleNote"></span></div>
       <div class="mrow appear-row"><i class="mi" style="--c: #4b4f9e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg></i><span class="mlabel" id="appearLabel">Appearance</span><span class="seg" id="appearance" role="group" aria-labelledby="appearLabel"><button data-theme="auto" aria-pressed="true" title="Follow the phone's or computer's setting">Auto</button><button data-theme="light" aria-pressed="false">Light</button><button data-theme="dark" aria-pressed="false">Dark</button></span></div>
       <button class="mrow" data-go="options"><i class="mi" style="--c: #5f6b7a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i><span class="mlabel">Game settings</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="mrow" data-go="howto"><i class="mi" style="--c: #ee8a22"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.3 8.6v6.8l5.4-3.4Z" fill="currentColor"/></svg></i><span class="mlabel">How to play</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -954,7 +956,7 @@ applyTheme();
       <div class="mgroup site-links">
         <a class="mrow" href="../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
-      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 25 (Dec 16, 2026).</span></footer>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 26 (Dec 16, 2026).</span></footer>
     </div>
     <div class="pg" data-page="awards" hidden>
       <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
@@ -995,7 +997,7 @@ applyTheme();
       <p><b>Hint bank.</b> When you solve a Challenge game without using all of its hints, the hints you didn't use go to your hint bank, up to five, shared by Classic and Mirror. Once a game's own hints are used up, the Hint button takes one from the bank, at any level, daily puzzles included; it still costs a heart. The gold number on the Hint button shows how many are saved. Coach games and lost games add nothing to the bank.</p>
       <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9), one Mirror puzzle (6×6) and one Slider puzzle (9×9), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in any of the three games, adds a day to your streak; earlier days still earn their star.</p>
       <p><b>Classic, Mirror and Slider.</b> Sudoku, Mirror Sudoku and Slider Sudoku are one app. It opens on a home screen with today's daily puzzle, your streak and a switch between Classic, Mirror and Slider; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again.</p>
-      <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. In a Coach game a Fill button also sits beside Notes: it pencils every digit that still fits into every empty cell, so you only cross notes off (Undo takes it back).</p>
+      <p><b>Challenge or Coach.</b> Choose how you want to play in Settings, under Play style. Challenge, the default, gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. A new game takes the style set when it starts and keeps it: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Daily puzzles are always Challenge. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. In a Coach game a Fill button also sits beside Notes: it pencils every digit that still fits into every empty cell, so you only cross notes off (Undo takes it back).</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><b>Moving to another device.</b> Your progress stays in this browser. To take it to a new phone or another browser, open Settings, then Back up progress: save a backup there, and restore it on the other device.</p>
       <p><b>Light or dark.</b> Sudoku follows your phone's or computer's light or dark setting. To keep it light or dark whatever the device is set to, choose Light or Dark next to Appearance in Settings.</p>
@@ -1568,14 +1570,14 @@ function hintBlocked() {
   return "";
 }
 
-// Coach (unlimited hints that don't cost a heart) or Challenge is chosen on the New game screen and stays fixed for the whole game:
+// Coach (unlimited hints that don't cost a heart) or Challenge is chosen in Settings (Play style) and stays fixed for the whole game:
 // a Challenge game can't switch to Coach halfway. The pill above the board shows which; tapping it (or C) says how to change it.
 function coachInfo() {
   if (blocked()) return;
-  if (ended()) say("Tap New to choose ♥ Challenge or ∞ Coach for your next game.");
-  else if (G.daily) say("Daily puzzles are always played as Challenge: three hearts and the level's hints. Coach is for the other games under New.");
-  else if (settings.coach) say("This is a Coach game: free hints, and Fill pencils in every note. For a best time, tap New and choose ♥ Challenge.", "ok");
-  else say("This is a Challenge game, so Coach stays locked until it ends. To play with unlimited hints, tap New and choose ∞ Coach.");
+  if (ended()) say("Choose ♥ Challenge or ∞ Coach under Play style in Settings, then tap New for your next game.");
+  else if (G.daily) say("Daily puzzles are always played as Challenge: three hearts and the level's hints. Coach is for the other games.");
+  else if (settings.coach) say("This is a Coach game: free hints, and Fill pencils in every note. For a best time, set Play style to ♥ Challenge in Settings, then start a new game.", "ok");
+  else say("This is a Challenge game, so Coach stays locked until it ends. For unlimited hints, set Play style to ∞ Coach in Settings, then start a new game.");
 }
 
 function breakHeart() {
@@ -1986,14 +1988,10 @@ function showBest() {
 function tipDone() { firstTip = false; }
 
 // ───────────────────────── New game, pause, timer ─────────────────────────
-// How to play, chosen on the New game sheet: Challenge (the level's hints, best times) or Coach (unlimited free hints). It takes effect when a game starts.
+// The play style for the game about to start: Settings' Play style (coachPref()), read when the New game sheet opens. It takes effect when a game starts.
 let sheetCoach = false;
-// Classic, Mirror and Slider Sudoku are one app: the New game sheet's "Which Sudoku?" switches page, carrying the play style.
+// Classic, Mirror and Slider Sudoku are one app: the New game sheet's "Which Sudoku?" switches page.
 const GAME = "classic", GAME_URL = { classic: "./", mirror: "mirror/", slider: "slider/" };   // each game's page, from this one
-function showSheetMode() {
-  document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.coach === "1") === sheetCoach)));
-  showSheetSize();
-}
 let sheetSize = 9;
 function levelInfo(level, n) {
   const L = LEVELS[level], h = L.hints;
@@ -2012,17 +2010,22 @@ function showSheetSize() {
   });
 }
 function applyMode() { if (!!settings.coach !== sheetCoach) { settings.coach = sheetCoach; store.set(KEY_SETTINGS, settings); } }
-function openSheet() {
+// The New game sheet. From an Explore tile on the home screen (oneGame true) it is for this game only: no "Which Sudoku?"
+// row, and the title names the game. Everywhere else (New Game, the New button, the Solved and Game over cards) it asks.
+function openSheet(oneGame) {
   if (busy) return;
   sheetOpen = true;
+  const one = oneGame === true;   // click handlers pass an event, which is not a yes
+  $("askGame").hidden = $("games").hidden = one;
+  $("sheetTitle").textContent = one ? `New ${GAMES[GAME][0]} game` : "New game";
   $("winCover").hidden = true; $("lostCover").hidden = true;
   $("sheet").hidden = false; $("sheetChoose").hidden = false; $("sheetBusy").hidden = true;
   $("btnRestart").hidden = !G || G.won;
   $("btnCancel").textContent = homeOpen || !G ? "Back" : ended() ? "Cancel" : "Keep playing";
-  sheetCoach = !!settings.coach;
+  sheetCoach = coachPref();
   showDailyRow();
   sheetSize = SIZES.includes(settings.size) ? settings.size : 9;
-  showSheetMode();
+  showSheetSize();
   const first = document.querySelector("#levels button.current") || document.querySelector("#levels button:not(:disabled)");
   first.focus({ preventScroll: true });
 }
@@ -2076,7 +2079,7 @@ let lastTick = performance.now(), sinceSave = 0, timerIconPaused = false;
 function running() { return G && !ended() && !paused && !sheetOpen && !settingsOpen && !homeOpen && !busy && document.visibilityState === "visible"; }
 // The Settings panel (gear in the header) holds the settings, best times, how to play and how it works. The clock stops while it is open.
 function openSettings() {
-  settingsBack = document.activeElement; settingsOpen = true; showPage(""); showBest(); $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
+  settingsBack = document.activeElement; settingsOpen = true; showPage(""); showBest(); showStyle(); $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
   $("settingsPanel").focus({ preventScroll: true });   // Tab then reaches the close button and the settings
 }
 function closeSettings() {
@@ -2129,9 +2132,8 @@ $("games").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b || busy || b.dataset.game === GAME) return;
   if (G) save();
-  location.href = `${GAME_URL[b.dataset.game]}#new&coach=${sheetCoach ? 1 : 0}`;
+  location.href = `${GAME_URL[b.dataset.game]}#new`;
 });
-$("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetCoach = b.dataset.coach === "1"; showSheetMode(); } });
 $("btnCancel").addEventListener("click", cancelSheet);
 $("sheet").addEventListener("click", e => { if (e.target === $("sheet") && !busy) cancelSheet(); });
 $("timer").addEventListener("click", () => setPaused(!paused));
@@ -2513,6 +2515,26 @@ $("appearance").addEventListener("click", e => {
 window.addEventListener("storage", e => { if (e.key === "icerm-sudoku-theme" || e.key === null) showAppearance(applyTheme()); });   // another open tab
 showAppearance(applyTheme());
 
+// ───────────────────────── Play style ─────────────────────────
+// Challenge or Coach is chosen in Settings (Play style), no longer on the New game sheet, and kept for every Sudoku page in
+// localStorage icerm-sudoku-style ("challenge" or "coach"; Challenge for a new player). A new game takes it when it starts and
+// keeps it (G.coached; settings.coach is the style of the game on the board). Daily puzzles are always Challenge.
+const KEY_STYLE = "icerm-sudoku-style";
+function coachPref() { try { return localStorage.getItem(KEY_STYLE) === "coach"; } catch (e) { return false; } }
+function setCoachPref(on) { try { localStorage.setItem(KEY_STYLE, on ? "coach" : "challenge"); } catch (e) {} }
+try { if (localStorage.getItem(KEY_STYLE) === null) setCoachPref(!!settings.coach); } catch (e) {}   // a player who last chose Coach on the sheet keeps it
+function showStyle() {
+  const coach = coachPref();
+  document.querySelectorAll("#playStyle button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.style === "coach") === coach)));
+  $("styleNote").textContent = coach ? "Unlimited hints that don't cost a heart, and Fill notes. No best time. Starts with your next new game." : "Each level's hints, and each one costs a heart. Best times count. Starts with your next new game.";
+}
+$("playStyle").addEventListener("click", e => {
+  const b = e.target.closest("button[data-style]");
+  if (b) { setCoachPref(b.dataset.style === "coach"); showStyle(); }
+});
+window.addEventListener("storage", e => { if (e.key === KEY_STYLE || e.key === null) showStyle(); });   // another open tab
+showStyle();
+
 // ───────────────────────── Back up and restore ─────────────────────────
 // Progress lives only in this browser's local storage, so Settings has a page to carry it to another device or browser. A backup
 // holds every Sudoku key of all three games (saved games, settings, best times, daily puzzles and statistics; the streak and the
@@ -2759,7 +2781,7 @@ $("btnHomeDaily").addEventListener("click", () => {
 $("homeGames").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b || busy) return;
-  if (b.dataset.game === GAME) openSheet(); else goGame(b.dataset.game, "#new");
+  if (b.dataset.game === GAME) openSheet(true); else goGame(b.dataset.game, "#new&only");
 });
 // The tabs show while the home screen is (not under the New game sheet) and stay on top of the panels they open.
 function syncTabs() {
@@ -2882,17 +2904,15 @@ if (!window.__leaving) {
   }
 }
 
-// Sudoku opens on its home screen. Arriving from another game: #new (its Explore tile or "Which Sudoku?") opens the New
-// game sheet over the home screen, with the play style chosen there; #continue (Continue on its home) goes straight into the game.
+// Sudoku opens on its home screen. Arriving from another game: #new ("Which Sudoku?") opens the New game sheet over the
+// home screen, and #new&only (its Explore tile) opens it for this game only; #continue (Continue on its home) goes straight into the game.
 if (!window.__leaving) try { localStorage.setItem("icerm-sudoku-game", GAME); } catch (e) {}
 const arrive = location.hash;
 if (arrive.startsWith("#new") || arrive === "#continue") window.history.replaceState(null, "", location.pathname + location.search);   // "history" is the undo stack here
 if (!window.__leaving && !(arrive === "#continue" && G && !ended())) {
   openHome(false);
   if (arrive.startsWith("#new") && !sheetOpen) {
-    const m = arrive.match(/coach=([01])/);
-    openSheet();
-    if (m) { sheetCoach = m[1] === "1"; showSheetMode(); }
+    openSheet(/&only\b/.test(arrive));
   }
 }
 // Back from restoring a backup: open the Back up page, which now shows the restored progress, with a note on where it came from.
