@@ -32,15 +32,31 @@
   .short ul { margin: 0; }
   .toggle { display: inline-block; margin-top: 4px; padding: 8px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); text-decoration: none; font-weight: 600; }
   footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
-  @media (prefers-color-scheme: dark) {     /* follows the phone's or computer's dark setting, like the game */
-    :root {
-      color-scheme: dark;
-      --bg: #121418; --surface-1: #1c1f25; --surface-2: #262a31; --border: #363b44;
-      --text-primary: #e6e9ed; --text-secondary: #9ba3ae; --accent: #7aa7f7; --link: #86b2ff;
-    }
-    p, li { color: #c9ced5; }
-  }
+
 </style>
+<style id="darkTheme" media="(prefers-color-scheme: dark)">
+  /* Dark mode. Auto (the default) follows the phone's or computer's light or dark setting through this element's media;
+     Appearance in Settings can pin Light or Dark, and the script below then sets the media to "not all" or "all". */
+  :root {
+    color-scheme: dark;
+    --bg: #121418; --surface-1: #1c1f25; --surface-2: #262a31; --border: #363b44;
+    --text-primary: #e6e9ed; --text-secondary: #9ba3ae; --accent: #7aa7f7; --link: #86b2ff;
+  }
+  p, li { color: #c9ced5; }
+</style>
+<script>
+// Appearance: Auto (the default) follows the phone's or computer's light or dark setting through the media of the style above;
+// Light or Dark, chosen in Settings, is kept for every Sudoku page in localStorage icerm-sudoku-theme and pins it.
+function applyTheme(mode) {
+  try { mode = mode || localStorage.getItem("icerm-sudoku-theme"); } catch (e) {}
+  mode = mode === "light" || mode === "dark" ? mode : "auto";
+  const css = document.getElementById("darkTheme");
+  if (css) css.media = mode === "dark" ? "all" : mode === "light" ? "not all" : "(prefers-color-scheme: dark)";
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = mode === "dark" || (mode === "auto" && /dark/.test(m.media)) ? "#121418" : "#f5f6f8"; });
+  return mode;
+}
+applyTheme();
+</script>
 </head>
 <body>
 <main>

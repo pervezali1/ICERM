@@ -628,6 +628,13 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     .cell.hinted { background: rgba(26, 135, 84, .2); }
     .spinner { animation-duration: 2.4s; }
   }
+  /* Appearance in the Settings menu: Auto (follows the device), Light or Dark. */
+  .appear-row { flex-wrap: wrap; row-gap: 8px; cursor: default; }
+  .mgroup .appear-row:hover { background: transparent; }
+  .appear-row .mlabel { flex: 1 0 auto; }            /* on narrow phones the choices wrap under the label instead of squeezing it */
+  .seg { margin-left: auto; display: inline-grid; grid-template-columns: repeat(3, auto); padding: 2px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); }
+  .seg button { min-width: 54px; min-height: 34px; padding: 4px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 3px rgba(16, 24, 40, .16); }
   /* Back up progress: a page of the Settings menu that saves or restores every game's progress in this browser. */
   .bk-sum { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; line-height: 1.4; }
   .bk-sum span { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
@@ -649,71 +656,87 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .bk-confirm { margin: 12px 0 0; padding: 12px; border: 1.5px solid #e3b25a; border-radius: 12px; background: #fff6e5; }
   .bk-confirm p { margin: 0 0 8px; font-size: 14px; }
   .bk-confirm .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  /* Dark mode: follows the phone's or computer's own light or dark setting (prefers-color-scheme). */
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --bg: #121418;
-      --surface-1: #1c1f25;
-      --surface-2: #262a31;
-      --border: #363b44;
-      --text-primary: #e6e9ed;
-      --text-secondary: #9ba3ae;
-      --accent: #7aa7f7;
-      --link: #86b2ff;
-      --ok: #45c486;
-      --bad: #ff7a73;
-      --line: #333840;
-      --line-strong: #7d8794;
-      --peer: #242a33;
-      --same: #233452;
-      --sel: #284570;
-      --bad-bg: #45252a;
-      --fill: #2f6fd0;              /* blue behind white text: buttons, chosen options, today's day */
-      --ok-fill: #1a8754;
-    }
-    .cover { background: rgba(18, 20, 24, .9); }
-    .cover.light { background: rgba(18, 20, 24, .55); }
-    .sheet, .info { box-shadow: 0 10px 32px rgba(0, 0, 0, .5); }
-    .heart-off { fill: #474e58; }
-    .cell.revealed { color: #b592ff; }
-    .tool[aria-pressed="true"] { background: rgba(122, 167, 247, .14); }
-    .btn.primary, .modes button[aria-pressed="true"], .sizes button[aria-pressed="true"], .day.sel,
-    .tool[aria-pressed="true"] .badge { background: var(--fill); border-color: var(--fill); color: #fff; }
-    .coach.on, .tool .badge.inf, .modes button[data-coach="1"][aria-pressed="true"] { background: var(--ok-fill); border-color: var(--ok-fill); }
-    .pad.pencil .key { border-color: #525b68; }
-    .key:active:not(:disabled) { background: var(--same); }
-    table.best td.none { color: #5f6773; }
-    .streak svg, .streak-box .flame { fill: #4a515b; }
-    .streak.on, .tile.fire b { color: #ff9a4d; }
-    .day:disabled { color: #4c535d; }
-    .daily-card { box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
-    .dc-play { color: #2a63bd; }
-    .home-logo, .home-new, .cont-go { box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
-    .cont-card { box-shadow: none; }
-    .mb-thin { stroke: #3a414c; }
-    .gi-fill { fill: #2d4f86; }
-    .gi-thin { stroke: #3d4652; }
-    .gi-arrow { stroke: #d6e4ff; }
-    #settingsPanel { background: var(--bg); }
-    .mgroup > * + *::before { border-top-color: #2d3139; }
-    .mchev { stroke: #5d6571; }
-    .mi-circle { background: #243450; }
-    .aw-badge { background: #2a2f37; color: #5d6571; }
-    .aw-how { color: #858e9a; }
-    .medal .ring-bg { fill: #23272e; stroke: #333943; }
-    .bk-confirm { background: #3a2c12; border-color: #8a6420; }
-    .tool .badge.bank { background: #4a3812; border-color: #8a6420; color: #ffd78a; }
-    .bulbs svg { stroke: #5d6571; }
-    .sheet p.bank-note { background: #3a2c12; border-color: #8a6420; color: #ffd78a; }
-    @media (hover: hover) {
-      .key:hover:not(:disabled), .levels button:hover:not(:disabled), .btn:hover, .daily-row:hover { border-color: #5b6470; }
-      .btn.primary:hover { border-color: var(--fill); }
-      .cont-card:hover, .explore button:hover { border-color: #5b6470; background: #222831; }
-      .mrow:hover, .mbig .mrow:hover { background: #23272f; }
-    }
+
+</style>
+<style id="darkTheme" media="(prefers-color-scheme: dark)">
+  /* Dark mode. Auto (the default) follows the phone's or computer's light or dark setting through this element's media;
+     Appearance in Settings can pin Light or Dark, and the script below then sets the media to "not all" or "all". */
+  :root {
+    color-scheme: dark;
+    --bg: #121418;
+    --surface-1: #1c1f25;
+    --surface-2: #262a31;
+    --border: #363b44;
+    --text-primary: #e6e9ed;
+    --text-secondary: #9ba3ae;
+    --accent: #7aa7f7;
+    --link: #86b2ff;
+    --ok: #45c486;
+    --bad: #ff7a73;
+    --line: #333840;
+    --line-strong: #7d8794;
+    --peer: #242a33;
+    --same: #233452;
+    --sel: #284570;
+    --bad-bg: #45252a;
+    --fill: #2f6fd0;              /* blue behind white text: buttons, chosen options, today's day */
+    --ok-fill: #1a8754;
+  }
+  .cover { background: rgba(18, 20, 24, .9); }
+  .cover.light { background: rgba(18, 20, 24, .55); }
+  .sheet, .info { box-shadow: 0 10px 32px rgba(0, 0, 0, .5); }
+  .heart-off { fill: #474e58; }
+  .cell.revealed { color: #b592ff; }
+  .tool[aria-pressed="true"] { background: rgba(122, 167, 247, .14); }
+  .btn.primary, .modes button[aria-pressed="true"], .sizes button[aria-pressed="true"], .day.sel,
+  .tool[aria-pressed="true"] .badge { background: var(--fill); border-color: var(--fill); color: #fff; }
+  .coach.on, .tool .badge.inf, .modes button[data-coach="1"][aria-pressed="true"] { background: var(--ok-fill); border-color: var(--ok-fill); }
+  .pad.pencil .key { border-color: #525b68; }
+  .key:active:not(:disabled) { background: var(--same); }
+  table.best td.none { color: #5f6773; }
+  .streak svg, .streak-box .flame { fill: #4a515b; }
+  .streak.on, .tile.fire b { color: #ff9a4d; }
+  .day:disabled { color: #4c535d; }
+  .daily-card { box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
+  .dc-play { color: #2a63bd; }
+  .home-logo, .home-new, .cont-go { box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
+  .cont-card { box-shadow: none; }
+  .mb-thin { stroke: #3a414c; }
+  .gi-fill { fill: #2d4f86; }
+  .gi-thin { stroke: #3d4652; }
+  .gi-arrow { stroke: #d6e4ff; }
+  #settingsPanel { background: var(--bg); }
+  .mgroup > * + *::before { border-top-color: #2d3139; }
+  .mchev { stroke: #5d6571; }
+  .mi-circle { background: #243450; }
+  .aw-badge { background: #2a2f37; color: #5d6571; }
+  .aw-how { color: #858e9a; }
+  .medal .ring-bg { fill: #23272e; stroke: #333943; }
+  .bk-confirm { background: #3a2c12; border-color: #8a6420; }
+  .seg button[aria-pressed="true"] { background: #3a404b; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+  .tool .badge.bank { background: #4a3812; border-color: #8a6420; color: #ffd78a; }
+  .bulbs svg { stroke: #5d6571; }
+  .sheet p.bank-note { background: #3a2c12; border-color: #8a6420; color: #ffd78a; }
+  @media (hover: hover) {
+    .key:hover:not(:disabled), .levels button:hover:not(:disabled), .btn:hover, .daily-row:hover { border-color: #5b6470; }
+    .btn.primary:hover { border-color: var(--fill); }
+    .cont-card:hover, .explore button:hover { border-color: #5b6470; background: #222831; }
+    .mrow:hover, .mbig .mrow:hover { background: #23272f; }
   }
 </style>
+<script>
+// Appearance: Auto (the default) follows the phone's or computer's light or dark setting through the media of the style above;
+// Light or Dark, chosen in Settings, is kept for every Sudoku page in localStorage icerm-sudoku-theme and pins it.
+function applyTheme(mode) {
+  try { mode = mode || localStorage.getItem("icerm-sudoku-theme"); } catch (e) {}
+  mode = mode === "light" || mode === "dark" ? mode : "auto";
+  const css = document.getElementById("darkTheme");
+  if (css) css.media = mode === "dark" ? "all" : mode === "light" ? "not all" : "(prefers-color-scheme: dark)";
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = mode === "dark" || (mode === "auto" && /dark/.test(m.media)) ? "#121418" : "#f5f6f8"; });
+  return mode;
+}
+applyTheme();
+</script>
 </head>
 <body>
 <div class="app">
@@ -912,6 +935,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
         <button class="mrow" data-go="stats"><i class="mi-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6.5" y="17" width="5" height="9" rx="1.3" fill="#9dbcec"/><rect x="13.5" y="11.5" width="5" height="14.5" rx="1.3" fill="#5b8fe0"/><rect x="20.5" y="6" width="5" height="20" rx="1.3" fill="#2f6fd0"/></svg></i><span class="mlabel">Statistics</span><span class="mval" id="stVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
       <div class="mgroup">
+      <div class="mrow appear-row"><i class="mi" style="--c: #4b4f9e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg></i><span class="mlabel" id="appearLabel">Appearance</span><span class="seg" id="appearance" role="group" aria-labelledby="appearLabel"><button data-theme="auto" aria-pressed="true" title="Follow the phone's or computer's setting">Auto</button><button data-theme="light" aria-pressed="false">Light</button><button data-theme="dark" aria-pressed="false">Dark</button></span></div>
       <button class="mrow" data-go="options"><i class="mi" style="--c: #5f6b7a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i><span class="mlabel">Game settings</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="mrow" data-go="howto"><i class="mi" style="--c: #ee8a22"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.3 8.6v6.8l5.4-3.4Z" fill="currentColor"/></svg></i><span class="mlabel">How to play</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="mrow" data-go="rules"><i class="mi" style="--c: #1f9e93"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.6 4 5.1v13c3-.5 6-.1 8 1.4 2-1.5 5-1.9 8-1.4v-13c-3-.5-6-.1-8 1.4Z"/><path d="M12 6.5v13"/></svg></i><span class="mlabel">Rules</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -930,7 +954,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <div class="mgroup site-links">
         <a class="mrow" href="../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
-      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 24 (Dec 16, 2026).</span></footer>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Version 25 (Dec 16, 2026).</span></footer>
     </div>
     <div class="pg" data-page="awards" hidden>
       <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
@@ -974,6 +998,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. In a Coach game a Fill button also sits beside Notes: it pencils every digit that still fits into every empty cell, so you only cross notes off (Undo takes it back).</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><b>Moving to another device.</b> Your progress stays in this browser. To take it to a new phone or another browser, open Settings, then Back up progress: save a backup there, and restore it on the other device.</p>
+      <p><b>Light or dark.</b> Sudoku follows your phone's or computer's light or dark setting. To keep it light or dark whatever the device is set to, choose Light or Dark next to Appearance in Settings.</p>
       </div></div>
       <div class="pg-card keys-help">
         <h2>Keyboard</h2>
@@ -2475,13 +2500,26 @@ function showPage(name, back) {
 $("settingsPanel").addEventListener("click", e => { const r = e.target.closest("[data-go]"); if (r) showPage(r.dataset.go, r); });
 $("btnSettingsBack").addEventListener("click", () => showPage("", pageBack));
 
+// ───────────────────────── Appearance ─────────────────────────
+// The row at the top of the Settings menu's game group: Auto follows the device, Light or Dark pins it for every Sudoku page.
+// applyTheme() is in the head, so the page draws in the right colours from the start.
+function showAppearance(mode) { document.querySelectorAll("#appearance button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === mode))); }
+$("appearance").addEventListener("click", e => {
+  const b = e.target.closest("button[data-theme]");
+  if (!b) return;
+  try { if (b.dataset.theme === "auto") localStorage.removeItem("icerm-sudoku-theme"); else localStorage.setItem("icerm-sudoku-theme", b.dataset.theme); } catch (err) {}
+  showAppearance(applyTheme(b.dataset.theme));
+});
+window.addEventListener("storage", e => { if (e.key === "icerm-sudoku-theme" || e.key === null) showAppearance(applyTheme()); });   // another open tab
+showAppearance(applyTheme());
+
 // ───────────────────────── Back up and restore ─────────────────────────
 // Progress lives only in this browser's local storage, so Settings has a page to carry it to another device or browser. A backup
 // holds every Sudoku key of all three games (saved games, settings, best times, daily puzzles and statistics; the streak and the
 // awards are worked out from these) as JSON in base64: one line of text that survives being pasted into a chat or a note. It is
 // saved as a .txt file or copied. Restoring replaces this browser's progress and reloads the page. Nothing is sent anywhere.
 PAGE_TITLES.backup = "Back up progress";
-const BK_HEAD = "SUDOKU-BACKUP-1", BK_KEYS = /^icerm-(sudoku|mirror-sudoku|slider-sudoku)-/;
+const BK_HEAD = "SUDOKU-BACKUP-1", BK_KEYS = /^icerm-([a-z]+-)?sudoku-/;   // every game's keys: icerm-sudoku-…, icerm-mirror-sudoku-…, icerm-slider-sudoku-…
 const BK_SKIP = ["icerm-sudoku-installed", "icerm-sudoku-backed-up"];   // flags about this device, not progress
 let bkPending = null;
 function bkData() {
