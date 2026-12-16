@@ -248,13 +248,14 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .msg.ok { color: var(--ok); }
   .msg.bad { color: var(--bad); }
 
-  .tools { grid-area: tools; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; user-select: none; -webkit-user-select: none; }
+  .tools { grid-area: tools; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; user-select: none; -webkit-user-select: none; }
   .tool {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     min-height: 52px; padding: 4px 2px; background: transparent; border: 0; border-radius: 10px; cursor: pointer;
     color: var(--text-secondary); font-size: 12px; font-weight: 550;
   }
   .tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tool svg .dots { stroke-width: 3.2; }
   .tool:disabled, .tool.off { opacity: .38; cursor: default; }
   .tool[aria-pressed="true"] { color: var(--accent); background: rgba(47, 111, 208, .1); }
   .tool .badge {
@@ -592,7 +593,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   <div class="strip">
     <span class="tag" id="levelTag">Easy</span>
     <div class="hearts" id="hearts" role="img" aria-label="3 of 3 hearts left"></div>
-    <button class="coach" id="btnCoach" title="Coach: unlimited hints that don't cost a heart. Chosen when a game starts."><span class="inf" aria-hidden="true">∞</span><svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.6"/><path d="M5.3 7V5.1a2.7 2.7 0 0 1 5.4 0V7"/></svg><span>Coach</span></button>
+    <button class="coach" id="btnCoach" title="Coach: unlimited hints that don't cost a heart, and Fill notes. Chosen when a game starts."><span class="inf" aria-hidden="true">∞</span><svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.6"/><path d="M5.3 7V5.1a2.7 2.7 0 0 1 5.4 0V7"/></svg><span>Coach</span></button>
   </div>
   <svg width="0" height="0" style="position: absolute" aria-hidden="true">
     <defs>
@@ -647,6 +648,8 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>Erase</button>
     <button class="tool" id="btnNotes" aria-pressed="false" aria-label="Notes">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Notes<span class="badge" id="notesBadge">OFF</span></button>
+    <button class="tool" id="btnFill" aria-label="Fill notes" title="Fill notes: pencil in every digit that still fits (Coach games)" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path class="dots" d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Fill</button>
     <button class="tool" id="btnHint" aria-label="Hint">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint<span class="badge" id="hintBadge">0</span><span class="badge bank" id="bankBadge" hidden></span></button>
     <button class="tool" id="btnNew" aria-label="New game">
@@ -813,12 +816,12 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
       <p><b>Hint bank.</b> When you solve a Challenge game without using all of its hints, the hints you didn't use go to your hint bank, up to five, shared by Classic and Mirror. Once a game's own hints are used up, the Hint button takes one from the bank, at any level, daily puzzles included; it still costs a heart. The gold number on the Hint button shows how many are saved. Coach games and lost games add nothing to the bank.</p>
       <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9), one Mirror puzzle (6×6) and one Slider puzzle (9×9), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in any of the three games, adds a day to your streak; earlier days still earn their star.</p>
       <p><b>Classic, Mirror and Slider.</b> Sudoku, Mirror Sudoku and Slider Sudoku are one app. It opens on a home screen with today's daily puzzle, your streak and a switch between Classic, Mirror and Slider; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again.</p>
-      <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. </p>
+      <p><b>Challenge or Coach.</b> A new game also asks how you want to play. Challenge gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. The choice is fixed once the game starts: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Choose again on the New game screen. Wrong digits still break hearts, and a game played with the coach doesn't set a best time. In a Coach game a Fill button also sits beside Notes: it pencils every digit that still fits into every empty cell, so you only cross notes off (Undo takes it back).</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       </div></div>
       <div class="pg-card keys-help">
         <h2>Keyboard</h2>
-        <p class="about"><kbd>1</kbd>–<kbd>9</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
+        <p class="about"><kbd>1</kbd>–<kbd>9</kbd> place a digit · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · <kbd>F</kbd> fill notes (Coach games) · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
       </div>
     </div>
     <div class="pg" data-page="rules" hidden>
@@ -1291,6 +1294,8 @@ function render() {
   $("btnUndo").disabled = !history.length || ended();
   $("btnErase").disabled = ended();
   $("btnNotes").disabled = ended();
+  $("btnFill").hidden = !settings.coach;   // Fill notes is a Coach-only tool
+  $("btnFill").disabled = ended();
   $("btnHint").disabled = ended();
   $("btnHint").classList.toggle("off", !!hintBlocked());
   const tagText = G.daily ? `${dayText(G.daily)} daily ${LEVELS[G.level].name}` : levelName(G);   // a daily shows the calendar icon, to fit beside the hearts
@@ -1358,7 +1363,7 @@ function coachInfo() {
   if (blocked()) return;
   if (ended()) say("Tap New to choose ♥ Challenge or ∞ Coach for your next game.");
   else if (G.daily) say("Daily puzzles are always played as Challenge: three hearts and the level's hints. Coach is for the other games under New.");
-  else if (settings.coach) say("This is a Coach game: hints are free and don't cost a heart. To play for a best time, tap New and choose ♥ Challenge.", "ok");
+  else if (settings.coach) say("This is a Coach game: free hints, and Fill pencils in every note. For a best time, tap New and choose ♥ Challenge.", "ok");
   else say("This is a Challenge game, so Coach stays locked until it ends. To play with unlimited hints, tap New and choose ∞ Coach.");
 }
 
@@ -1539,6 +1544,25 @@ function undo() {
   const h = history.pop();
   G.values = h.values; G.notes = h.notes; sel = h.sel;
   say(""); save(); render();
+}
+
+// Coach games only: pencil every digit that still fits (not yet in the cell's row, column or box) into every empty cell,
+// replacing the notes there. One Undo takes it back.
+function fillNotes() {
+  if (blocked() || ended() || !settings.coach) return;
+  const next = G.notes.slice();
+  for (let i = 0; i < NN; i++) {
+    if (G.values[i]) continue;
+    let used = 0;
+    for (const j of PEERS[i]) if (G.values[j]) used |= 1 << (G.values[j] - 1);
+    next[i] = ALL & ~used;
+  }
+  if (next.every((m, i) => m === G.notes[i])) { say("Your notes already show every digit that fits."); return; }
+  pushHistory();
+  G.notes = next;
+  tipDone();
+  say("Notes filled with every digit that still fits. Undo takes it back.", "ok");
+  save(); render();
 }
 
 function toggleNotes() {
@@ -1812,7 +1836,7 @@ function startNew(level, n = settings.size, daily = "") {
     busy = false; closeSheet();
     say(firstTip ? "Tap a cell, then a number. Turn on Notes to pencil in candidates."
       : daily ? `Daily puzzle for ${dayText(daily)}: ${levelName(G)}, ${p.clues} clues, three hearts.`
-      : `New ${levelName(G)} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints." : ""}`);
+      : `New ${levelName(G)} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints and Fill notes." : ""}`);
     save(); render();
   }, 9000, daily ? seededRandom(`${GAME} ${daily}`) : null);
 }
@@ -1883,6 +1907,7 @@ padEl.addEventListener("click", e => { const k = e.target.closest(".key"); if (k
 $("btnUndo").addEventListener("click", undo);
 $("btnErase").addEventListener("click", erase);
 $("btnNotes").addEventListener("click", toggleNotes);
+$("btnFill").addEventListener("click", fillNotes);
 $("btnHint").addEventListener("click", hint);
 $("btnCoach").addEventListener("click", coachInfo);
 $("btnNew").addEventListener("click", () => { if (!busy) openSheet(); });
@@ -1980,6 +2005,7 @@ document.addEventListener("keydown", e => {
   }
   if (k === "Backspace" || k === "Delete") { e.preventDefault(); return erase(); }
   if (k === "n" || k === "N") return toggleNotes();
+  if (k === "f" || k === "F") return fillNotes();
   if (k === "h" || k === "H") return hint();
   if (k === "c" || k === "C") return coachInfo();
   if (k === "z" || k === "Z" || k === "u" || k === "U") return undo();
