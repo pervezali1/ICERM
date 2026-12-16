@@ -1,6 +1,8 @@
 // Service worker for the Sudoku app (Classic at ./, Mirror at mirror/, Slider at slider/, Killer at killer/): it lets all four pages open with no
 // connection once they have been visited or the app installed. Network first, so a new version shows as soon
 // as there is a connection; the cache is only the fallback. Bump CACHE when the list of files changes.
+// GitHub Pages lets browsers keep a page for 10 minutes (max-age=600), so the network fetch asks the server every time
+// (cache: "no-cache", a quick 304 when nothing changed); without it a new version could take 10 minutes to show.
 const CACHE = "icerm-sudoku-v3";
 const FILES = ["./", "mirror/", "slider/", "killer/", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const SCOPE = new URL("./", self.location).pathname;
@@ -21,7 +23,7 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const res = await fetch(req);
+      const res = await fetch(req, { cache: "no-cache" });
       if (res.ok && !res.redirected) await cache.put(url.origin + url.pathname, res.clone());   // pages are stored without ?query
       return res;
     } catch (err) {
