@@ -311,6 +311,13 @@
   .seg button + button { border-left: 1px solid var(--line); }
   .seg button.on { background: var(--accent); color: #fff; }
   .row-set.stack { flex-direction: column; align-items: stretch; }
+  button.row-set.go { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--surface-2); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  button.row-set.go .chev { font-size: 24px; color: var(--text-2); line-height: 1; }
+  ul.sys { margin: 4px 0 2px; padding-left: 18px; font-size: 13px; } ul.sys li { margin: 4px 0; }
+  .tip.coachTip { max-height: 50vh; overflow-y: auto; }
+  dl.coach { display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; margin: 7px 0 0; padding-top: 6px; border-top: 1px solid var(--tip-line); font-size: 12.5px; }
+  dl.coach dt { font-weight: 700; opacity: .85; } dl.coach dd { margin: 0; } dl.coach .sm { font-size: 11.5px; opacity: .8; }
+  @media (max-width: 380px) { dl.coach { grid-template-columns: 1fr; } dl.coach dd { margin-bottom: 4px; } }
   .swatches { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
   .sw { border: 2px solid transparent; border-radius: 12px; padding: 3px; background: none; cursor: pointer; text-align: center; font-size: 11.5px; color: var(--text-2); font-weight: 600; }
   .sw i { display: block; width: 62px; height: 40px; border-radius: 9px; border: 1px solid #b69b64; margin-bottom: 3px; }

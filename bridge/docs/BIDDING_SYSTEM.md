@@ -1,6 +1,6 @@
 # Bridge Master: the bidding system
 
-The computer bids a **Standard American (SAYC-style)** system, and the Hint uses exactly the same rules, so a hint is always what your partner expects. Code: `bidding.js` (`choose()` picks a call, `meaning()` explains any call in any auction, `shownBy()` adds up what a player has shown). This page says only what is implemented today; Phase 2 in `ROADMAP.md` lists the conventions still to come.
+The computer bids a **Standard American (SAYC-style)** system, and the Hint uses exactly the same rules, so a hint is always what your partner expects. Code: `bidding.js` (`choose()` picks a call, `meaning()` explains any call in any auction, `shownBy()` adds up what a player has shown). This page says only what is implemented today; `ROADMAP.md` lists what is still to come.
 
 ## Hand evaluation
 
@@ -43,10 +43,30 @@ The computer bids a **Standard American (SAYC-style)** system, and the Hint uses
 - Penalty doubles of a 1NT overcall or of contracts that are clearly too high; redouble with 10+ after a takeout double.
 - Over interference after 1NT: natural bids at the 2 level (5+ cards, 5–9 points).
 
-## Not yet implemented (Phase 2)
+## The convention card (version 4)
 
-Blackwood and Roman Key Card Blackwood, Gerber, Texas transfers, Jacoby 2NT, splinters, Michaels and Unusual 2NT cue bids, support doubles, fourth suit forcing, new minor forcing, Lebensohl, and the alternative systems 2/1 game forcing and Acol. Slams are reached today by direct placement (points and fit), not by asking for aces.
+Every player at the table, the computer players and the Hint included, bids with the same **convention card** (Settings, Bidding, Convention card). All seven conventions below are on by default and each can be switched off; the basic system above is always on. A deal keeps the card it was dealt with (`G.conv`, saved and recorded with the deal), so changes apply from the next deal and Analyze always explains a deal with its own card. Deals from versions 1 to 3 have no card and keep their old meanings. In the code, `choose()`, `meaning()` and `shownBy()` take the card as their last argument; `CONVENTIONS` lists them with the text shown on the card screen. Meanings of conventional calls carry `conv` (which convention), `art` (alerted "!") and, for raises, `agree` (the agreed trump suit).
+
+| Convention | What it is | Computer uses it when |
+| --- | --- | --- |
+| **Jacoby 2NT** | 1♥/1♠ – 2NT: four or more trumps, 13+ points counting shortness, forcing to game. Opener answers 3 of a new suit (singleton or void), 4 of a new suit (good five-card suit), 3M (18+), 3NT (15–17), 4M (minimum). With Jacoby on, 1M – 3NT is 13–17 balanced without three-card support. | Four-card support and 13+ (no splinter). Responder then judges slam: honours in opener's short suit count as wasted. |
+| **Splinter raises** | 1♥ – 3♠ / 4♣ / 4♦ and 1♠ – 4♣ / 4♦: four or more trumps, about 11–15 points, at most one card in the suit bid. | Four-card support, 11–15 points and a singleton or void. Opener signs off in 4M with wasted honours in the short suit or a minimum, otherwise tries for slam. |
+| **Texas transfers** | 1NT or 2NT – 4♦ (bid 4♥) / 4♥ (bid 4♠): a six-card major, game values, no slam interest. | Six-card major and 10–15 points over 1NT (4–11 over 2NT). |
+| **Gerber** | 1NT or 2NT – 4♣ asks for aces: 4♦ none or four, 4♥ one, 4♠ two, 4NT three. Then 4NT is to play, 6NT / 7NT the slam. | 18+ points over 1NT (12+ over 2NT) without a five-card major. Two aces missing: stop in 4NT; one: 6NT; none and 37+ together: 7NT. |
+| **Roman Key Card Blackwood (1430)** | Once a trump suit is agreed, 4NT asks for the five key cards (four aces and the trump king): 5♣ one or four, 5♦ none or three, 5♥ two without the trump queen, 5♠ two with it. 5NT then asks for kings outside trumps (6♣ none, 6♦ one, 6♥ two, 6♠ three). | Whenever the computer would bid a suit slam and the trump suit is agreed. Two key cards missing (or one and the trump queen): sign off in 5 of the suit; one: small slam; none with the queen: small slam, or the king ask with a major and 35+ together, grand slam with all kings or 37+. "One or four" and "none or three" are told apart by partner's strength. |
+| **Michaels cue-bid** | Their 1♣ / 1♦ – 2 of their suit: five or more cards in both majors. Their 1♥ / 1♠ – 2 of their suit: five or more in the other major and five or more in a minor; partner's 2NT asks for the minor. | 5-5 shape and 8–17 points over a one-level opening. |
+| **Unusual 2NT** | A jump to 2NT over their one-level opening: five or more cards in each of the two lowest unbid suits (both minors over a major; ♦ and ♥ over 1♣; ♣ and ♥ over 1♦). | 5-5 in those suits and 8–17 points. |
+
+When is 4NT Blackwood? When the last suit our side agreed (a raise, Jacoby 2NT, a splinter, Texas), or else a suit both partners have bid, or else partner's last suit exists. After our own 1NT or 2NT opening with no agreed suit, 4NT stays natural (it invites slam), so 1NT – 2♥ – 2♠ – 4NT is quantitative while 1NT – 4♦ – 4♥ – 4NT is Blackwood.
+
+### Hand evaluation added in version 4
+
+**Losing trick count** (`losers()`, `features().ltc`): in each suit count the missing ace, king and queen among the top three cards (a void has no losers, a singleton at most one, a doubleton at most two). The coach shows it; the bidding does not use it yet.
+
+## Not yet implemented
+
+Support doubles, fourth suit forcing, new minor forcing, Lebensohl, the alternative systems 2/1 game forcing and Acol, and conventions for the opponents' interference over Blackwood (the computer then simply passes or bids on). The losing trick count is shown but not yet used in bidding decisions.
 
 ## How it is checked
 
-`tests/bidding.test.js`: 2,000 computer auctions are all legal, end, and every call has a meaning; 800 auctions with random calls from South never break the bidding; textbook hands get the textbook opening and the right Stayman/transfer answers. An earlier calibration over 3,000 deals: game bid on 48% of deals, slam on 1%.
+`tests/bidding.test.js`: 2,000 computer auctions are all legal, end, and every call has a meaning; 800 auctions with random calls from South never break the bidding; textbook hands get the textbook opening and the right Stayman/transfer answers. `tests/conventions.test.js`: the same checks with every convention on (3,000 auctions, each convention used at least once), each convention chosen, answered and followed up on textbook hands, and with no card the version 3 system is unchanged. An earlier calibration over 3,000 deals: game bid on 48% of deals, slam on 1%.

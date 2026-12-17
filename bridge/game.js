@@ -21,7 +21,8 @@
   };
 
   // ---------- Creating a deal ----------
-  // opts: { mode, dealNo, seed, dealer?, vul?, calls? (a finished auction to start straight in the play) }
+  // opts: { mode, dealNo, seed, dealer?, vul?, calls? (a finished auction to start straight in the play),
+  //         conv? (the convention card: { key: true } for each convention in use; none = the version 3 system) }
   function create(opts) {
     const dealNo = opts.dealNo || 1;
     const info = E.boardInfo(dealNo);
@@ -31,13 +32,22 @@
       dealer: opts.dealer !== undefined ? opts.dealer : info.dealer,
       vul: opts.vul ? opts.vul.slice() : info.vul.slice(),
       hands0, hands: hands0.map(h => h.slice()), calls: [], phase: "bid", contract: null,
-      tricks: [], trick: [], leader: 0, won: [0, 0], result: null, counted: false, feedback: []
+      tricks: [], trick: [], leader: 0, won: [0, 0], result: null, counted: false, feedback: [],
+      conv: cardOf(opts.conv)
     };
     if (opts.calls) {
       for (const c of opts.calls) applyCall(G, c);
       if (G.phase === "bid") throw new Error("The auction given is not finished");
     }
     return G;
+  }
+
+  // The conventions a deal is bid with, kept with the deal so it is always explained the same way.
+  function cardOf(conv) {
+    if (!conv || typeof conv !== "object") return null;
+    const out = {};
+    for (const c of B.CONVENTIONS) if (conv[c.key]) out[c.key] = true;
+    return out;
   }
 
   // ---------- Whose turn ----------
@@ -106,7 +116,7 @@
   // ---------- The computer's decisions ----------
   // What the card-play module may see of the auction (public information).
   function playView(G) {
-    const shown = [0, 1, 2, 3].map(s => B.shownBy(G.dealer, G.calls, s));
+    const shown = [0, 1, 2, 3].map(s => B.shownBy(G.dealer, G.calls, s, G.conv));
     const lastSuitBid = seat => { let s = -1; G.calls.forEach((c, i) => { if ((G.dealer + i) % 4 === seat && c.t === "bid" && c.strain < 4) s = c.strain; }); return s; };
     const suitsBidBy = side => { const out = []; G.calls.forEach((c, i) => { if (sideOf((G.dealer + i) % 4) === side && c.t === "bid" && c.strain < 4 && !out.includes(c.strain)) out.push(c.strain); }); return out; };
     return {
@@ -116,9 +126,12 @@
     };
   }
   // The bidding module only ever gets the bidder's own hand and the auction.
-  const computerCall = (G, seat) => B.choose(G.dealer, G.calls, G.hands0[seat], G.vul);
+  const computerCall = (G, seat) => B.choose(G.dealer, G.calls, G.hands0[seat], G.vul, G.conv);
   // The play module gets a view in which the hands the player may not see are hidden (see play.js).
   const computerCard = (G, seat, level) => P.choose(playView(G), seat, level);
+  // The coach: the same masked view, so its advice never uses cards the player cannot see.
+  const coachAnalyse = (G, seat, opts) => P.analyse(playView(G), seat, opts);
+  const coachInfo = (G, seat) => P.coachInfo(playView(G), seat);
   // The level a computer seat plays at: East and West play at the level chosen in Settings; North, your
   // partner, never plays below Advanced, so a beginner still has a steady partner.
   const LEVEL_ORDER = ["beginner", "intermediate", "advanced", "expert"];
@@ -159,7 +172,7 @@
   // ---------- Replaying and analysis ----------
   // A copy of a finished (or running) deal, rewound to the start of trick number t (1..13), in analysis mode.
   function replayFrom(G, t) {
-    const R = create({ mode: "analysis", dealNo: G.dealNo, seed: G.seed, dealer: G.dealer, vul: G.vul, calls: G.calls });
+    const R = create({ mode: "analysis", dealNo: G.dealNo, seed: G.seed, dealer: G.dealer, vul: G.vul, calls: G.calls, conv: G.conv });
     R.source = G.mode;
     if (R.phase !== "play") return R;
     const upto = Math.max(0, Math.min((t || 1) - 1, G.tricks.length));
@@ -176,12 +189,12 @@
       id: G.seed + "-" + G.dealNo + "-" + Date.now(), t: Date.now(), mode: G.mode, dealNo: G.dealNo, seed: G.seed,
       dealer: G.dealer, vul: G.vul, calls: G.calls, contract: G.contract,
       tricks: G.tricks.map(t => ({ leader: t.leader, winner: t.winner, cards: t.cards.map(p => [p.seat, p.card]) })),
-      result: G.result, feedback: G.feedback && G.feedback.length ? G.feedback : undefined
+      result: G.result, feedback: G.feedback && G.feedback.length ? G.feedback : undefined, conv: G.conv || undefined
     };
   }
   // Rebuilds a finished game object from a record (the cards come back from the seed).
   function fromRecord(r) {
-    const G = create({ mode: r.mode, dealNo: r.dealNo, seed: r.seed, dealer: r.dealer, vul: r.vul });
+    const G = create({ mode: r.mode, dealNo: r.dealNo, seed: r.seed, dealer: r.dealer, vul: r.vul, conv: r.conv });
     for (const c of r.calls) applyCall(G, c);
     for (const t of r.tricks || []) {
       for (const [seat, card] of t.cards) applyCard(G, seat, card);
@@ -199,7 +212,7 @@
     if (obj.v !== 1 && obj.v !== VERSION) return null;
     try {
       // replay everything from the seed: this both checks the save and repairs any damage
-      const G = create({ mode: obj.mode || "duplicate", dealNo: obj.dealNo, seed: obj.seed, dealer: obj.dealer, vul: obj.vul });
+      const G = create({ mode: obj.mode || "duplicate", dealNo: obj.dealNo, seed: obj.seed, dealer: obj.dealer, vul: obj.vul, conv: obj.conv });
       for (const c of obj.calls || []) { if (G.phase !== "bid") break; applyCall(G, c); }
       for (const t of obj.tricks || []) {
         for (const p of t.cards) applyCard(G, p.seat, p.card);
@@ -217,12 +230,12 @@
   // ---------- Deals for practice ----------
   // Looks for a deal where the computer's own auction (all four seats) gives the kind of contract wanted.
   // Returns { seed, dealNo, calls, contract }.
-  function practiceDeal(kind, rnd) {
+  function practiceDeal(kind, rnd, conv) {
     rnd = rnd || Math.random;
     let fallback = null;
     for (let tries = 0; tries < 600; tries++) {
       const seed = (rnd() * 4294967296) >>> 0, dealNo = 1 + Math.floor(rnd() * 16);
-      const G = create({ mode: kind, dealNo, seed });
+      const G = create({ mode: kind, dealNo, seed, conv });
       if (kind === "bidding") {
         // something to say: South has an opening hand or partner opens
         if (E.hcp(G.hands0[2]) >= 11) return { seed, dealNo };
@@ -250,7 +263,7 @@
 
   const api = {
     VERSION, MODES, create, auction, turnSeat, declSide, dummySeat, leadMade,
-    applyCall, applyCard, collectTrick, playView, computerCall, computerCard, seatLevel, adapt, LEVEL_ORDER, playOut,
+    applyCall, applyCard, collectTrick, playView, computerCall, computerCard, seatLevel, adapt, LEVEL_ORDER, playOut, cardOf, coachAnalyse, coachInfo,
     replayFrom, record, fromRecord, restore, practiceDeal, shapeOf
   };
   root.BridgeGame = api;

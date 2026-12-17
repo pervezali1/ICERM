@@ -1,5 +1,14 @@
 # Bridge Master: changelog
 
+## Version 4 (December 17, 2026): Phase 2, part 2: conventions, signals, coach
+
+- **Convention card** (Settings › Bidding): Jacoby 2NT, splinter raises, Texas transfers, Gerber, Roman Key Card Blackwood (1430, with the king ask), Michaels cue-bid and Unusual 2NT. All on by default; each can be switched off, or "Basic system only". Every player uses the same card, the computer players and the Hint included. A deal keeps the card it was dealt with, so Analyze explains it the same way later; deals from earlier versions keep their old meanings. Tapping a conventional call in the auction names the convention.
+- **Defensive signals**: computer defenders give attitude signals on partner's lead (a high spot card to ask for the suit, the lowest to say no) and count signals when declarer leads a suit (high then low with an even number), and read partner's attitude signals and discards when choosing what to lead. The Hint explains each signal. Measured on the same 40 deals with signals on and off: no measurable change in how well the computer defends (7.2 % against 7.1 % of defenders' cards cost a trick), so they are there for you and North to read, not as a strength claim.
+- **Coach** (Settings › Game › Coach): Quick (the suggested call or card and why, as before), Detailed (adds points, shape, losing trick count, what partner has shown, combined range and fit; sure tricks and tricks still needed for declarer; tricks needed to beat the contract, partner's signals and what declarer showed for defenders) and Expert analysis (adds what every player has shown and, in the play, every card you could play tried against layouts of the hidden cards, in the background).
+- **Losing trick count** in the hand features (shown by the coach).
+- 60 automated tests (new: `conventions.test.js`, signals, the coach's analysis, the card kept with a deal).
+- Offline cache `icerm-bridge-v4`.
+
 ## Version 3 (December 17, 2026): Phase 2, part 1: smarter play
 
 - **Difficulty levels** in Settings › Computer players: Beginner, Intermediate, Advanced (the default, same as version 2), Expert and Adaptive. They set how well East and West play; your partner never plays below Advanced. The opponents' level shows under their names. Adaptive starts at Intermediate and moves up or down with your results. Each level is benchmarked against perfect play (`docs/AI_DESIGN.md`).

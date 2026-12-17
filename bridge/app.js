@@ -17,7 +17,7 @@
     skipBidding: false, hints: true, fourColour: true, fast: false, showPoints: true, confirmPlay: false,
     scoring: "duplicate", theme: "green", appearance: "auto", cardSize: "normal", leftHanded: false,
     suitOrder: "alternate", rankOrder: "high", trumpsLeft: true, sounds: false, vibrate: false, motion: "auto",
-    level: "advanced"
+    level: "advanced", coach: "quick", conv: Object.assign({}, B.ALL_CONV)
   };
   const STATS0 = { deals: 0, total: 0, declared: 0, made: 0, defended: 0, beaten: 0, best: null, history: [],
     dupDeals: 0, bidAsked: 0, bidMatched: 0, rubbers: 0, rubbersWon: 0, practiceDeals: 0,
@@ -34,7 +34,7 @@
   // ---------- Game state ----------
   let G = Game.restore(read(KEY));
   const ui = { token: 0, undo: [], hint: null, info: null, selLevel: 0, justPlayed: null, collecting: false, dealing: false, sel: null,
-    tab: "Play", returnTab: "Play", analyzeId: null, timer: null, sheet: null, sheetCall: -1, lesson: 0, replayFrom: 1 };
+    tab: "Play", returnTab: "Play", settingsPage: "", analyzeId: null, timer: null, sheet: null, sheetCall: -1, lesson: 0, replayFrom: 1 };
   const save = () => write(KEY, G);
   const rand32 = () => (Math.random() * 4294967296) >>> 0;
   function resetUi() {
@@ -71,14 +71,14 @@
     if (mode === "rubber") {
       if (rubber.done) rubber = E.newRubber();
       const n = rubber.deals.length + 1;
-      G = Game.create({ mode, dealNo: n, seed: rand32(), dealer: (n - 1) % 4, vul: E.rubberVul(rubber) });
+      G = Game.create({ mode, dealNo: n, seed: rand32(), dealer: (n - 1) % 4, vul: E.rubberVul(rubber), conv: settings.conv });
     } else if (PRACTICE.includes(mode)) {
-      const d = Game.practiceDeal(mode);
-      G = d ? Game.create({ mode, dealNo: d.dealNo, seed: d.seed, calls: mode === "bidding" ? undefined : d.calls })
-        : Game.create({ mode: "duplicate", dealNo: ++prog.board, seed: rand32() });
+      const d = Game.practiceDeal(mode, undefined, settings.conv);
+      G = d ? Game.create({ mode, dealNo: d.dealNo, seed: d.seed, calls: mode === "bidding" ? undefined : d.calls, conv: settings.conv })
+        : Game.create({ mode: "duplicate", dealNo: ++prog.board, seed: rand32(), conv: settings.conv });
     } else {
       prog.board = (prog.board || 0) + 1;
-      G = Game.create({ mode: "duplicate", dealNo: prog.board, seed: rand32() });
+      G = Game.create({ mode: "duplicate", dealNo: prog.board, seed: rand32(), conv: settings.conv });
     }
     ui.dealing = true;
     saveAll();
@@ -93,7 +93,7 @@
     const src = G.mode === "analysis" ? G.source : G.mode;
     const recId = G.recordId || G.sourceRecord;
     resetUi();
-    G = Game.create({ mode, dealNo: G.dealNo, seed: G.seed, dealer: G.dealer, vul: G.vul, calls: keepAuction ? G.calls : undefined });
+    G = Game.create({ mode, dealNo: G.dealNo, seed: G.seed, dealer: G.dealer, vul: G.vul, calls: keepAuction ? G.calls : undefined, conv: G.conv });
     if (mode === "analysis") { G.source = src; G.sourceRecord = recId; }
     ui.dealing = true;
     save(); showTab("Play"); step();
@@ -107,7 +107,7 @@
   function replayWhole(rec) {
     park(); leaveBiddingSummary(); resetUi();
     const keep = rec.mode === "declarer" || rec.mode === "defence";
-    G = Game.create({ mode: "analysis", dealNo: rec.dealNo, seed: rec.seed, dealer: rec.dealer, vul: rec.vul, calls: keep ? rec.calls : undefined });
+    G = Game.create({ mode: "analysis", dealNo: rec.dealNo, seed: rec.seed, dealer: rec.dealer, vul: rec.vul, calls: keep ? rec.calls : undefined, conv: rec.conv });
     G.source = rec.mode; G.sourceRecord = rec.id;
     ui.dealing = true; save(); showTab("Play"); step();
   }
@@ -284,6 +284,7 @@
     const waiting = new Map();
     function local(job, onProgress) {
       if (job.type === "card") return Game.computerCard(job.G, job.seat, job.level);
+      if (job.type === "analyse") return Game.coachAnalyse(job.G, job.seat, job.opts);
       if (job.type === "check") return window.BridgeAnalysis.checkPlay(Game.fromRecord(job.rec), { onProgress });
       if (job.type === "table") return window.BridgeAnalysis.makeable(job.hands0, { onProgress });
       throw new Error("Unknown job");
@@ -333,7 +334,7 @@
     snapshot();
     let fb = null;
     if (G.mode === "bidding") {
-      const sys = B.choose(G.dealer, G.calls, G.hands0[2], G.vul);
+      const sys = B.choose(G.dealer, G.calls, G.hands0[2], G.vul, G.conv);
       fb = { i: G.calls.length, mine: call, sys: sys.call, why: sys.why, match: E.sameCall(sys.call, call) };
       G.feedback.push(fb);
     }
@@ -355,23 +356,87 @@
   }
   function hint() {
     if (!settings.hints) return;
+    const lvl = COACH_LEVELS.includes(settings.coach) ? settings.coach : "quick";
     if (G.phase === "bid") {
       if (!userControls(Game.turnSeat(G))) return;
-      const r = B.choose(G.dealer, G.calls, G.hands0[2], G.vul);
-      ui.hint = { type: "call", call: r.call, why: r.why };
+      const r = B.choose(G.dealer, G.calls, G.hands0[2], G.vul, G.conv);
+      ui.hint = { type: "call", call: r.call, why: r.why, coach: lvl === "quick" ? "" : coachBidHtml(lvl) };
       if (r.call.t === "bid") ui.selLevel = r.call.level;
       ui.info = null; render();
     } else if (G.phase === "play") {
       const seat = Game.turnSeat(G);
       if (seat < 0 || !userControls(seat)) return;
-      ui.hint = { type: "wait" }; ui.info = null; render();
+      ui.hint = { type: "wait", text: lvl === "expert" ? "Trying every card against layouts of the hidden cards…" : "Thinking…" }; ui.info = null; render();
       const token = ui.token, gNow = G;
-      brain.ask({ type: "card", G: gameData(G), seat, level: "expert" }).then(r => {
+      const cardJob = () => brain.ask({ type: "card", G: gameData(G), seat, level: "expert" });
+      const first = lvl === "expert" ? brain.ask({ type: "analyse", G: gameData(G), seat }).then(a => a || cardJob().then(r => Object.assign(r, { table: null }))) : cardJob();
+      first.then(r => {
         if (token !== ui.token || G !== gNow || Game.turnSeat(G) !== seat) return;
-        ui.hint = { type: "card", card: r.card, why: r.why, seat };
+        ui.hint = { type: "card", card: r.card, why: r.why, seat, coach: lvl === "quick" ? "" : coachPlayHtml(seat, lvl, r) };
         render();
       }).catch(() => { if (ui.hint && ui.hint.type === "wait") { ui.hint = null; render(); } });
     }
+  }
+
+  // ---------- The coach ----------
+  // Quick: the suggested call or card and the reason. Detailed: adds the counting behind it (points, shape,
+  // losers, what partner has shown; sure tricks, tricks still needed, partner's signals). Expert analysis: adds
+  // what everyone has shown in the bidding and, in the play, every legal card tried against layouts of the
+  // hidden cards. The coach sees only what you can see.
+  const COACH_LEVELS = ["quick", "detailed", "expert"];
+  const coachRows = rows => '<dl class="coach">' + rows.map(([t, d]) => "<dt>" + esc(t) + "</dt><dd>" + d + "</dd>").join("") + "</dl>";
+  function shownWords(sh) {
+    const parts = [];
+    if (sh.hcp[0] > 0 || sh.hcp[1] < 37) parts.push(sh.hcp[0] + "–" + sh.hcp[1] + " points");
+    for (const s of [3, 2, 1, 0]) if (sh.len[s] >= 3) parts.push(sh.len[s] + "+ " + '<span class="s' + s + '">' + SUIT_SYM[s] + "</span>");
+    if (sh.bal) parts.push("balanced");
+    return parts.length ? parts.join(", ") : "nothing definite yet";
+  }
+  function coachBidHtml(lvl) {
+    const hand = G.hands0[2], f = B.features(hand);
+    const rows = [["Your hand", f.hp + " points · shape " + Game.shapeOf(hand) + " · " + f.ltc + " losers (losing trick count)"]];
+    const P = B.shownBy(G.dealer, G.calls, 0, G.conv);
+    const pardBid = G.calls.some((c, i) => (G.dealer + i) % 4 === 0 && c.t !== "pass");
+    rows.push(["Partner has shown", P.calls ? shownWords(P) : "nothing yet: partner has not called"]);
+    if (pardBid && P.hcp[0] > 0) {
+      const lo = f.hp + P.hcp[0], hi = Math.min(40, f.hp + P.hcp[1]);
+      const aim = lo >= 33 ? "a small slam is likely" : hi >= 33 ? "slam is possible" : lo >= 25 ? "enough for game" : hi >= 25 ? "game is possible" : "a part-score";
+      const fits = [3, 2, 1, 0].filter(s => f.len[s] + P.len[s] >= 8);
+      rows.push(["Together", lo + "–" + hi + " high-card points" + (fits.length ? ", more counting short suits once you have a fit" : "") + ": " + aim + " (game needs about 25, a small slam about 33)"]);
+      if (fits.length) rows.push(["Fit", fits.map(s => f.len[s] + P.len[s] + "+ cards in " + SUIT_NAME[s]).join(", ")]);
+    }
+    if (lvl === "expert") {
+      for (const s of [3, 1]) {
+        const sh = B.shownBy(G.dealer, G.calls, s, G.conv);
+        rows.push([SEAT_NAME[s] + " has shown", sh.calls ? shownWords(sh) : "nothing yet"]);
+      }
+      rows.push(["Your suits", [3, 2, 1, 0].map(s => '<span class="s' + s + '">' + SUIT_SYM[s] + "</span>" + f.len[s]).join(" ") + (f.bal ? " · balanced" : "")]);
+    }
+    return coachRows(rows);
+  }
+  function coachPlayHtml(seat, lvl, r) {
+    const ci = Game.coachInfo(G, seat), k = G.contract, rows = [];
+    if (ci.isDecl) {
+      const won = ci.won[ci.declSide], more = Math.max(0, ci.need - won);
+      rows.push(["Tricks", "You need " + ci.need + " for " + contractWords(k) + "; you have " + won + (more ? ", so " + more + " more." : ": the contract is made.")]);
+      if (ci.sure) {
+        const total = ci.sure.reduce((a, b) => a + b, 0);
+        rows.push(["Sure tricks", [3, 2, 1, 0].map(s => '<span class="s' + s + '">' + SUIT_SYM[s] + "</span>" + ci.sure[s]).join(" ") + " = " + total + (total >= more ? ": enough. Take them before the opponents get in." : ": " + (more - total) + " short. Look for extra tricks: set up a long suit, a finesse, or ruffs in the short-trump hand.")]);
+        if (ci.trump < 4) rows.push(["Trumps", ci.trumpsOut ? ci.trumpsOut + " still out with the opponents" : "the opponents have none left"]);
+      }
+    } else {
+      const beat = 14 - ci.need, have = ci.won[1 - ci.declSide];
+      rows.push(["To beat it", "Your side needs " + beat + " tricks to beat " + contractWords(k) + "; you have " + have + (beat > have ? ", so " + (beat - have) + " more." : ": it is beaten.")]);
+      const sig = (ci.signals || []).map(a => "trick " + a.trick + ": " + (a.kind === "discard" ? "discarded " : "played ") + cardTxt(a.card) + " — " + (a.v > 0 ? "wants " : "does not want ") + SUIT_NAME[a.suit]);
+      rows.push(["Partner's signals", sig.length ? sig.join("; ") : "none to read yet (a high spot card asks for a suit, the lowest card says no)"]);
+      rows.push(["Declarer showed", shownWords(B.shownBy(G.dealer, G.calls, k.declarer, G.conv))]);
+      if (lvl === "expert") rows.push(["Dummy showed", shownWords(B.shownBy(G.dealer, G.calls, partner(k.declarer), G.conv))]);
+    }
+    if (lvl === "expert") {
+      if (r && r.table && r.table.length > 1 && r.table[0].tricks !== null) rows.push(["Every card", r.table.map(t => cardTxt(t.card) + " " + (Math.round(t.tricks * 10) / 10)).join(" · ") + '<br><span class="sm">Average tricks for your side, with perfect play from here, over ' + r.layouts + " layouts of the cards you cannot see. Never the real hidden cards.</span>"]);
+      else if (G.tricks.length === 0 && G.trick.length === 0) rows.push(["Every card", "Not for the opening lead: nothing is visible yet but your own hand and the bidding."]);
+    }
+    return coachRows(rows);
   }
   function showLastTrick() {
     const last = G.tricks[G.tricks.length - 1];
@@ -447,7 +512,7 @@
     const cells = [];
     for (let i = 0; i < offset; i++) cells.push("<div></div>");
     g.calls.forEach((c, i) => {
-      const art = c.t === "bid" && !!B.meaning(g.dealer, g.calls.slice(0, i), c).art;
+      const art = c.t === "bid" && !!B.meaning(g.dealer, g.calls.slice(0, i), c, g.conv).art;
       cells.push(opts.plain ? "<div>" + callHtml(c) + "</div>" :
         '<div><button class="call' + (opts.sel === i ? " sel" : "") + (art ? " alert" : "") + '" data-i="' + i + '" aria-label="' + SEAT_NAME[(g.dealer + i) % 4] + ": " + E.callText(c) + (art ? ", artificial" : "") + '">' + callHtml(c) + "</button></div>");
     });
@@ -459,14 +524,18 @@
     const hd = order.map(s => '<div class="' + (s === 2 ? "you " : "") + (s === g.dealer ? "dlr" : "") + '">' + (s === 2 ? "You" : SEAT_NAME[s]) + "</div>").join("");
     return '<div class="auction"><div class="hd">' + hd + '</div><div class="bd">' + (rows.join("") || '<div class="row"><div></div><div></div><div></div><div></div></div>') + "</div></div>";
   }
+  const CONV_NAME = { jacoby2nt: "Jacoby 2NT", splinter: "splinter", texas: "Texas transfer", gerber: "Gerber", "gerber-answer": "Gerber",
+    rkcb: "Roman Key Card Blackwood", "rkcb-answer": "Blackwood", "rkcb-kings": "Blackwood king ask", "king-answer": "Blackwood king ask", "rkcb-end": "Blackwood",
+    michaels: "Michaels cue-bid", "michaels-ask": "Michaels", unusual: "Unusual 2NT" };
   function meaningHtml(g, i) {
-    const m = B.meaning(g.dealer, g.calls.slice(0, i), g.calls[i]);
+    const m = B.meaning(g.dealer, g.calls.slice(0, i), g.calls[i], g.conv);
     const seat = (g.dealer + i) % 4;
     const parts = [];
     if (m.hcp && (m.hcp[0] > 0 || m.hcp[1] < 37)) parts.push(m.hcp[0] + "–" + m.hcp[1] + " points");
     if (m.len) for (const s in m.len) if (m.len[s] >= 3) parts.push(m.len[s] + "+ " + SUIT_NAME[s]);
     if (m.bal) parts.push("balanced");
     if (m.art) parts.unshift("alert: artificial");
+    if (m.conv && CONV_NAME[m.conv]) parts.unshift("convention: " + CONV_NAME[m.conv]);
     return "<b>" + (seat === 2 ? "Your" : SEAT_NAME[seat] + "'s") + " " + callHtml(g.calls[i]) + ":</b> " + suitsHtml((m.text || "No special meaning.").replace(/^[^:]*: /, "")) +
       (parts.length ? '<br><span style="opacity:.8">Shows: ' + parts.join(", ") + (m.forcing ? ", forcing" : "") + ".</span>" : "");
   }
@@ -625,8 +694,8 @@
   function renderTip() {
     const el = $("tip");
     let html = "", cls = "";
-    if (ui.hint && ui.hint.type === "wait") html = "<b>Thinking…</b>";
-    else if (ui.hint) html = "<b>Hint:</b> " + suitsHtml(ui.hint.why);
+    if (ui.hint && ui.hint.type === "wait") html = "<b>" + esc(ui.hint.text || "Thinking…") + "</b>";
+    else if (ui.hint) { html = "<b>Hint:</b> " + suitsHtml(ui.hint.why) + (ui.hint.coach || ""); if (ui.hint.coach) cls = "coachTip"; }
     else if (ui.info) { html = ui.info.html; cls = ui.info.cls || "info"; }
     el.innerHTML = html ? '<div class="tip ' + cls + '">' + html + '<button class="x" data-act="closetip" aria-label="Close">×</button></div>' : "";
   }
@@ -745,7 +814,8 @@
       html += "<h3>The bidding</h3><p>Dealer " + SEAT_NAME[G.dealer] + " · " + vulText(G.vul) + (G.contract ? " · Contract " + contractWords(G.contract) + " by " + seatWho(G.contract.declarer) : "") + "</p>";
       html += auctionHtml(G, { sel: ui.sheetCall });
       html += '<div class="meaning">' + (ui.sheetCall >= 0 ? meaningHtml(G, ui.sheetCall) : "Tap any call to see what it shows.") + "</div>";
-      html += '<p style="font-size:12.5px">The computer bids a Standard American style: 5-card majors, 1NT 15–17, 2NT 20–21, strong 2♣, weak twos, Stayman and Jacoby transfers, overcalls and takeout doubles. The Learn tab explains the first bids.</p>';
+      const nConv = B.CONVENTIONS.filter(c => G.conv && G.conv[c.key]).length;
+      html += '<p style="font-size:12.5px">The computer bids a Standard American style: 5-card majors, 1NT 15–17, 2NT 20–21, strong 2♣, weak twos, Stayman and Jacoby transfers, overcalls and takeout doubles' + (nConv ? ", plus " + nConv + " convention" + (nConv > 1 ? "s" : "") + " from the convention card (Settings › Bidding)" : "") + '. The Learn tab explains the first bids.</p>';
       html += '<button class="btn" data-act="close">Close</button>';
     } else if (ui.sheet === "score") {
       html += "<h3>Score</h3>";
@@ -789,7 +859,7 @@
   // ---------- Tabs ----------
   const VIEWS = ["Play", "Result", "Learn", "Practice", "Analyze", "Profile", "Settings"];
   function showTab(name) {
-    if (name === "Settings" && ui.tab !== "Settings") ui.returnTab = ui.tab;
+    if (name === "Settings" && ui.tab !== "Settings") { ui.returnTab = ui.tab; ui.settingsPage = ""; }
     ui.tab = name;
     for (const v of VIEWS) $("view" + v).hidden = true;
     document.querySelectorAll(".tabs button").forEach(b => { const on = b.dataset.tab === name || (name === "Settings" && b.dataset.tab === ui.returnTab); b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "page" : "false"); });
@@ -981,7 +1051,39 @@
   }
 
   // ---------- Settings ----------
+  const COACH_TEXT = [
+    ["quick", "Quick", "The suggested bid or card and the reason."],
+    ["detailed", "Detailed", "Adds the counting: points, shape, losers and what partner has shown; sure tricks, tricks still needed and partner's signals."],
+    ["expert", "Expert analysis", "Adds what every player has shown and, in the play, every card you could play tried against many layouts of the hidden cards (takes a few seconds)."]
+  ];
+  function convCount() { return B.CONVENTIONS.filter(c => settings.conv && settings.conv[c.key]).length; }
+  function renderConvCard() {
+    const on = k => !!(settings.conv && settings.conv[k]);
+    let html = '<div class="backbar"><button data-act="conv-back">← Settings</button></div><h2>Convention card</h2>';
+    html += '<div class="panel"><p>Everyone at the table bids with this card: you, your partner and the opponents. Changes apply from the next deal. A deal keeps the card it was dealt with, and Analyze explains each deal with its own card.</p>' +
+      (G && G.phase !== "done" && JSON.stringify(Game.cardOf(settings.conv)) !== JSON.stringify(G.conv || {}) ? '<p class="d"><b>The deal you are playing</b> still uses its own card; your changes start with the next deal.</p>' : "") +
+      '<div class="btns"><button class="btn" data-act="conv-all">Use all</button><button class="btn" data-act="conv-none">Basic system only</button></div></div>';
+    html += '<div class="panel"><h3>The basic system (always on)</h3><ul class="sys">' +
+      ["Five-card majors; 1♦ shows four or more diamonds, 1♣ three or more clubs", "1NT 15 to 17 balanced; 2NT 20 or 21", "Strong 2♣ (2♦ waiting); weak two-bids; preempts at the 3 and 4 levels",
+        "Over 1NT and 2NT: Stayman and Jacoby transfers; 4NT invites slam", "Raises: simple (6–10), limit (11–12); new suit at the 2 level 11 or more",
+        "Overcalls, 1NT overcall 15–18, takeout doubles, negative doubles", "Defence (computer players): standard signals. On partner's lead a high spot card asks for the suit and the lowest says no; when declarer leads a suit, high then low shows an even number"]
+        .map(t => "<li>" + suitsHtml(t) + "</li>").join("") + "</ul></div>";
+    const groups = [];
+    for (const c of B.CONVENTIONS) if (!groups.includes(c.group)) groups.push(c.group);
+    for (const gname of groups) {
+      html += '<div class="panel"><h3>' + esc(gname) + "</h3>" + B.CONVENTIONS.filter(c => c.group === gname).map(c =>
+        '<div class="row-set"><div><div class="t">' + esc(c.name) + '</div><div class="d">' + suitsHtml(c.text) + '</div></div><label class="switch"><input type="checkbox" data-conv="' + c.key + '"' + (on(c.key) ? " checked" : "") + ' aria-label="' + esc(c.name) + '"><span></span></label></div>').join("") + "</div>";
+    }
+    html += '<p class="foot">' + convCount() + " of " + B.CONVENTIONS.length + " conventions on</p>";
+    $("viewSettings").innerHTML = html;
+  }
+  function setConv(next) {
+    settings.conv = Game.cardOf(next) || {};
+    saveSettings();
+    renderConvCard();
+  }
   function renderSettings() {
+    if (ui.settingsPage === "conv") return renderConvCard();
     const sw = (key, t, d) => '<div class="row-set"><div><div class="t">' + t + '</div><div class="d">' + d + '</div></div><label class="switch"><input type="checkbox" data-set="' + key + '"' + (settings[key] ? " checked" : "") + ' aria-label="' + esc(t) + '"><span></span></label></div>';
     const seg = (key, t, d, opts) => '<div class="row-set' + (opts.length > 2 ? " stack" : "") + '"><div><div class="t">' + t + "</div>" + (d ? '<div class="d">' + d + "</div>" : "") + '</div><div class="seg" role="group" aria-label="' + esc(t) + '">' + opts.map(([v, l]) => '<button data-seg="' + key + ":" + v + '" class="' + (settings[key] === v ? "on" : "") + '">' + l + "</button>").join("") + "</div></div>";
     const themes = [["green", "Green felt", "#246b50", "#103c30"], ["blue", "Midnight blue", "#2a4470", "#0f1c33"], ["burgundy", "Burgundy", "#7a2638", "#3a0f1a"], ["light", "Minimal", "#eef5f0", "#dcebe2"]];
@@ -990,6 +1092,7 @@
       seg("scoring", "Scoring", "Changes from the next deal.", [["duplicate", "Duplicate"], ["rubber", "Rubber"]]) +
       sw("skipBidding", "Skip the bidding", "The computer bids for all four players, you included, and you go straight to the cards.") +
       sw("hints", "Hint button", "Hints explain the suggested bid or card in plain words.") +
+      (settings.hints ? '<div class="row-set stack"><div><div class="t">Coach</div><div class="d">How much the Hint explains.</div></div><div class="choices" role="radiogroup" aria-label="Coach">' + COACH_TEXT.map(([v, l, d]) => '<button role="radio" aria-checked="' + (settings.coach === v) + '" class="choice' + (settings.coach === v ? " on" : "") + '" data-seg="coach:' + v + '"><b>' + l + "</b><span>" + d + "</span></button>").join("") + "</div></div>" : "") +
       sw("showPoints", "Count my points", "Shows your high-card points next to your name.") +
       sw("fast", "Faster computer play", "Shorter pauses between the computer's bids and cards.") +
       sw("confirmPlay", "Tap twice to play a card", "The first tap lifts the card, the second plays it. Dragging a card up to the table always plays it.") + "</div>";
@@ -1002,6 +1105,7 @@
     ];
     html += '<div class="panel"><h3>Computer players</h3><p class="d">How well East and West play. Your partner never plays below Advanced. At every level a computer player sees only the cards a player in its seat would see, and the bidding is the same.</p>' +
       '<div class="choices" role="radiogroup" aria-label="Computer level">' + LEVEL_TEXT.map(([v, l, d]) => '<button role="radio" aria-checked="' + (settings.level === v) + '" class="choice' + (settings.level === v ? " on" : "") + '" data-seg="level:' + v + '"><b>' + l + "</b><span>" + d + "</span></button>").join("") + "</div></div>";
+    html += '<div class="panel"><h3>Bidding</h3><button class="row-set go" data-act="conv-card"><div><div class="t">Convention card</div><div class="d">' + convCount() + " of " + B.CONVENTIONS.length + ' conventions on: Jacoby 2NT, splinters, Texas, Gerber, Roman Key Card Blackwood, Michaels, Unusual 2NT. Used by every player.</div></div><span class="chev" aria-hidden="true">›</span></button></div>';
     html += '<div class="panel"><h3>Table and cards</h3><div class="row-set stack"><div><div class="t">Table</div></div><div class="swatches">' +
       themes.map(([v, l, a, b]) => '<button class="sw' + (settings.theme === v ? " on" : "") + '" data-seg="theme:' + v + '"><i style="background:radial-gradient(' + a + "," + b + ')"></i>' + l + "</button>").join("") + "</div></div>" +
       seg("appearance", "Pages", "Light or dark lessons, stats and menus. Auto follows your phone.", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]]) +
@@ -1025,7 +1129,8 @@
     settings[key] = value;
     saveSettings();
     applyLook();
-    if (key === "level") { renderSettings(); render(); }
+    if (key === "level" || key === "coach") { renderSettings(); render(); }
+    if (key === "hints") renderSettings();
     if (key === "skipBidding" && G.phase === "bid") step();
   }
 
@@ -1113,8 +1218,12 @@
       case "last": return showLastTrick();
       case "closetip": ui.info = null; ui.hint = null; return render();
       case "auction": case "score": return openSheet(act);
-      case "settings": closeSheet(); return showTab("Settings");
+      case "settings": closeSheet(); ui.settingsPage = ""; return showTab("Settings");
       case "settings-back": return showTab(ui.returnTab || "Play");
+      case "conv-card": ui.settingsPage = "conv"; renderSettings(); window.scrollTo(0, 0); return;
+      case "conv-back": ui.settingsPage = ""; renderSettings(); window.scrollTo(0, 0); return;
+      case "conv-all": return setConv(B.ALL_CONV);
+      case "conv-none": return setConv({});
       case "close": return closeSheet();
       case "new": closeSheet(); return startDeal(PRACTICE.includes(G.mode) ? G.mode : normalMode());
       case "next": return newDeal();
@@ -1139,6 +1248,8 @@
   document.addEventListener("change", e => {
     const k = e.target.dataset && e.target.dataset.set;
     if (k) setSetting(k, e.target.checked);
+    const ck = e.target.dataset && e.target.dataset.conv;
+    if (ck) setConv(Object.assign({}, settings.conv, { [ck]: e.target.checked }));
   });
   $("menuBtn").addEventListener("click", () => openSheet("menu"));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && ui.sheet) closeSheet(); });
@@ -1181,7 +1292,7 @@
   const startTab = (location.hash || "").slice(1);
   const qs = new URLSearchParams(location.search);
   if (qs.get("seed")) {   // ?seed=…&deal=… opens a particular deal (for sharing or testing)
-    G = Game.create({ mode: "duplicate", dealNo: Math.max(1, parseInt(qs.get("deal"), 10) || 1), seed: parseInt(qs.get("seed"), 10) >>> 0 });
+    G = Game.create({ mode: "duplicate", dealNo: Math.max(1, parseInt(qs.get("deal"), 10) || 1), seed: parseInt(qs.get("seed"), 10) >>> 0, conv: settings.conv });
     ui.dealing = true; save(); step();
     history.replaceState(null, "", location.pathname + location.hash);
   } else if (!G) startDeal(normalMode());

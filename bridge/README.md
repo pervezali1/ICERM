@@ -5,8 +5,9 @@ Contract bridge for one player, in the browser and installable on a phone. You s
 **Play:** <https://pervezali1.github.io/ICERM/bridge/>  (website only; not in any app store yet)
 
 - Duplicate or rubber bridge, random deals, board-number dealer and vulnerability
-- Bidding box with a standard system (5-card majors, 1NT 15–17) and an explanation for every call
-- Computer partner and opponents that see only what a human in their seat would see, at five levels (Beginner to Expert, or Adaptive)
+- Bidding box with a standard system (5-card majors, 1NT 15–17) and an explanation for every call; a convention card (Jacoby 2NT, splinters, Texas, Gerber, Roman Key Card Blackwood, Michaels, Unusual 2NT) used by every player
+- Computer partner and opponents that see only what a human in their seat would see, at five levels (Beginner to Expert, or Adaptive); defenders give and read attitude and count signals
+- A coach with three levels (Quick, Detailed, Expert analysis)
 - Practice (bidding, declarer, defence), Analyze (replay your last 30 deals, check the play with all four hands, makeable contracts), Learn (7 lessons), Profile (stats, export, delete)
 - Four table themes, dark pages, card sizes, left-handed layout; works offline
 
@@ -25,7 +26,7 @@ python3 -m http.server 8000      # from the repository root
 
 ```
 cd bridge
-npm test            # 46 tests, about 25 s, Node 22+
+npm test            # 60 tests, about 25 s, Node 22+
 npm run bench -- 15 1 expert   # the computer's play against perfect play: 15 deals from deal 1 at Expert (minutes)
 ```
 

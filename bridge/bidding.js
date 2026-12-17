@@ -21,7 +21,19 @@
     const len = suitLengths(hand), hp = hcp(hand), bal = isBalanced(len);
     const longest = [0, 1, 2, 3].reduce((b, s) => (len[s] > len[b] || (len[s] === len[b] && s > b)) ? s : b, 0);
     const two = len.slice().sort((a, b) => b - a);
-    return { hand, len, hp, bal, longest, rule20: hp + two[0] + two[1] };
+    return { hand, len, hp, bal, longest, rule20: hp + two[0] + two[1], ltc: losers(hand) };
+  }
+  // Losing trick count: in each suit, look at the top three cards (fewer if the suit is shorter) and count
+  // the missing ace, king and queen. A void has no losers, a singleton at most one, a doubleton at most two.
+  function losers(hand) {
+    let n = 0;
+    for (let s = 0; s < 4; s++) {
+      const r = hand.filter(c => suitOf(c) === s).map(rankOf).sort((a, b) => b - a);
+      const top = r.slice(0, 3);
+      const want = [12, 11, 10].slice(0, Math.min(3, r.length));
+      n += want.filter(x => !top.includes(x)).length;
+    }
+    return n;
   }
   function honors(hand, s) { return hand.filter(c => suitOf(c) === s && rankOf(c) >= 8).length; }   // 10, J, Q, K, A
   function has(hand, s, r) { return hand.some(c => suitOf(c) === s && rankOf(c) === r); }
@@ -38,7 +50,7 @@
   function shape(f, s) { return NUM[f.len[s]] + " " + SUIT_NAME[s]; }
 
   // ---------- The auction from one seat's point of view ----------
-  function view(dealer, calls) {
+  function view(dealer, calls, conv) {
     const st = auctionState(dealer, calls);
     const seat = st.turn;
     const hist = calls.map((c, i) => ({ seat: (dealer + i) % 4, call: c, i }));
@@ -53,7 +65,7 @@
     const lastPard = pard.length ? pard[pard.length - 1].call : null;
     const rho = hist.length ? hist[hist.length - 1] : null;
     return { st, seat, hist, bids, mine, pard, firstBid, oppActs, ourBids, lastPard, rho, side, dealer, calls,
-      opener: firstBid ? firstBid.seat : -1, openingCall: firstBid ? firstBid.call : null };
+      opener: firstBid ? firstBid.seat : -1, openingCall: firstBid ? firstBid.call : null, conv: convOf(conv) };
   }
   function cheapest(v, strain) {
     const lb = v.st.lastBid;
@@ -65,8 +77,8 @@
 
   // ---------- What a call shows (used to read partner's bids and to explain any bid) ----------
   // Returns { text, hcp: [min, max], len: {suit: min}, bal, forcing, art }
-  function meaning(dealer, calls, call) {
-    const v = view(dealer, calls);
+  function meaning(dealer, calls, call, conv) {
+    const v = view(dealer, calls, conv);
     const m = rawMeaning(v, call);
     m.len = m.len || {};
     m.hcp = m.hcp || [0, 37];
@@ -93,15 +105,18 @@
       return { text: "Opening at the " + L + " level: a long " + E.SUIT_ONE[s] + " suit.", hcp: [5, 15], len: { [s]: 7 } };
     }
     const pardOpened = v.opener === p, iOpened = v.opener === seat;
+    // Conventions switched on in the convention card
+    const cm = convMeaning(v, call);
+    if (cm) return cm;
     // Responses when partner opened and the opponents have been quiet
     const myActive = v.mine.filter(h => h.call.t !== "pass").length;
     if (pardOpened && !oppActed && myActive === 0 && pardBids.length === 1) {
-      const r = responseMeaning(o, call);
+      const r = responseMeaning(o, call, v.conv);
       if (r) return r;
     }
     // Opener's rebid, quiet auction
     if (iOpened && !oppActed && myBids.length === 1 && pardBids.length === 1) {
-      const r = rebidMeaning(o, pardBids[0], call);
+      const r = rebidMeaning(o, pardBids[0], call, v.conv);
       if (r) return r;
     }
     // 1NT opener's partner continuing after Stayman or a transfer
@@ -127,8 +142,9 @@
     return genericMeaning(v, call);
   }
 
-  function responseMeaning(o, call) {
+  function responseMeaning(o, call, C) {
     const s = o.strain, L = o.level;
+    C = C || NO_CONV;
     if (call.t === "pass") {
       if (L === 1 && s < 4) return { text: "Pass: fewer than 6 points.", hcp: [0, 5] };
       if (L === 1 && s === 4) return { text: "Pass: happy to play 1NT (0 to 7 points).", hcp: [0, 7] };
@@ -137,11 +153,14 @@
     if (call.t !== "bid") return null;
     const r = call;
     if (L === 1 && s < 4) {
+      if (C.jacoby2nt && isMajor(s) && r.level === 2 && r.strain === 4) return { text: "Jacoby 2NT: four or more " + SN(s) + " and 13 or more points, counting short suits. Forcing to game; opener now describes the hand.", hcp: [11, 20], len: { [s]: 4 }, forcing: true, art: true, agree: s, conv: "jacoby2nt" };
+      if (C.splinter && isSplinter(s, r)) return { text: "Splinter: four or more " + SN(s) + ", enough for game (about 11 to 15 points) and at most one " + E.SUIT_ONE[r.strain] + " card (a singleton or void).", hcp: [11, 15], len: { [s]: 4 }, short: r.strain, forcing: true, art: true, agree: s, conv: "splinter" };
+      if (C.jacoby2nt && isMajor(s) && r.level === 3 && r.strain === 4) return { text: "3NT: 13 to 17 points, balanced, and fewer than three " + SN(s) + " (with four, 2NT is Jacoby).", hcp: [13, 17], bal: true };
       if (r.strain === s) {
         const sup = isMajor(s) ? 3 : s === 1 ? 4 : 5;
-        if (r.level === 2) return { text: "Simple raise: 6 to 10 points and at least " + NUM[sup] + " " + SN(s) + ".", hcp: [6, 10], len: { [s]: sup } };
-        if (r.level === 3) return { text: "Limit raise: 11 or 12 points and support for partner's " + SN(s) + ". Partner goes to game with more than a minimum.", hcp: [10, 12], len: { [s]: sup } };
-        if (r.level === 4) return { text: "Raise to game: 13 or more points and support for partner's " + SN(s) + ".", hcp: [13, 18], len: { [s]: 3 } };
+        if (r.level === 2) return { text: "Simple raise: 6 to 10 points and at least " + NUM[sup] + " " + SN(s) + ".", hcp: [6, 10], len: { [s]: sup }, agree: s };
+        if (r.level === 3) return { text: "Limit raise: 11 or 12 points and support for partner's " + SN(s) + ". Partner goes to game with more than a minimum.", hcp: [10, 12], len: { [s]: sup }, agree: s };
+        if (r.level === 4) return { text: "Raise to game: 13 or more points and support for partner's " + SN(s) + (C.jacoby2nt && isMajor(s) ? " (three cards; with four, Jacoby 2NT or a splinter)." : "."), hcp: [13, 18], len: { [s]: 3 }, agree: s };
       }
       if (r.strain === 4) {
         if (r.level === 1) return { text: "1NT response: 6 to 10 points, no fit and nothing to bid at the 1 level.", hcp: [6, 10] };
@@ -150,6 +169,10 @@
       }
       if (r.level === 1) return { text: "New suit: at least four " + SN(r.strain) + " and 6 or more points. Forcing: partner must bid again.", hcp: [6, 18], len: { [r.strain]: 4 }, forcing: true };
       if (r.level === 2 && r.strain < 4) return { text: "New suit at the 2 level: 11 or more points and at least " + (r.strain === 2 && s === 3 ? "five" : "four") + " " + SN(r.strain) + ". Forcing.", hcp: [11, 18], len: { [r.strain]: r.strain === 2 && s === 3 ? 5 : 4 }, forcing: true };
+    }
+    if (s === 4 && (L === 1 || L === 2)) {
+      if (C.gerber && r.level === 4 && r.strain === 0) return { text: "Gerber: asks partner how many aces they hold (4♦ none or four, 4♥ one, 4♠ two, 4NT three).", hcp: L === 1 ? [16, 24] : [11, 20], art: true, forcing: true, conv: "gerber" };
+      if (C.texas && r.level === 4 && (r.strain === 1 || r.strain === 2)) { const M = r.strain + 1; return { text: "Texas transfer: six or more " + SN(M) + "; asks partner to bid 4" + SS(M) + ". Enough for game, no interest in slam.", hcp: L === 1 ? [10, 15] : [4, 11], len: { [M]: 6 }, art: true, forcing: true, agree: M, conv: "texas" }; }
     }
     if (L === 1 && s === 4) {
       if (r.level === 2 && r.strain === 0) return { text: "Stayman: asks partner for a four-card major. 8 or more points and at least one four-card major.", hcp: [8, 20], forcing: true, art: true };
@@ -174,8 +197,23 @@
     return null;
   }
 
-  function rebidMeaning(o, r, call) {
+  function rebidMeaning(o, r, call, C) {
     const s = o.strain;
+    C = C || NO_CONV;
+    if (s === 4 && (o.level === 1 || o.level === 2) && call.t === "bid") {
+      const nt = o.level === 1 ? [15, 17] : [20, 21];
+      if (C.gerber && r.level === 4 && r.strain === 0 && call.level === 4 && call.strain >= 1) return { text: "Answer to Gerber: " + ["", "no aces, or all four", "one ace", "two aces", "three aces"][call.strain] + ".", art: true, hcp: nt, conv: "gerber-answer", aces: [[], [0, 4], [1], [2], [3]][call.strain] };
+      if (C.texas && r.level === 4 && (r.strain === 1 || r.strain === 2) && call.level === 4 && call.strain === r.strain + 1) return { text: "Completes the Texas transfer, as asked.", art: true, hcp: nt, agree: call.strain };
+    }
+    if (C.jacoby2nt && o.level === 1 && isMajor(s) && r.level === 2 && r.strain === 4 && call.t === "bid") {
+      const c = call;
+      if (c.level === 3 && c.strain < 4 && c.strain !== s) return { text: "Answer to Jacoby 2NT: at most one " + E.SUIT_ONE[c.strain] + " card (a singleton or void).", art: true, short: c.strain, hcp: [11, 21], agree: s };
+      if (c.level === 4 && c.strain < 4 && c.strain !== s) return { text: "Answer to Jacoby 2NT: a good second suit, five or more " + SN(c.strain) + ".", len: { [c.strain]: 5 }, hcp: [11, 21], agree: s };
+      if (c.level === 3 && c.strain === s) return { text: "Answer to Jacoby 2NT: 18 or more points and no short suit. Slam is likely.", hcp: [18, 21], agree: s };
+      if (c.level === 3 && c.strain === 4) return { text: "Answer to Jacoby 2NT: 15 to 17 points and no short suit.", hcp: [15, 17], agree: s };
+      if (c.level === 4 && c.strain === s) return { text: "Answer to Jacoby 2NT: a minimum opening (12 to 14 points) and no short suit.", hcp: [11, 14], agree: s };
+    }
+    if (C.splinter && o.level === 1 && isSplinter(s, r) && call.t === "bid" && call.level === 4 && call.strain === s) return { text: "Signs off in game: a minimum, or honours wasted opposite partner's short suit.", hcp: [11, 16], agree: s };
     if (o.level !== 1) {
       if (o.level === 2 && s === 0 && r.level === 2 && r.strain === 1) {
         if (call.t === "bid" && call.strain === 4 && call.level === 2) return { text: "2NT after 2♣: 22 to 24 points, balanced. Partner may pass with nothing.", hcp: [22, 24], bal: true };
@@ -209,7 +247,7 @@
     }
     if (c.strain === r.strain && r.strain < 4) {
       const jump = c.level - r.level;
-      return { text: jump === 1 ? "Raises partner's suit: four-card support and 12 to 15 points." : jump === 2 ? "Jump raise: four-card support and 16 to 18 points." : "Raise to game: four-card support and 19 or more points.", hcp: jump === 1 ? [12, 15] : jump === 2 ? [16, 18] : [19, 21], len: { [r.strain]: 4 } };
+      return { text: jump === 1 ? "Raises partner's suit: four-card support and 12 to 15 points." : jump === 2 ? "Jump raise: four-card support and 16 to 18 points." : "Raise to game: four-card support and 19 or more points.", hcp: jump === 1 ? [12, 15] : jump === 2 ? [16, 18] : [19, 21], len: { [r.strain]: 4 }, agree: r.strain };
     }
     if (c.strain === s) {
       const jump = c.level - (r.strain > s || r.strain === 4 ? 2 : 2);
@@ -307,7 +345,7 @@
     }
     if (call.t === "pass") return { text: "Pass: nothing useful to add over the opponents' bid.", hcp: [0, 10] };
     if (call.t !== "bid") return null;
-    if (call.strain === o.strain) return { text: "Raise: support for partner's " + SN(o.strain) + ", " + (call.level <= 2 ? "6 to 10" : call.level === 3 ? "about 11 or 12" : "13 or more") + " points.", hcp: call.level <= 2 ? [6, 10] : call.level === 3 ? [10, 12] : [13, 18], len: { [o.strain]: isMajor(o.strain) ? 3 : 4 } };
+    if (call.strain === o.strain) return { text: "Raise: support for partner's " + SN(o.strain) + ", " + (call.level <= 2 ? "6 to 10" : call.level === 3 ? "about 11 or 12" : "13 or more") + " points.", hcp: call.level <= 2 ? [6, 10] : call.level === 3 ? [10, 12] : [13, 18], len: { [o.strain]: isMajor(o.strain) ? 3 : 4 }, agree: o.strain };
     if (call.strain === 4) return { text: "No trumps: a stopper in their suit, " + (call.level === 1 ? "6 to 10" : call.level === 2 ? "11 or 12" : "13 to 15") + " points.", hcp: call.level === 1 ? [6, 10] : call.level === 2 ? [11, 12] : [13, 16] };
     return { text: "New suit: five or more " + SN(call.strain) + " and " + (call.level === 1 ? "6" : "10") + " or more points.", hcp: [call.level === 1 ? 6 : 10, 18], len: { [call.strain]: 5 } };
   }
@@ -326,17 +364,17 @@
     }
     const pardBids = bidsOf(v.pard);
     const myBids = bidsOf(v.mine);
-    if (pardBids.some(b => b.strain === call.strain)) return { text: "Supports partner's " + SN(call.strain) + (call.level >= 4 && isMajor(call.strain) ? ": game." : call.level >= 6 ? ": slam." : "."), len: { [call.strain]: 3 } };
+    if (pardBids.some(b => b.strain === call.strain)) return { text: "Supports partner's " + SN(call.strain) + (call.level >= 4 && isMajor(call.strain) ? ": game." : call.level >= 6 ? ": slam." : "."), len: { [call.strain]: 3 }, agree: call.strain };
     if (myBids.some(b => b.strain === call.strain)) return { text: "Rebids " + SN(call.strain) + ": extra length (six or more).", len: { [call.strain]: 6 } };
     return { text: "Shows " + SN(call.strain) + ": four or more cards.", len: { [call.strain]: 4 } };
   }
 
   // What partner has shown so far: points range and minimum suit lengths.
-  function shownBy(dealer, calls, seat) {
+  function shownBy(dealer, calls, seat, conv) {
     const out = { hcp: [0, 37], len: [0, 0, 0, 0], bal: false, calls: 0 };
     for (let i = 0; i < calls.length; i++) {
       if ((dealer + i) % 4 !== seat) continue;
-      const m = meaning(dealer, calls.slice(0, i), calls[i]);
+      const m = meaning(dealer, calls.slice(0, i), calls[i], conv);
       const [a, b] = m.hcp;
       if (calls[i].t !== "pass" || i < 4) {
         out.hcp[0] = Math.max(out.hcp[0], a);
@@ -350,9 +388,366 @@
     return out;
   }
 
+  // ---------- Conventions (the convention card) ----------
+  // Each convention can be switched on or off in Settings. A deal keeps the card it was dealt with (G.conv),
+  // so a deal is always explained with the conventions it was bid with. No card at all means none of these
+  // (the system of versions 1 to 3). See docs/BIDDING_SYSTEM.md.
+  const CONVENTIONS = [
+    { key: "jacoby2nt", name: "Jacoby 2NT", group: "Raising partner's major",
+      text: "After 1♥ or 1♠, 2NT shows four or more trumps and 13 or more points, forcing to game. Opener answers: 3 of a new suit = at most one card there; 4 of a new suit = a good five-card suit; 3 of the major = 18 or more; 3NT = 15 to 17; 4 of the major = a minimum." },
+    { key: "splinter", name: "Splinter raises", group: "Raising partner's major",
+      text: "After 1♥: 3♠, 4♣ or 4♦. After 1♠: 4♣ or 4♦. A double jump in a new suit shows four or more trumps, about 11 to 15 points and at most one card in the suit bid." },
+    { key: "texas", name: "Texas transfers", group: "After 1NT or 2NT",
+      text: "4♦ asks partner to bid 4♥ and 4♥ asks for 4♠: a six-card major and enough for game, no slam interest. The strong hand becomes declarer." },
+    { key: "gerber", name: "Gerber", group: "After 1NT or 2NT",
+      text: "4♣ asks for aces: 4♦ = none or four, 4♥ = one, 4♠ = two, 4NT = three. Then 4NT is to play; 6NT or 7NT is the slam." },
+    { key: "rkcb", name: "Roman Key Card Blackwood (1430)", group: "Slam bidding",
+      text: "Once a trump suit is agreed, 4NT asks for key cards: the four aces and the trump king. 5♣ = one or four, 5♦ = none or three, 5♥ = two without the trump queen, 5♠ = two with it. Then 5NT asks for kings outside trumps (6♣ none, 6♦ one, 6♥ two, 6♠ three)." },
+    { key: "michaels", name: "Michaels cue-bid", group: "Over the opponents' opening",
+      text: "Bidding their suit at the 2 level shows two five-card suits: both majors over 1♣ or 1♦; the other major and a minor over 1♥ or 1♠ (2NT from partner asks for the minor)." },
+    { key: "unusual", name: "Unusual 2NT", group: "Over the opponents' opening",
+      text: "A jump to 2NT shows five or more cards in each of the two lowest unbid suits: both minors over 1♥ or 1♠, diamonds and hearts over 1♣, clubs and hearts over 1♦." }
+  ];
+  const ALL_CONV = Object.freeze(Object.fromEntries(CONVENTIONS.map(c => [c.key, true])));
+  const NO_CONV = Object.freeze(Object.fromEntries(CONVENTIONS.map(c => [c.key, false])));
+  function convOf(c) {
+    if (!c) return NO_CONV;
+    const o = {};
+    for (const k of CONVENTIONS) o[k.key] = !!c[k.key];
+    return o;
+  }
+  const isBid = (c, level, strain) => !!c && c.t === "bid" && c.level === level && c.strain === strain;
+  // Splinter bids over 1♥ (3♠, 4♣, 4♦) and over 1♠ (4♣, 4♦)
+  function splinterBid(s, x) { return s === 2 && x === 3 ? bid(3, 3) : bid(4, x); }
+  function isSplinter(s, r) {
+    if (!r || r.t !== "bid" || !isMajor(s) || r.strain === s || r.strain === 4) return false;
+    if (s === 2) return (r.level === 3 && r.strain === 3) || (r.level === 4 && r.strain < 2);
+    return r.level === 4 && r.strain < 2;
+  }
+  const keyCards = (hand, tr) => hand.filter(c => rankOf(c) === 12 || (suitOf(c) === tr && rankOf(c) === 11)).length;
+  const acesIn = hand => hand.filter(c => rankOf(c) === 12).length;
+  const sideKings = (hand, tr) => hand.filter(c => rankOf(c) === 11 && suitOf(c) !== tr).length;
+  function wasted(hand, x) { let w = 0; for (const c of hand) if (suitOf(c) === x && rankOf(c) >= 9 && rankOf(c) <= 11) w += rankOf(c) - 8; return w; }   // J, Q, K opposite shortness
+  const lastActive = arr => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i].call.t !== "pass") return arr[i]; return null; };
+  const lastEntry = arr => arr.length ? arr[arr.length - 1] : null;
+  const mOf = (v, h) => meaning(v.dealer, v.calls.slice(0, h.i), h.call, v.conv);
+  function lowestUnbid(os) { return [0, 1, 2, 3].filter(x => x !== os).slice(0, 2); }
+
+  // The trump suit a 4NT bid asks about, seen by the player about to bid: the last suit our side agreed on
+  // (a raise, Jacoby 2NT, a splinter), else a suit both of us have bid, else partner's last suit. -1 = none,
+  // and then 4NT is natural.
+  function agreedTrump(v) {
+    let agree = -1;
+    for (const h of v.hist) {
+      if (sideOf(h.seat) !== v.side || h.call.t !== "bid") continue;
+      const m = mOf(v, h);
+      if (m.agree !== undefined) agree = m.agree;
+    }
+    if (agree >= 0) return agree;
+    let both = -1;
+    for (const h of v.hist) {
+      if (sideOf(h.seat) !== v.side || h.call.t !== "bid" || h.call.strain === 4) continue;
+      if (v.hist.some(k => k.seat === partner(h.seat) && k.call.t === "bid" && k.call.strain === h.call.strain)) both = h.call.strain;
+    }
+    if (both >= 0) return both;
+    // after our own 1NT or 2NT opening, 4NT stays natural unless a suit was agreed
+    if (v.openingCall && sideOf(v.opener) === v.side && v.openingCall.strain === 4 && v.openingCall.level <= 2) return -1;
+    const pl = lastActive(v.pard);
+    return pl && pl.call.t === "bid" && pl.call.strain < 4 ? pl.call.strain : -1;
+  }
+  function usedRKCB(v) { return v.hist.some(h => sideOf(h.seat) === v.side && isBid(h.call, 4, 4) && mOf(v, h).conv === "rkcb"); }
+  function canAskRKCB(v) { return v.conv.rkcb && !usedRKCB(v) && bidIndex(bid(4, 4)) > (v.st.lastBid ? bidIndex(v.st.lastBid) : -1); }
+  function askRKCB(tr, total) {
+    return { call: bid(4, 4), why: "Bid 4NT, Roman Key Card Blackwood. Together you have about " + Math.round(total) + " points with " + SN(tr) + " as trumps: enough for a small slam if no more than one key card is missing. 4NT asks partner how many of the five key cards they hold (the four aces and the king of " + SN(tr) + ")." };
+  }
+  function slamTry(v, tr, total, extra) {
+    if (canAskRKCB(v)) { const r = askRKCB(tr, total); if (extra) r.why += " " + extra; return r; }
+    return { call: bid(6, tr), why: "Bid 6" + SS(tr) + ". Together you have about " + Math.round(total) + " points with " + SN(tr) + " as trumps: enough for a small slam." + (extra ? " " + extra : "") };
+  }
+
+  // What a conventional call means, or null to use the natural meanings.
+  function convMeaning(v, call) {
+    const C = v.conv;
+    if (!C.rkcb && !C.gerber && !C.texas && !C.jacoby2nt && !C.splinter && !C.michaels && !C.unusual) return null;
+    const p = partner(v.seat), o = v.openingCall;
+    const pl = lastActive(v.pard), ml = lastActive(v.mine), pe = lastEntry(v.pard);
+    const pardJustBid = pl && pe === pl && (!ml || ml.i < pl.i);     // partner's last call was a bid or double, after mine
+    const oppActed = v.oppActs.length > 0;
+    // Blackwood: the question, the answers, the king ask and the decision
+    if (C.rkcb && call.t === "bid") {
+      if (isBid(call, 4, 4) && !usedRKCB(v)) {
+        const tr = agreedTrump(v);
+        if (tr >= 0) return { text: "Roman Key Card Blackwood: asks partner how many of the five key cards they hold (the four aces and the king of " + SN(tr) + "). Answers: 5♣ one or four, 5♦ none or three, 5♥ two without the queen of " + SN(tr) + ", 5♠ two with it.", art: true, forcing: true, conv: "rkcb", trump: tr };
+      }
+      if (pardJustBid && (isBid(pl.call, 4, 4) || isBid(pl.call, 5, 4))) {
+        const pm = mOf(v, pl);
+        if (pm.conv === "rkcb" && call.level === 5 && call.strain < 4) {
+          const tq = "the queen of " + SN(pm.trump);
+          return { text: "Answer to Blackwood: " + ["one or four key cards", "no key cards, or three", "two key cards, without " + tq, "two key cards and " + tq][call.strain] + ".", art: true, conv: "rkcb-answer", trump: pm.trump, kc: [[1, 4], [0, 3], [2], [2]][call.strain], q: call.strain === 3 ? true : call.strain === 2 ? false : null };
+        }
+        if (pm.conv === "rkcb-kings" && call.level === 6 && call.strain < 4) return { text: "Answer to the king ask: " + ["no kings", "one king", "two kings", "three kings"][call.strain] + " outside trumps.", art: true, conv: "king-answer", trump: pm.trump, kings: call.strain };
+      }
+      if (ml && pl && pl.i > ml.i && (isBid(ml.call, 4, 4) || isBid(ml.call, 5, 4))) {
+        const mm = mOf(v, ml), pm = mOf(v, pl);
+        if (mm.conv === "rkcb" && pm.conv === "rkcb-answer" && isBid(call, 5, 4)) return { text: "Asks for kings: your side holds all five key cards and the trump queen. Partner shows kings outside trumps: 6♣ none, 6♦ one, 6♥ two, 6♠ three.", art: true, forcing: true, conv: "rkcb-kings", trump: mm.trump };
+        if ((mm.conv === "rkcb" && pm.conv === "rkcb-answer") || (mm.conv === "rkcb-kings" && pm.conv === "king-answer")) {
+          const tr = mm.trump;
+          if (call.strain === tr && call.level === 5) return { text: "Signs off in 5" + SS(tr) + ": two key cards are missing (or one and the trump queen). Partner passes.", conv: "rkcb-end" };
+          if (call.level === 6) return { text: "Small slam: at most one key card " + (mm.conv === "rkcb-kings" ? "is missing, or a king for the grand slam." : "is missing."), conv: "rkcb-end" };
+          if (call.level === 7) return { text: "Grand slam: all the key cards, the trump queen and enough tricks are there.", conv: "rkcb-end" };
+        }
+      }
+    }
+    if (C.rkcb && call.t === "pass" && ml && pl && pl.i > ml.i && pe === pl && isBid(ml.call, 4, 4)) {
+      const mm = mOf(v, ml);
+      if (mm.conv === "rkcb" && mOf(v, pl).conv === "rkcb-answer" && pl.call.strain === mm.trump) return { text: "Pass: two key cards are missing, so stop in 5" + SS(mm.trump) + ".", conv: "rkcb-end" };
+    }
+    // Gerber and Texas: what the asker does next
+    if (o && v.opener === p && o.strain === 4 && o.level <= 2 && !oppActed) {
+      const myB = bidsOf(v.mine);
+      if (C.gerber && myB.length === 1 && isBid(myB[0], 4, 0) && pl && pl.i > ml.i) {
+        if (isBid(call, 4, 4)) return { text: "Sign-off after Gerber: two aces are missing. 4NT is to play; partner passes.", hcp: [16, 24] };
+        if (call.t === "bid" && call.strain === 4 && call.level >= 6) return { text: call.level === 6 ? "Small slam after Gerber: at most one ace is missing." : "Grand slam after Gerber: all four aces are there.", hcp: [16, 24] };
+        if (call.t === "pass") return { text: "Pass: stops in 4NT after Gerber.", hcp: [16, 24] };
+      }
+      if (C.texas && myB.length === 1 && myB[0].level === 4 && (myB[0].strain === 1 || myB[0].strain === 2) && call.t === "pass") return { text: "Pass: game reached. The Texas transfer showed no interest in slam." };
+    }
+    // Jacoby 2NT: responder after opener's answer
+    if (C.jacoby2nt && o && v.opener === p && !oppActed && isMajor(o.strain) && o.level === 1) {
+      const myB = bidsOf(v.mine), pB = bidsOf(v.pard);
+      if (myB.length === 1 && isBid(myB[0], 2, 4) && pB.length === 2 && call.t === "bid" && call.level === 4 && call.strain === o.strain) return { text: "Signs off in game: not enough for slam.", hcp: [11, 16], agree: o.strain };
+    }
+    // Michaels and Unusual 2NT: the bid itself
+    if (o && v.opener >= 0 && sideOf(v.opener) !== v.side && v.bids.length === 1 && o.level === 1 && o.strain < 4 && call.t === "bid" &&
+        !v.hist.some(h => sideOf(h.seat) === v.side && h.call.t !== "pass")) {
+      const os = o.strain;
+      if (C.michaels && call.level === 2 && call.strain === os) {
+        if (os < 2) return { text: "Michaels cue-bid: five or more hearts and five or more spades. Partner picks the major.", len: { 2: 5, 3: 5 }, hcp: [8, 17], art: true, forcing: true, conv: "michaels", suits: [2, 3] };
+        const M2 = 5 - os;
+        return { text: "Michaels cue-bid: five or more " + SN(M2) + " and five or more cards in a minor. Partner bids " + SN(M2) + " with support, or 2NT to ask for the minor.", len: { [M2]: 5 }, hcp: [8, 17], art: true, forcing: true, conv: "michaels", suits: [M2], minor: true };
+      }
+      if (C.unusual && isBid(call, 2, 4)) {
+        const [a, b] = lowestUnbid(os);
+        return { text: "Unusual 2NT: five or more " + SN(a) + " and five or more " + SN(b) + ". Partner picks one of them.", len: { [a]: 5, [b]: 5 }, hcp: [8, 17], art: true, forcing: true, conv: "unusual", suits: [a, b] };
+      }
+    }
+    // Michaels and Unusual 2NT: partner's answer, and the minor after 2NT
+    if ((C.michaels || C.unusual) && pl && !ml && (pl.call.t === "bid")) {
+      const pm = mOf(v, pl);
+      if (pm.conv === "michaels" || pm.conv === "unusual") {
+        const rhoActed = v.rho && v.rho.call.t !== "pass";
+        if (call.t === "pass") return rhoActed ? { text: "Pass: not enough to compete after the opponent's bid.", hcp: [0, 7] } : { text: "Pass (partner's bid was forcing; this leaves them in their cue-bid)." };
+        if (pm.minor && isBid(call, 2, 4)) return { text: "Asks partner which minor they hold.", art: true, forcing: true, conv: "michaels-ask", hcp: [0, 20] };
+        if (call.t === "bid" && pm.suits.includes(call.strain)) {
+          const ch = cheapest(v, call.strain), g = call.strain >= 2 ? 4 : 5;
+          if (call.level >= g) return { text: "Game in one of partner's suits: support and enough points.", hcp: [11, 20], len: { [call.strain]: 3 }, agree: call.strain };
+          if (call.level > ch) return { text: "Jump in one of partner's suits: support and about 10 to 12 points, inviting game.", hcp: [9, 12], len: { [call.strain]: 3 }, agree: call.strain };
+          return { text: "Picks " + SN(call.strain) + " from partner's two suits (usually 0 to 9 points).", hcp: [0, 10], len: { [call.strain]: 2 }, agree: call.strain };
+        }
+      }
+    }
+    if (C.michaels && ml && pl && pl.i > ml.i && isBid(pl.call, 2, 4) && call.t === "bid" && call.level === 3 && call.strain < 2 && bidsOf(v.mine).length === 1) {
+      const mm = mOf(v, ml);
+      if (mm.conv === "michaels" && mm.minor) return { text: "Shows the minor: five or more " + SN(call.strain) + " (answer to 2NT).", len: { [call.strain]: 5 } };
+    }
+    return null;
+  }
+
+  // Decisions that follow a conventional bid: answering, asking further, placing the contract.
+  function convDecide(v, f) {
+    const C = v.conv;
+    if (!C.rkcb && !C.gerber && !C.texas && !C.jacoby2nt && !C.splinter && !C.michaels && !C.unusual) return null;
+    const { hp, len } = f;
+    const p = partner(v.seat), o = v.openingCall;
+    const pl = lastActive(v.pard), ml = lastActive(v.mine), pe = lastEntry(v.pard);
+    const pardJustBid = pl && pe === pl && (!ml || ml.i < pl.i);
+    const lbI = v.st.lastBid ? bidIndex(v.st.lastBid) : -1;
+    const oppActed = v.oppActs.length > 0;
+    if (C.rkcb && pardJustBid && (isBid(pl.call, 4, 4) || isBid(pl.call, 5, 4))) {
+      const pm = mOf(v, pl);
+      if (pm.conv === "rkcb") {
+        const tr = pm.trump, kc = keyCards(f.hand, tr), q = has(f.hand, tr, 10);
+        const step = kc === 1 || kc === 4 ? 0 : kc === 0 || kc === 3 ? 1 : kc === 2 ? (q ? 3 : 2) : 0;
+        const list = f.hand.filter(c => rankOf(c) === 12 || (suitOf(c) === tr && rankOf(c) === 11)).map(c => E.cardName(c)).join(", ");
+        return { call: bid(5, step), why: "Bid 5" + SS(step) + ": the answer to Blackwood. You hold " + NUM[kc] + " key card" + (kc === 1 ? "" : "s") + (kc ? " (" + list + ")" : "") + (kc === 2 ? (q ? " and the queen of " + SN(tr) : " but not the queen of " + SN(tr)) : "") + "." };
+      }
+      if (pm.conv === "rkcb-kings") {
+        const k = Math.min(3, sideKings(f.hand, pm.trump));
+        return { call: bid(6, k), why: "Bid 6" + SS(k) + ": the answer to the king ask. You hold " + NUM[k] + " king" + (k === 1 ? "" : "s") + " outside trumps." };
+      }
+    }
+    if (C.rkcb && ml && pl && pl.i > ml.i && pe === pl) {
+      const mm = mOf(v, ml), pm = mOf(v, pl);
+      if (mm.conv === "rkcb" && pm.conv === "rkcb-answer") return rkcbDecide(v, f, mm.trump, pl.call);
+      if (mm.conv === "rkcb-kings" && pm.conv === "king-answer") {
+        const tr = mm.trump, all = sideKings(f.hand, tr) + pm.kings >= 3;
+        if (all) return { call: bid(7, tr), why: "Bid 7" + SS(tr) + ". Your side holds every key card, the trump queen and all the kings: a grand slam." };
+        if (pl.call.strain === tr) return { call: PASS, why: "Pass: a king is missing, so stay in the small slam." };
+        return { call: bid(6, tr), why: "Bid 6" + SS(tr) + ": a king is missing, so stop in the small slam." };
+      }
+      if (mm.conv === "rkcb-answer" || mm.conv === "king-answer") return { call: PASS, why: "Pass. Partner asked with Blackwood and has chosen the contract." };
+    }
+    if (C.rkcb && ml && pl && pl.i > ml.i) {
+      const mm = mOf(v, ml);
+      if (mm.conv === "rkcb-answer" || mm.conv === "king-answer") return { call: PASS, why: "Pass. Partner asked with Blackwood and has chosen the contract." };
+    }
+    // Gerber and Texas, the asker's next call
+    if (o && v.opener === p && o.strain === 4 && o.level <= 2 && !oppActed && ml && pl && pl.i > ml.i) {
+      const myB = bidsOf(v.mine);
+      if (C.gerber && myB.length === 1 && isBid(myB[0], 4, 0)) {
+        const pm = mOf(v, pl);
+        if (pm.conv === "gerber-answer") {
+          const mine = acesIn(f.hand);
+          let pa = pm.aces.length === 1 ? pm.aces[0] : mine > 0 ? 0 : 4;
+          const pMin = o.level === 1 ? 15 : 20;
+          if (pm.aces.length > 1 && mine === 0 && 40 - hp - pMin >= 16) pa = 0;
+          const missing = 4 - mine - pa;
+          const said = "Partner has " + (pa ? NUM[pa] : "no") + " ace" + (pa === 1 ? "" : "s") + " and you have " + (mine ? NUM[mine] : "none");
+          if (missing >= 2) return isBid(pl.call, 4, 4) ? { call: PASS, why: "Pass. " + said + ": two aces are missing, so stop in 4NT." } : { call: bid(4, 4), why: "Bid 4NT to stop. " + said + ": two aces are missing, too many for a slam." };
+          if (missing === 0 && hp + pMin >= 37) return { call: bid(7, 4), why: "Bid 7NT. " + said + ": all four aces, and together at least 37 points." };
+          return { call: bid(6, 4), why: "Bid 6NT. " + said + (missing ? ": only one ace is missing." : ": all four aces, but not quite enough points for a grand slam.") };
+        }
+      }
+      if (C.texas && myB.length === 1 && myB[0].level === 4 && (myB[0].strain === 1 || myB[0].strain === 2)) return { call: PASS, why: "Pass. Partner completed the Texas transfer: game in " + SN(myB[0].strain + 1) + " is reached." };
+    }
+    // Jacoby 2NT and splinters: responder's next call
+    if (o && v.opener === p && !oppActed && o.level === 1 && isMajor(o.strain) && ml && pl && pl.i > ml.i) {
+      const s = o.strain, myB = bidsOf(v.mine), pB = bidsOf(v.pard);
+      if (C.jacoby2nt && myB.length === 1 && isBid(myB[0], 2, 4) && pB.length === 2) return jacobyNext(v, f, s, pB[1]);
+      if (C.splinter && myB.length === 1 && isSplinter(s, myB[0]) && isBid(pl.call, 4, s)) return { call: PASS, why: "Pass. Partner signed off in game after your splinter." };
+    }
+    // Michaels / Unusual 2NT: partner's answer, and showing the minor
+    if ((C.michaels || C.unusual) && pl && !ml && pl.call.t === "bid" && v.opener >= 0 && sideOf(v.opener) !== v.side) {
+      const pm = mOf(v, pl);
+      if (pm.conv === "michaels" || pm.conv === "unusual") return advanceTwoSuited(v, f, pm);
+    }
+    if (C.michaels && ml && pl && pl.i > ml.i && isBid(pl.call, 2, 4) && bidsOf(v.mine).length === 1) {
+      const mm = mOf(v, ml);
+      if (mm.conv === "michaels" && mm.minor) {
+        const mn = len[1] > len[0] ? 1 : 0;
+        if (bidIndex(bid(3, mn)) > lbI) return { call: bid(3, mn), why: "Bid 3" + SS(mn) + ": partner's 2NT asked for your minor, and you have " + shape(f, mn) + "." };
+        return { call: PASS, why: "Pass: the opponents' bid took away the room to show your minor." };
+      }
+    }
+    return null;
+  }
+
+  function rkcbDecide(v, f, tr, ans) {
+    const P = shownBy(v.dealer, v.calls, partner(v.seat), v.conv);
+    const mine = keyCards(f.hand, tr), myQ = has(f.hand, tr, 10);
+    const opts = [[1, 4], [0, 3], [2], [2]][ans.strain].filter(k => k + mine <= 5);
+    const est = P.hcp[0] + Math.min(3, (P.hcp[1] - P.hcp[0]) / 2);
+    let pk = opts[0];
+    if (opts.length > 1) pk = est >= (opts[1] === 4 ? 15 : 11) ? opts[1] : opts[0];
+    if (pk === undefined) pk = [1, 0, 2, 2][ans.strain];
+    const missing = Math.max(0, 5 - mine - pk);
+    const fitLen = f.len[tr] + P.len[tr];
+    const qKnown = ans.strain === 3 ? true : ans.strain === 2 ? false : null;
+    const haveQ = myQ || qKnown === true || fitLen >= 10;
+    const total = f.hp + shortPts(f, tr) + est;
+    const lb = v.st.lastBid, cur = bidIndex(lb);
+    const said = "Partner's answer shows " + NUM[pk] + " key card" + (pk === 1 ? "" : "s") + " and you hold " + NUM[mine];
+    if (missing >= 2 || (missing === 1 && qKnown === false && !myQ && fitLen < 10)) {
+      const why = missing >= 2 ? ": two key cards are missing" : ": a key card and the trump queen are missing";
+      if (lb.strain === tr && lb.level === 5) return { call: PASS, why: "Pass. " + said + why + ", so stop in 5" + SS(tr) + "." };
+      if (bidIndex(bid(5, tr)) > cur) return { call: bid(5, tr), why: "Bid 5" + SS(tr) + " to stop. " + said + why + ", too many for a slam." };
+      return { call: bid(6, tr), why: "Bid 6" + SS(tr) + ". " + said + why + ", but 5" + SS(tr) + " is no longer available." };
+    }
+    if (missing === 0 && haveQ && isMajor(tr) && total >= 35 && bidIndex(bid(5, 4)) > cur) return { call: bid(5, 4), why: "Bid 5NT. " + said + ": all five key cards and the trump queen. 5NT asks partner for kings outside trumps, looking for a grand slam." };
+    if (missing === 0 && haveQ && total >= 37) return { call: bid(7, tr), why: "Bid 7" + SS(tr) + ". " + said + ": all five key cards, the trump queen, and about " + Math.round(total) + " points together." };
+    return { call: bid(6, tr), why: "Bid 6" + SS(tr) + ". " + said + (missing ? ": only one key card is missing." : ": no key card is missing, but not enough for a grand slam.") };
+  }
+
+  function jacobyNext(v, f, s, ans) {
+    const P = shownBy(v.dealer, v.calls, partner(v.seat), v.conv);
+    let my = f.hp + shortPts(f, s);
+    let note = "";
+    if (ans.level === 3 && ans.strain < 4 && ans.strain !== s) {
+      const w = wasted(f.hand, ans.strain);
+      if (w) { my -= w; note = "Your honours in " + SN(ans.strain) + " are wasted opposite partner's shortness."; }
+      else note = "Partner's short " + E.SUIT_ONE[ans.strain] + " suit fits your hand well: no honours wasted there.";
+    }
+    const est = P.hcp[0] + Math.min(3, (P.hcp[1] - P.hcp[0]) / 2);
+    const total = my + est;
+    if (total >= 33) return slamTry(v, s, total, note);
+    if (bidIndex(bid(4, s)) > bidIndex(v.st.lastBid)) return { call: bid(4, s), why: "Bid 4" + SS(s) + ". Together you have about " + Math.round(total) + " points: game, but not enough for a slam." + (note ? " " + note : "") };
+    return { call: PASS, why: "Pass. Partner's 4" + SS(s) + " shows a minimum; together about " + Math.round(total) + " points is not enough for a slam." };
+  }
+
+  // Opener's rebid after a conventional response
+  function convRebid(v, f, o, r) {
+    const C = v.conv, s = o.strain, { hp, len } = f;
+    if (s === 4 && (o.level === 1 || o.level === 2)) {
+      if (C.gerber && isBid(r, 4, 0)) {
+        const a = acesIn(f.hand), step = a === 0 || a === 4 ? 1 : a + 1;
+        return { call: bid(4, step), why: "Bid 4" + SS(step) + ": the answer to Gerber. You hold " + (a ? NUM[a] : "no") + " ace" + (a === 1 ? "" : "s") + "." };
+      }
+      if (C.texas && r.level === 4 && (r.strain === 1 || r.strain === 2)) return { call: bid(4, r.strain + 1), why: "Bid 4" + SS(r.strain + 1) + ": partner's 4" + SS(r.strain) + " was a Texas transfer, so you complete it." };
+      return null;
+    }
+    if (o.level !== 1 || !isMajor(s)) return null;
+    if (C.jacoby2nt && isBid(r, 2, 4)) {
+      const short = [0, 1, 2, 3].filter(x => x !== s && len[x] <= 1).sort((a, b) => len[a] - len[b]);
+      if (short.length) { const x = short[0]; return { call: bid(3, x), why: "Bid 3" + SS(x) + ": the answer to Jacoby 2NT. It shows " + (len[x] ? "a singleton" : "a void") + " in " + SN(x) + ", so partner can tell whether their honours there are wasted." }; }
+      const second = [0, 1, 2, 3].find(x => x !== s && len[x] >= 5 && f.hand.filter(c => suitOf(c) === x && rankOf(c) >= 10).length >= 2);
+      if (second !== undefined) return { call: bid(4, second), why: "Bid 4" + SS(second) + ": the answer to Jacoby 2NT. It shows a good second suit, " + shape(f, second) + "." };
+      if (hp >= 18) return { call: bid(3, s), why: "Bid 3" + SS(s) + ": the answer to Jacoby 2NT with 18 or more points and no short suit. Slam is likely." };
+      if (hp >= 15) return { call: bid(3, 4), why: "Bid 3NT: the answer to Jacoby 2NT with 15 to 17 points and no short suit." };
+      return { call: bid(4, s), why: "Bid 4" + SS(s) + ": the answer to Jacoby 2NT with a minimum opening and no short suit." };
+    }
+    if (C.splinter && isSplinter(s, r)) {
+      const x = r.strain, w = wasted(f.hand, x);
+      const val = hp - w + lenPts(f) + (w ? 0 : 3);
+      const extra = w ? "Your honours in " + SN(x) + " are wasted opposite the shortness." : "You have no wasted honours in " + SN(x) + ".";
+      if (val + 13 >= 32) return slamTry(v, s, val + 13, extra);
+      return { call: bid(4, s), why: "Bid 4" + SS(s) + ". Partner's splinter shows four " + SN(s) + ", game values and at most one " + E.SUIT_ONE[x] + ". " + extra + " Together that is game, not slam." };
+    }
+    return null;
+  }
+
+  // Michaels or Unusual 2NT over their one-level opening
+  function twoSuiter(v, f) {
+    const C = v.conv, { hp, len } = f, lb = v.st.lastBid, os = v.openingCall.strain;
+    if (!(C.michaels || C.unusual) || v.bids.length !== 1 || lb.level !== 1 || os === 4 || hp < 8 || hp > 17) return null;
+    if (C.michaels) {
+      if (os < 2 && len[2] >= 5 && len[3] >= 5) return { call: bid(2, os), why: "Bid 2" + SS(os) + ", a Michaels cue-bid: it shows five or more hearts and five or more spades. Partner picks the major." };
+      if (os >= 2) {
+        const M2 = 5 - os, mn = len[0] >= 5 && len[0] >= len[1] ? 0 : len[1] >= 5 ? 1 : -1;
+        if (len[M2] >= 5 && mn >= 0) return { call: bid(2, os), why: "Bid 2" + SS(os) + ", a Michaels cue-bid: five or more " + SN(M2) + " and five or more " + SN(mn) + ". Partner bids " + SN(M2) + " with support or 2NT to ask for your minor." };
+      }
+    }
+    if (C.unusual) {
+      const [a, b] = lowestUnbid(os);
+      if (len[a] >= 5 && len[b] >= 5) return { call: bid(2, 4), why: "Bid 2NT, the Unusual No Trump: five or more " + SN(a) + " and five or more " + SN(b) + ". Partner picks one of them." };
+    }
+    return null;
+  }
+  function advanceTwoSuited(v, f, pm) {
+    const { hp, len } = f;
+    const rhoActed = v.rho && v.rho.call.t !== "pass";
+    const lbI = bidIndex(v.st.lastBid);
+    if (pm.minor) {
+      const M = pm.suits[0];
+      if (len[M] < 3) {
+        if (bidIndex(bid(2, 4)) > lbI) return { call: bid(2, 4), why: "Bid 2NT: you have only " + NUM[len[M]] + " " + SN(M) + ", so ask partner which minor they hold." };
+        return { call: PASS, why: "Pass: no fit for " + SN(M) + " and no room to ask for partner's minor." };
+      }
+    }
+    let best = pm.suits[0];
+    for (const s of pm.suits) if (len[s] > len[best]) best = s;
+    const ch = cheapest(v, best), major = isMajor(best), game = major ? 4 : 5;
+    const sp = hp + (len[best] >= 3 ? shortPts(f, best, pm.suits) : 0);
+    const why0 = "Partner showed " + pm.suits.map(SN).join(pm.minor ? " and a minor" : " and ") + (pm.minor ? "" : "") + "; you have " + shape(f, best) + ". ";
+    if (len[best] >= 4 && sp >= (major ? 12 : 15) && ch <= game) return { call: bid(game, best), why: "Bid " + game + SS(best) + ". " + why0 + "With " + pts(hp) + " and a good fit, game." };
+    if (len[best] >= 3 && sp >= 10 && ch + 1 < game) return { call: bid(ch + 1, best), why: "Bid " + (ch + 1) + SS(best) + ", inviting game. " + why0 + "You have about " + sp + " points counting shortness." };
+    if (rhoActed && hp < 6 && len[best] < 4) return { call: PASS, why: "Pass. The opponent's bid means partner gets another chance; you have only " + pts(hp) + "." };
+    if (ch <= 4) return { call: bid(ch, best), why: "Bid " + ch + SS(best) + ". " + why0 + "Pick the suit where your side has more cards." };
+    return { call: PASS, why: "Pass." };
+  }
+
   // ---------- Choosing a call ----------
-  function choose(dealer, calls, hand, vul) {
-    const v = view(dealer, calls);
+  function choose(dealer, calls, hand, vul, conv) {
+    const v = view(dealer, calls, conv);
     const f = features(hand);
     let r = null;
     try {
@@ -367,6 +762,8 @@
     const myBids = bidsOf(v.mine), pardBids = bidsOf(v.pard);
     const oppActed = v.oppActs.length > 0;
     if (!v.firstBid) return opening(v, f);
+    const cd = convDecide(v, f);
+    if (cd) return cd;
     const pardOpened = v.opener === p, iOpened = v.opener === seat;
     const myActive = v.mine.filter(h => h.call.t !== "pass").length;
     if (pardOpened && !oppActed && myActive === 0) return respond(v, f);
@@ -447,6 +844,16 @@
     if (hp < 6) return { call: PASS, why: "Pass. You have " + pts(hp) + "; you need about 6 to respond." };
     const sup = len[s], major = isMajor(s);
     const fitMajor = major && sup >= 3;
+    const quiet = v.oppActs.length === 0;
+    if (fitMajor && quiet && sup >= 4 && hp >= 11 && hp + shortPts(f, s) >= 13) {
+      const C = v.conv;
+      const short = [0, 1, 2, 3].filter(x => x !== s && len[x] <= 1 && isSplinter(s, splinterBid(s, x))).sort((a, b) => len[a] - len[b]);
+      if (C.splinter && short.length && hp <= 15) {
+        const x = short[0], sb = splinterBid(s, x);
+        return { call: sb, why: "Bid " + bidText(sb) + ", a splinter. It shows four or more " + SN(s) + ", enough for game and " + (len[x] ? "a singleton" : "a void") + " in " + SN(x) + ". Partner can judge slam: honours in " + SN(x) + " would be wasted, aces elsewhere work well." };
+      }
+      if (C.jacoby2nt) return { call: bid(2, 4), why: "Bid 2NT, Jacoby. You have " + NUM[sup] + " " + SN(s) + " and " + pts(hp) + ": a game-forcing raise. Partner now tells you about short suits and strength, so you can judge slam." };
+    }
     if (fitMajor) {
       const sp = hp + shortPts(f, s);
       if (sp >= 13) return { call: bid(4, s), why: "Bid 4" + SS(s) + ". You have " + NUM[sup] + " " + SN(s) + " and " + pts(hp) + (sp > hp ? " (" + sp + " counting short suits)" : "") + ": enough for game together." };
@@ -475,6 +882,7 @@
       for (const x of twos) if (len[x] > len[best] || (len[x] === len[best] && x > best)) best = x;
       return { call: bid(2, best), why: "Bid 2" + SS(best) + ". You have " + pts(hp) + " and " + shape(f, best) + ". A new suit at the 2 level shows 11 or more points." };
     }
+    if (major && v.conv.jacoby2nt && quiet && hp >= 13 && hp <= 17 && bal) return { call: bid(3, 4), why: "Bid 3NT. You have " + pts(hp) + " and a balanced hand without three " + SN(s) + ". (2NT would be Jacoby, a raise.)" };
     if (hp <= 15 && (bal || hp >= 13)) return { call: bid(hp >= 13 ? 2 : 1, 4), why: hp >= 13 ? "Bid 2NT. You have " + pts(hp) + " and a balanced hand with no fit: 13 to 15 points." : "Bid 1NT. You have " + pts(hp) + " and nothing else to bid." };
     if (sup >= 3) return { call: bid(major ? 4 : 3, major ? s : 4), why: "You have " + pts(hp) + ": go to game." };
     return { call: bid(3, 4), why: "Bid 3NT. You have " + pts(hp) + ": enough for game together." };
@@ -482,6 +890,12 @@
 
   function respond1NT(v, f) {
     const { hp, len, bal } = f;
+    const quiet = v.oppActs.length === 0, C = v.conv;
+    if (C.texas && quiet && hp >= 10 && hp <= 15 && (len[2] >= 6 || len[3] >= 6)) {
+      const M = len[3] >= 6 && len[3] >= len[2] ? 3 : 2;
+      return { call: bid(4, M - 1), why: "Bid 4" + SS(M - 1) + ", a Texas transfer. You have " + shape(f, M) + " and " + pts(hp) + ": enough for game in " + SN(M) + " but not for slam. Partner bids 4" + SS(M) + " and plays it." };
+    }
+    if (C.gerber && quiet && hp >= 18 && len[2] < 5 && len[3] < 5) return { call: bid(4, 0), why: "Bid 4♣, Gerber. " + pts(hp) + " plus partner's 15 to 17 is enough for slam, so first ask how many aces partner holds." };
     if (len[3] >= 5 && len[3] >= len[2]) return { call: bid(2, 2), why: "Bid 2♥, a transfer. You have " + shape(f, 3) + ": 2♥ asks partner to bid 2♠, so the strong 1NT hand becomes declarer." };
     if (len[2] >= 5) return { call: bid(2, 1), why: "Bid 2♦, a transfer. You have " + shape(f, 2) + ": 2♦ asks partner to bid 2♥, so the strong 1NT hand becomes declarer." };
     if (hp >= 8 && (len[2] === 4 || len[3] === 4) && hp <= 15) return { call: bid(2, 0), why: "Bid 2♣, Stayman. You have " + pts(hp) + " and a four-card major; 2♣ asks partner whether they also have four." };
@@ -494,8 +908,14 @@
   function respond2NT(v, f) {
     const { hp, len } = f;
     if (hp <= 3 && len[2] < 6 && len[3] < 6) return { call: PASS, why: "Pass. With only " + pts(hp) + ", game is unlikely even opposite 20 or 21." };
+    const quiet = v.oppActs.length === 0, C = v.conv;
+    if (C.texas && quiet && hp >= 4 && hp <= 11 && (len[2] >= 6 || len[3] >= 6)) {
+      const M = len[3] >= 6 && len[3] >= len[2] ? 3 : 2;
+      return { call: bid(4, M - 1), why: "Bid 4" + SS(M - 1) + ", a Texas transfer: " + shape(f, M) + " and enough for game, not slam. Partner bids 4" + SS(M) + "." };
+    }
     if (len[3] >= 5) return { call: bid(3, 2), why: "Bid 3♥, a transfer to spades (" + shape(f, 3) + ")." };
     if (len[2] >= 5) return { call: bid(3, 1), why: "Bid 3♦, a transfer to hearts (" + shape(f, 2) + ")." };
+    if (hp >= 12 && C.gerber && quiet) return { call: bid(4, 0), why: "Bid 4♣, Gerber. " + pts(hp) + " plus partner's 20 or 21 is enough for slam, so first ask how many aces partner holds." };
     if (hp >= 12) return { call: bid(6, 4), why: "Bid 6NT. " + pts(hp) + " plus partner's 20 or 21 is enough for slam." };
     if (len[2] === 4 || len[3] === 4) return { call: bid(3, 0), why: "Bid 3♣, Stayman: asks partner for a four-card major." };
     return { call: bid(3, 4), why: "Bid 3NT. " + pts(hp) + " plus partner's 20 or 21 is enough for game." };
@@ -506,6 +926,8 @@
     const o = v.openingCall, s = o.strain, r = bidsOf(v.pard)[0];
     const { hp, len, bal } = f;
     const tp = hp + lenPts(f);
+    const cr = convRebid(v, f, o, r);
+    if (cr) return cr;
     if (o.level === 1 && s === 4) {
       if (r.level === 2 && r.strain === 0) {
         if (len[2] >= 4) return { call: bid(2, 2), why: "Bid 2♥: answers Stayman, you have four hearts." };
@@ -639,6 +1061,7 @@
     const mine = bidsOf(v.mine);
     const { hp, len } = f;
     if (!r2) return null;
+    if ((v.conv.gerber && r1.level === 4 && r1.strain === 0) || (v.conv.texas && r1.level === 4 && (r1.strain === 1 || r1.strain === 2))) return { call: PASS, why: "Pass. Partner has chosen the contract." };
     if (v.openingCall.level === 2) {
       if (r1.level === 3 && (r1.strain === 1 || r1.strain === 2) && r2.strain === 4 && r2.level === 3) {
         const M = r1.strain + 1;
@@ -684,6 +1107,8 @@
     const balancing = v.calls.length >= 3 && v.st.passesInRow === 2 && v.st.lastBidder === nextSeat(v.seat);   // the bid will be passed out if I pass
     const adj = balancing ? 3 : 0;
     if (lb.level >= 3 && hp < 14) return { call: PASS, why: "Pass. The opponents' high bid makes it risky to come in with " + pts(hp) + "." };
+    const two = twoSuiter(v, f);
+    if (two) return two;
     // 1NT overcall
     if (os < 4 && lb.level === 1 && bal && hp >= 15 - adj && hp <= 18 && stopper(f, os)) return { call: bid(1, 4), why: "Bid 1NT. You have " + pts(hp) + ", a balanced hand and a stopper in " + SN(os) + " (a card that will win a trick in their suit)." };
     // suit overcall
@@ -800,7 +1225,7 @@
   // After the first round: add up points with what partner has shown and pick a contract.
   function place(v, f, vul) {
     const seat = v.seat, p = partner(seat);
-    const P = shownBy(v.dealer, v.calls, p);
+    const P = shownBy(v.dealer, v.calls, p, v.conv);
     const { hp, len, bal } = f;
     const lb = v.st.lastBid;
     const ourLast = lb && sideOf(v.st.lastBidder) === v.side;
@@ -808,7 +1233,7 @@
     const pardLastIdx = v.pard.length ? v.pard[v.pard.length - 1].i : -1;
     let forced = false;
     if (v.lastPard && v.lastPard.t === "bid" && v.rho && v.rho.call.t === "pass" && pardLastIdx >= 0) {
-      const m = meaning(v.dealer, v.calls.slice(0, pardLastIdx), v.lastPard);
+      const m = meaning(v.dealer, v.calls.slice(0, pardLastIdx), v.lastPard, v.conv);
       forced = !!m.forcing;
     }
     // trump fits
@@ -836,6 +1261,10 @@
     else if (stopsAll && midN >= 23 && hiN >= 25) { target = bid(2, 4); kind = "invite"; }
     else if (fit >= 0 && midS >= 25 && hiS >= 28) { target = bid(4, fit); kind = "invite"; mid = midS; }
     const myPts = myS;
+    if (kind === "slam" && v.conv.rkcb && usedRKCB(v)) {
+      if (lb && !ourLast && v.st.doubled === 0 && lb.level >= 5) return { call: DBL, why: "Double. Your side has already judged the slam with Blackwood; the opponents are too high." };
+      return { call: PASS, why: "Pass. Your side has already used Blackwood to judge the slam." };
+    }
     if (ourLast && v.st.lastBidder === p && isGame(lb) && (kind !== "slam" || lb.level >= 6)) return { call: PASS, why: "Pass. Partner has bid " + (lb.level >= 6 ? "a slam, " : "game, ") + bidText(lb) + "." };
     const cur = lb ? bidIndex(lb) : -1;
     if (kind !== "part") {
@@ -845,6 +1274,7 @@
       if (ourLast && kind === "invite" && lb.level >= target.level) return { call: PASS, why: "Pass. Together you have about " + Math.round(mid) + " points: not quite enough for game." };
       if (ourLast && kind === "game" && lb.level >= 3 && lb.strain === 4 && majorFit < 0) return { call: PASS, why: "Pass. 3NT is game." };
       if (ourLast && kind === "game" && isMajor(lb.strain) && lb.level >= 4) return { call: PASS, why: "Pass. Your side is in game." };
+      if (kind === "slam" && t.strain < 4 && t.level === 6 && canAskRKCB(v) && agreedTrump(v) === t.strain) return askRKCB(t.strain, mid);
       if (bidIndex(t) > cur) return { call: t, why: explainTarget(kind, t, mid, fit, fitLen, P) };
       // the opponents are higher than where we wanted to be
       if (lb && !ourLast && (loN >= 25 || (loN >= 23 && lb.level >= 3)) && lb.level >= 2 && len[lb.strain === 4 ? f.longest : lb.strain] >= (lb.strain === 4 ? 0 : 3) && v.st.doubled === 0) return { call: DBL, why: "Double, for penalties. Your side has about " + Math.round(mid) + " points; the opponents have overbid." };
@@ -898,7 +1328,7 @@
     return "Bid " + bidText(t) + ", inviting game. " + total + fitTxt + "; partner goes on with a little extra.";
   }
 
-  const api = { choose, meaning, shownBy, features, stopper, debug: false };
+  const api = { choose, meaning, shownBy, features, stopper, losers, CONVENTIONS, ALL_CONV, NO_CONV, debug: false };
   root.BridgeBidding = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

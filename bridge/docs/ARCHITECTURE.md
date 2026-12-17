@@ -26,12 +26,12 @@ Every file is served as it is. There is no bundler, framework or package to inst
 | --- | --- | --- |
 | `config.js` | App name, short name, version, source link. Rename the app here (plus `manifest.webmanifest` and the `<title>`). | – |
 | `engine.js` | The rules: cards, seeded shuffle, boards (dealer, vulnerability), the auction, declarer, legal plays, trick winner, duplicate scoring, rubber scoring and honours, IMPs, matchpoints, suit-split odds. | – |
-| `bidding.js` | The computer's bidding and `meaning()` of any call in any auction (used for Hints, the tap-a-bid explanations and alerts). | engine |
+| `bidding.js` | The computer's bidding and `meaning()` of any call in any auction (used for Hints, the tap-a-bid explanations and alerts), with the conventions of the convention card (`CONVENTIONS`; each function takes the card as its last argument), and the losing trick count. | engine |
 | `solver.js` | Exact double-dummy search (alpha-beta with a transposition table), and the makeable-contracts table. | engine |
-| `play.js` | The computer's card play at four levels (`LEVELS`). Works only on a **masked view** of the deal (see `AI_DESIGN.md`). | engine, solver |
+| `play.js` | The computer's card play at four levels (`LEVELS`), defensive signals, and the coach's counting (`coachInfo`) and every-card analysis (`analyse`). Works only on a **masked view** of the deal (see `AI_DESIGN.md`). | engine, solver |
 | `game.js` | One deal as a state machine: create, `applyCall`, `applyCard`, `collectTrick`, scoring, save/restore, records for Analyze, replays, practice deals. No page code. | engine, bidding, play |
 | `analysis.js` | After a deal: which cards gave away tricks against perfect play, and what each side could make (all four hands known). | engine, solver |
-| `worker.js` | Web Worker: runs computer cards, hints and the after-deal analysis off the page's main thread. | engine, bidding, solver, play, game, analysis |
+| `worker.js` | Web Worker: runs computer cards, hints, the coach's expert analysis and the after-deal analysis off the page's main thread. | engine, bidding, solver, play, game, analysis |
 | `lessons.js` | The text of the Learn tab. | – |
 | `app.js` | The page: table, bidding box, sheets, tabs (Play, Learn, Practice, Analyze, Profile), settings, sounds, drag to play. | all of the above |
 | `index.html` | Markup and all styles (themes, dark pages, card sizes, landscape). | – |
@@ -44,14 +44,14 @@ Every file is served as it is. There is no bundler, framework or package to inst
 ```
 tap ─▶ app.js ─▶ game.js (applyCall / applyCard) ─▶ engine.js checks legality
                       │
-                      ├─ computer's bid ──▶ bidding.js (own hand + auction only)
+                      ├─ computer's bid ──▶ bidding.js (own hand + auction + the deal's convention card)
                       ├─ computer's card ─▶ worker.js ─▶ play.js (masked view: own hand, dummy after the lead, cards played)
                       │                     (answer used only if the game hasn't moved on; same code on the page without a worker)
                       ▼
                  G (plain object) ─▶ localStorage "icerm-bridge-game" after every change
 ```
 
-The game object `G` is plain JSON. `Game.restore()` rebuilds it from the seed and the calls and cards in the save, so a damaged save is refused rather than half-loaded, and saves from version 1 still load.
+The game object `G` is plain JSON. It carries the convention card the deal was dealt with (`G.conv`, `null` for deals from versions 1 to 3), which goes into its record, saves and replays, so a deal is always bid and explained with the same card. `Game.restore()` rebuilds it from the seed and the calls and cards in the save, so a damaged save is refused rather than half-loaded, and saves from version 1 still load.
 
 ## Stored data (all on the device, nothing is sent anywhere)
 
@@ -59,7 +59,7 @@ The game object `G` is plain JSON. `Game.restore()` rebuilds it from the seed an
 | --- | --- |
 | `icerm-bridge-game` | The current deal. |
 | `icerm-bridge-parked` | An unfinished duplicate or rubber deal put aside while you practise or replay. |
-| `icerm-bridge-settings` | Settings. |
+| `icerm-bridge-settings` | Settings, including the coach level and the convention card for new deals. |
 | `icerm-bridge-stats` | Totals for the Profile tab, and the Adaptive level with your last results. |
 | `icerm-bridge-history` | The last 30 finished deals, for Analyze (seed + calls + cards, about 1–2 KB each), with the level played and, once you ask for them, the check of the play and the makeable-contracts table. |
 | `icerm-bridge-rubber` | The rubber in progress. |
