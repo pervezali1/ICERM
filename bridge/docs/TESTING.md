@@ -1,0 +1,46 @@
+# Bridge Master: testing
+
+## Automated tests
+
+Run them in `bridge/` with Node 22 or newer (no packages to install):
+
+```
+npm test
+```
+
+which runs `node --test "tests/*.test.js"`. GitHub Actions runs the same command on every pull request that touches `bridge/` and on every push to the default branch (`.github/workflows/bridge-tests.yml`). About 12 seconds.
+
+| File | What it checks |
+| --- | --- |
+| `engine.test.js` | 52 different cards in every deal; the shuffle is fair (each card reaches each seat about equally often over many deals); dealer and vulnerability of all 16 boards; which calls are legal (insufficient bids, double only an opponent's bid, redouble only a double); auctions end after three passes, or four at the start; declarer is the first of the side to name the final strain; following suit; trick winner with and without trumps; hand features (points, shape, balanced). |
+| `scoring.test.js` | Duplicate scores against published reference values, including 1♥ redoubled made (520 / 720), 6♠ doubled vulnerable (1660), 7NT redoubled vulnerable down 13 (−7600); the score lines add up to the total. Rubber bridge: a 2–1 and a 2–0 rubber, vulnerability from games won, part-scores wiped by a game, honours (100 / 150 / 150 for four aces), the unfinished-rubber rule; no deal after the rubber is over. IMP table boundaries and matchpoints with ties. Suit-split odds add up to 1 and match known values (3-2 = 67.8 %). |
+| `bidding.test.js` | 2,000 random auctions by the computer: every call legal, every auction ends, every call has a meaning. 800 more with a random South. Textbook openings (1NT 15–17 balanced, 5-card majors, strong 2♣, weak twos), Stayman and Jacoby transfers, `meaning()` of common calls. |
+| `solver.test.js` | The double-dummy solver agrees with brute force on random 3- and 4-card endings, with and without trumps, from any point in a trick; `evalMoves` agrees with `solve`. |
+| `play.test.js` | The masked view hides exactly the right hands for the opening leader, the defenders, dummy and declarer, and reading a hidden hand fails. 40 whole deals played by the computer with `debug` on: every card legal, no peeking (a peek would throw), the score lines add up; the Hint always offers a legal card. |
+| `game.test.js` | Whose turn it is in the auction and the play; illegal calls and cards refused (a bid lower than the last, a card out of turn, not following suit when you can); passed-out deals; the opening leader is left of declarer; save and restore at any point, including a damaged save (refused, not half-loaded) and a version 1 save (upgraded); records for Analyze, `fromRecord`, replay from a trick; practice deals have what they promise (bidding: South has an opening hand, declarer: North-South declare a game, defence: East-West declare); a full rubber to the end. |
+
+## Benchmark of the computer's play
+
+Not part of `npm test` because it takes minutes:
+
+```
+npm run bench -- 15 1     # 15 deals starting at seed 1
+```
+
+See `AI_DESIGN.md` for what it measures and the latest results. Run it before and after any change to `play.js` or `bidding.js` and note the numbers in `CHANGELOG.md`.
+
+## Checks in a real browser
+
+Before each pull request the page is opened in Chromium with Playwright (headless, from the repository root served by `python3 -m http.server`), with the console watched for errors. Scripts are kept in the project files (`bridge-master/build/`), not in the repository. Version 2 was checked at:
+
+- **Phone portrait** 390 × 844 (iPhone 14 size): a whole deal bid and played by tapping; the result screen; every tab (Learn, Practice, Analyze list and a deal, Profile, Settings) and the menu.
+- **Phone landscape** 844 × 390: two-column table, cards still tappable.
+- **Desktop** 1280 × 860.
+- **Themes**: green, midnight blue, burgundy, minimal; dark pages; four-colour and two-colour suits; card sizes normal, large, extra large; left-handed layout.
+- **Flows**: tap a call in the auction for its meaning; start bidding practice while a game is unfinished, get feedback, return to the same game; switch to rubber bridge and play deals, open the rubber score sheet; declarer practice; replay a deal from trick 5 in Analyze, reload the page and find the replay still there; change theme and dark mode in Settings; export your data as a file.
+
+## Not yet tested
+
+- Real phones (iPhone Safari, Android Chrome) and the installed app. Planned for Phase 6; the browser checks above emulate screen sizes only.
+- Screen readers (VoiceOver, TalkBack). Cards and calls have labels and a live region announces plays, but no full walkthrough has been done.
+- Very old browsers. The code needs a browser from 2020 or later (ES2019, CSS grid, service workers).

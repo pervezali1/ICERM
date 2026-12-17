@@ -1,0 +1,9 @@
+{
+  "name": "bridge-master",
+  "private": true,
+  "description": "Bridge Master: contract bridge in the browser. No build step and no dependencies; this file only names the test and benchmark commands.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "bench": "node bench/play-bench.js"
+  }
+}

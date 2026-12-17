@@ -1,0 +1,74 @@
+# Bridge Master: roadmap and checklist
+
+This file is the persistent checklist across work sessions. Tick a box only when the feature works and is tested (Phase 1 is ticked in its release pull request and goes live when that is merged). Phases follow the master prompt (December 17, 2026); the platform is the existing web app (see `ARCHITECTURE.md`).
+
+Legend: `[x]` done and tested · `[~]` partly done (what is missing is written next to it) · `[ ]` not started
+
+## Phase 1: fully playable offline bridge (this release, version 2)
+
+Acceptance criteria: a new player can open the page on a phone, play a complete legal deal against the computer with a computer partner, see an accurate score, close the page and continue where they were, with no connection once installed.
+
+- [x] Rules engine independent of the page (`engine.js`, `game.js`)
+- [x] Deck, seeded shuffle, 16-board dealer and vulnerability cycle
+- [x] Auction: bids 1♣–7NT, pass, double, redouble, legality, end of auction, passed-out boards
+- [x] Declarer and dummy; opening lead from declarer's left; following suit; trumps and no trumps; trick winner
+- [x] Duplicate scoring (all categories, doubled and redoubled), checked against reference values
+- [x] Rubber bridge scoring: below/above the line, games, vulnerability from games won, rubber bonus 700/500, honours, unfinished-rubber rule
+- [x] IMP conversion and matchpoints (engine functions; used by duplicate comparison in Phase 4)
+- [x] Table from Pervez's mockup: header with board, scoring, vulnerability, dealer; North pill; West/East avatars; contract pill; trick in the centre with a "Your turn" slot; tricks pill (each side, what is needed, tricks left); bidding history; action buttons Hint, Auction, Score, Settings, Undo
+- [x] Dummy face up after the opening lead; you play North's cards when your side declares
+- [x] Tap or drag a card up to play; legal cards outlined, others dimmed; optional "tap twice to play"
+- [x] Card sorting: suit order, high-to-low or low-to-high, trumps on the left
+- [x] Bidding box with illegal calls disabled; auction table West–North–East–South; tap any call for its meaning; artificial calls marked "!"
+- [x] Computer partner and opponents (rule-based bidding, rules + Monte Carlo double-dummy play) that see only what they may see (test-enforced)
+- [x] Auto-save after every call and card; resume after closing; undo
+- [x] Themes: green felt, midnight blue, burgundy, minimal; light and dark pages; card sizes; four-colour suits; left-handed layout; landscape on phones
+- [x] Dealing animation, card animations, optional sounds (made in the browser) and vibration (Android)
+- [x] Bottom tabs: Play, Learn, Practice, Analyze, Profile; Settings from the action bar and Profile
+- [x] Practice: bidding (with feedback after each call), declarer, defence
+- [x] Analyze: last 30 deals with all four hands, auction with meanings, every trick, score, split odds; replay from any trick or the whole deal without changing stats
+- [x] Profile: stats, what to practise next (from your own results only), recent deals, export and delete your data
+- [x] Unfinished game is kept aside while practising or replaying ("Back to your game")
+- [x] Installable, offline (service worker `icerm-bridge-v2`)
+- [x] Automated tests in `tests/`, run by GitHub Actions on every pull request
+- [x] App name in one place (`config.js`)
+- [x] Benchmark of the computer's card play against perfect play (`bench/play-bench.js`, results in `AI_DESIGN.md`)
+- [x] Documentation: architecture, roadmap, rules, bidding system, AI design, testing, release checklist, changelog
+
+## Phase 2: intelligent gameplay
+
+- [ ] Five difficulty levels (Beginner … Expert) with measured strength (see benchmark plan in `AI_DESIGN.md`)
+- [ ] Conventions: Blackwood / Roman Key Card Blackwood, Gerber, Texas transfers, Jacoby 2NT, splinters, Michaels, Unusual 2NT, support doubles, fourth suit forcing, new minor forcing, Lebensohl
+- [ ] Selectable systems: SAYC (current base), 2/1 game forcing, Acol; a convention card screen; partner always uses the same card
+- [ ] Hand evaluation additions: losing trick count, controls, suit quality in more decisions
+- [ ] Defensive signals (attitude, count, suit preference) used by the computer and explained by the coach
+- [ ] Better declarer technique: hold-up, ducking, entries, crossruff, safety plays, counting
+- [ ] Coach with three levels (Quick hint, Detailed, Expert analysis); "How many winners/losers?", "What might partner hold?"
+- [ ] Double-dummy analysis of the finished deal in a Web Worker: makeable contracts table, per-card "this card cost a trick" timeline
+
+## Phase 3: Bridge Academy
+
+- [~] Learn tab: 7 lessons (tricks, trumps, contract, points, first bids, play tips, scoring). Missing: the 7-module academy, interactive demonstrations, exercises, mastery checks
+- [ ] Bridge puzzles with progressive hints and full solutions
+- [ ] Mathematics laboratory: suit-break, finesse vs drop, restricted choice, vacant places, HCP distributions, expected value of a sacrifice, Monte Carlo simulator
+- [~] Progress tracking: lessons opened, practice accuracy. Missing: per-skill mastery
+
+## Phase 4: advanced gameplay
+
+- [ ] Duplicate comparison against a field (IMPs / matchpoints already in the engine); label simulated fields clearly
+- [~] Rubber bridge (playable now; missing: a rubber history list)
+- [ ] Daily challenge board (same seed for everyone each day) and puzzle of the day
+- [ ] Custom deal editor; PBN import and export
+- [ ] Turning points and alternative leads in Analyze
+
+## Phase 5: online multiplayer
+
+- [ ] Needs a server (none today). Server-authoritative design; never send hidden cards to a client; private tables and invitation links; bots marked as bots; reconnection; moderation. Needs Pervez's decision on hosting and cost before any work.
+
+## Phase 6: production release
+
+- [ ] Accessibility pass: screen reader walkthrough (cards and calls already have labels and a live region), high-contrast mode, text size setting, spoken bids and cards
+- [ ] Device testing on real iPhone and Android phones
+- [ ] Performance: move the Monte Carlo search to a Web Worker
+- [ ] Privacy policy page (the app collects nothing; say so)
+- [ ] Store packages and listings (see `RELEASE_CHECKLIST.md`); needs Pervez's accounts and approval
