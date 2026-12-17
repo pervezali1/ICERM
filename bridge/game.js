@@ -118,7 +118,27 @@
   // The bidding module only ever gets the bidder's own hand and the auction.
   const computerCall = (G, seat) => B.choose(G.dealer, G.calls, G.hands0[seat], G.vul);
   // The play module gets a view in which the hands the player may not see are hidden (see play.js).
-  const computerCard = (G, seat) => P.choose(playView(G), seat);
+  const computerCard = (G, seat, level) => P.choose(playView(G), seat, level);
+  // The level a computer seat plays at: East and West play at the level chosen in Settings; North, your
+  // partner, never plays below Advanced, so a beginner still has a steady partner.
+  const LEVEL_ORDER = ["beginner", "intermediate", "advanced", "expert"];
+  // Adaptive level: one level up after you win 3 of your last 4 played deals, one down after you lose 3 of 4.
+  // state: { level, recent: [true/false…] }; won: your side made its contract or beat theirs. Returns a new state.
+  function adapt(state, won) {
+    const a = Object.assign({ level: "intermediate", recent: [] }, state);
+    if (!LEVEL_ORDER.includes(a.level)) a.level = "intermediate";
+    a.recent = (a.recent || []).concat([!!won]).slice(-4);
+    const wins = a.recent.filter(Boolean).length, i = LEVEL_ORDER.indexOf(a.level);
+    a.changed = 0;
+    if (a.recent.length === 4 && wins >= 3 && i < LEVEL_ORDER.length - 1) { a.level = LEVEL_ORDER[i + 1]; a.recent = []; a.changed = 1; }
+    else if (a.recent.length === 4 && wins <= 1 && i > 0) { a.level = LEVEL_ORDER[i - 1]; a.recent = []; a.changed = -1; }
+    return a;
+  }
+  function seatLevel(chosen, seat) {
+    if (!LEVEL_ORDER.includes(chosen)) chosen = "advanced";
+    if (sideOf(seat) === 1) return chosen;
+    return LEVEL_ORDER.indexOf(chosen) > LEVEL_ORDER.indexOf("advanced") ? chosen : "advanced";
+  }
 
   // Plays the rest of the deal with the computer in every seat (tests, practice generation).
   function playOut(G, opts) {
@@ -129,7 +149,7 @@
       else if (G.trick.length === 4) collectTrick(G);
       else {
         const seat = turnSeat(G);
-        const card = opts.cardFor ? opts.cardFor(G, seat) : computerCard(G, seat).card;
+        const card = opts.cardFor ? opts.cardFor(G, seat) : computerCard(G, seat, opts.level ? seatLevel(opts.level, seat) : undefined).card;
         applyCard(G, seat, card);
       }
     }
@@ -230,7 +250,7 @@
 
   const api = {
     VERSION, MODES, create, auction, turnSeat, declSide, dummySeat, leadMade,
-    applyCall, applyCard, collectTrick, playView, computerCall, computerCard, playOut,
+    applyCall, applyCard, collectTrick, playView, computerCall, computerCard, seatLevel, adapt, LEVEL_ORDER, playOut,
     replayFrom, record, fromRecord, restore, practiceDeal, shapeOf
   };
   root.BridgeGame = api;

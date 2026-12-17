@@ -64,3 +64,42 @@ test("the hint for South explains its card", () => {
     return;
   }
 });
+
+test("every difficulty level plays legal cards without peeking", () => {
+  P.debug = true;
+  try {
+    for (const level of ["beginner", "intermediate", "advanced", "expert"]) {
+      for (let n = 1; n <= 4; n++) {
+        const G = Game.create({ dealNo: n, seed: n * 4099 + 7 });
+        Game.playOut(G, { level });
+        assert.equal(G.phase, "done", level);
+        if (!G.result.passedOut) assert.equal(G.won[0] + G.won[1], 13, level);
+      }
+    }
+  } finally { P.debug = false; }
+});
+
+test("levels: partner never below Advanced; weaker levels slip, stronger ones don't", () => {
+  assert.deepEqual([0, 1, 2, 3].map(s => Game.seatLevel("beginner", s)), ["advanced", "beginner", "advanced", "beginner"]);
+  assert.deepEqual([0, 1, 2, 3].map(s => Game.seatLevel("expert", s)), ["expert", "expert", "expert", "expert"]);
+  assert.equal(Game.seatLevel("nonsense", 1), "advanced");
+  // with a random number that always says "slip", a beginner plays another card than an advanced player would
+  const realRandom = P.random;
+  try {
+    P.random = () => 0;
+    let differs = 0, total = 0;
+    for (let s = 1; s < 40 && total < 10; s++) {
+      const G = Game.create({ dealNo: 1, seed: s });
+      while (G.phase === "bid") Game.applyCall(G, Game.computerCall(G, Game.turnSeat(G)).call);
+      if (G.phase !== "play") continue;
+      const seat = Game.turnSeat(G);
+      const legal = E.legalPlays(G.hands[seat], G.trick);
+      if (legal.length < 2) continue;
+      total++;
+      const a = Game.computerCard(G, seat, "advanced"), b = Game.computerCard(G, seat, "beginner");
+      assert.ok(legal.includes(b.card));
+      if (a.card !== b.card) { differs++; assert.ok(b.slip); }
+    }
+    assert.equal(differs, total, "a forced slip always changes the card");
+  } finally { P.random = realRandom; }
+});

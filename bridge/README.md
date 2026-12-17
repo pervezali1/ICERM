@@ -6,8 +6,8 @@ Contract bridge for one player, in the browser and installable on a phone. You s
 
 - Duplicate or rubber bridge, random deals, board-number dealer and vulnerability
 - Bidding box with a standard system (5-card majors, 1NT 15–17) and an explanation for every call
-- Computer partner and opponents that see only what a human in their seat would see
-- Practice (bidding, declarer, defence), Analyze (replay your last 30 deals), Learn (7 lessons), Profile (stats, export, delete)
+- Computer partner and opponents that see only what a human in their seat would see, at five levels (Beginner to Expert, or Adaptive)
+- Practice (bidding, declarer, defence), Analyze (replay your last 30 deals, check the play with all four hands, makeable contracts), Learn (7 lessons), Profile (stats, export, delete)
 - Four table themes, dark pages, card sizes, left-handed layout; works offline
 
 ## Run it locally
@@ -25,8 +25,8 @@ python3 -m http.server 8000      # from the repository root
 
 ```
 cd bridge
-npm test            # 39 tests, about 12 s, Node 22+
-npm run bench -- 15 # the computer's play against perfect play, 15 deals (minutes)
+npm test            # 46 tests, about 25 s, Node 22+
+npm run bench -- 15 1 expert   # the computer's play against perfect play: 15 deals from deal 1 at Expert (minutes)
 ```
 
 ## Documentation

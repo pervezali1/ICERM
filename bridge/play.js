@@ -8,7 +8,17 @@
   const S = root.BridgeSolver || (typeof require !== "undefined" ? require("./solver.js") : null);
   const { suitOf, rankOf, partner, sideOf, legalPlays, trickWinner, SUIT_NAME, SUIT_ONE, cardName, RANKS } = E;
 
-  const solver = S.makeSolver(400000);
+  // How well a computer player plays. The rules are the same at every level; the levels differ in how early
+  // the Monte Carlo search takes over (cards left in each hand), how long it may think, and how often a weaker
+  // player slips (plays another card of the same suit, or any card when leading). See docs/AI_DESIGN.md.
+  const LEVELS = {
+    beginner:     { label: "Beginner",     mc: 0, mcDecl: 0, samples: 1,   ms: 0,    nodes: 0,       slip: 0.4 },
+    intermediate: { label: "Intermediate", mc: 4, mcDecl: 4, samples: 1,   ms: 600,  nodes: 400000,  slip: 0.05 },
+    advanced:     { label: "Advanced",     mc: 6, mcDecl: 7, samples: 1,   ms: 900,  nodes: 400000,  slip: 0 },
+    expert:       { label: "Expert",       mc: 8, mcDecl: 9, samples: 1.5, ms: 1500, nodes: 2000000, slip: 0 }
+  };
+  const solvers = {};
+  const solverFor = n => solvers[n] || (solvers[n] = S.makeSolver(n));
   const NAMES = ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "jack", "queen", "king", "ace"];
 
   // g: { hands[4] (cards left), trump (0..4), declarer, tricks: [{ leader, cards: [{seat, card}], winner }],
@@ -71,32 +81,44 @@
   }
 
   // ---------- Main entry ----------
-  function choose(gFull, seat) {
+  function choose(gFull, seat, level) {
     const g = maskedView(gFull, seat);
     const legalAll = legalPlays(gFull.hands[seat], gFull.trick);
+    const L = LEVELS[level] || LEVELS.advanced;
     try {
-      return decide(g, seat);
+      return decide(g, seat, L);
     } catch (e) {
       if (api.debug) throw e;
       return { card: legalAll.reduce((a, b) => rankOf(b) < rankOf(a) ? b : a), why: "Play a low card." };
     }
   }
-  function decide(g, seat) {
+  function decide(g, seat, L) {
+    L = L || LEVELS.advanced;
     const hand = g.hands[seat];
     const legal = legalPlays(hand, g.trick);
     if (legal.length === 1) return { card: legal[0], why: "Your only " + (g.trick.length && suitOf(legal[0]) === suitOf(g.trick[0].card) ? "card in " + SUIT_NAME[suitOf(legal[0])] + ": you must follow suit." : "card.") };
     const I = info(g, seat);
     // all legal cards equal (touching cards in one suit, nothing unseen between them)?
     const left = Math.max(...g.hands.map(h => h.length));
-    if (I.leadMade && (left <= 6 || (left <= 7 && I.isDecl))) {
-      const r = monteCarlo(g, seat, I, legal, left <= 4 ? 40 : left <= 6 ? 24 : 16);
+    if (I.leadMade && L.mc && (left <= L.mc || (left <= L.mcDecl && I.isDecl))) {
+      const n = Math.round((left <= 4 ? 40 : left <= 6 ? 24 : left <= 7 ? 16 : 12) * L.samples);
+      const r = monteCarlo(g, seat, I, legal, n, L);
       if (r) return r;
     }
     let r;
     if (!g.trick.length) r = I.isDecl ? declarerLead(g, seat, I) : (I.leadMade ? defenderLead(g, seat, I) : openingLead(g, seat, I));
     else r = follow(g, seat, I, legal);
     if (!r || !legal.includes(r.card)) r = { card: lowest(legal), why: "Play a low card." };
-    return r;
+    return slip(r, legal, L);
+  }
+
+  // A weaker player sometimes plays another card than the rules say: one of the same suit if it has one.
+  function slip(r, legal, L) {
+    if (!L.slip || legal.length < 2 || api.random() >= L.slip) return r;
+    const others = legal.filter(c => c !== r.card);
+    const same = others.filter(c => suitOf(c) === suitOf(r.card));
+    const pool = same.length ? same : others;
+    return { card: pool[Math.floor(api.random() * pool.length)], why: "A " + L.label.toLowerCase() + "'s slip: not the card the rules suggest.", slip: true };
   }
 
   // ---------- Sampling the hidden cards ----------
@@ -143,7 +165,9 @@
     return n;
   }
 
-  function monteCarlo(g, seat, I, legal, n) {
+  function monteCarlo(g, seat, I, legal, n, L) {
+    L = L || LEVELS.advanced;
+    const solver = solverFor(L.nodes);
     const rnd = E.rng((Date.now() ^ (g.tricks.length * 7919) ^ (legal[0] * 31)) >>> 0);
     // group equivalent legal cards (touching once played and unseen are considered)
     const cands = legal.slice();
@@ -157,7 +181,7 @@
       if (!res) break;
       for (const c of cands) sums.set(c, sums.get(c) + res.get(c));
       used++;
-      if (Date.now() - t0 > 900 && used >= 8) break;
+      if (Date.now() - t0 > L.ms && used >= 8) break;
     }
     if (!used) return null;
     const ns = seat % 2 === 0;
@@ -505,7 +529,7 @@
     return Math.min(n, Math.max(mine.length, theirs.length));
   }
 
-  const api = { choose, info, sample, maskedView, visibleSeats, debug: false };
+  const api = { choose, info, sample, maskedView, visibleSeats, LEVELS, random: Math.random, debug: false };
   root.BridgePlay = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
