@@ -120,3 +120,22 @@ test("a rubber played to the end with whole computer deals", () => {
   assert.equal(Math.max(...r.games), 2);
   assert.ok(r.bonus === 500 || r.bonus === 700);
 });
+
+test("adaptive level: up after 3 wins in 4, down after 3 losses in 4, within the four levels", () => {
+  let a = { level: "intermediate", recent: [] };
+  for (const w of [true, false, true]) { a = Game.adapt(a, w); assert.equal(a.level, "intermediate"); }
+  a = Game.adapt(a, true);
+  assert.equal(a.level, "advanced"); assert.deepEqual(a.recent, []); assert.equal(a.changed, 1);
+  for (const w of [false, false, true]) a = Game.adapt(a, w);
+  assert.equal(a.level, "advanced");
+  a = Game.adapt(a, false);
+  assert.equal(a.level, "intermediate"); assert.equal(a.changed, -1);
+  // two wins and two losses: stay
+  a = { level: "advanced", recent: [] };
+  for (const w of [true, false, true, false]) a = Game.adapt(a, w);
+  assert.equal(a.level, "advanced");
+  // bounds
+  a = { level: "expert", recent: [true, true, true] }; a = Game.adapt(a, true); assert.equal(a.level, "expert");
+  a = { level: "beginner", recent: [false, false, false] }; a = Game.adapt(a, false); assert.equal(a.level, "beginner");
+  assert.equal(Game.adapt(null, true).level, "intermediate");
+});

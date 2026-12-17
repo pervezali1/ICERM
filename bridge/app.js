@@ -16,10 +16,12 @@
   const DEFAULTS = {
     skipBidding: false, hints: true, fourColour: true, fast: false, showPoints: true, confirmPlay: false,
     scoring: "duplicate", theme: "green", appearance: "auto", cardSize: "normal", leftHanded: false,
-    suitOrder: "alternate", rankOrder: "high", trumpsLeft: true, sounds: false, vibrate: false, motion: "auto"
+    suitOrder: "alternate", rankOrder: "high", trumpsLeft: true, sounds: false, vibrate: false, motion: "auto",
+    level: "advanced"
   };
   const STATS0 = { deals: 0, total: 0, declared: 0, made: 0, defended: 0, beaten: 0, best: null, history: [],
-    dupDeals: 0, bidAsked: 0, bidMatched: 0, rubbers: 0, rubbersWon: 0, practiceDeals: 0 };
+    dupDeals: 0, bidAsked: 0, bidMatched: 0, rubbers: 0, rubbersWon: 0, practiceDeals: 0,
+    adaptive: { level: "intermediate", recent: [] } };
   const settings = Object.assign({}, DEFAULTS, read(KEY_SET) || {});
   const stats = Object.assign({}, STATS0, read(KEY_STATS) || {});
   let hist = read(KEY_HIST); if (!Array.isArray(hist)) hist = [];
@@ -31,7 +33,7 @@
 
   // ---------- Game state ----------
   let G = Game.restore(read(KEY));
-  const ui = { undo: [], hint: null, info: null, selLevel: 0, justPlayed: null, collecting: false, dealing: false, sel: null,
+  const ui = { token: 0, undo: [], hint: null, info: null, selLevel: 0, justPlayed: null, collecting: false, dealing: false, sel: null,
     tab: "Play", returnTab: "Play", analyzeId: null, timer: null, sheet: null, sheetCall: -1, lesson: 0, replayFrom: 1 };
   const save = () => write(KEY, G);
   const rand32 = () => (Math.random() * 4294967296) >>> 0;
@@ -172,6 +174,7 @@
   // ---------- The main loop ----------
   function step() {
     clearTimeout(ui.timer); ui.timer = null;
+    ui.token++;
     if (G.phase === "done") { countResult(); render(); return; }
     if (biddingSummary()) { countBidding(); render(); return; }
     render();
@@ -189,10 +192,15 @@
     if (G.trick.length === 4) { ui.timer = setTimeout(collect, delay(1100)); return; }
     const seat = Game.turnSeat(G);
     if (userControls(seat)) return;
-    ui.timer = setTimeout(() => {
-      const r = Game.computerCard(G, seat);
-      doPlay(seat, r.card);
-    }, delay(Game.leadMade(G) ? 700 : 900));
+    // ask now, play once both the answer is in and the usual pause has passed
+    const token = ++ui.token, wait = delay(Game.leadMade(G) ? 700 : 900), t0 = Date.now();
+    const gNow = G;
+    brain.ask({ type: "card", G: gameData(G), seat, level: Game.seatLevel(effectiveLevel(), seat) }).then(r => {
+      if (token !== ui.token || G !== gNow || Game.turnSeat(G) !== seat) return;   // the game moved on (undo, new deal)
+      ui.timer = setTimeout(() => { if (token === ui.token && G === gNow) doPlay(seat, r.card); }, Math.max(0, wait - (Date.now() - t0)));
+    }).catch(() => {
+      if (token === ui.token && G === gNow) doPlay(seat, E.legalPlays(G.hands[seat], G.trick).reduce((a, b) => rankOf(b) < rankOf(a) ? b : a));
+    });
   }
   function doPlay(seat, card) {
     Game.applyCard(G, seat, card);
@@ -253,13 +261,61 @@
           tricks: R.passedOut ? null : R.declTricks, score: R.nsScore, t: Date.now(), mode: G.mode });
         stats.history = stats.history.slice(0, 30);
       }
-      hist.unshift(Game.record(G));
+      if (Game.MODES[G.mode].counts && !R.passedOut && !R.biddingOnly && settings.level === "adaptive") adaptAfter(R);
+      hist.unshift(Object.assign(Game.record(G), { level: effectiveLevel() }));
       hist = hist.slice(0, 30);
       G.recordId = hist[0].id;
     }
     if (!R.passedOut) sound(R.nsScore >= 0 ? "made" : "set");
     saveAll();
   }
+
+  // ---------- Difficulty ----------
+  // The level East and West play at (North never plays below Advanced: see Game.seatLevel).
+  const LEVELS = window.BridgePlay.LEVELS;
+  const effectiveLevel = () => settings.level === "adaptive" ? (stats.adaptive && LEVELS[stats.adaptive.level] ? stats.adaptive.level : "intermediate") : (LEVELS[settings.level] ? settings.level : "advanced");
+  const levelLabel = lv => LEVELS[lv] ? LEVELS[lv].label : "Advanced";
+  // Adaptive (see Game.adapt): "win" = your side declared and made, or defended and beat the contract.
+  function adaptAfter(R) { stats.adaptive = Game.adapt(stats.adaptive, weDeclare() ? !!R.made : !R.made); }
+
+  // ---------- The computer's thinking (a Web Worker; on the page itself if workers are unavailable) ----------
+  const brain = (() => {
+    let worker = null, seq = 0;
+    const waiting = new Map();
+    function local(job, onProgress) {
+      if (job.type === "card") return Game.computerCard(job.G, job.seat, job.level);
+      if (job.type === "check") return window.BridgeAnalysis.checkPlay(Game.fromRecord(job.rec), { onProgress });
+      if (job.type === "table") return window.BridgeAnalysis.makeable(job.hands0, { onProgress });
+      throw new Error("Unknown job");
+    }
+    function failAll() { const all = Array.from(waiting.values()); waiting.clear(); worker = null; all.forEach(w => w.retry()); }
+    try {
+      if (window.Worker && location.protocol !== "file:") {
+        worker = new Worker("worker.js");
+        worker.onmessage = e => {
+          const m = e.data, w = waiting.get(m.id);
+          if (!w) return;
+          if (m.progress) { if (w.onProgress) w.onProgress(m.progress[0], m.progress[1]); return; }
+          waiting.delete(m.id);
+          if (m.error) w.reject(new Error(m.error)); else w.resolve(m.result);
+        };
+        worker.onerror = () => failAll();
+      }
+    } catch (e) { worker = null; }
+    // ask(job, onProgress) -> Promise of the answer
+    function ask(job, onProgress) {
+      return new Promise((resolve, reject) => {
+        const runHere = () => setTimeout(() => { try { resolve(local(job, onProgress)); } catch (err) { reject(err); } }, 20);
+        if (!worker) return runHere();
+        const id = ++seq;
+        waiting.set(id, { resolve, reject, onProgress, retry: runHere });
+        try { worker.postMessage(Object.assign({ id }, job)); } catch (err) { waiting.delete(id); runHere(); }
+      });
+    }
+    return { ask, get inWorker() { return !!worker; } };
+  })();
+  // A plain copy of the game for the worker (no extra fields the page keeps on it).
+  const gameData = g => JSON.parse(JSON.stringify(g));
 
   // ---------- Your actions ----------
   function snapshot() { ui.undo.push(JSON.stringify(G)); if (ui.undo.length > 80) ui.undo.shift(); }
@@ -309,12 +365,12 @@
       const seat = Game.turnSeat(G);
       if (seat < 0 || !userControls(seat)) return;
       ui.hint = { type: "wait" }; ui.info = null; render();
-      setTimeout(() => {
-        if (Game.turnSeat(G) !== seat) return;
-        const r = Game.computerCard(G, seat);
+      const token = ui.token, gNow = G;
+      brain.ask({ type: "card", G: gameData(G), seat, level: "expert" }).then(r => {
+        if (token !== ui.token || G !== gNow || Game.turnSeat(G) !== seat) return;
         ui.hint = { type: "card", card: r.card, why: r.why, seat };
         render();
-      }, 30);
+      }).catch(() => { if (ui.hint && ui.hint.type === "wait") { ui.hint = null; render(); } });
     }
   }
   function showLastTrick() {
@@ -340,7 +396,7 @@
       if (G.contract.declarer === seat) return seat === 0 ? "Declarer · you play it" : "Declarer";
       if (dummySeat() === seat) return seat === 0 ? "Dummy · you play it" : "Dummy";
     }
-    return seat === 0 ? "Partner" : "Computer";
+    return seat === 0 ? "Partner" : "Computer · " + levelLabel(Game.seatLevel(effectiveLevel(), seat));
   }
   function legalFor(seat) {
     const myTurn = G.phase === "play" && Game.turnSeat(G) === seat && userControls(seat) && G.trick.length < 4 && !ui.collecting;
@@ -657,14 +713,15 @@
       [3, 2, 1, 0].map(s => '<div class="ln"><b class="s' + s + '">' + SUIT_SYM[s] + "</b>" + (E.sortHand(g.hands0[seat]).filter(c => suitOf(c) === s).map(c => RANKS[rankOf(c)]).join(" ") || "—") + "</div>").join("") + "</div>";
     return '<div class="compass"><div class="hn">' + hb(0) + '</div><div class="hw">' + hb(3) + '</div><div class="ctr">Dealer ' + SEAT_NAME[g.dealer] + "<br>" + vulText(g.vul) + '</div><div class="he">' + hb(1) + '</div><div class="hs">' + hb(2) + "</div></div>";
   }
-  function playTableHtml(g) {
+  function playTableHtml(g, check) {
     if (!g.tricks.length) return "";
+    const cost = new Map(check ? check.costly.map(x => [x.card, x.cost]) : []);
     let html = '<table class="plays"><tr><th>#</th><th>West</th><th>North</th><th>East</th><th>South</th></tr>';
     g.tricks.forEach((t, i) => {
-      const cell = seat => { const p = t.cards.find(x => x.seat === seat); return '<td class="' + (t.leader === seat ? "ld " : "") + (t.winner === seat ? "wn" : "") + '">' + (p ? cardTxt(p.card) : "") + "</td>"; };
+      const cell = seat => { const p = t.cards.find(x => x.seat === seat); const c = p && cost.get(p.card); return '<td class="' + (t.leader === seat ? "ld " : "") + (t.winner === seat ? "wn " : "") + (c ? "cost" : "") + '">' + (p ? cardTxt(p.card) + (c ? '<sup title="cost ' + c + '">−' + c + "</sup>" : "") : "") + "</td>"; };
       html += "<tr><td>" + (i + 1) + "</td>" + cell(3) + cell(0) + cell(1) + cell(2) + "</tr>";
     });
-    return html + '</table><p style="font-size:12px;margin:6px 0 0">Underlined: the card led. Shaded: the card that won the trick.</p>';
+    return html + '</table><p style="font-size:12px;margin:6px 0 0">Underlined: the card led. Shaded: the card that won the trick.' + (check ? " Red −1, −2: tricks that card gave away (see the check below)." : "") + "</p>";
   }
 
   // ---------- Sheets ----------
@@ -765,6 +822,68 @@
       "</div>" + (G && PRACTICE.includes(G.mode) && G.phase !== "done" ? '<button class="btn" data-tab="Play" style="width:100%;margin-top:12px">Back to your ' + Game.MODES[G.mode].label.toLowerCase() + " hand</button>" : "");
   }
 
+  // ---------- Checking a finished deal with all four hands (runs in the worker) ----------
+  const STRAIN_TXT = ["♣", "♦", "♥", "♠", "NT"];
+  function startJob(rec, kind) {
+    if (ui.job) return;
+    const g = Game.fromRecord(rec);
+    ui.job = { id: rec.id, kind, done: 0, total: kind === "check" ? 52 : 20 };
+    renderAnalyze();
+    const onProgress = (done, total) => {
+      if (!ui.job) return;
+      ui.job.done = done; ui.job.total = total;
+      const bar = document.getElementById("jobBar"), txt = document.getElementById("jobTxt");
+      if (bar) bar.style.width = Math.round(100 * done / total) + "%";
+      if (txt) txt.textContent = jobText();
+    };
+    const job = kind === "check" ? { type: "check", rec: { mode: rec.mode, dealNo: rec.dealNo, seed: rec.seed, dealer: rec.dealer, vul: rec.vul, calls: rec.calls, tricks: rec.tricks } } : { type: "table", hands0: g.hands0 };
+    brain.ask(job, onProgress).then(res => {
+      if (kind === "check") rec.check = { sides: res.sides, afterLead: res.afterLead, declTricks: res.declTricks, unchecked: res.unchecked, costly: res.cards.filter(c => c.cost > 0).map(c => ({ trick: c.trick, seat: c.seat, card: c.card, cost: c.cost, bestCard: c.bestCard })) };
+      else rec.table = res;
+      write(KEY_HIST, hist);
+    }).catch(() => { ui.jobError = "The check could not finish on this device."; }).then(() => {
+      ui.job = null;
+      if (ui.tab === "Analyze") renderAnalyze();
+    });
+  }
+  function jobText() {
+    const j = ui.job;
+    return j.kind === "check" ? "Checking card " + Math.min(j.done + 1, j.total) + " of " + j.total + "…" : "Working out contract " + Math.min(j.done + 1, j.total) + " of " + j.total + "…";
+  }
+  function jobProgressHtml() {
+    return '<div class="jobp"><div class="bar"><i id="jobBar" style="width:' + Math.round(100 * ui.job.done / ui.job.total) + '%"></i></div><p id="jobTxt">' + jobText() + "</p></div>";
+  }
+  function checkHtml(rec, g) {
+    const busy = ui.job && ui.job.id === rec.id;
+    const other = !!ui.job;   // one check at a time
+    const k = g.contract;
+    let html = '<div class="panel"><h3>Check with all four hands</h3>';
+    const note = '<p class="sm">Worked out after the deal with every card visible (double dummy). The computer players never see hidden cards while they play, so some "mistakes" here were sensible guesses at the time.</p>';
+    // card by card
+    if (rec.check) {
+      const c = rec.check, decl = seatWho(k.declarer);
+      html += "<p>" + (c.afterLead !== null ? "After the opening lead, perfect play by everyone gives declarer (" + decl + ") <b>" + c.afterLead + "</b> tricks. " : "") + "Declarer took <b>" + c.declTricks + "</b>.</p>";
+      const sideTxt = (i, name) => { const x = c.sides[i]; return "<li><b>" + name + ":</b> " + (x.errs ? x.errs + " of " + x.cards + " cards gave away " + x.cost + " trick" + (x.cost > 1 ? "s" : "") : "no card gave away a trick (" + x.cards + " checked)") + "</li>"; };
+      html += '<ul class="chk">' + sideTxt(0, "Your side") + sideTxt(1, "East-West") + "</ul>";
+      if (c.costly.length) html += '<table class="list">' + c.costly.map(x => "<tr><td>Trick " + x.trick + " · " + seatWho(x.seat) + " " + (x.seat === 2 ? "played " : "played ") + cardTxt(x.card) + '<span class="sm">' + cardTxt(x.bestCard) + " would have kept " + x.cost + " more trick" + (x.cost > 1 ? "s" : "") + " for " + (sideOf(x.seat) === 0 ? "your side" : "East-West") + "</span></td><td>−" + x.cost + "</td></tr>").join("") + "</table>";
+      if (c.unchecked) html += '<p class="sm">' + c.unchecked + " position" + (c.unchecked > 1 ? "s were" : " was") + " too big to work out in time and " + (c.unchecked > 1 ? "are" : "is") + " left out.</p>";
+    } else if (busy && ui.job.kind === "check") html += jobProgressHtml();
+    else html += "<p>See which cards gave away tricks, by either side, against perfect play.</p>" + '<button class="btn main" data-act="check-play" data-rec="' + esc(rec.id) + '"' + (other ? " disabled" : "") + ">Check the play</button>";
+    // makeable contracts
+    html += '<h3 style="margin-top:14px">What each side could make</h3>';
+    if (rec.table) {
+      const T = rec.table;
+      html += '<table class="dd"><tr><th></th>' + [4, 3, 2, 1, 0].map(st => '<th class="s' + st + '">' + STRAIN_TXT[st] + "</th>").join("") + "</tr>" +
+        [0, 2, 1, 3].map(d => "<tr><th>" + SEAT_NAME[d] + "</th>" + [4, 3, 2, 1, 0].map(st => { const t = T[st][d]; return '<td class="' + (t !== null && t >= 7 ? "mk" : "") + '">' + (t === null ? "?" : t) + "</td>"; }).join("") + "</tr>").join("") + "</table>";
+      const best = window.BridgeAnalysis.bestContracts(T);
+      const bc = (b, side) => b ? "<b>" + b.level + STRAIN_TXT[b.strain] + "</b> by " + SEAT_NAME[b.declarer] : "nothing (fewer than 7 tricks in every strain)";
+      html += '<p class="sm">Tricks each player takes as declarer with the best opening lead and perfect play. Highest makeable contract: North-South ' + bc(best[0]) + "; East-West " + bc(best[1]) + ".</p>";
+    } else if (busy && ui.job.kind === "table") html += jobProgressHtml();
+    else html += '<p>Tricks each player could take as declarer in every strain. Takes 20 searches: a few seconds on a computer, up to a minute or two on a phone. You can keep using the app meanwhile.</p><button class="btn" data-act="make-table" data-rec="' + esc(rec.id) + '"' + (other ? " disabled" : "") + ">Work out makeable contracts</button>";
+    if (ui.jobError) html += '<p class="sm">' + esc(ui.jobError) + "</p>";
+    return html + note + "</div>";
+  }
+
   // ---------- Analyze ----------
   function renderAnalyze() {
     const el = $("viewAnalyze");
@@ -793,7 +912,8 @@
     if (rec.feedback) html += '<h3 style="margin-top:10px">Your calls against the system</h3>' + rec.feedback.map(f => '<div class="fb">' + (f.match ? '<span class="ok">✓</span> ' + callHtml(f.mine) : '<span class="no">✗</span> You ' + callHtml(f.mine) + ", system " + callHtml(f.sys)) + ' <span style="color:var(--text-2)">— ' + suitsHtml(f.why) + "</span></div>").join("");
     html += "</div>";
     if (g.tricks.length) {
-      html += '<div class="panel"><h3>The play</h3>' + playTableHtml(g) + "</div>";
+      html += '<div class="panel"><h3>The play</h3>' + playTableHtml(g, rec.check) + "</div>";
+      html += checkHtml(rec, g);
       if (rec.result.lines && rec.result.lines.length && rec.mode !== "rubber") html += '<div class="panel"><h3>The score</h3><table class="sum">' + rec.result.lines.map(([l, v]) => "<tr><td>" + esc(l) + "</td><td>" + v + "</td></tr>").join("") + "</table></div>";
       if (rec.mode === "rubber" && rec.result.rubber) html += '<div class="panel"><h3>The score</h3><table class="sum">' + rec.result.rubber.lines.map(l => "<tr><td>" + esc(l.label) + ' <span class="who">· ' + (l.side === 0 ? "you" : "them") + "</span></td><td>" + l.pts + "</td></tr>").join("") + "</table></div>";
       html += mathHtml(g);
@@ -873,6 +993,15 @@
       sw("showPoints", "Count my points", "Shows your high-card points next to your name.") +
       sw("fast", "Faster computer play", "Shorter pauses between the computer's bids and cards.") +
       sw("confirmPlay", "Tap twice to play a card", "The first tap lifts the card, the second plays it. Dragging a card up to the table always plays it.") + "</div>";
+    const LEVEL_TEXT = [
+      ["beginner", "Beginner", "Simple rules, and a slip now and then, like a new player."],
+      ["intermediate", "Intermediate", "Simple rules, an occasional slip; they think the last four tricks through."],
+      ["advanced", "Advanced", "Good rules; in the last six or seven tricks they test every card against many possible layouts of the hidden cards."],
+      ["expert", "Expert", "As Advanced, but the search starts eight or nine tricks from the end and they think longer."],
+      ["adaptive", "Adaptive", "Starts at Intermediate; one level up after you win 3 of your last 4 deals, one down after you lose 3 of 4." + (settings.level === "adaptive" ? " Now: <b>" + levelLabel(effectiveLevel()) + "</b>." : "")]
+    ];
+    html += '<div class="panel"><h3>Computer players</h3><p class="d">How well East and West play. Your partner never plays below Advanced. At every level a computer player sees only the cards a player in its seat would see, and the bidding is the same.</p>' +
+      '<div class="choices" role="radiogroup" aria-label="Computer level">' + LEVEL_TEXT.map(([v, l, d]) => '<button role="radio" aria-checked="' + (settings.level === v) + '" class="choice' + (settings.level === v ? " on" : "") + '" data-seg="level:' + v + '"><b>' + l + "</b><span>" + d + "</span></button>").join("") + "</div></div>";
     html += '<div class="panel"><h3>Table and cards</h3><div class="row-set stack"><div><div class="t">Table</div></div><div class="swatches">' +
       themes.map(([v, l, a, b]) => '<button class="sw' + (settings.theme === v ? " on" : "") + '" data-seg="theme:' + v + '"><i style="background:radial-gradient(' + a + "," + b + ')"></i>' + l + "</button>").join("") + "</div></div>" +
       seg("appearance", "Pages", "Light or dark lessons, stats and menus. Auto follows your phone.", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]]) +
@@ -896,6 +1025,7 @@
     settings[key] = value;
     saveSettings();
     applyLook();
+    if (key === "level") { renderSettings(); render(); }
     if (key === "skipBidding" && G.phase === "bid") step();
   }
 
@@ -974,6 +1104,11 @@
     const act = t.dataset.act;
     switch (act) {
       case "hint": return hint();
+      case "check-play": case "make-table": {
+        const rec = hist.find(h => h.id === t.dataset.rec); if (!rec) return;
+        ui.jobError = null;
+        return startJob(rec, t.dataset.act === "check-play" ? "check" : "table");
+      }
       case "undo": return undo();
       case "last": return showLastTrick();
       case "closetip": ui.info = null; ui.hint = null; return render();
@@ -1053,5 +1188,5 @@
   else step();
   const TABS = { learn: "Learn", practice: "Practice", analyze: "Analyze", profile: "Profile", settings: "Settings", stats: "Profile" };
   if (TABS[startTab]) showTab(TABS[startTab]);
-  window.BridgeApp = { get state() { return G; }, newDeal, startDeal, step, settings, get rubber() { return rubber; } };
+  window.BridgeApp = { get state() { return G; }, newDeal, startDeal, step, settings, get rubber() { return rubber; }, get inWorker() { return brain.inWorker; }, get level() { return effectiveLevel(); }, get stats() { return stats; } };
 })();

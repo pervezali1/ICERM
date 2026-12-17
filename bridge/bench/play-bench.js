@@ -1,5 +1,6 @@
 // Benchmark of the computer's card play against perfect (double-dummy) play.
-// Usage (in bridge/):  node bench/play-bench.js [deals=60] [firstSeed=1]
+// Usage (in bridge/):  node bench/play-bench.js [deals=60] [firstDeal=1] [level=advanced]
+// The level (beginner, intermediate, advanced, expert) is used by all four computer players.
 //
 // Every deal is bid and played by the computer in all four seats, through the same code the app uses
 // (Game.computerCall / Game.computerCard, so each player sees only what it may see). Before each card
@@ -20,6 +21,7 @@ const Game = require(path.join(dir, "game.js"));
 
 const deals = +process.argv[2] || 60;
 const first = +process.argv[3] || 1;
+const level = process.argv[4] || "advanced";
 const dd = S.makeSolver(4e6);
 const side = { decl: { cards: 0, errs: 0, cost: 0 }, def: { cards: 0, errs: 0, cost: 0 } };
 let played = 0, passed = 0, made = 0, skipped = 0, ms = 0, msMax = 0, decided = 0, ddGap = 0, ddGapN = 0;
@@ -36,7 +38,7 @@ for (let n = 0; n < deals; n++) {
     if (G.trick.length === 4) { Game.collectTrick(G); continue; }
     const seat = Game.turnSeat(G);
     const a = Date.now();
-    const card = Game.computerCard(G, seat).card;
+    const card = Game.computerCard(G, seat, level).card;
     const dt = Date.now() - a; ms += dt; decided++; if (dt > msMax) msMax = dt;
     const lead = G.tricks.length === 0 && G.trick.length === 0;
     if (!lead) {
@@ -66,6 +68,7 @@ for (let n = 0; n < deals; n++) {
 }
 
 const pct = (a, b) => b ? (100 * a / b).toFixed(1) + "%" : "-";
+console.log("Level: " + level);
 console.log("Deals: " + deals + " (played " + played + ", passed out " + passed + "), contracts made " + made + " of " + played);
 for (const [name, s] of [["Declarer side", side.decl], ["Defenders", side.def]]) {
   console.log(name + ": " + s.cards + " graded cards, " + s.errs + " cost a trick or more (" + pct(s.errs, s.cards) + "), " +

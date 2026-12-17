@@ -1,5 +1,15 @@
 # Bridge Master: changelog
 
+## Version 3 (December 17, 2026): Phase 2, part 1: smarter play
+
+- **Difficulty levels** in Settings › Computer players: Beginner, Intermediate, Advanced (the default, same as version 2), Expert and Adaptive. They set how well East and West play; your partner never plays below Advanced. The opponents' level shows under their names. Adaptive starts at Intermediate and moves up or down with your results. Each level is benchmarked against perfect play (`docs/AI_DESIGN.md`).
+- **Thinking in the background**: computer cards and hints are worked out in a Web Worker, so the screen never freezes, even at Expert.
+- **Check with all four hands** in Analyze: which cards gave away tricks (either side) against perfect play, with a better card for each, and what declarer would make after the opening lead; marked in the play table. **What each side could make**: the double-dummy table of tricks for each declarer and strain, and each side's highest makeable contract. Both run on request and are saved with the deal.
+- **Faster solver**: about 3.5 times faster than version 2, with the same answers.
+- Hints now use the Expert level.
+- 46 automated tests (new: levels, slips, the play check and the makeable table against brute force, a full-deal solver value, the Adaptive rule).
+- Offline cache `icerm-bridge-v3`.
+
 ## Version 2 (December 17, 2026): Bridge Master, Phase 1
 
 From Pervez's "Bridge Master" brief and table mockup. The web app grows into the mobile app (decision recorded in `ARCHITECTURE.md`).

@@ -37,14 +37,15 @@ Acceptance criteria: a new player can open the page on a phone, play a complete 
 
 ## Phase 2: intelligent gameplay
 
-- [ ] Five difficulty levels (Beginner … Expert) with measured strength (see benchmark plan in `AI_DESIGN.md`)
+- [x] Five difficulty levels (Beginner, Intermediate, Advanced, Expert, Adaptive) for East and West; partner never below Advanced; each level benchmarked against perfect play (version 3, `AI_DESIGN.md`). Levels change the card play only; bidding by level comes with conventions
 - [ ] Conventions: Blackwood / Roman Key Card Blackwood, Gerber, Texas transfers, Jacoby 2NT, splinters, Michaels, Unusual 2NT, support doubles, fourth suit forcing, new minor forcing, Lebensohl
 - [ ] Selectable systems: SAYC (current base), 2/1 game forcing, Acol; a convention card screen; partner always uses the same card
 - [ ] Hand evaluation additions: losing trick count, controls, suit quality in more decisions
 - [ ] Defensive signals (attitude, count, suit preference) used by the computer and explained by the coach
 - [ ] Better declarer technique: hold-up, ducking, entries, crossruff, safety plays, counting
 - [ ] Coach with three levels (Quick hint, Detailed, Expert analysis); "How many winners/losers?", "What might partner hold?"
-- [ ] Double-dummy analysis of the finished deal in a Web Worker: makeable contracts table, per-card "this card cost a trick" timeline
+- [x] Double-dummy analysis of the finished deal in a Web Worker: makeable contracts table, per-card "this card cost a trick" check (Analyze, version 3)
+- [x] Faster double-dummy solver (about 3.5 times faster than version 2, same answers)
 
 ## Phase 3: Bridge Academy
 
@@ -69,6 +70,6 @@ Acceptance criteria: a new player can open the page on a phone, play a complete 
 
 - [ ] Accessibility pass: screen reader walkthrough (cards and calls already have labels and a live region), high-contrast mode, text size setting, spoken bids and cards
 - [ ] Device testing on real iPhone and Android phones
-- [ ] Performance: move the Monte Carlo search to a Web Worker
+- [x] Performance: the computer's thinking runs in a Web Worker (version 3)
 - [ ] Privacy policy page (the app collects nothing; say so)
 - [ ] Store packages and listings (see `RELEASE_CHECKLIST.md`); needs Pervez's accounts and approval
