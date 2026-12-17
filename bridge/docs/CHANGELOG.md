@@ -1,0 +1,39 @@
+# Bridge Master: changelog
+
+## Version 2 (December 17, 2026): Bridge Master, Phase 1
+
+From Pervez's "Bridge Master" brief and table mockup. The web app grows into the mobile app (decision recorded in `ARCHITECTURE.md`).
+
+**Table and look**
+- New table after the mockup: green felt with a gold rim, North at the top with dummy laid out by suit, West and East with avatars marked "Computer", contract pill, the trick in the middle with a "Your turn" slot, a tricks pill (each side's tricks, what declarer needs, tricks left), bidding history, action bar Hint, Auction, Score, Settings, Undo.
+- Themes: green felt, midnight blue, burgundy, minimal. Light or dark pages (or follow the phone). Card sizes normal, large, extra large. Four-colour or two-colour suits. Left-handed layout. Two-column layout on phones held sideways; wider table on computers.
+- Play a card by tapping it or dragging it up; optional "tap twice to play". Legal cards outlined in gold, others dimmed, the hinted card in blue.
+- Card sorting: suit order, high-to-low or low-to-high, trumps on the left.
+- Dealing animation and card animations (Settings › Animation: Less, or follows the phone's Reduce motion), optional sounds made in the browser, vibration on Android.
+- New icon (cards on felt) and home-page card.
+
+**Rules**
+- Rubber bridge: scores below and above the line, games and vulnerability from games won, 700 / 500 rubber bonus, honours, the unfinished-rubber rule, a We / They score sheet.
+- IMPs (WBF table) and matchpoints in the engine, ready for duplicate comparison.
+- Passed-out boards score zero and are recorded.
+
+**Computer players**
+- They see only what a human in their seat would see: hidden hands are replaced by stand-ins that fail if read, and a test plays 40 whole deals to prove it.
+- Benchmark script `bench/play-bench.js` grades their cards against perfect play (results in `AI_DESIGN.md`).
+
+**New tabs**
+- Practice: bidding practice (feedback after each of your calls, then play the hand or move on), declarer practice (your side declares a game), defence practice.
+- Analyze: your last 30 deals with all four hands, the auction with meanings, every trick and the score; replay from any trick without touching your stats.
+- Profile: stats, what to practise next (worked out from your own results), recent deals, export your data as a file, delete all data.
+- Learn: the seven lessons, now tracked in your progress.
+- An unfinished game is kept aside while you practise or replay ("Back to your game").
+
+**Engineering**
+- The deal logic moved out of the page into `game.js` (no page code), lessons into `lessons.js`, the app name into `config.js`.
+- 39 automated tests (`npm test`), run by GitHub Actions on every pull request.
+- Documentation in `docs/`: architecture, roadmap (the project checklist), rules, bidding system, AI design, testing, release checklist, this changelog.
+- Saved games from version 1 still load. Offline cache `icerm-bridge-v2`.
+
+## Version 1 (December 17, 2026): first release
+
+Contract bridge for one player at `bridge/`: you sit South with a computer partner and opponents; random deals with board-number dealer and vulnerability; bidding box with a simple standard system (5-card majors, 1NT 15–17, strong 2♣, weak twos, Stayman, transfers) and hints that explain each bid; card play by rules plus a Monte Carlo double-dummy search near the end; duplicate scoring line by line with a running total; a maths card after each deal (suit-split odds, points); seven lessons; stats and settings; installable and offline.

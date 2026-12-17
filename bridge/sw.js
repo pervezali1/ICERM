@@ -1,9 +1,9 @@
-// Service worker for Bridge: it lets the game open with no connection once it has been visited or installed.
+// Service worker for Bridge Master: it lets the game open with no connection once it has been visited or installed.
 // Network first, so a new version shows as soon as there is a connection; the cache is only the fallback.
 // GitHub Pages lets browsers keep a file for 10 minutes, so the network fetch asks the server every time
 // (cache: "no-cache", a quick 304 when nothing changed). Bump CACHE when the list of files changes.
-const CACHE = "icerm-bridge-v1";
-const FILES = ["./", "engine.js", "bidding.js", "solver.js", "play.js", "app.js", "manifest.webmanifest",
+const CACHE = "icerm-bridge-v2";
+const FILES = ["./", "config.js", "engine.js", "bidding.js", "solver.js", "play.js", "game.js", "lessons.js", "app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const SCOPE = new URL("./", self.location).pathname;
 

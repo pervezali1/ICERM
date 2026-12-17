@@ -1,488 +1,637 @@
-// Bridge: the page. You sit South; the computer plays North (your partner), East and West.
+// Bridge Master: the page. You sit South; the computer plays North (your partner), East and West.
+// The rules and the deal live in game.js; this file draws the table and the other tabs and handles taps.
 (function () {
   "use strict";
-  const E = window.BridgeEngine, B = window.BridgeBidding, P = window.BridgePlay;
-  const { suitOf, rankOf, partner, sideOf, SUIT_SYM, SUIT_NAME, STRAIN_SYM, RANKS, SEAT_NAME } = E;
+  const E = window.BridgeEngine, B = window.BridgeBidding, Game = window.BridgeGame, CFG = window.BridgeConfig;
+  const { suitOf, rankOf, partner, sideOf, SUIT_SYM, SUIT_NAME, RANKS, SEAT_NAME } = E;
   const $ = id => document.getElementById(id);
-  const VERSION = 1;
-  const KEY = "icerm-bridge-game", KEY_SET = "icerm-bridge-settings", KEY_STATS = "icerm-bridge-stats";
+  const KEY = "icerm-bridge-game", KEY_SET = "icerm-bridge-settings", KEY_STATS = "icerm-bridge-stats",
+    KEY_HIST = "icerm-bridge-history", KEY_RUBBER = "icerm-bridge-rubber", KEY_PROG = "icerm-bridge-progress", KEY_PARK = "icerm-bridge-parked";
+  const ALL_KEYS = [KEY, KEY_SET, KEY_STATS, KEY_HIST, KEY_RUBBER, KEY_PROG, KEY_PARK];
+  const PRACTICE = ["bidding", "declarer", "defence"];
 
-  // ---------- Settings and stats ----------
-  const settings = Object.assign({ skipBidding: false, hints: true, fourColour: true, fast: false, showPoints: true }, read(KEY_SET) || {});
-  const stats = Object.assign({ deals: 0, total: 0, declared: 0, made: 0, defended: 0, beaten: 0, best: null, history: [] }, read(KEY_STATS) || {});
+  // ---------- Stored data ----------
   function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } }
+  const DEFAULTS = {
+    skipBidding: false, hints: true, fourColour: true, fast: false, showPoints: true, confirmPlay: false,
+    scoring: "duplicate", theme: "green", appearance: "auto", cardSize: "normal", leftHanded: false,
+    suitOrder: "alternate", rankOrder: "high", trumpsLeft: true, sounds: false, vibrate: false, motion: "auto"
+  };
+  const STATS0 = { deals: 0, total: 0, declared: 0, made: 0, defended: 0, beaten: 0, best: null, history: [],
+    dupDeals: 0, bidAsked: 0, bidMatched: 0, rubbers: 0, rubbersWon: 0, practiceDeals: 0 };
+  const settings = Object.assign({}, DEFAULTS, read(KEY_SET) || {});
+  const stats = Object.assign({}, STATS0, read(KEY_STATS) || {});
+  let hist = read(KEY_HIST); if (!Array.isArray(hist)) hist = [];
+  let rubber = read(KEY_RUBBER); if (!rubber || !Array.isArray(rubber.games) || !Array.isArray(rubber.deals)) rubber = E.newRubber();
+  const prog = Object.assign({ lessons: [], board: 0 }, read(KEY_PROG) || {});
   const saveSettings = () => write(KEY_SET, settings);
   const saveStats = () => write(KEY_STATS, stats);
+  const saveAll = () => { write(KEY, G); write(KEY_STATS, stats); write(KEY_HIST, hist); write(KEY_RUBBER, rubber); write(KEY_PROG, prog); };
 
   // ---------- Game state ----------
-  let G = read(KEY);
-  if (!G || G.v !== 1 || !Array.isArray(G.hands0)) G = null;
-  let timer = null, undoStack = [], hintShown = null, infoText = null, selLevel = 0, justPlayed = null, collecting = false;
-  let reviewOpen = false, resultTableOpen = false;
-
-  function fresh(dealNo, seed) {
-    const info = E.boardInfo(dealNo);
-    const hands0 = E.dealCards(seed);
-    return { v: 1, dealNo, seed, dealer: info.dealer, vul: info.vul, hands0, calls: [], phase: "bid", contract: null,
-      hands: hands0.map(h => h.slice()), tricks: [], trick: [], leader: 0, won: [0, 0], result: null, counted: false };
-  }
-  function newDeal() {
-    const n = G ? G.dealNo + 1 : 1;
-    G = fresh(n, (Math.random() * 4294967296) >>> 0);
-    resetUi();
-    save(); step();
-  }
-  function restartDeal() {
-    G = fresh(G.dealNo, G.seed);
-    resetUi();
-    save(); step();
-  }
+  let G = Game.restore(read(KEY));
+  const ui = { undo: [], hint: null, info: null, selLevel: 0, justPlayed: null, collecting: false, dealing: false, sel: null,
+    tab: "Play", returnTab: "Play", analyzeId: null, timer: null, sheet: null, sheetCall: -1, lesson: 0, replayFrom: 1 };
+  const save = () => write(KEY, G);
+  const rand32 = () => (Math.random() * 4294967296) >>> 0;
   function resetUi() {
-    clearTimeout(timer); timer = null; undoStack = []; hintShown = null; infoText = null; selLevel = 0; justPlayed = null; collecting = false;
-    reviewOpen = false; resultTableOpen = false;
+    clearTimeout(ui.timer); ui.timer = null;
+    Object.assign(ui, { undo: [], hint: null, info: null, selLevel: 0, justPlayed: null, collecting: false, sel: null });
   }
-  function save() { write(KEY, G); }
 
-  // ---------- Helpers ----------
-  const declSide = () => G.contract ? sideOf(G.contract.declarer) : -1;
-  const dummySeat = () => G.contract ? partner(G.contract.declarer) : -1;
-  const weDeclare = () => G.contract && declSide() === 0;
-  function userControls(seat) {
-    if (seat === 2) return G.phase !== "bid" || !settings.skipBidding;
-    return seat === 0 && G.phase === "play" && weDeclare();
+  // ---------- Starting deals ----------
+  const normalMode = () => settings.scoring === "rubber" ? "rubber" : "duplicate";
+  // An unfinished duplicate or rubber deal is put aside while you practise or replay, and comes back afterwards.
+  function park() { if (G && G.phase !== "done" && Game.MODES[G.mode].counts) write(KEY_PARK, G); }
+  const parked = () => Game.restore(read(KEY_PARK));
+  function unpark() {
+    const P0 = parked();
+    try { localStorage.removeItem(KEY_PARK); } catch (e) { /* ignore */ }
+    if (!P0) return false;
+    resetUi(); G = P0; save(); showTab("Play"); step();
+    return true;
   }
-  function turnSeat() {
-    if (G.phase === "bid") return E.auctionState(G.dealer, G.calls).turn;
-    if (G.phase === "play") return G.trick.length ? (G.trick[G.trick.length - 1].seat + 1) % 4 : G.leader;
-    return -1;
+  const resumeOrNew = () => { if (!unpark()) startDeal(normalMode()); };
+  function leaveBiddingSummary() {
+    // a bidding-practice hand left at the summary still goes into Analyze
+    if (G && G.mode === "bidding" && biddingSummary() && !G.counted) {
+      G.counted = true; countBidding(); stats.practiceDeals++;
+      const rec = Game.record(G); rec.result = { biddingOnly: true, nsScore: 0 };
+      hist.unshift(rec); hist = hist.slice(0, 30);
+    }
+  }
+  function startDeal(mode) {
+    leaveBiddingSummary();
+    if (PRACTICE.includes(mode)) park();
+    else { try { localStorage.removeItem(KEY_PARK); } catch (e) { /* ignore */ } }
+    resetUi();
+    if (mode === "rubber") {
+      if (rubber.done) rubber = E.newRubber();
+      const n = rubber.deals.length + 1;
+      G = Game.create({ mode, dealNo: n, seed: rand32(), dealer: (n - 1) % 4, vul: E.rubberVul(rubber) });
+    } else if (PRACTICE.includes(mode)) {
+      const d = Game.practiceDeal(mode);
+      G = d ? Game.create({ mode, dealNo: d.dealNo, seed: d.seed, calls: mode === "bidding" ? undefined : d.calls })
+        : Game.create({ mode: "duplicate", dealNo: ++prog.board, seed: rand32() });
+    } else {
+      prog.board = (prog.board || 0) + 1;
+      G = Game.create({ mode: "duplicate", dealNo: prog.board, seed: rand32() });
+    }
+    ui.dealing = true;
+    saveAll();
+    showTab("Play");
+    step();
+  }
+  const newDeal = () => G && G.mode === "analysis" ? resumeOrNew() : startDeal(G && PRACTICE.includes(G.mode) ? G.mode : normalMode());
+  function restartDeal() {
+    // the same cards from the start; a finished deal that already counted is replayed for analysis
+    const mode = G.phase === "done" && G.counted ? "analysis" : G.mode;
+    const keepAuction = G.mode === "declarer" || G.mode === "defence" || (G.mode === "analysis" && G.source && (G.source === "declarer" || G.source === "defence"));
+    const src = G.mode === "analysis" ? G.source : G.mode;
+    const recId = G.recordId || G.sourceRecord;
+    resetUi();
+    G = Game.create({ mode, dealNo: G.dealNo, seed: G.seed, dealer: G.dealer, vul: G.vul, calls: keepAuction ? G.calls : undefined });
+    if (mode === "analysis") { G.source = src; G.sourceRecord = recId; }
+    ui.dealing = true;
+    save(); showTab("Play"); step();
+  }
+  function replayFrom(rec, t) {
+    park(); leaveBiddingSummary(); resetUi();
+    G = Game.replayFrom(Game.fromRecord(rec), t);
+    G.source = rec.mode; G.sourceRecord = rec.id;
+    save(); showTab("Play"); step();
+  }
+  function replayWhole(rec) {
+    park(); leaveBiddingSummary(); resetUi();
+    const keep = rec.mode === "declarer" || rec.mode === "defence";
+    G = Game.create({ mode: "analysis", dealNo: rec.dealNo, seed: rec.seed, dealer: rec.dealer, vul: rec.vul, calls: keep ? rec.calls : undefined });
+    G.source = rec.mode; G.sourceRecord = rec.id;
+    ui.dealing = true; save(); showTab("Play"); step();
+  }
+
+  // ---------- Who does what ----------
+  const declSide = () => Game.declSide(G);
+  const dummySeat = () => Game.dummySeat(G);
+  const weDeclare = () => !!G.contract && declSide() === 0;
+  function userControls(seat) {
+    if (G.phase === "bid") return seat === 2 && (G.mode === "bidding" || !settings.skipBidding);
+    if (G.phase === "play") return seat === 2 || (seat === 0 && weDeclare());
+    return false;
   }
   function faceUp(seat) {
     if (seat === 2) return true;
-    if (G.phase === "done") return false;
     if (G.phase !== "play") return false;
-    if (weDeclare() && seat === 0) return true;
-    return seat === dummySeat() && (G.tricks.length > 0 || G.trick.length > 0);
+    if (seat === 0 && weDeclare() && G.contract.declarer === 0) return true;     // you play North's hand as declarer
+    return seat === dummySeat() && Game.leadMade(G);                              // dummy goes face up after the lead
   }
+  const biddingSummary = () => G.mode === "bidding" && G.phase === "play" && !G.biddingDone;
+  const showingResult = () => G.phase === "done" || biddingSummary();
+  const calm = () => document.body.classList.contains("calm");
   const delay = ms => settings.fast ? Math.round(ms * 0.45) : ms;
-  const seatWho = s => s === 2 ? "You" : s === 0 ? "Partner" : SEAT_NAME[s];
+  const seatWho = s => s === 2 ? "You" : s === 0 ? "North" : SEAT_NAME[s];
+  const seatShort = s => "NESW"[s];
+
+  // ---------- Text helpers ----------
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const strainHtml = s => s === 4 ? "NT" : '<span class="s' + s + '">' + SUIT_SYM[s] + "</span>";
   const callHtml = c => c.t === "pass" ? '<span class="pass">Pass</span>' : c.t === "x" ? '<span class="dbl">X</span>' : c.t === "xx" ? '<span class="dbl">XX</span>' : c.level + strainHtml(c.strain);
   const cardTxt = c => RANKS[rankOf(c)] + '<span class="s' + suitOf(c) + '">' + SUIT_SYM[suitOf(c)] + "</span>";
-  const contractHtml = k => k.level + strainHtml(k.strain) + (k.doubled === 1 ? " doubled" : k.doubled === 2 ? " redoubled" : "");
-  function vulText() {
-    const [ns, ew] = G.vul;
-    if (ns && ew) return "Both sides vulnerable";
-    if (ns) return "You are vulnerable";
-    if (ew) return "They are vulnerable";
-    return "Nobody vulnerable";
-  }
+  const contractHtml = k => k.level + strainHtml(k.strain) + (k.doubled === 1 ? " X" : k.doubled === 2 ? " XX" : "");
+  const contractWords = k => k.level + strainHtml(k.strain) + (k.doubled === 1 ? " doubled" : k.doubled === 2 ? " redoubled" : "");
   const RANK_WORD = ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "jack", "queen", "king", "ace"];
   const cardWords = c => RANK_WORD[rankOf(c)] + " of " + SUIT_NAME[suitOf(c)];
+  const suitsHtml = s => esc(s).replace(/([AKQJ]|10|[2-9])?([♣♦♥♠])/g, (m, r, su) => (r || "") + '<span class="s' + SUIT_SYM.indexOf(su) + '">' + su + "</span>");
+  const signed = n => (n > 0 ? "+" : "") + n;
+  function vulText(vul) {
+    const [ns, ew] = vul;
+    return ns && ew ? "Both vulnerable" : ns ? "NS vulnerable" : ew ? "EW vulnerable" : "Nobody vulnerable";
+  }
+  const pad2 = n => (n < 10 ? "0" : "") + n;
+  function modeTitle(g) {
+    if (g.mode === "duplicate") return "Board " + pad2(g.dealNo) + " · Duplicate Bridge";
+    if (g.mode === "rubber") return "Rubber bridge · Deal " + g.dealNo;
+    if (g.mode === "analysis") return "Replay of board " + pad2(g.dealNo) + " · not scored";
+    return Game.MODES[g.mode].label;
+  }
+  function announce(text) { const el = $("live"); if (el) el.textContent = text; }
 
-  function gameView() {
-    // the object the play module expects
-    const shown = [0, 1, 2, 3].map(s => B.shownBy(G.dealer, G.calls, s));
-    const pardBid = [0, 1, 2, 3].map(s => lastSuitBid(partner(s)));
-    const oppSuits = [0, 1].map(side => suitsBidBy(1 - side));
-    return { hands: G.hands, trump: G.contract.strain, declarer: G.contract.declarer, tricks: G.tricks, trick: G.trick,
-      leader: G.leader, won: G.won, need: G.contract.level + 6, shown, pardBid, oppSuits };
+  // ---------- Card order ----------
+  function suitOrder() {
+    let order = settings.suitOrder === "bridge" ? [3, 2, 1, 0] : [3, 2, 0, 1];
+    const T = G && G.contract && G.phase === "play" ? G.contract.strain : 4;
+    if (settings.trumpsLeft && T < 4) order = [T].concat(order.filter(s => s !== T));
+    return order;
   }
-  function lastSuitBid(seat) {
-    let s = -1;
-    G.calls.forEach((c, i) => { if ((G.dealer + i) % 4 === seat && c.t === "bid" && c.strain < 4) s = c.strain; });
-    return s;
-  }
-  function suitsBidBy(side) {
-    const out = [];
-    G.calls.forEach((c, i) => { if (sideOf((G.dealer + i) % 4) === side && c.t === "bid" && c.strain < 4 && !out.includes(c.strain)) out.push(c.strain); });
-    return out;
+  function sortCards(cards) {
+    const order = suitOrder();
+    const dir = settings.rankOrder === "low" ? 1 : -1;
+    return cards.slice().sort((a, b) => order.indexOf(suitOf(a)) - order.indexOf(suitOf(b)) || dir * (rankOf(a) - rankOf(b)));
   }
 
   // ---------- The main loop ----------
   function step() {
-    clearTimeout(timer); timer = null;
+    clearTimeout(ui.timer); ui.timer = null;
+    if (G.phase === "done") { countResult(); render(); return; }
+    if (biddingSummary()) { countBidding(); render(); return; }
     render();
     if (G.phase === "bid") {
-      const st = E.auctionState(G.dealer, G.calls);
-      if (st.over) return endAuction();
-      const seat = st.turn;
+      const seat = Game.turnSeat(G);
       if (userControls(seat)) return;
-      timer = setTimeout(() => {
-        const r = B.choose(G.dealer, G.calls, G.hands0[seat], G.vul);
-        G.calls.push(r.call);
-        infoText = null;
+      ui.timer = setTimeout(() => {
+        const r = Game.computerCall(G, seat);
+        Game.applyCall(G, r.call);
+        announce(SEAT_NAME[seat] + ": " + E.callText(r.call));
         save(); step();
-      }, delay(settings.skipBidding ? 450 : 750));
+      }, delay(settings.skipBidding && G.mode !== "bidding" ? 450 : 750));
       return;
     }
-    if (G.phase === "play") {
-      if (G.trick.length === 4) {
-        timer = setTimeout(collectTrick, delay(1100));
-        return;
-      }
-      if (G.tricks.length === 13) return endPlay();
-      const seat = turnSeat();
-      if (userControls(seat)) {
-        // only one legal card and it is not the opening lead: still let the user play it (teaching), no auto-play
-        return;
-      }
-      timer = setTimeout(() => {
-        const r = P.choose(gameView(), seat);
-        playCard(seat, r.card);
-      }, delay(G.trick.length === 0 && G.tricks.length === 0 ? 900 : 700));
-    }
+    if (G.trick.length === 4) { ui.timer = setTimeout(collect, delay(1100)); return; }
+    const seat = Game.turnSeat(G);
+    if (userControls(seat)) return;
+    ui.timer = setTimeout(() => {
+      const r = Game.computerCard(G, seat);
+      doPlay(seat, r.card);
+    }, delay(Game.leadMade(G) ? 700 : 900));
   }
-
-  function endAuction() {
-    const k = E.contractOf(G.dealer, G.calls);
-    if (!k) {
-      G.phase = "done";
-      G.result = { passedOut: true, nsScore: 0 };
-      countResult();
-      save(); render();
-      return;
-    }
-    G.contract = k;
-    G.phase = "play";
-    G.leader = (k.declarer + 1) % 4;
-    hintShown = null; infoText = null;
+  function doPlay(seat, card) {
+    Game.applyCard(G, seat, card);
+    ui.justPlayed = card; ui.hint = null; ui.sel = null;
+    announce(seatWho(seat) + (seat === 2 ? " play " : " plays ") + "the " + cardWords(card));
+    sound("card"); buzz();
     save(); step();
   }
-
-  function playCard(seat, card) {
-    G.hands[seat] = G.hands[seat].filter(c => c !== card);
-    G.trick.push({ seat, card });
-    justPlayed = card;
-    hintShown = null;
-    save(); step();
-  }
-
-  function collectTrick() {
+  function collect() {
     const w = E.trickWinner(G.trick, G.contract.strain);
     const tr = document.querySelector(".trick");
     const finish = () => {
-      G.tricks.push({ leader: G.leader, cards: G.trick, winner: w });
-      G.won[sideOf(w)]++;
-      G.trick = []; G.leader = w; justPlayed = null; collecting = false;
+      Game.collectTrick(G);
+      ui.justPlayed = null; ui.collecting = false;
+      announce(seatWho(w) + (w === 2 ? " win" : " wins") + " the trick.");
+      sound(sideOf(w) === 0 ? "won" : "lost");
       save(); step();
     };
-    if (tr) {
-      collecting = true;
-      const rel = w;   // seat index
-      tr.classList.add("gone", "to" + rel);
-      timer = setTimeout(finish, 330);
-    } else finish();
+    if (tr && !calm()) { ui.collecting = true; tr.classList.add("gone", "to" + w); ui.timer = setTimeout(finish, 330); }
+    else finish();
   }
 
-  function endPlay() {
-    const k = G.contract, side = declSide();
-    const tricks = G.won[side];
-    const r = E.scoreDeal(k, tricks, G.vul[side]);
-    G.phase = "done";
-    G.result = { declTricks: tricks, made: r.made, score: r.score, lines: r.lines, nsScore: side === 0 ? r.score : -r.score };
-    countResult();
-    save(); render();
+  // ---------- Results into stats, history and the rubber ----------
+  function countBidding() {
+    if (G.bidCounted) return;
+    G.bidCounted = true;
+    stats.bidAsked += G.feedback.length;
+    stats.bidMatched += G.feedback.filter(f => f.match).length;
+    saveStats(); save();
   }
-
   function countResult() {
     if (G.counted) return;
     G.counted = true;
-    stats.deals++;
-    stats.total += G.result.nsScore;
-    if (!G.result.passedOut) {
-      if (weDeclare()) { stats.declared++; if (G.result.made) stats.made++; }
-      else { stats.defended++; if (!G.result.made) stats.beaten++; }
+    if (G.mode === "bidding") countBidding();
+    const R = G.result;
+    if (G.mode === "rubber") {
+      const before = rubber;
+      rubber = E.addRubberDeal(rubber, G.contract, R.passedOut ? 0 : R.declTricks, G.hands0);
+      const entry = rubber.deals[rubber.deals.length - 1];
+      const ns = entry.lines.reduce((a, l) => a + (l.side === 0 ? l.pts : -l.pts), 0);
+      R.rubber = { lines: entry.lines, ns, gameWon: entry.gameWon, games: rubber.games.slice(), done: rubber.done, winner: rubber.winner, bonus: rubber.bonus, deal: rubber.deals.length, wasVul: E.rubberVul(before) };
+      R.nsScore = ns;
+      if (rubber.done) { stats.rubbers++; if (rubber.winner === 0) stats.rubbersWon++; }
     }
-    if (stats.best === null || G.result.nsScore > stats.best) stats.best = G.result.nsScore;
-    stats.history.unshift({ n: G.dealNo, k: G.contract ? E.contractText(G.contract) : "Passed out", by: G.contract ? G.contract.declarer : -1,
-      tricks: G.result.passedOut ? null : G.result.declTricks, score: G.result.nsScore, t: Date.now() });
-    stats.history = stats.history.slice(0, 30);
-    saveStats();
+    if (G.mode !== "analysis") {
+      if (Game.MODES[G.mode].counts) stats.deals++; else stats.practiceDeals++;
+      if (G.mode === "duplicate") {
+        stats.dupDeals++;
+        stats.total += R.nsScore;
+        if (stats.best === null || R.nsScore > stats.best) stats.best = R.nsScore;
+      }
+      if (!R.passedOut) {
+        if (weDeclare()) { stats.declared++; if (R.made) stats.made++; }
+        else { stats.defended++; if (!R.made) stats.beaten++; }
+      }
+      if (Game.MODES[G.mode].counts) {
+        stats.history.unshift({ n: G.dealNo, k: G.contract ? E.contractText(G.contract) : "Passed out", by: G.contract ? G.contract.declarer : -1,
+          tricks: R.passedOut ? null : R.declTricks, score: R.nsScore, t: Date.now(), mode: G.mode });
+        stats.history = stats.history.slice(0, 30);
+      }
+      hist.unshift(Game.record(G));
+      hist = hist.slice(0, 30);
+      G.recordId = hist[0].id;
+    }
+    if (!R.passedOut) sound(R.nsScore >= 0 ? "made" : "set");
+    saveAll();
   }
 
-  // ---------- User actions ----------
-  function snapshot() { undoStack.push(JSON.stringify(G)); if (undoStack.length > 80) undoStack.shift(); }
+  // ---------- Your actions ----------
+  function snapshot() { ui.undo.push(JSON.stringify(G)); if (ui.undo.length > 80) ui.undo.shift(); }
   function undo() {
-    if (!undoStack.length) return;
-    clearTimeout(timer); timer = null;
-    G = JSON.parse(undoStack.pop());
-    hintShown = null; infoText = null; justPlayed = null; collecting = false; selLevel = 0;
+    if (!ui.undo.length || G.phase === "done") return;
+    clearTimeout(ui.timer); ui.timer = null;
+    G = JSON.parse(ui.undo.pop());
+    Object.assign(ui, { hint: null, info: null, justPlayed: null, collecting: false, selLevel: 0, sel: null });
     save(); step();
   }
   function userCall(call) {
     if (G.phase !== "bid") return;
-    const st = E.auctionState(G.dealer, G.calls);
-    if (st.over || !userControls(st.turn) || !E.isLegal(G.dealer, G.calls, call)) return;
+    const seat = Game.turnSeat(G);
+    if (!userControls(seat) || !E.isLegal(G.dealer, G.calls, call)) return;
     snapshot();
-    G.calls.push(call);
-    selLevel = 0; hintShown = null; infoText = null;
+    let fb = null;
+    if (G.mode === "bidding") {
+      const sys = B.choose(G.dealer, G.calls, G.hands0[2], G.vul);
+      fb = { i: G.calls.length, mine: call, sys: sys.call, why: sys.why, match: E.sameCall(sys.call, call) };
+      G.feedback.push(fb);
+    }
+    Game.applyCall(G, call);
+    ui.selLevel = 0; ui.hint = null;
+    ui.info = fb ? { cls: fb.match ? "good" : "", html: fb.match ? "<b>✓ Same as the system.</b> " + suitsHtml(fb.why) : "<b>The system would bid " + callHtml(fb.sys) + " here.</b> " + suitsHtml(fb.why) + " <i>Undo (↶) to try again.</i>" } : null;
+    sound("card");
     save(); step();
   }
-  function userPlay(card) {
-    if (G.phase !== "play" || G.trick.length === 4 || collecting) return;
-    const seat = turnSeat();
+  function userPlay(card, viaDrag) {
+    if (G.phase !== "play" || G.trick.length === 4 || ui.collecting) return;
+    const seat = Game.turnSeat(G);
     if (!userControls(seat) || !G.hands[seat].includes(card)) return;
     if (!E.legalPlays(G.hands[seat], G.trick).includes(card)) return;
+    if (settings.confirmPlay && !viaDrag && ui.sel !== card) { ui.sel = card; render(); return; }
     snapshot();
-    infoText = null;
-    playCard(seat, card);
+    ui.info = null;
+    doPlay(seat, card);
   }
   function hint() {
+    if (!settings.hints) return;
     if (G.phase === "bid") {
-      const st = E.auctionState(G.dealer, G.calls);
-      if (!userControls(st.turn)) return;
+      if (!userControls(Game.turnSeat(G))) return;
       const r = B.choose(G.dealer, G.calls, G.hands0[2], G.vul);
-      hintShown = { type: "call", call: r.call, why: r.why };
-      if (r.call.t === "bid") selLevel = r.call.level;
-      infoText = null;
-      render();
+      ui.hint = { type: "call", call: r.call, why: r.why };
+      if (r.call.t === "bid") ui.selLevel = r.call.level;
+      ui.info = null; render();
     } else if (G.phase === "play") {
-      const seat = turnSeat();
-      if (!userControls(seat) || G.trick.length === 4) return;
-      hintShown = { type: "wait" };
-      render();
+      const seat = Game.turnSeat(G);
+      if (seat < 0 || !userControls(seat)) return;
+      ui.hint = { type: "wait" }; ui.info = null; render();
       setTimeout(() => {
-        const r = P.choose(gameView(), seat);
-        hintShown = { type: "card", card: r.card, why: r.why, seat };
+        if (Game.turnSeat(G) !== seat) return;
+        const r = Game.computerCard(G, seat);
+        ui.hint = { type: "card", card: r.card, why: r.why, seat };
         render();
       }, 30);
     }
   }
+  function showLastTrick() {
+    const last = G.tricks[G.tricks.length - 1];
+    if (!last) { ui.info = { html: "<b>No trick played yet.</b> The tricks each side has won are counted here." }; render(); return; }
+    ui.info = { html: "<b>Trick " + G.tricks.length + ":</b> " + last.cards.map(p => seatWho(p.seat) + " " + cardTxt(p.card)).join(", ") + ". <b>" + seatWho(last.winner) + (last.winner === 2 ? " won" : " won") + "</b> it." };
+    ui.hint = null; render();
+  }
 
-  // ---------- Rendering ----------
+  // ---------- Drawing pieces ----------
   function cardHtml(c, cls, attrs) {
     const s = suitOf(c);
     return '<button class="card s' + s + (cls ? " " + cls : "") + '" data-card="' + c + '" aria-label="' + cardWords(c) + '"' + (attrs || "") + '><span class="ix">' + RANKS[rankOf(c)] + "<i>" + SUIT_SYM[s] + '</i></span><span class="pip">' + SUIT_SYM[s] + "</span></button>";
   }
-  function backsHtml(n, label) {
-    const k = Math.min(n, 5);
-    return '<div class="backs" aria-label="' + n + ' cards">' + Array.from({ length: k }, () => '<div class="cback"></div>').join("") + '</div><div class="count">' + n + " card" + (n === 1 ? "" : "s") + (label ? " · " + label : "") + "</div>";
+  const AVATAR = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="16" r="7" fill="var(--avatar-ink)"/><path d="M8 38 Q22 15 36 38" fill="var(--avatar-ink)"/></svg>';
+  function lastCallOf(seat) {
+    let c = null;
+    G.calls.forEach((x, i) => { if ((G.dealer + i) % 4 === seat) c = x; });
+    return c;
   }
-  function seatLabel(seat) {
-    const turn = turnSeat() === seat && G.phase !== "done";
-    let sub = "";
-    if (seat === 0) sub = G.contract && G.phase === "play" ? (dummySeat() === 0 ? "dummy, you play it" : G.contract.declarer === 0 ? "declarer, you play it" : "partner") : "partner";
-    else if (G.contract && G.phase === "play") sub = G.contract.declarer === seat ? "declarer" : dummySeat() === seat ? "dummy" : "";
-    return '<div class="seat-label' + (turn ? " turn" : "") + '">' + SEAT_NAME[seat] + (sub ? " <small>· " + sub + "</small>" : "") + "</div>";
-  }
-
-  function render() {
-    $("dealPill").textContent = "Deal " + G.dealNo;
-    document.body.classList.toggle("two-colour", !settings.fourColour);
-    document.body.classList.toggle("phase-bid", G.phase === "bid");
-    const done = G.phase === "done";
-    $("tableWrap").hidden = done && !resultTableOpen;
-    $("resultWrap").hidden = !done;
-    renderBar();
-    if (!done || resultTableOpen) {
-      renderNorth(); renderSide(3, "west"); renderSide(1, "east"); renderCenter(); renderPanel(); renderTip(); renderSouth();
+  function roleOf(seat) {
+    if (G.phase === "play" && G.contract) {
+      if (G.contract.declarer === seat) return seat === 0 ? "Declarer · you play it" : "Declarer";
+      if (dummySeat() === seat) return seat === 0 ? "Dummy · you play it" : "Dummy";
     }
-    if (done) renderResult();
+    return seat === 0 ? "Partner" : "Computer";
   }
-
-  function renderBar() {
-    const bar = $("bar");
-    if (G.phase === "bid") {
-      bar.innerHTML = '<span class="meta">Dealer <b>' + SEAT_NAME[G.dealer] + "</b></span><span class=\"meta\">" + vulText() + "</span>";
-      return;
-    }
-    if (!G.contract) { bar.innerHTML = '<span class="meta">Passed out</span><span class="meta">' + vulText() + "</span>"; return; }
-    const k = G.contract, side = declSide();
-    const ours = G.won[0], theirs = G.won[1];
-    const need = k.level + 6;
-    const by = k.declarer === 2 ? "you" : k.declarer === 0 ? "North" : SEAT_NAME[k.declarer];
-    const target = side === 0 ? need : 14 - need;
-    const pct = Math.min(100, (ours / 13) * 100), mark = (target / 13) * 100;
-    bar.innerHTML = '<div class="by"><span class="c">' + contractHtml(k) + '</span> <span class="meta">by ' + by + "</span></div>" +
-      '<div class="tricks"><span class="us">You ' + ours + '</span><span class="them">Them ' + theirs + '</span><span class="meter"><i style="width:' + pct + '%"></i><em style="left:' + mark + '%"></em></span><span>' + (side === 0 ? "need " + need : "need " + target + '<span class="wide"> to beat it</span>') + "</span></div>";
+  function legalFor(seat) {
+    const myTurn = G.phase === "play" && Game.turnSeat(G) === seat && userControls(seat) && G.trick.length < 4 && !ui.collecting;
+    return { myTurn, legal: myTurn ? E.legalPlays(G.hands[seat], G.trick) : [] };
   }
-
-  function renderNorth() {
-    const el = $("north");
-    let html = seatLabel(0);
-    if (faceUp(0)) {
-      const seat = 0;
-      const myTurn = turnSeat() === seat && userControls(seat) && G.trick.length < 4;
-      const legal = myTurn ? E.legalPlays(G.hands[seat], G.trick) : [];
-      const order = [3, 2, 0, 1];
-      html += '<div class="cols">' + order.map(s => {
-        const cs = E.sortHand(G.hands[seat]).filter(c => suitOf(c) === s);
-        if (!cs.length) return '<div class="col" style="width:' + "var(--nw)" + '"><div class="count" style="text-align:center;padding-top:6px">—' + SUIT_SYM[s] + "</div></div>";
-        return '<div class="col">' + cs.map(c => cardHtml(c, cardCls(c, seat, myTurn, legal))).join("") + "</div>";
-      }).join("") + "</div>";
+  function tilesHtml(seat) {
+    const { myTurn, legal } = legalFor(seat);
+    const cards = sortCards(G.hands[seat]);
+    return '<div class="tiles" aria-label="' + SEAT_NAME[seat] + "'s cards\">" + suitOrder().map(s => {
+      const cs = cards.filter(c => suitOf(c) === s);
+      const body = cs.length ? cs.map(c => {
+        let cls = "r";
+        if (myTurn) cls += legal.includes(c) ? " legal" : " dim";
+        if (ui.hint && ui.hint.type === "card" && ui.hint.card === c) cls += " hint";
+        if (ui.sel === c) cls += " legal hint";
+        return '<button class="' + cls + '" data-card="' + c + '" aria-label="' + cardWords(c) + '"' + (myTurn && legal.includes(c) ? "" : ' tabindex="-1"') + ">" + RANKS[rankOf(c)] + "</button>";
+      }).join("") : '<span class="none">—</span>';
+      return '<div class="tile s' + s + (myTurn && !cs.some(c => legal.includes(c)) ? " dead" : "") + '"><span class="sym">' + SUIT_SYM[s] + "</span>" + body + "</div>";
+    }).join("") + "</div>";
+  }
+  function backsHtml(n, max) {
+    const k = Math.min(n, max);
+    return '<div class="backs" aria-label="' + n + ' cards, face down">' + Array.from({ length: k }, () => '<div class="cback"></div>').join("") + "</div>";
+  }
+  function seatHtml(seat) {
+    const turn = (G.phase === "bid" || G.phase === "play") && Game.turnSeat(G) === seat;
+    let html = "";
+    if (seat === 0) {
+      const role = roleOf(0).split(" · ")[0];
+      html += '<div class="namepill' + (turn ? " turn" : "") + '">North · ' + esc(role) + "</div>";
     } else {
-      html += backsHtml(G.hands[0].length || 13);
+      html += '<div class="avatar' + (turn ? " turn" : "") + '">' + AVATAR + '</div><div class="sname">' + SEAT_NAME[seat] + '</div><div class="srole">' + esc(roleOf(seat)) + "</div>";
     }
-    el.innerHTML = html;
-  }
-  function cardCls(c, seat, myTurn, legal) {
-    let cls = "";
-    if (myTurn) cls = legal.includes(c) ? "legal" : "dim";
-    if (hintShown && hintShown.type === "card" && hintShown.card === c) cls += " hint";
-    return cls;
-  }
-
-  function renderSide(seat, id) {
-    const el = $(id);
-    let html = seatLabel(seat);
-    if (faceUp(seat)) {
-      html += '<div class="mini" aria-label="' + SEAT_NAME[seat] + "'s cards\">" + [3, 2, 0, 1].map(s => {
-        const cs = E.sortHand(G.hands[seat]).filter(c => suitOf(c) === s);
-        return '<div><b class="s' + s + '">' + SUIT_SYM[s] + "</b>" + (cs.length ? cs.map(c => RANKS[rankOf(c)]).join(" ") : "—") + "</div>";
-      }).join("") + "</div>";
-    } else html += backsHtml(G.phase === "bid" ? 13 : G.hands[seat].length);
-    el.innerHTML = html;
-  }
-
-  function renderCenter() {
-    const el = $("center");
-    if (G.phase === "bid" || (G.phase === "play" && G.tricks.length === 0 && G.trick.length === 0 && false)) {
-      el.innerHTML = auctionHtml();
-      const bd = el.querySelector(".bd"); if (bd) bd.scrollTop = bd.scrollHeight;
-      return;
+    if (G.phase === "bid") {
+      const c = lastCallOf(seat);
+      html += c ? '<div class="bubble">' + callHtml(c) + "</div>" : "";
     }
-    if (G.phase !== "play") { el.innerHTML = ""; return; }
-    const w = G.trick.length === 4 ? E.trickWinner(G.trick, G.contract.strain) : -1;
-    el.innerHTML = '<div class="trick" aria-label="Cards played to this trick">' + G.trick.map(p =>
-      cardHtml(p.card, "p" + p.seat + (p.card === justPlayed ? " new" : "") + (p.seat === w ? " win" : ""), ' tabindex="-1"')).join("") + "</div>";
-    justPlayed = null;
+    if (faceUp(seat)) html += tilesHtml(seat);
+    else if (seat === 0) html += backsHtml(G.hands[0].length, 13);
+    else html += backsHtml(G.hands[seat].length, 4);
+    return html;
   }
 
-  function auctionHtml() {
+  function auctionHtml(g, opts) {
+    opts = opts || {};
     const order = [3, 0, 1, 2];
-    const offset = order.indexOf(G.dealer);
+    const offset = order.indexOf(g.dealer);
     const cells = [];
     for (let i = 0; i < offset; i++) cells.push("<div></div>");
-    G.calls.forEach((c, i) => cells.push('<div><button class="call' + (infoText && infoText.i === i ? " sel" : "") + '" data-i="' + i + '">' + callHtml(c) + "</button></div>"));
-    const st = E.auctionState(G.dealer, G.calls);
-    if (!st.over) cells.push(st.turn === 2 && userControls(2) ? '<div class="q">?</div>' : '<div class="dots">…</div>');
+    g.calls.forEach((c, i) => {
+      const art = c.t === "bid" && !!B.meaning(g.dealer, g.calls.slice(0, i), c).art;
+      cells.push(opts.plain ? "<div>" + callHtml(c) + "</div>" :
+        '<div><button class="call' + (opts.sel === i ? " sel" : "") + (art ? " alert" : "") + '" data-i="' + i + '" aria-label="' + SEAT_NAME[(g.dealer + i) % 4] + ": " + E.callText(c) + (art ? ", artificial" : "") + '">' + callHtml(c) + "</button></div>");
+    });
+    const st = E.auctionState(g.dealer, g.calls);
+    if (!st.over && !opts.plain) cells.push(st.turn === 2 && userControls(2) ? '<div class="q">?</div>' : '<div class="dots">…</div>');
     while (cells.length % 4) cells.push("<div></div>");
     const rows = [];
     for (let i = 0; i < cells.length; i += 4) rows.push('<div class="row">' + cells.slice(i, i + 4).join("") + "</div>");
-    return '<div class="auction"><div class="hd"><div>West</div><div>North</div><div>East</div><div class="you">You</div></div><div class="bd">' + rows.join("") + "</div></div>";
+    const hd = order.map(s => '<div class="' + (s === 2 ? "you " : "") + (s === g.dealer ? "dlr" : "") + '">' + (s === 2 ? "You" : SEAT_NAME[s]) + "</div>").join("");
+    return '<div class="auction"><div class="hd">' + hd + '</div><div class="bd">' + (rows.join("") || '<div class="row"><div></div><div></div><div></div><div></div></div>') + "</div></div>";
+  }
+  function meaningHtml(g, i) {
+    const m = B.meaning(g.dealer, g.calls.slice(0, i), g.calls[i]);
+    const seat = (g.dealer + i) % 4;
+    const parts = [];
+    if (m.hcp && (m.hcp[0] > 0 || m.hcp[1] < 37)) parts.push(m.hcp[0] + "–" + m.hcp[1] + " points");
+    if (m.len) for (const s in m.len) if (m.len[s] >= 3) parts.push(m.len[s] + "+ " + SUIT_NAME[s]);
+    if (m.bal) parts.push("balanced");
+    if (m.art) parts.unshift("alert: artificial");
+    return "<b>" + (seat === 2 ? "Your" : SEAT_NAME[seat] + "'s") + " " + callHtml(g.calls[i]) + ":</b> " + suitsHtml((m.text || "No special meaning.").replace(/^[^:]*: /, "")) +
+      (parts.length ? '<br><span style="opacity:.8">Shows: ' + parts.join(", ") + (m.forcing ? ", forcing" : "") + ".</span>" : "");
   }
 
-  function renderPanel() {
-    const el = $("panel");
+  // ---------- Rendering the table ----------
+  function render() {
+    renderHeader();
+    if (ui.tab !== "Play") return;
+    const res = showingResult();
+    $("viewPlay").hidden = res;
+    $("viewResult").hidden = !res;
+    if (res) { renderResult(); return; }
+    document.body.classList.toggle("phase-bid", G.phase === "bid");
+    for (const s of [0, 1, 3]) $("seat" + s).innerHTML = seatHtml(s);
+    renderCenter(); renderTricksRow(); renderSouth(); renderBidArea(); renderActions(); renderTip();
+  }
+  function renderHeader() {
+    $("appName").textContent = CFG.name;
+    const tab = ui.tab;
+    let sub = "", vul = "";
+    if (tab === "Play" && G) {
+      sub = modeTitle(G) + (G.phase === "bid" ? " · Dealer " + SEAT_NAME[G.dealer] : "");
+      vul = vulText(G.vul);
+    } else sub = { Learn: "Learn the game", Practice: "Practice", Analyze: "Your deals", Profile: "Your progress", Settings: "Settings" }[tab] || "";
+    $("sub").textContent = sub;
+    $("vulTxt").textContent = vul;
+  }
+  function renderCenter() {
+    const el = $("center");
     if (G.phase === "bid") {
+      el.innerHTML = auctionHtml(G, { sel: ui.info && ui.info.i !== undefined ? ui.info.i : -1 });
+      const bd = el.querySelector(".bd"); if (bd) bd.scrollTop = bd.scrollHeight;
+      return;
+    }
+    const k = G.contract;
+    const by = k.declarer === 2 ? "You" : SEAT_NAME[k.declarer];
+    let html = '<div class="kpill"><small>Current contract</small><b>' + contractHtml(k) + " by " + by + "</b></div>";
+    const w = G.trick.length === 4 ? E.trickWinner(G.trick, k.strain) : -1;
+    const turn = Game.turnSeat(G);
+    let slot = "";
+    if (turn >= 0 && userControls(turn) && !ui.collecting) slot = '<div class="slot p' + turn + '">' + (turn === 2 ? "Your<br>turn" : "Play from<br>North") + "</div>";
+    html += '<div class="trick" aria-label="Cards played to this trick">' + G.trick.map(p =>
+      cardHtml(p.card, "p" + p.seat + (p.card === ui.justPlayed && !calm() ? " new" : "") + (p.seat === w ? " win" : ""), ' tabindex="-1"')).join("") + slot + "</div>";
+    el.innerHTML = html;
+    ui.justPlayed = null;
+  }
+  function renderTricksRow() {
+    const el = $("tricksRow");
+    if (G.phase !== "play") {
       const st = E.auctionState(G.dealer, G.calls);
-      const mine = userControls(st.turn) && !st.over;
-      if (!mine) {
-        el.innerHTML = '<div class="strip"><div class="msg">' + (st.over ? "" : settings.skipBidding ? "The computer is bidding for everyone. You play the cards." : "<b>" + SEAT_NAME[st.turn] + "</b> is thinking…") + "</div>" + undoBtn() + "</div>";
-        return;
-      }
-      const legal = E.legalCalls(G.dealer, G.calls);
-      const legalBid = (L, s) => legal.some(c => c.t === "bid" && c.level === L && c.strain === s);
-      const minLevel = Math.min(...legal.filter(c => c.t === "bid").map(c => c.level).concat([8]));
-      const hc = hintShown && hintShown.type === "call" ? hintShown.call : null;
-      let lv = "";
-      for (let L = 1; L <= 7; L++) lv += '<button class="bb' + (selLevel === L ? " on" : "") + (hc && hc.t === "bid" && hc.level === L ? " hinted" : "") + '" data-level="' + L + '"' + (L < minLevel ? " disabled" : "") + ">" + L + "</button>";
-      let stn = "";
-      for (let s = 0; s < 5; s++) {
-        const ok = selLevel && legalBid(selLevel, s);
-        stn += '<button class="bb' + (s < 4 ? " s" + s : "") + (hc && hc.t === "bid" && hc.level === selLevel && hc.strain === s ? " hinted" : "") + '" data-strain="' + s + '"' + (ok ? "" : " disabled") + ' aria-label="' + (s === 4 ? "No trumps" : SUIT_NAME[s]) + '">' + (s === 4 ? "NT" : SUIT_SYM[s]) + "</button>";
-      }
-      const dbl = legal.find(c => c.t === "x"), rdbl = legal.find(c => c.t === "xx");
-      el.innerHTML = '<div class="box"><div class="lv">' + lv + '</div><div class="st">' + stn + '</div><div class="act">' +
-        '<button class="bb pass' + (hc && hc.t === "pass" ? " hinted" : "") + '" data-call="pass">Pass</button>' +
-        (rdbl ? '<button class="bb dbl' + (hc && hc.t === "xx" ? " hinted" : "") + '" data-call="xx">Redouble</button>' : '<button class="bb dbl' + (hc && hc.t === "x" ? " hinted" : "") + '" data-call="x"' + (dbl ? "" : " disabled") + ">Double</button>") +
-        '</div><div class="tools"><div class="note">Pick a level, then a suit. Tap a bid in the table to see what it means.</div>' + (settings.hints ? '<button class="tool" data-act="hint">Hint</button>' : "") + undoBtn() + "</div></div>";
+      const t = st.turn;
+      el.innerHTML = '<div class="tpill" style="cursor:default">' + (userControls(t) ? "<b>Your call.</b> " + (G.calls.length ? "" : "You are first to speak.") : settings.skipBidding && G.mode !== "bidding" ? "The computer bids for everyone." : SEAT_NAME[t] + " is thinking…") + "</div>";
       return;
     }
-    if (G.phase === "play") {
-      const seat = turnSeat();
-      let msg = "";
-      if (G.trick.length === 4) { const w = E.trickWinner(G.trick, G.contract.strain); msg = "<b>" + (w === 2 ? "You win" : w === 0 ? "North wins" : SEAT_NAME[w] + " wins") + "</b> the trick."; }
-      else if (userControls(seat)) msg = G.tricks.length === 0 && G.trick.length === 0 ? "<b>Your opening lead.</b> Tap a card." : seat === 0 ? "<b>Your turn</b> to play from North" + (dummySeat() === 0 ? " (dummy)" : "") + "." : "<b>Your turn.</b> Tap a card.";
-      else msg = "<b>" + SEAT_NAME[seat] + "</b> is thinking…";
-      const canHint = settings.hints && userControls(seat) && G.trick.length < 4;
-      el.innerHTML = '<div class="strip"><div class="msg">' + msg + "</div>" + (G.tricks.length ? '<button class="tool" data-act="last">Last trick</button>' : "") + (canHint ? '<button class="tool" data-act="hint">Hint</button>' : "") + undoBtn() + "</div>";
-    }
+    const side = declSide(), need = G.contract.level + 6, left = 13 - G.tricks.length;
+    const target = side === 0 ? need : 14 - need;
+    const ours = G.won[0];
+    let note = side === 0 ? "Your side needs " + need : "You need " + target + " to beat it";
+    if (side === 0 && ours >= need) note = "Contract made";
+    if (side === 1 && ours >= target) note = "Contract beaten";
+    el.innerHTML = '<button class="tpill" data-act="last" aria-label="Show the last trick">Tricks · NS <b>' + G.won[0] + "</b> — EW <b>" + G.won[1] + "</b><small>" + note + " · " + left + " left</small></button>";
   }
-  const undoBtn = () => '<button class="tool" data-act="undo"' + (undoStack.length ? "" : " disabled") + ">Undo</button>";
-
-  function renderTip() {
-    const el = $("tip");
-    if (hintShown && hintShown.type === "wait") { el.innerHTML = '<div class="tip"><b>Thinking…</b></div>'; return; }
-    if (hintShown && (hintShown.type === "call" || hintShown.type === "card")) {
-      el.innerHTML = '<div class="tip"><b>Hint:</b> ' + esc(hintShown.why).replace(/([AKQJ]|10|[2-9])([♣♦♥♠])/g, (m, r, s) => r + '<span class="s' + SUIT_SYM.indexOf(s) + '">' + s + "</span>") + "</div>";
-      return;
-    }
-    if (infoText) { el.innerHTML = '<div class="tip info">' + infoText.html + "</div>"; return; }
-    el.innerHTML = "";
-  }
-  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
-
   function renderSouth() {
     const seat = 2;
-    const myTurn = G.phase === "play" && turnSeat() === seat && userControls(seat) && G.trick.length < 4;
-    const legal = myTurn ? E.legalPlays(G.hands[seat], G.trick) : [];
-    const cards = E.sortHand(G.hands[seat]);
-    let html = "", prevSuit = -1;
-    cards.forEach((c, i) => {
-      let cls = cardCls(c, seat, myTurn, legal);
-      if (i > 0 && suitOf(c) !== prevSuit) cls += " gap";
-      prevSuit = suitOf(c);
-      html += cardHtml(c, cls);
-    });
-    $("south").innerHTML = html;
-    const pts = E.hcp(G.hands0[2]);
-    const bidTurn = G.phase === "bid" && turnSeat() === 2 && userControls(2);
-    const playTurn = myTurn;
-    let label = "You";
-    if (G.phase === "play" && weDeclare() && dummySeat() === 2) label = "You · dummy";
-    if (settings.showPoints) label += " · " + pts + " point" + (pts === 1 ? "" : "s");
-    if (G.phase === "play" && !myTurn && legal.length === 0 && turnSeat() === 2 && !userControls(2)) label += "";
-    $("southLabel").innerHTML = '<span class="hcp' + (bidTurn || playTurn ? " turn" : "") + '">' + label + "</span>";
-    sizeHand();
-  }
-  function sizeHand() {
+    const { myTurn, legal } = legalFor(seat);
+    const cards = sortCards(G.hands[seat]);
     const el = $("south");
-    const n = G.hands[2].length || 1;
-    const W = el.clientWidth - 12;
-    const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cw")) || 56;
-    const gaps = new Set(G.hands[2].map(suitOf)).size - 1;
-    let step = n > 1 ? Math.min(cw * (W > 600 ? 0.72 : 0.64), (W - cw - gaps * 6) / (n - 1)) : cw;
-    step = Math.max(step, 14);
-    el.style.setProperty("--ov", (step - cw) + "px");
-    el.classList.toggle("tight", step < cw * 0.8);
+    const cls = c => {
+      let k = "";
+      if (myTurn) k = legal.includes(c) ? "legal" : "dim";
+      if (ui.hint && ui.hint.type === "card" && ui.hint.card === c) k += " hint";
+      if (ui.sel === c) k += " sel";
+      return k;
+    };
+    const lefty = settings.leftHanded;
+    const rowHtml = list => {
+      let prev = -1;
+      return list.map((c, i) => {
+        let k = cls(c);
+        if (i > 0 && suitOf(c) !== prev) k += " gap";
+        if (ui.dealing && !calm()) k += " deal";
+        prev = suitOf(c);
+        const z = lefty ? ' style="z-index:' + (20 - i) + (ui.dealing ? ";animation-delay:" + i * 45 + "ms" : "") + '"' : (ui.dealing ? ' style="animation-delay:' + i * 45 + 'ms"' : "");
+        return cardHtml(c, k, z + (myTurn && !legal.includes(c) ? ' aria-disabled="true"' : ""));
+      }).join("");
+    };
+    el.classList.remove("two");
+    el.innerHTML = rowHtml(cards);
+    const one = sizeRow(el, cards);
+    if (!one && cards.length > 6) {
+      // too tight for one row (big cards on a narrow screen): two rows, split between suits
+      let best = 1, bestDiff = 99;
+      for (let i = 1; i < cards.length; i++) if (suitOf(cards[i]) !== suitOf(cards[i - 1])) { const d = Math.abs(cards.length - 2 * i); if (d < bestDiff) { bestDiff = d; best = i; } }
+      el.classList.add("two"); el.classList.remove("tight");
+      el.innerHTML = '<div class="row">' + rowHtml(cards.slice(0, best)) + '</div><div class="row">' + rowHtml(cards.slice(best)) + "</div>";
+      el.querySelectorAll(".row").forEach((r, i) => sizeRow(r, i === 0 ? cards.slice(0, best) : cards.slice(best), el));
+    }
+    ui.dealing = false;
+    const pts = E.hcp(G.hands0[2]);
+    let label = "South · You";
+    if (G.phase === "play" && G.contract && G.contract.declarer === 2) label += " · Declarer";
+    if (G.phase === "play" && dummySeat() === 2) label += " · Dummy";
+    const turn = (G.phase === "bid" && Game.turnSeat(G) === 2 && userControls(2)) || myTurn;
+    $("southLbl").className = "south-lbl" + (turn ? " turn" : "");
+    $("southLbl").innerHTML = label + (settings.showPoints ? ' <span class="pts">· ' + pts + " point" + (pts === 1 ? "" : "s") + "</span>" : "");
+  }
+  // Fits one row of overlapping cards into the width. Returns false if it is too tight.
+  function sizeRow(row, cards, box) {
+    const first = row.querySelector(".card");
+    if (!first) return true;
+    const n = cards.length;
+    const W = (box || row).clientWidth - 16;
+    const cw = first.offsetWidth;
+    let gaps = 0;
+    for (let i = 1; i < n; i++) if (suitOf(cards[i]) !== suitOf(cards[i - 1])) gaps++;
+    let step = n > 1 ? Math.min(cw * (W > 600 ? 0.7 : 0.62), (W - cw - gaps * 5) / (n - 1)) : cw;
+    const tooTight = step < cw * (settings.cardSize === "normal" ? 0.33 : 0.42);
+    step = Math.max(step, cw * 0.26);
+    row.style.setProperty("--ov", (step - cw) + "px");
+    row.classList.toggle("tight", step < cw * 0.62);
+    return !tooTight;
+  }
+  function renderBidArea() {
+    const el = $("bidArea");
+    if (G.phase !== "bid") { el.innerHTML = ""; return; }
+    const st = E.auctionState(G.dealer, G.calls);
+    const mine = userControls(st.turn) && !st.over;
+    if (!mine && settings.skipBidding && G.mode !== "bidding") { el.innerHTML = ""; return; }
+    const legal = mine ? E.legalCalls(G.dealer, G.calls) : [];
+    const legalBid = (L, s) => legal.some(c => c.t === "bid" && c.level === L && c.strain === s);
+    const minLevel = Math.min(...legal.filter(c => c.t === "bid").map(c => c.level).concat([8]));
+    const hc = ui.hint && ui.hint.type === "call" ? ui.hint.call : null;
+    let lv = "";
+    for (let L = 1; L <= 7; L++) lv += '<button class="bb' + (ui.selLevel === L ? " on" : "") + (hc && hc.t === "bid" && hc.level === L ? " hinted" : "") + '" data-level="' + L + '"' + (!mine || L < minLevel ? " disabled" : "") + ' aria-label="Level ' + L + '">' + L + "</button>";
+    let stn = "";
+    for (let s = 0; s < 5; s++) {
+      const ok = mine && ui.selLevel && legalBid(ui.selLevel, s);
+      stn += '<button class="bb' + (s < 4 ? " s" + s : "") + (hc && hc.t === "bid" && hc.level === ui.selLevel && hc.strain === s ? " hinted" : "") + '" data-strain="' + s + '"' + (ok ? "" : " disabled") + ' aria-label="' + (ui.selLevel ? ui.selLevel + " " : "") + (s === 4 ? "no trumps" : SUIT_NAME[s]) + '">' + (s === 4 ? "NT" : SUIT_SYM[s]) + "</button>";
+    }
+    const dbl = legal.find(c => c.t === "x"), rdbl = legal.find(c => c.t === "xx");
+    el.innerHTML = '<div class="bidbox" aria-label="Bidding box"><div class="lv">' + lv + '</div><div class="st">' + stn + '</div><div class="act">' +
+      '<button class="bb pass' + (hc && hc.t === "pass" ? " hinted" : "") + '" data-call="pass"' + (mine ? "" : " disabled") + ">Pass</button>" +
+      (rdbl ? '<button class="bb dbl' + (hc && hc.t === "xx" ? " hinted" : "") + '" data-call="xx">Redouble</button>' : '<button class="bb dbl' + (hc && hc.t === "x" ? " hinted" : "") + '" data-call="x"' + (dbl ? "" : " disabled") + ">Double</button>") +
+      "</div>" + (mine && !G.calls.length && !ui.info && !ui.hint ? '<div class="note">Pick a level, then a suit. Tap a bid in the table to see what it means.</div>' : "") + "</div>";
+  }
+  function renderActions() {
+    const turn = Game.turnSeat(G);
+    const canHint = settings.hints && turn >= 0 && userControls(turn) && !ui.collecting;
+    $("actions").innerHTML =
+      '<button class="abtn" data-act="hint"' + (canHint ? "" : " disabled") + ">Hint</button>" +
+      '<button class="abtn" data-act="auction">Auction</button>' +
+      '<button class="abtn" data-act="score">Score</button>' +
+      '<button class="abtn" data-act="settings">Settings</button>' +
+      '<button class="abtn undo" data-act="undo" aria-label="Undo"' + (ui.undo.length ? "" : " disabled") + ">↶</button>";
+  }
+  function renderTip() {
+    const el = $("tip");
+    let html = "", cls = "";
+    if (ui.hint && ui.hint.type === "wait") html = "<b>Thinking…</b>";
+    else if (ui.hint) html = "<b>Hint:</b> " + suitsHtml(ui.hint.why);
+    else if (ui.info) { html = ui.info.html; cls = ui.info.cls || "info"; }
+    el.innerHTML = html ? '<div class="tip ' + cls + '">' + html + '<button class="x" data-act="closetip" aria-label="Close">×</button></div>' : "";
   }
 
-  // ---------- Result ----------
+  // ---------- Result screen ----------
   function renderResult() {
-    const el = $("resultWrap");
+    const el = $("viewResult");
+    if (biddingSummary() || (G.mode === "bidding" && G.phase === "done" && !G.biddingDone)) { el.innerHTML = biddingSummaryHtml(); return; }
     const R = G.result;
     let html = "";
+    const practice = PRACTICE.includes(G.mode);
+    const nextLbl = practice ? "Next practice hand" : "Next deal";
     if (R.passedOut) {
-      html += '<div class="result"><h2>Passed out</h2><p>Nobody opened the bidding, so the cards are thrown in and nobody scores.</p><div class="btns"><button class="btn" data-act="review">See all 4 hands</button><button class="btn main" data-act="next">Next deal</button></div></div>';
+      html += '<div class="panel"><h2>Passed out</h2><p>Nobody opened the bidding, so the cards are thrown in and nobody scores.</p><div class="btns"><button class="btn" data-act="analyze-last">See all 4 hands</button><button class="btn main" data-act="next">' + nextLbl + "</button></div></div>";
     } else {
       const k = G.contract, side = declSide();
-      const need = k.level + 6, got = R.declTricks;
-      const ours = side === 0;
-      let title;
-      if (R.made) title = contractHtml(k) + " made" + (got > need ? ", with " + (got - need) + " extra trick" + (got - need > 1 ? "s" : "") : "");
-      else title = contractHtml(k) + " went down " + (need - got);
-      const who = ours ? (k.declarer === 2 ? "You were declarer" : "North was declarer, and you played the hand") : SEAT_NAME[k.declarer] + " was declarer; you and North defended";
-      const nsScore = R.nsScore;
-      html += '<div class="result"><h2>' + title + '</h2><div class="score ' + (nsScore >= 0 ? "plus" : "minus") + '">' + (nsScore > 0 ? "+" : "") + nsScore + "</div>";
-      html += "<p>" + who + ". Declarer's side took " + got + " of 13 tricks and needed " + need + ".</p>";
-      html += '<table class="sum">' + R.lines.map(([l, v]) => "<tr><td>" + esc(l) + "</td><td>" + v + "</td></tr>").join("") +
-        '<tr class="t"><td>This deal, ' + (ours ? "for your side" : "for " + (side === 1 ? "East-West" : "North-South")) + "</td><td>" + R.score + "</td></tr>" +
-        '<tr class="t"><td style="color:var(--text-secondary)">Your running total, ' + stats.deals + " deal" + (stats.deals === 1 ? "" : "s") + "</td><td>" + (stats.total > 0 ? "+" : "") + stats.total + "</td></tr></table>";
-      html += '<div class="btns"><button class="btn" data-act="review">' + (reviewOpen ? "Hide the hands" : "See all 4 hands") + '</button><button class="btn" data-act="replay">Play it again</button><button class="btn main wide" data-act="next">Next deal</button></div></div>';
-      html += mathHtml();
+      const need = k.level + 6, got = R.declTricks, ours = side === 0;
+      const title = R.made ? contractWords(k) + " made" + (got > need ? ", +" + (got - need) : "") : contractWords(k) + " down " + (need - got);
+      const who = ours ? (k.declarer === 2 ? "You were declarer" : "North was declarer and you played the hand") : SEAT_NAME[k.declarer] + " was declarer; you and North defended";
+      html += '<div class="panel"><h2>' + title + "</h2>";
+      if (G.mode === "rubber" && R.rubber) html += rubberResultHtml(R);
+      else {
+        html += '<div class="bigscore ' + (R.nsScore >= 0 ? "plus" : "minus") + '">' + signed(R.nsScore) + "</div>";
+        html += "<p>" + who + ". Declarer's side took " + got + " of 13 tricks and needed " + need + ".</p>";
+        html += '<table class="sum">' + R.lines.map(([l, v]) => "<tr><td>" + esc(l) + "</td><td>" + v + "</td></tr>").join("") +
+          '<tr class="t"><td>This deal, for ' + (ours ? "your side" : "East-West") + "</td><td>" + R.score + "</td></tr>";
+        if (G.mode === "duplicate") html += '<tr class="t"><td>Your running total, ' + stats.dupDeals + " deal" + (stats.dupDeals === 1 ? "" : "s") + "</td><td>" + signed(stats.total) + "</td></tr>";
+        html += "</table>";
+        if (G.mode !== "duplicate") html += "<p>" + (G.mode === "analysis" ? "A replay: it doesn't change your stats or the original result." : "Practice hands don't change your running total.") + "</p>";
+      }
+      html += '<div class="btns"><button class="btn" data-act="analyze-last">Analyze this deal</button><button class="btn" data-act="replay">Play it again</button><button class="btn main wide" data-act="next">' + nextLbl + "</button>" +
+        (practice || G.mode === "analysis" ? '<button class="btn wide" data-act="leave-practice">' + (parked() ? "Back to your game" : practice ? "Stop practising" : "Back to normal play") + "</button>" : "") + "</div></div>";
+      html += mathHtml(G);
     }
-    if (reviewOpen) html += reviewHtml();
-    html += '<div class="foot">Scores are duplicate bridge scores: each deal counts on its own.</div>';
+    html += '<p class="foot">' + (G.mode === "rubber" ? "Rubber bridge: deals add up until one side wins two games." : G.mode === "duplicate" ? "Duplicate scoring: each deal counts on its own." : "") + "</p>";
     el.innerHTML = html;
   }
-
-  function mathHtml() {
-    const k = G.contract, side = declSide();
-    const hands = G.hands0;
+  function rubberResultHtml(R) {
+    const r = R.rubber;
+    let html = '<div class="bigscore ' + (r.ns >= 0 ? "plus" : "minus") + '">' + signed(r.ns) + '</div><table class="sum">';
+    html += r.lines.map(l => "<tr><td>" + esc(l.label) + ' <span class="who">· ' + (l.side === 0 ? "you" : "them") + ", " + (l.where === "below" ? "below the line" : "above") + "</span></td><td>" + (l.side === 0 ? "" : "−") + l.pts + "</td></tr>").join("");
+    html += "</table>";
+    if (r.gameWon >= 0) html += "<p><b>" + (r.gameWon === 0 ? "You won a game" : "They won a game") + ".</b> Games: you " + r.games[0] + ", them " + r.games[1] + ".</p>";
+    if (r.done) html += "<p><b>" + (r.winner === 0 ? "You won the rubber" : "They won the rubber") + "</b> with a bonus of " + r.bonus + ". The next deal starts a new rubber.</p>";
+    html += '<button class="btn" data-act="score" style="width:100%;margin-top:6px">Show the score sheet</button>';
+    return html;
+  }
+  function biddingSummaryHtml() {
+    const fb = G.feedback || [];
+    const ok = fb.filter(f => f.match).length;
+    const k = G.contract;
+    let html = '<div class="panel"><h2>Bidding practice</h2><p>You matched the system on <b>' + ok + " of " + fb.length + "</b> of your calls. " +
+      (k ? "The final contract: <b>" + contractWords(k) + " by " + (k.declarer === 2 ? "you" : SEAT_NAME[k.declarer]) + "</b>." : "Everybody passed.") + "</p>";
+    html += fb.map(f => '<div class="fb">' + (f.match ? '<span class="ok">✓</span> ' + callHtml(f.mine) : '<span class="no">✗</span> You bid ' + callHtml(f.mine) + "; the system bids " + callHtml(f.sys)) + ' <span style="color:var(--text-2)">— ' + suitsHtml(f.why) + "</span></div>").join("");
+    html += '<div class="btns">' + (k && G.phase === "play" ? '<button class="btn" data-act="play-practice">Play the hand</button>' : "") + '<button class="btn main' + (k && G.phase === "play" ? "" : " wide") + '" data-act="next">Next bidding hand</button><button class="btn wide" data-act="leave-practice">' + (parked() ? "Back to your game" : "Stop practising") + "</button></div></div>";
+    html += '<div class="panel"><h3>All four hands</h3>' + compassHtml(G) + '<h3 style="margin-top:12px">The bidding</h3>' + auctionHtml(G, { plain: true }) + "</div>";
+    return html;
+  }
+  function mathHtml(g) {
+    const k = g.contract, side = sideOf(k.declarer), hands = g.hands0;
     const declHands = [k.declarer, partner(k.declarer)];
-    // the suit to look at: trumps, or in no trumps the declaring side's longest combined suit
     let s = k.strain;
     if (s === 4) {
       let best = 0, bl = -1;
@@ -495,237 +644,414 @@
     const a = hands[defs[0]].filter(c => suitOf(c) === s).length, b = hands[defs[1]].filter(c => suitOf(c) === s).length;
     const hi = Math.max(a, b), lo = Math.min(a, b);
     const odds = E.splitOdds(missing);
-    const sideName = side === 0 ? "your side" : "East-West";
-    const defName = side === 0 ? "the opponents" : "you and North";
     let html = '<div class="math"><h3>How ' + (side === 0 ? "the opponents'" : "your side's") + " " + (k.strain === 4 ? SUIT_NAME[s] : "trumps") + " split</h3>";
-    html += "<p>" + (side === 0 ? "Your side" : "East-West") + " held " + ours + " " + SUIT_NAME[s] + (k.strain === 4 ? " (declarer's longest suit)" : "") + ", so " + defName + " had " + missing + ". Before any card is seen, the chance of each split between the two hands is:</p>";
+    html += "<p>" + (side === 0 ? "Your side" : "East-West") + " held " + ours + " " + SUIT_NAME[s] + (k.strain === 4 ? " (declarer's longest suit)" : "") + ", so " + (side === 0 ? "the opponents" : "you and North") + " had " + missing + ". Before any card is seen, the chance of each split between the two hands is:</p>";
     html += odds.filter(o => o.p >= 0.0005).map(o => '<div class="split' + (o.a === hi && o.b === lo ? " hit" : "") + '"><span>' + o.a + "–" + o.b + '</span><div class="track"><i style="width:' + (o.p * 100).toFixed(1) + '%"></i></div><span>' + (o.p * 100).toFixed(1) + "%</span></div>").join("");
-    const nsPts = E.hcp(hands[0]) + E.hcp(hands[2]), ewPts = 40 - nsPts;
-    html += '<p style="margin-top:8px">This time they split ' + hi + "–" + lo + ". Points: your side " + nsPts + ", theirs " + ewPts + " (40 in the deck). About 25 together is usually enough for game.</p>";
-    html += "<p style=\"margin:0;font-size:12px\">Where the numbers come from: each split counts the ways to choose which of the " + missing + " cards sit in one hand among its 13 cards, out of all C(26, 13) ways to share the 26 unseen cards.</p></div>";
-    void sideName;
+    const nsPts = E.hcp(hands[0]) + E.hcp(hands[2]);
+    html += '<p style="margin-top:8px">This time they split ' + hi + "–" + lo + ". Points: your side " + nsPts + ", theirs " + (40 - nsPts) + " (40 in the deck). About 25 together is usually enough for game.</p>";
+    html += '<p style="margin:0;font-size:12px">Where the numbers come from: each split counts the ways to choose which of the ' + missing + " cards sit in one hand among its 13 cards, out of all C(26, 13) ways to share the 26 unseen cards.</p></div>";
+    return html;
+  }
+  function compassHtml(g) {
+    const hb = seat => '<div class="hbox"><div class="nm">' + (seat === 2 ? "You (South)" : SEAT_NAME[seat]) + " · " + E.hcp(g.hands0[seat]) + ' pts</div><div class="nm" style="text-transform:none">Shape ' + Game.shapeOf(g.hands0[seat]) + "</div>" +
+      [3, 2, 1, 0].map(s => '<div class="ln"><b class="s' + s + '">' + SUIT_SYM[s] + "</b>" + (E.sortHand(g.hands0[seat]).filter(c => suitOf(c) === s).map(c => RANKS[rankOf(c)]).join(" ") || "—") + "</div>").join("") + "</div>";
+    return '<div class="compass"><div class="hn">' + hb(0) + '</div><div class="hw">' + hb(3) + '</div><div class="ctr">Dealer ' + SEAT_NAME[g.dealer] + "<br>" + vulText(g.vul) + '</div><div class="he">' + hb(1) + '</div><div class="hs">' + hb(2) + "</div></div>";
+  }
+  function playTableHtml(g) {
+    if (!g.tricks.length) return "";
+    let html = '<table class="plays"><tr><th>#</th><th>West</th><th>North</th><th>East</th><th>South</th></tr>';
+    g.tricks.forEach((t, i) => {
+      const cell = seat => { const p = t.cards.find(x => x.seat === seat); return '<td class="' + (t.leader === seat ? "ld " : "") + (t.winner === seat ? "wn" : "") + '">' + (p ? cardTxt(p.card) : "") + "</td>"; };
+      html += "<tr><td>" + (i + 1) + "</td>" + cell(3) + cell(0) + cell(1) + cell(2) + "</tr>";
+    });
+    return html + '</table><p style="font-size:12px;margin:6px 0 0">Underlined: the card led. Shaded: the card that won the trick.</p>';
+  }
+
+  // ---------- Sheets ----------
+  function openSheet(kind) { ui.sheet = kind; ui.sheetCall = -1; renderSheet(); $("cover").hidden = false; }
+  function closeSheet() { ui.sheet = null; $("cover").hidden = true; $("sheet").innerHTML = ""; }
+  function renderSheet() {
+    const el = $("sheet");
+    let html = '<div class="grab"></div>';
+    if (ui.sheet === "menu") {
+      html += "<h3>" + esc(CFG.name) + "</h3>" +
+        '<button class="btn main" data-act="new">New deal</button>' +
+        '<button class="btn" data-act="restart">Restart this deal</button>' +
+        '<div class="row-set"><div><div class="t">Scoring</div><div class="d">' + (settings.scoring === "rubber" ? "Rubber bridge: deals add up to games and a rubber." : "Duplicate: each deal is scored on its own.") + ' Changes from the next deal.</div></div><div class="seg"><button data-seg="scoring:duplicate" class="' + (settings.scoring === "duplicate" ? "on" : "") + '">Duplicate</button><button data-seg="scoring:rubber" class="' + (settings.scoring === "rubber" ? "on" : "") + '">Rubber</button></div></div>' +
+        (parked() && G.mode !== "duplicate" && G.mode !== "rubber" ? '<button class="btn" data-act="leave-practice">Back to your game (' + esc(modeTitle(parked()).split(" · ")[0]) + ")</button>" : "") +
+        '<button class="btn" data-act="go-practice">Practice hands</button>' +
+        '<button class="btn" data-act="settings">Settings</button>' +
+        (installEvt ? '<button class="btn" data-act="install">Install the app</button>' : "") +
+        '<a class="btn" href="../">All apps</a>' +
+        '<button class="btn" data-act="close">Close</button>';
+    } else if (ui.sheet === "auction") {
+      html += "<h3>The bidding</h3><p>Dealer " + SEAT_NAME[G.dealer] + " · " + vulText(G.vul) + (G.contract ? " · Contract " + contractWords(G.contract) + " by " + seatWho(G.contract.declarer) : "") + "</p>";
+      html += auctionHtml(G, { sel: ui.sheetCall });
+      html += '<div class="meaning">' + (ui.sheetCall >= 0 ? meaningHtml(G, ui.sheetCall) : "Tap any call to see what it shows.") + "</div>";
+      html += '<p style="font-size:12.5px">The computer bids a Standard American style: 5-card majors, 1NT 15–17, 2NT 20–21, strong 2♣, weak twos, Stayman and Jacoby transfers, overcalls and takeout doubles. The Learn tab explains the first bids.</p>';
+      html += '<button class="btn" data-act="close">Close</button>';
+    } else if (ui.sheet === "score") {
+      html += "<h3>Score</h3>";
+      if (G.contract && G.phase !== "bid") {
+        const side = declSide(), need = G.contract.level + 6;
+        html += "<p>Contract <b>" + contractWords(G.contract) + "</b> by " + seatWho(G.contract.declarer) + ". Declarer needs " + need + " tricks; " + (side === 0 ? "your side" : "East-West") + " has " + G.won[side] + ". Tricks so far: NS " + G.won[0] + ", EW " + G.won[1] + ".</p>";
+      } else html += "<p>No contract yet.</p>";
+      if (G.mode === "rubber" || settings.scoring === "rubber") html += rubberSheetHtml();
+      else html += "<p>Duplicate running total: <b>" + signed(stats.total) + "</b> over " + stats.dupDeals + " deal" + (stats.dupDeals === 1 ? "" : "s") + (stats.dupDeals ? " (" + signed(Math.round(stats.total / stats.dupDeals)) + " a deal)" : "") + ". " + (G.mode === "duplicate" ? "" : "This hand is not part of it.") + "</p>";
+      html += '<button class="btn" data-act="close">Close</button>';
+    }
+    el.innerHTML = html;
+  }
+  function rubberSheetHtml() {
+    const r = rubber;
+    const above = [[], []], below = [];   // below: rows of [ns, ew] per game
+    let game = [[], []];
+    for (const d of r.deals) {
+      for (const l of d.lines) {
+        if (l.where === "above") above[l.side].push(l.pts);
+        else game[l.side].push(l.pts);
+      }
+      if (d.gameWon >= 0) { below.push(game); game = [[], []]; }
+    }
+    if (game[0].length || game[1].length || !below.length) below.push(game);
+    const rows = Math.max(above[0].length, above[1].length);
+    let html = '<table class="rubber"><tr><th>We</th><th>They</th></tr>';
+    for (let i = rows - 1; i >= 0; i--) html += "<tr><td>" + (above[0][i] || "") + "</td><td>" + (above[1][i] || "") + "</td></tr>";
+    html += '<tr class="line"><td></td><td></td></tr>';
+    below.forEach((g, gi) => {
+      const n = Math.max(g[0].length, g[1].length, 1);
+      for (let i = 0; i < n; i++) html += '<tr class="' + (i === n - 1 && gi < below.length - 1 ? "game" : "") + '"><td>' + (g[0][i] || "") + "</td><td>" + (g[1][i] || "") + "</td></tr>";
+    });
+    const t = E.rubberTotals(r);
+    html += '<tr class="tot"><td>' + t.ns + "</td><td>" + t.ew + "</td></tr></table>";
+    html += "<p>Games: we " + r.games[0] + ", they " + r.games[1] + ". " + (r.done ? (r.winner === 0 ? "We" : "They") + " won the rubber (bonus " + r.bonus + ")." : "First side to two games wins the rubber: 700 for two games to none, 500 for two to one. Below the line: trick points that count towards game (100). Above: everything else.") + "</p>";
+    html += "<p>Rubbers played: " + stats.rubbers + ", won " + stats.rubbersWon + ".</p>";
     return html;
   }
 
-  function reviewHtml() {
-    const hb = seat => '<div class="hbox"><div class="nm">' + (seat === 2 ? "You (South)" : SEAT_NAME[seat]) + " · " + E.hcp(G.hands0[seat]) + "</div>" + [3, 2, 1, 0].map(s => '<div class="ln"><b class="s' + s + '">' + SUIT_SYM[s] + "</b>" + (G.hands0[seat].filter(c => suitOf(c) === s).map(c => RANKS[rankOf(c)]).join(" ") || "—") + "</div>").join("") + "</div>";
-    let html = '<div class="review"><h3>All four hands</h3><div class="compass"><div class="hn">' + hb(0) + '</div><div class="hw">' + hb(3) + '</div><div class="ctr">Dealer ' + SEAT_NAME[G.dealer] + "<br>" + vulText() + '</div><div class="he">' + hb(1) + '</div><div class="hs">' + hb(2) + "</div></div>";
-    html += '<h3 style="margin-top:12px">The bidding</h3>' + auctionHtml().replace(/<button class="call[^"]*" data-i="\d+">/g, "<span>").replace(/<\/button>/g, "</span>");
-    if (G.tricks.length) {
-      html += '<h3 style="margin-top:12px">The play</h3><table class="plays"><tr><th>#</th><th>West</th><th>North</th><th>East</th><th>South</th></tr>';
-      G.tricks.forEach((t, i) => {
-        const cell = seat => { const p = t.cards.find(x => x.seat === seat); return "<td class=\"" + (t.leader === seat ? "ld " : "") + (t.winner === seat ? "wn" : "") + "\">" + (p ? cardTxt(p.card) : "") + "</td>"; };
-        html += "<tr><td>" + (i + 1) + "</td>" + cell(3) + cell(0) + cell(1) + cell(2) + "</tr>";
-      });
-      html += '</table><p style="font-size:12px;color:var(--text-secondary);margin:6px 0 0">Underlined: the card led. Green: the card that won the trick.</p>';
-    }
-    return html + "</div>";
-  }
-
-  // ---------- Events ----------
-  document.addEventListener("click", e => {
-    const t = e.target.closest("button, [data-act]");
-    if (!t) return;
-    if (t.dataset.tab) return showTab(t.dataset.tab);
-    if (t.classList.contains("card") && t.dataset.card !== undefined && !t.closest(".trick") && !t.closest(".demo")) return userPlay(+t.dataset.card);
-    if (t.dataset.level) { selLevel = +t.dataset.level; render(); return; }
-    if (t.dataset.strain) {
-      const s = +t.dataset.strain;
-      if (selLevel) userCall({ t: "bid", level: selLevel, strain: s });
-      return;
-    }
-    if (t.dataset.call) return userCall({ t: t.dataset.call });
-    if (t.classList.contains("call") && t.dataset.i !== undefined) {
-      const i = +t.dataset.i;
-      if (infoText && infoText.i === i) { infoText = null; render(); return; }
-      const m = B.meaning(G.dealer, G.calls.slice(0, i), G.calls[i]);
-      const seat = (G.dealer + i) % 4;
-      infoText = { i, html: "<b>" + (seat === 2 ? "Your" : SEAT_NAME[seat] + "'s") + " " + callHtml(G.calls[i]) + ":</b> " + esc(m.text || "No special meaning.").replace(/^[^:]*: /, "") };
-      hintShown = null;
-      render();
-      return;
-    }
-    const act = t.dataset.act;
-    if (act === "hint") return hint();
-    if (act === "undo") return undo();
-    if (act === "last") {
-      const last = G.tricks[G.tricks.length - 1];
-      if (!last) return;
-      infoText = { i: -1, html: "<b>Last trick:</b> " + last.cards.map(p => seatWho(p.seat) + " " + cardTxt(p.card)).join(", ") + ". <b>" + seatWho(last.winner) + (last.winner === 2 ? " won" : " won") + "</b> it." };
-      hintShown = null;
-      render();
-      return;
-    }
-    if (act === "next") return newDeal();
-    if (act === "replay") return restartDeal();
-    if (act === "review") { reviewOpen = !reviewOpen; render(); if (reviewOpen) setTimeout(() => { const r = document.querySelector(".review"); if (r) r.scrollIntoView({ behavior: "smooth", block: "start" }); }, 30); return; }
-    if (act === "new-from-settings") { showTab("Play"); return newDeal(); }
-    if (act === "reset-stats") {
-      if (!confirmReset()) return;
-      Object.assign(stats, { deals: 0, total: 0, declared: 0, made: 0, defended: 0, beaten: 0, best: null, history: [] });
-      saveStats(); renderStats();
-      return;
-    }
-    if (act === "install") return doInstall();
-    if (t.dataset.lesson !== undefined) { lesson = +t.dataset.lesson; renderLearn(); window.scrollTo(0, 0); }
-  });
-  let resetArmed = 0;
-  function confirmReset() {
-    // two taps within 4 seconds, no dialog box
-    const now = Date.now();
-    if (now - resetArmed < 4000) { resetArmed = 0; return true; }
-    resetArmed = now;
-    const b = document.querySelector('[data-act="reset-stats"]');
-    if (b) { b.textContent = "Tap again to clear"; setTimeout(() => { if (b.isConnected) b.textContent = "Clear stats"; }, 4000); }
-    return false;
-  }
-  $("dealPill").addEventListener("click", () => { $("sheet").hidden = false; });
-  $("btnCloseSheet").addEventListener("click", () => { $("sheet").hidden = true; });
-  $("sheet").addEventListener("click", e => { if (e.target.id === "sheet") $("sheet").hidden = true; });
-  $("btnNewDeal").addEventListener("click", () => { $("sheet").hidden = true; showTab("Play"); newDeal(); });
-  $("btnRestart").addEventListener("click", () => { $("sheet").hidden = true; showTab("Play"); restartDeal(); });
-  window.addEventListener("resize", () => { if (!$("viewPlay").hidden) sizeHand(); });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") $("sheet").hidden = true;
-  });
-
   // ---------- Tabs ----------
+  const VIEWS = ["Play", "Result", "Learn", "Practice", "Analyze", "Profile", "Settings"];
   function showTab(name) {
-    for (const v of ["Play", "Learn", "Stats", "Settings"]) $("view" + v).hidden = v !== name;
-    document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
-    if (name === "Learn") renderLearn();
-    if (name === "Stats") renderStats();
-    if (name === "Settings") renderSettings();
-    if (name === "Play") render();
+    if (name === "Settings" && ui.tab !== "Settings") ui.returnTab = ui.tab;
+    ui.tab = name;
+    for (const v of VIEWS) $("view" + v).hidden = true;
+    document.querySelectorAll(".tabs button").forEach(b => { const on = b.dataset.tab === name || (name === "Settings" && b.dataset.tab === ui.returnTab); b.classList.toggle("on", on); b.setAttribute("aria-current", on ? "page" : "false"); });
+    if (name === "Play") { render(); }
+    else { $("view" + name).hidden = false; renderHeader(); ({ Learn: renderLearn, Practice: renderPractice, Analyze: renderAnalyze, Profile: renderProfile, Settings: renderSettings })[name](); }
     history.replaceState(null, "", name === "Play" ? location.pathname + location.search : "#" + name.toLowerCase());
     window.scrollTo(0, 0);
   }
 
   // ---------- Learn ----------
-  let lesson = 0;
   const demo = cards => '<div class="demo">' + cards.map(c => { const r = RANKS.indexOf(c.slice(0, -1)), s = "CDHS".indexOf(c.slice(-1)); return cardHtml(s * 13 + r, "", ' tabindex="-1"'); }).join("") + "</div>";
-  const LESSONS = [
-    { t: "Tricks", h: () => `
-      <p>Bridge is played by four players in two partnerships. Partners sit opposite: you (South) and North against East and West. Each player gets 13 cards.</p>
-      <p>A <b>trick</b> is one card from each player, played in turn going clockwise. The first card is the <b>lead</b>. Everyone else must <b>follow suit</b>: play a card of the suit that was led, if they have one.</p>
-      ${demo(["5H", "QH", "9H", "KH"])}
-      <p>The highest card of the suit led wins the trick (ace is high, two is low). Here the king of hearts wins. The winner leads to the next trick. A deal has 13 tricks.</p>
-      <p>If you have no card in the suit led, you may play any card, but it cannot win the trick unless it is a trump (next lesson).</p>` },
-    { t: "Trumps", h: () => `
-      <p>Most deals are played with one suit as <b>trumps</b>. A trump beats every card of the other suits.</p>
-      ${demo(["AD", "4D", "2S", "9D"])}
-      <p>With spades as trumps, the 2♠ wins this trick: the player had no diamonds left and <b>ruffed</b> (played a trump). If two players ruff, the higher trump wins.</p>
-      <p>A deal can also be played in <b>no trumps</b> (NT): then the highest card of the suit led always wins.</p>
-      <p>The side that chose the trump suit usually wants to <b>draw trumps</b> early: lead trumps until the opponents have none left, so they cannot ruff your winners.</p>` },
-    { t: "Contract", h: () => `
-      <p>Before the play there is an auction, the <b>bidding</b>. A bid names a number and a suit: <b>4♠</b> promises to win 6 + 4 = 10 tricks with spades as trumps. The first six tricks (the "book") are free, so a bid of 1 means 7 tricks.</p>
-      <p>Each bid must be higher than the last: a higher number, or the same number in a higher suit. The order is ♣ (lowest), ♦, ♥, ♠, NT (highest).</p>
-      <p>The bidding ends after three passes in a row. The last bid is the <b>contract</b>. The player who first named its suit on the winning side is <b>declarer</b>. Declarer's partner is <b>dummy</b>: after the opening lead, dummy's cards go face up and declarer plays them too.</p>
-      <p>In this app, whenever your side wins the bidding you play both hands, yours and North's. When East-West win it, you and North defend: you try to take enough tricks to beat the contract.</p>
-      <p><b>Double</b> says "I think you will fail" and raises the score either way. <b>Redouble</b> answers "I think we will make it".</p>` },
-    { t: "Points", h: () => `
-      <p>To judge how strong a hand is, count <b>high-card points</b>: ace 4, king 3, queen 2, jack 1. The whole deck has 40.</p>
-      ${demo(["AS", "KH", "QD", "JC"])}
-      <p>That is 4 + 3 + 2 + 1 = 10 points, an average hand.</p>
-      <ul>
-        <li><b>12 or more</b> points: open the bidding.</li>
-        <li><b>25</b> between you and partner: usually enough for <b>game</b> (3NT, 4♥, 4♠, or 5 of a minor).</li>
-        <li><b>33</b> between you: a <b>small slam</b> (12 tricks) is likely.</li>
-      </ul>
-      <p>Long suits and short suits also matter. Once you find a trump fit, a short suit is useful, because you can ruff the opponents' winners there.</p>
-      <p>A <b>balanced</b> hand has no singleton or void and at most one doubleton (shapes 4-3-3-3, 4-4-3-2, 5-3-3-2).</p>` },
-    { t: "First bids", h: () => `
-      <p>The computer bids with a simple standard system, and the Hint button uses the same rules. Tap any bid in the bidding table to see what it means.</p>
-      <ul>
-        <li><b>1♥ or 1♠</b>: 12 to 21 points and five or more cards in the suit.</li>
-        <li><b>1♣ or 1♦</b>: 12 to 21 points without a five-card major; usually the longer minor.</li>
-        <li><b>1NT</b>: 15 to 17 points, balanced. <b>2NT</b>: 20 or 21, balanced.</li>
-        <li><b>2♣</b>: 22 or more. Artificial: partner answers 2♦ to wait.</li>
-        <li><b>2♦, 2♥, 2♠</b>: a weak hand (5 to 10) with a six-card suit.</li>
-      </ul>
-      <p><b>Answering partner:</b> with 6 or more points, raise partner's major with three cards in it; otherwise bid a new suit (partner must bid again) or 1NT with 6 to 10. Over partner's 1NT, 2♣ asks for a four-card major (Stayman), and 2♦ or 2♥ shows five cards in the next suit up (a transfer).</p>
-      <p><b>When they open:</b> overcall with a good five-card suit and 8 to 16 points, or double with opening points and support for the other suits (a takeout double asks partner to pick a suit).</p>` },
-    { t: "Play tips", h: () => `
-      <ul>
-        <li><b>Opening lead:</b> lead partner's suit if partner bid one. Otherwise the top of touching honors (K from K-Q-J), or fourth highest from your longest suit against no trumps.</li>
-        <li><b>Second hand low:</b> when a card is led and you play second, usually play low and let partner, who plays last, decide.</li>
-        <li><b>Third hand high:</b> when partner leads, play high to win the trick or force out a high card.</li>
-        <li><b>Win cheaply:</b> playing last, win with the lowest card that does the job.</li>
-        <li><b>As declarer:</b> count your sure tricks first. Draw trumps, set up a long suit, and play the high cards from the shorter hand first so a suit does not get stuck.</li>
-        <li><b>The finesse:</b> with A-Q in dummy and the king missing, lead low from your hand toward dummy. If the player on your left plays low, play the queen: it wins whenever that player has the king, half the time.</li>
-      </ul>
-      <p>Near the end of each deal the computer players, and the Hint button, sample many layouts of the cards they cannot see and solve each one exactly. That is a small Monte Carlo method: the card that does best on average is the one they play.</p>` },
-    { t: "Scoring", h: () => `
-      <p>If declarer makes the contract, declarer's side scores <b>trick points</b> for the tricks bid beyond six:</p>
-      <ul><li>♣ and ♦: 20 a trick. ♥ and ♠: 30 a trick. NT: 40 for the first, 30 for each after.</li></ul>
-      <p>100 or more trick points is a <b>game</b>: 3NT (40 + 30 + 30), 4♥, 4♠ (120), 5♣, 5♦ (100). A game earns a bonus of 300, or 500 when <b>vulnerable</b>. Less than game is a <b>part-score</b> and earns 50.</p>
-      <p>Slams earn more: 12 tricks bid (small slam) 500, or 750 vulnerable; all 13 (grand slam) 1000, or 1500 vulnerable. Extra tricks score 20 or 30 each.</p>
-      <p>If the contract fails, the defenders score 50 for each trick short, or 100 when declarer is vulnerable. Doubles raise these numbers.</p>
-      <p>Vulnerability changes from deal to deal, as printed in the bar above the table. Being vulnerable means bigger bonuses but bigger penalties.</p>` }
-  ];
+  const LESSONS = window.BridgeLessons.make(demo);
   function renderLearn() {
-    const L = LESSONS[lesson];
-    $("viewLearn").innerHTML = '<h2>Learn bridge</h2><div class="lesson-nav">' + LESSONS.map((x, i) => '<button data-lesson="' + i + '" class="' + (i === lesson ? "on" : "") + '">' + (i + 1) + ". " + x.t + "</button>").join("") + '</div><div class="card-box"><h3>' + (lesson + 1) + ". " + L.t + "</h3>" + L.h() + "</div>" +
-      '<div class="btns" style="margin-top:0">' + (lesson > 0 ? '<button class="btn" data-lesson="' + (lesson - 1) + '">← ' + LESSONS[lesson - 1].t + "</button>" : "<span></span>") + (lesson < LESSONS.length - 1 ? '<button class="btn main" data-lesson="' + (lesson + 1) + '">' + LESSONS[lesson + 1].t + " →</button>" : '<button class="btn main" data-tab="Play">Play a deal →</button>') + "</div>";
+    const i = ui.lesson, L = LESSONS[i];
+    if (!prog.lessons.includes(i)) { prog.lessons.push(i); write(KEY_PROG, prog); }
+    $("viewLearn").innerHTML = '<h2>Learn bridge</h2><p class="lead">Seven short lessons, from what a trick is to how the score is counted.</p><div class="chips">' +
+      LESSONS.map((x, j) => '<button class="chip' + (j === i ? " on" : "") + '" data-lesson="' + j + '">' + (j + 1) + ". " + x.t + (prog.lessons.includes(j) && j !== i ? ' <span class="tick">✓</span>' : "") + "</button>").join("") +
+      '</div><div class="panel"><h3>' + (i + 1) + ". " + L.t + '</h3><div class="tx">' + L.h() + "</div></div>" +
+      '<div class="btns" style="margin-top:0">' + (i > 0 ? '<button class="btn" data-lesson="' + (i - 1) + '">← ' + LESSONS[i - 1].t + "</button>" : "<span></span>") +
+      (i < LESSONS.length - 1 ? '<button class="btn main" data-lesson="' + (i + 1) + '">' + LESSONS[i + 1].t + " →</button>" : '<button class="btn main" data-tab="Practice">Practise →</button>') + "</div>";
   }
 
-  // ---------- Stats ----------
-  function renderStats() {
-    const pct = (a, b) => b ? Math.round((100 * a) / b) + "%" : "–";
-    const avg = stats.deals ? Math.round(stats.total / stats.deals) : 0;
-    let html = '<h2>Your stats</h2><div class="statgrid">' +
-      '<div class="stat"><div class="n">' + stats.deals + '</div><div class="l">Deals played</div></div>' +
-      '<div class="stat"><div class="n">' + (stats.total > 0 ? "+" : "") + stats.total + '</div><div class="l">Total score · ' + (avg > 0 ? "+" : "") + avg + " a deal</div></div>" +
-      '<div class="stat"><div class="n">' + pct(stats.made, stats.declared) + '</div><div class="l">Contracts made when your side declared (' + stats.made + " of " + stats.declared + ")</div></div>" +
-      '<div class="stat"><div class="n">' + pct(stats.beaten, stats.defended) + '</div><div class="l">Contracts beaten when you defended (' + stats.beaten + " of " + stats.defended + ")</div></div></div>";
-    html += '<div class="card-box"><h3>Recent deals</h3>';
-    if (!stats.history.length) html += "<p>No deals finished yet.</p>";
-    else html += '<table class="hist">' + stats.history.slice(0, 15).map(h => "<tr><td>Deal " + h.n + "</td><td>" + esc(h.k) + (h.by >= 0 ? " by " + (h.by === 2 ? "you" : SEAT_NAME[h.by]) : "") + (h.tricks !== null && h.tricks !== undefined ? ", " + h.tricks + " tricks" : "") + "</td><td>" + (h.score > 0 ? "+" : "") + h.score + "</td></tr>").join("") + "</table>";
+  // ---------- Practice ----------
+  function renderPractice() {
+    const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+    $("viewPractice").innerHTML = '<h2>Practice</h2><p class="lead">Hands picked for one skill. They don\'t change your running total, and every one is saved in Analyze.</p><div class="practice">' +
+      '<button class="pcard" data-practice="bidding"><span class="ic">♠</span><div><b>Bidding practice</b><span>You bid South\'s hand. After each call you see what the system would bid, and why. ' + (stats.bidAsked ? "You matched it on " + pct(stats.bidMatched, stats.bidAsked) + " of " + stats.bidAsked + " calls so far." : "") + "</span></div></button>" +
+      '<button class="pcard" data-practice="declarer"><span class="ic">♥</span><div><b>Declarer practice</b><span>The computer bids a game for your side; you play both hands. Plan with the Hint and the trick counter.</span></div></button>' +
+      '<button class="pcard" data-practice="defence"><span class="ic">♦</span><div><b>Defence practice</b><span>East or West plays the contract. Find the opening lead and the defence that beats it.</span></div></button>' +
+      "</div>" + (G && PRACTICE.includes(G.mode) && G.phase !== "done" ? '<button class="btn" data-tab="Play" style="width:100%;margin-top:12px">Back to your ' + Game.MODES[G.mode].label.toLowerCase() + " hand</button>" : "");
+  }
+
+  // ---------- Analyze ----------
+  function renderAnalyze() {
+    const el = $("viewAnalyze");
+    const rec = ui.analyzeId && hist.find(h => h.id === ui.analyzeId);
+    if (!rec) {
+      ui.analyzeId = null;
+      let html = '<h2>Analyze</h2><p class="lead">Your last ' + (hist.length || "") + " finished deals. Open one to see all four hands, the bidding and every trick, or to replay it from any trick.</p>";
+      if (!hist.length) html += '<div class="panel"><p>No finished deals yet. Play one and it shows up here.</p><button class="btn main" data-tab="Play">Go to the table</button></div>';
+      else html += '<div class="panel"><table class="list">' + hist.map(h => {
+        const k = h.contract;
+        const res = !k ? "Passed out" : contractWords(k) + " by " + seatShort(k.declarer) + (h.result.biddingOnly ? ", not played" : ", " + h.result.declTricks + " tricks");
+        const d = new Date(h.t);
+        return '<tr class="go" data-rec="' + esc(h.id) + '"><td>' + (h.mode === "rubber" ? "Rubber deal " + h.dealNo : h.mode === "duplicate" ? "Board " + h.dealNo : Game.MODES[h.mode].label) + '<span class="sm">' + res + " · " + d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) + "</span></td><td>" + (h.mode === "bidding" && h.feedback ? h.feedback.filter(f => f.match).length + "/" + h.feedback.length + " calls" : signed(h.result.nsScore)) + " ›</td></tr>";
+      }).join("") + "</table></div>";
+      el.innerHTML = html;
+      return;
+    }
+    let g;
+    try { g = Game.fromRecord(rec); } catch (e) { ui.analyzeId = null; return renderAnalyze(); }
+    const k = g.contract;
+    let html = '<div class="backbar"><button data-act="analyze-list">← All deals</button></div><h2>' + modeTitle(Object.assign({}, g, { mode: rec.mode })).replace(" · not scored", "") + "</h2>";
+    const played = k && !rec.result.biddingOnly;
+    html += '<div class="panel"><h3>' + (!k ? "Passed out" : contractWords(k) + " by " + seatWho(k.declarer) + ": " + (!played ? "not played" : rec.result.made ? "made" + (rec.result.declTricks > k.level + 6 ? " +" + (rec.result.declTricks - k.level - 6) : "") : "down " + (k.level + 6 - rec.result.declTricks))) + "</h3>" +
+      (played ? "<p>Score for your side: <b>" + signed(rec.result.nsScore) + "</b>" + (rec.mode === "rubber" ? " (rubber points)" : rec.mode === "duplicate" ? "" : " (practice, not in your total)") + ".</p>" : "") + compassHtml(g) + "</div>";
+    html += '<div class="panel"><h3>The bidding</h3>' + auctionHtml(g, { sel: ui.sheetCall }) + '<div class="meaning">' + (ui.sheetCall >= 0 && ui.sheetCall < g.calls.length ? meaningHtml(g, ui.sheetCall) : "Tap any call to see what it shows.") + "</div>";
+    if (rec.feedback) html += '<h3 style="margin-top:10px">Your calls against the system</h3>' + rec.feedback.map(f => '<div class="fb">' + (f.match ? '<span class="ok">✓</span> ' + callHtml(f.mine) : '<span class="no">✗</span> You ' + callHtml(f.mine) + ", system " + callHtml(f.sys)) + ' <span style="color:var(--text-2)">— ' + suitsHtml(f.why) + "</span></div>").join("");
     html += "</div>";
-    if (stats.best !== null) html += '<p style="font-size:13px;color:var(--text-secondary);margin:0 4px 10px">Best single deal: ' + (stats.best > 0 ? "+" : "") + stats.best + ". Stats stay on this device.</p>";
-    html += '<button class="btn" data-act="reset-stats" style="width:100%">Clear stats</button>';
-    $("viewStats").innerHTML = html;
+    if (g.tricks.length) {
+      html += '<div class="panel"><h3>The play</h3>' + playTableHtml(g) + "</div>";
+      if (rec.result.lines && rec.result.lines.length && rec.mode !== "rubber") html += '<div class="panel"><h3>The score</h3><table class="sum">' + rec.result.lines.map(([l, v]) => "<tr><td>" + esc(l) + "</td><td>" + v + "</td></tr>").join("") + "</table></div>";
+      if (rec.mode === "rubber" && rec.result.rubber) html += '<div class="panel"><h3>The score</h3><table class="sum">' + rec.result.rubber.lines.map(l => "<tr><td>" + esc(l.label) + ' <span class="who">· ' + (l.side === 0 ? "you" : "them") + "</span></td><td>" + l.pts + "</td></tr>").join("") + "</table></div>";
+      html += mathHtml(g);
+      const opts = Array.from({ length: g.tricks.length }, (_, i) => '<option value="' + (i + 1) + '"' + (ui.replayFrom === i + 1 ? " selected" : "") + ">Trick " + (i + 1) + "</option>").join("");
+      html += '<div class="panel"><h3>Replay</h3><p>Try other cards from any point. Replays never change your stats or this result.</p>' +
+        '<div class="btns"><select id="replaySel" class="btn" aria-label="Replay from trick">' + opts + '</select><button class="btn main" data-act="replay-from" data-rec="' + esc(rec.id) + '">Replay from there</button>' +
+        '<button class="btn wide" data-act="replay-all" data-rec="' + esc(rec.id) + '">Play the whole deal again, bidding included</button></div></div>';
+    } else {
+      html += '<div class="panel"><button class="btn main" data-act="replay-all" data-rec="' + esc(rec.id) + '" style="width:100%">Play this deal again</button></div>';
+    }
+    el.innerHTML = html;
+  }
+
+  // ---------- Profile ----------
+  function renderProfile() {
+    const pct = (a, b) => b ? Math.round((100 * a) / b) + "%" : "–";
+    const avg = stats.dupDeals ? Math.round(stats.total / stats.dupDeals) : 0;
+    let html = '<h2>Profile</h2><div class="statgrid">' +
+      tile(stats.deals + stats.practiceDeals, "Deals played (" + stats.practiceDeals + " practice)") +
+      tile(signed(stats.total), "Duplicate total · " + signed(avg) + " a deal") +
+      tile(pct(stats.made, stats.declared), "Contracts made when your side declared (" + stats.made + " of " + stats.declared + ")") +
+      tile(pct(stats.beaten, stats.defended), "Contracts beaten when you defended (" + stats.beaten + " of " + stats.defended + ")") +
+      tile(pct(stats.bidMatched, stats.bidAsked), "Bidding practice: calls matching the system (" + stats.bidMatched + " of " + stats.bidAsked + ")") +
+      tile(stats.rubbersWon + " / " + stats.rubbers, "Rubbers won / played") +
+      tile(stats.best === null ? "–" : signed(stats.best), "Best duplicate deal") +
+      tile(prog.lessons.length + " / " + LESSONS.length, "Lessons opened") + "</div>";
+    html += '<div class="panel"><h3>What to practise next</h3>' + adviceHtml() + "</div>";
+    html += '<div class="panel"><h3>Recent deals</h3>';
+    if (!hist.length) html += "<p>No deals finished yet.</p>";
+    else html += '<table class="list">' + hist.slice(0, 5).map(h => '<tr class="go" data-rec="' + esc(h.id) + '"><td>' + (h.contract ? contractWords(h.contract) + " by " + seatShort(h.contract.declarer) : "Passed out") + '<span class="sm">' + (h.mode === "duplicate" ? "Board " + h.dealNo : Game.MODES[h.mode].label) + "</span></td><td>" + (h.result.biddingOnly ? "bidding" : signed(h.result.nsScore)) + " ›</td></tr>").join("") + "</table>";
+    html += "</div>";
+    html += '<div class="panel"><h3>Your data</h3><p>Everything stays on this device: no account, no tracking. You can save a copy or delete it all.</p><div class="btns"><button class="btn" data-act="export">Save a copy</button><button class="btn danger" data-act="wipe">Delete all my data</button></div></div>';
+    html += '<button class="btn" data-act="settings" style="width:100%">Settings</button>';
+    html += '<p class="foot">' + esc(CFG.name) + " · Version " + CFG.version + ' · <a href="../">All apps</a> · <a href="' + CFG.sourceUrl + '">Source code</a></p>';
+    $("viewProfile").innerHTML = html;
+    function tile(n, l) { return '<div class="stat"><div class="n">' + n + '</div><div class="l">' + esc(l) + "</div></div>"; }
+  }
+  function adviceHtml() {
+    // only from your own results, and only once there is enough to go on
+    const areas = [];
+    if (stats.declared >= 5) areas.push({ k: "declarer", r: stats.made / stats.declared, t: "Declarer play: you made " + Math.round(100 * stats.made / stats.declared) + "% of your contracts." });
+    if (stats.defended >= 5) areas.push({ k: "defence", r: stats.beaten / stats.defended, t: "Defence: you beat " + Math.round(100 * stats.beaten / stats.defended) + "% of their contracts." });
+    if (stats.bidAsked >= 10) areas.push({ k: "bidding", r: stats.bidMatched / stats.bidAsked, t: "Bidding: " + Math.round(100 * stats.bidMatched / stats.bidAsked) + "% of your practice calls matched the system." });
+    if (areas.length < 2) return "<p>Play a few more deals (5 as declarer, 5 on defence, or 10 practice calls) and this will suggest what to work on, from your own results.</p>";
+    areas.sort((a, b) => a.r - b.r);
+    const weak = areas[0], strong = areas[areas.length - 1];
+    return "<p><b>Strongest:</b> " + esc(strong.t) + "</p><p><b>To work on:</b> " + esc(weak.t) + '</p><button class="btn main" data-practice="' + weak.k + '" style="width:100%">Practise ' + (weak.k === "defence" ? "defence" : weak.k) + "</button>";
+  }
+  function exportData() {
+    const data = { app: CFG.name, version: CFG.version, saved: new Date().toISOString() };
+    for (const k of ALL_KEYS) data[k] = read(k);
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "bridge-master-data.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  let wipeArmed = 0;
+  function wipe(btn) {
+    const now = Date.now();
+    if (now - wipeArmed > 4000) { wipeArmed = now; btn.textContent = "Tap again to delete"; setTimeout(() => { if (btn.isConnected) btn.textContent = "Delete all my data"; }, 4000); return; }
+    for (const k of ALL_KEYS) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+    location.replace(location.pathname);
   }
 
   // ---------- Settings ----------
   function renderSettings() {
-    const row = (key, t, d) => '<div class="row-set"><div><div class="t">' + t + '</div><div class="d">' + d + '</div></div><label class="switch"><input type="checkbox" data-set="' + key + '"' + (settings[key] ? " checked" : "") + ' aria-label="' + esc(t) + '"><span></span></label></div>';
-    $("viewSettings").innerHTML = "<h2>Settings</h2><div class=\"card-box\">" +
-      row("skipBidding", "Skip the bidding", "The computer bids for all four players, including you, and you go straight to playing the cards.") +
-      row("hints", "Show the Hint button", "Hints explain the suggested bid or card in plain words.") +
-      row("showPoints", "Count my points", "Shows your high-card points under your hand.") +
-      row("fourColour", "Four-colour suits", "Clubs green and diamonds orange, so all four suits look different. Off: the classic red and black.") +
-      row("fast", "Faster computer play", "Shorter pauses between the computer's bids and cards.") +
-      "</div>" +
-      '<div class="card-box"><button class="btn main" data-act="new-from-settings" style="width:100%">Start a new deal</button>' +
-      '<button class="btn" data-act="install" id="btnInstall" style="width:100%;margin-top:8px"' + (installEvt ? "" : " hidden") + ">Install the app</button>" +
-      '<p style="font-size:13px;color:var(--text-secondary)">On a phone you can also add this page to your home screen from the browser\'s Share or menu button. It then works offline.</p></div>' +
-      '<div class="card-box"><p style="margin:0">Part of the apps from the ICERM workshop "AI-assisted coding for Mathematical Exploration". <a href="../">All apps</a> · <a href="https://github.com/pervezali1/ICERM/tree/HEAD/bridge">Source code</a></p></div>' +
-      '<div class="foot">Bridge · Version ' + VERSION + "</div>";
+    const sw = (key, t, d) => '<div class="row-set"><div><div class="t">' + t + '</div><div class="d">' + d + '</div></div><label class="switch"><input type="checkbox" data-set="' + key + '"' + (settings[key] ? " checked" : "") + ' aria-label="' + esc(t) + '"><span></span></label></div>';
+    const seg = (key, t, d, opts) => '<div class="row-set' + (opts.length > 2 ? " stack" : "") + '"><div><div class="t">' + t + "</div>" + (d ? '<div class="d">' + d + "</div>" : "") + '</div><div class="seg" role="group" aria-label="' + esc(t) + '">' + opts.map(([v, l]) => '<button data-seg="' + key + ":" + v + '" class="' + (settings[key] === v ? "on" : "") + '">' + l + "</button>").join("") + "</div></div>";
+    const themes = [["green", "Green felt", "#246b50", "#103c30"], ["blue", "Midnight blue", "#2a4470", "#0f1c33"], ["burgundy", "Burgundy", "#7a2638", "#3a0f1a"], ["light", "Minimal", "#eef5f0", "#dcebe2"]];
+    let html = '<div class="backbar"><button data-act="settings-back">← Back</button></div><h2>Settings</h2>';
+    html += '<div class="panel"><h3>Game</h3>' +
+      seg("scoring", "Scoring", "Changes from the next deal.", [["duplicate", "Duplicate"], ["rubber", "Rubber"]]) +
+      sw("skipBidding", "Skip the bidding", "The computer bids for all four players, you included, and you go straight to the cards.") +
+      sw("hints", "Hint button", "Hints explain the suggested bid or card in plain words.") +
+      sw("showPoints", "Count my points", "Shows your high-card points next to your name.") +
+      sw("fast", "Faster computer play", "Shorter pauses between the computer's bids and cards.") +
+      sw("confirmPlay", "Tap twice to play a card", "The first tap lifts the card, the second plays it. Dragging a card up to the table always plays it.") + "</div>";
+    html += '<div class="panel"><h3>Table and cards</h3><div class="row-set stack"><div><div class="t">Table</div></div><div class="swatches">' +
+      themes.map(([v, l, a, b]) => '<button class="sw' + (settings.theme === v ? " on" : "") + '" data-seg="theme:' + v + '"><i style="background:radial-gradient(' + a + "," + b + ')"></i>' + l + "</button>").join("") + "</div></div>" +
+      seg("appearance", "Pages", "Light or dark lessons, stats and menus. Auto follows your phone.", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]]) +
+      seg("cardSize", "Card size", "Bigger cards are easier to read; with many cards they go in two rows.", [["normal", "Normal"], ["large", "Large"], ["xl", "Extra large"]]) +
+      sw("fourColour", "Four-colour suits", "Clubs green and diamonds orange, so the four suits never look alike. Off: classic red and black.") +
+      sw("leftHanded", "Left-handed layout", "Card corners on the right, and the buttons in mirror order.") +
+      seg("suitOrder", "Suit order", "", [["alternate", "♠ ♥ ♣ ♦"], ["bridge", "♠ ♥ ♦ ♣"]]) +
+      seg("rankOrder", "Card order", "", [["high", "High to low"], ["low", "Low to high"]]) +
+      sw("trumpsLeft", "Trumps on the left", "During the play, the trump suit comes first in your hand.") + "</div>";
+    html += '<div class="panel"><h3>Sound and motion</h3>' +
+      sw("sounds", "Sounds", "A soft click for each card and a chime for each trick.") +
+      ("vibrate" in navigator ? sw("vibrate", "Vibration", "A short buzz when a card is played (Android).") : "") +
+      seg("motion", "Animation", "Less turns off the dealing and card movements.", [["auto", "Auto"], ["less", "Less"]]) + "</div>";
+    html += '<div class="panel"><h3>The app</h3>' + (installEvt ? '<button class="btn main" data-act="install" style="width:100%;margin-bottom:8px">Install the app</button>' : "") +
+      "<p>On a phone you can add this page to your home screen from the browser's Share or menu button. It then opens like an app and works offline.</p>" +
+      '<p>Part of the apps from the ICERM workshop "AI-assisted coding for Mathematical Exploration". <a href="../">All apps</a> · <a href="' + CFG.sourceUrl + '">Source code</a></p></div>';
+    html += '<p class="foot">' + esc(CFG.name) + " · Version " + CFG.version + "</p>";
+    $("viewSettings").innerHTML = html;
   }
+  function setSetting(key, value) {
+    settings[key] = value;
+    saveSettings();
+    applyLook();
+    if (key === "skipBidding" && G.phase === "bid") step();
+  }
+
+  // ---------- Look: theme, dark pages, card size, hand, motion ----------
+  const mqDark = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  const mqCalm = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function applyLook() {
+    const b = document.body.classList;
+    for (const t of ["green", "blue", "burgundy", "light"]) b.toggle("theme-" + t, settings.theme === t);
+    b.toggle("dark", settings.appearance === "dark" || (settings.appearance === "auto" && !!mqDark && mqDark.matches));
+    b.toggle("two-colour", !settings.fourColour);
+    b.toggle("size-large", settings.cardSize === "large");
+    b.toggle("size-xl", settings.cardSize === "xl");
+    b.toggle("lefty", settings.leftHanded);
+    b.toggle("calm", settings.motion === "less" || (settings.motion === "auto" && !!mqCalm && mqCalm.matches));
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = getComputedStyle(document.body).getPropertyValue("--chrome").trim() || "#103c30";
+    if (ui.tab === "Settings") renderSettings();
+    if (ui.tab === "Play" && G) render();
+  }
+  if (mqDark && mqDark.addEventListener) mqDark.addEventListener("change", applyLook);
+  if (mqCalm && mqCalm.addEventListener) mqCalm.addEventListener("change", applyLook);
+
+  // ---------- Sound and vibration (made in the browser, no sound files) ----------
+  let actx = null;
+  function sound(kind) {
+    if (!settings.sounds) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = actx.currentTime;
+      if (kind === "card") {
+        const len = 0.05, buf = actx.createBuffer(1, Math.floor(actx.sampleRate * len), actx.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+        const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+        f.type = "bandpass"; f.frequency.value = 1800; g.gain.value = 0.35;
+        src.buffer = buf; src.connect(f); f.connect(g); g.connect(actx.destination); src.start(t);
+        return;
+      }
+      const notes = kind === "won" ? [660, 880] : kind === "lost" ? [520, 440] : kind === "made" ? [523, 659, 784] : [392, 330];
+      notes.forEach((hz, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = "sine"; o.frequency.value = hz;
+        g.gain.setValueAtTime(0.0001, t + i * 0.11); g.gain.exponentialRampToValueAtTime(0.12, t + i * 0.11 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.11 + 0.22);
+        o.connect(g); g.connect(actx.destination); o.start(t + i * 0.11); o.stop(t + i * 0.11 + 0.25);
+      });
+    } catch (e) { /* no sound available */ }
+  }
+  function buzz() { if (settings.vibrate && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { /* ignore */ } } }
+
+  // ---------- Taps ----------
+  let suppressClick = 0;
+  document.addEventListener("click", e => {
+    if (Date.now() - suppressClick < 350) return;
+    const t = e.target.closest("button, [data-act], tr[data-rec]");
+    if (!t) { if (e.target.id === "cover") closeSheet(); return; }
+    if (t.dataset.tab) { closeSheet(); return showTab(t.dataset.tab); }
+    if (t.dataset.practice) { closeSheet(); return startDeal(t.dataset.practice); }
+    if (t.dataset.seg) { const [k, v] = t.dataset.seg.split(":"); setSetting(k, v); if (ui.sheet) renderSheet(); return; }
+    if (t.dataset.lesson !== undefined) { ui.lesson = +t.dataset.lesson; renderLearn(); window.scrollTo(0, 0); return; }
+    if (t.dataset.rec && t.tagName === "TR") { ui.analyzeId = t.dataset.rec; ui.sheetCall = -1; ui.replayFrom = 1; showTab("Analyze"); return; }
+    if (t.classList.contains("card") || t.classList.contains("r")) {
+      if (t.dataset.card !== undefined && !t.closest(".trick") && !t.closest(".demo")) return userPlay(+t.dataset.card);
+      return;
+    }
+    if (t.dataset.level) { ui.selLevel = +t.dataset.level; render(); return; }
+    if (t.dataset.strain) { if (ui.selLevel) userCall({ t: "bid", level: ui.selLevel, strain: +t.dataset.strain }); return; }
+    if (t.dataset.call) return userCall({ t: t.dataset.call });
+    if (t.classList.contains("call") && t.dataset.i !== undefined) {
+      const i = +t.dataset.i;
+      if (ui.sheet === "auction") { ui.sheetCall = ui.sheetCall === i ? -1 : i; renderSheet(); return; }
+      if (ui.tab === "Analyze") { ui.sheetCall = ui.sheetCall === i ? -1 : i; renderAnalyze(); return; }
+      if (ui.info && ui.info.i === i) { ui.info = null; render(); return; }
+      ui.info = { i, html: meaningHtml(G, i) }; ui.hint = null; render();
+      return;
+    }
+    const act = t.dataset.act;
+    switch (act) {
+      case "hint": return hint();
+      case "undo": return undo();
+      case "last": return showLastTrick();
+      case "closetip": ui.info = null; ui.hint = null; return render();
+      case "auction": case "score": return openSheet(act);
+      case "settings": closeSheet(); return showTab("Settings");
+      case "settings-back": return showTab(ui.returnTab || "Play");
+      case "close": return closeSheet();
+      case "new": closeSheet(); return startDeal(PRACTICE.includes(G.mode) ? G.mode : normalMode());
+      case "next": return newDeal();
+      case "restart": closeSheet(); return restartDeal();
+      case "replay": return restartDeal();
+      case "go-practice": closeSheet(); return showTab("Practice");
+      case "leave-practice": leaveBiddingSummary(); return resumeOrNew();
+      case "play-practice": G.biddingDone = true; save(); return step();
+      case "analyze-last": ui.analyzeId = G.recordId || G.sourceRecord || (hist[0] && hist[0].id); ui.sheetCall = -1; return showTab("Analyze");
+      case "analyze-list": ui.analyzeId = null; return renderAnalyze();
+      case "replay-from": case "replay-all": {
+        const rec = hist.find(h => h.id === t.dataset.rec); if (!rec) return;
+        if (act === "replay-all") return replayWhole(rec);
+        const n = +(($("replaySel") || {}).value || 1); ui.replayFrom = n;
+        return replayFrom(rec, n);
+      }
+      case "export": return exportData();
+      case "wipe": return wipe(t);
+      case "install": return doInstall();
+    }
+  });
   document.addEventListener("change", e => {
     const k = e.target.dataset && e.target.dataset.set;
-    if (!k) return;
-    settings[k] = e.target.checked;
-    saveSettings();
-    document.body.classList.toggle("two-colour", !settings.fourColour);
-    if (k === "skipBidding" && G.phase === "bid") step();
+    if (k) setSetting(k, e.target.checked);
   });
+  $("menuBtn").addEventListener("click", () => openSheet("menu"));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && ui.sheet) closeSheet(); });
+  window.addEventListener("resize", () => { if (ui.tab === "Play" && !showingResult()) renderSouth(); });
+
+  // Drag a card up onto the table to play it.
+  let drag = null;
+  document.addEventListener("pointerdown", e => {
+    const el = e.target.closest && e.target.closest("#south .card.legal");
+    if (!el || e.button > 0) return;
+    drag = { el, x: e.clientX, y: e.clientY, id: e.pointerId, on: false };
+  });
+  document.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on && Math.hypot(dx, dy) > 10) { drag.on = true; drag.el.classList.add("dragging"); }
+    if (drag.on) drag.el.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.06)";
+  });
+  const endDrag = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (!d.on) return;
+    suppressClick = Date.now();
+    const dy = e.clientY - d.y;
+    d.el.classList.remove("dragging"); d.el.style.transform = "";
+    if (e.type === "pointerup" && dy < -45) userPlay(+d.el.dataset.card, true);
+  };
+  document.addEventListener("pointerup", endDrag);
+  document.addEventListener("pointercancel", endDrag);
 
   // ---------- Install ----------
   let installEvt = null;
-  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; const b = $("btnInstall"); if (b) b.hidden = false; });
-  function doInstall() { if (!installEvt) return; installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; const b = $("btnInstall"); if (b) b.hidden = true; }); }
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
+  function doInstall() { if (!installEvt) return; installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; if (ui.tab === "Settings") renderSettings(); }); }
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
   // ---------- Start ----------
+  document.title = CFG.name;
+  applyLook();
   const startTab = (location.hash || "").slice(1);
   const qs = new URLSearchParams(location.search);
   if (qs.get("seed")) {   // ?seed=…&deal=… opens a particular deal (for sharing or testing)
-    G = fresh(Math.max(1, parseInt(qs.get("deal"), 10) || 1), parseInt(qs.get("seed"), 10) >>> 0);
-    resetUi(); save(); step();
+    G = Game.create({ mode: "duplicate", dealNo: Math.max(1, parseInt(qs.get("deal"), 10) || 1), seed: parseInt(qs.get("seed"), 10) >>> 0 });
+    ui.dealing = true; save(); step();
     history.replaceState(null, "", location.pathname + location.hash);
-  } else if (!G) newDeal(); else { if (G.phase === "done") render(); else step(); }
-  if (["learn", "stats", "settings"].includes(startTab)) showTab(startTab[0].toUpperCase() + startTab.slice(1));
-  window.BridgeApp = { get state() { return G; }, newDeal, step, settings };
+  } else if (!G) startDeal(normalMode());
+  else step();
+  const TABS = { learn: "Learn", practice: "Practice", analyze: "Analyze", profile: "Profile", settings: "Settings", stats: "Profile" };
+  if (TABS[startTab]) showTab(TABS[startTab]);
+  window.BridgeApp = { get state() { return G; }, newDeal, startDeal, step, settings, get rubber() { return rubber; } };
 })();

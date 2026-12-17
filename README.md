@@ -1,6 +1,6 @@
 # ICERM showcase apps
 
-Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted coding for Mathematical Exploration* (Brown University, December 2026). Every app is static and runs entirely in the browser. Most are a single HTML page with no build step and no dependency; Bridge keeps its plain JavaScript in a few files next to its page (still no build step), and the Interactive Calculus Laboratory is a compiled build (see its section below).
+Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted coding for Mathematical Exploration* (Brown University, December 2026). Every app is static and runs entirely in the browser. Most are a single HTML page with no build step and no dependency; Bridge Master keeps its plain JavaScript in a few files next to its page (still no build step), and the Interactive Calculus Laboratory is a compiled build (see its section below).
 
 | Path | App |
 |---|---|
@@ -19,8 +19,9 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `handout/index.html` | One-page printable handout with QR codes for the Random Walk Maze and Mirror Sudoku |
 | `slides/index.html` | Showcase slide deck, "From prompt to app" |
 | `calculus-lab/` | Interactive Calculus Laboratory (compiled build: `index.html` plus `assets/`) |
-| `bridge/index.html` | Bridge (scripts `engine.js`, `bidding.js`, `solver.js`, `play.js`, `app.js` beside it) |
-| `bridge/manifest.webmanifest`, `bridge/sw.js`, `bridge/icons/` | Makes Bridge installable and playable offline |
+| `bridge/index.html` | Bridge Master (scripts `config.js`, `engine.js`, `bidding.js`, `solver.js`, `play.js`, `game.js`, `lessons.js`, `app.js` beside it) |
+| `bridge/tests/`, `bridge/bench/`, `bridge/docs/` | Bridge Master's automated tests (`npm test` in `bridge/`, run by `.github/workflows/bridge-tests.yml`), benchmark and documentation |
+| `bridge/manifest.webmanifest`, `bridge/sw.js`, `bridge/icons/` | Makes Bridge Master installable and playable offline |
 
 ## Langevin Sampling Lab
 
@@ -178,13 +179,14 @@ Set it up once under **Settings → Pages → Build and deployment**: Source **D
 
 (`.github/workflows/pages.yml` is an alternative that deploys with GitHub Actions on pushes to `main`; it is unused while Pages deploys from the branch above.)
 
-## Bridge
+## Bridge Master
 
-`bridge/index.html` is contract bridge for one player. You sit South; the computer plays your partner (North) and both opponents. Plain JavaScript, no dependencies, split into five scripts that load directly (no build step):
+`bridge/index.html` is contract bridge for one player, growing into a mobile game ("Bridge Master" is a working title, set in `bridge/config.js`). You sit South; the computer plays your partner (North) and both opponents. Plain JavaScript, no dependencies, split into scripts that load directly (no build step). Full documentation is in [`bridge/docs/`](bridge/docs/) (architecture, roadmap and checklist, rules, bidding system, AI design, testing, release checklist, changelog); this is a summary.
 
-- `engine.js`: cards, seeded deals (board number sets dealer and vulnerability as on a duplicate board), the auction rules, trick winners, duplicate scoring, and the chance of each split of the k cards the opponents hold in a suit, C(k, a) C(26 − k, 13 − a) / C(26, 13).
+- `engine.js`: cards, seeded deals (board number sets dealer and vulnerability as on a duplicate board), the auction rules, trick winners, duplicate and rubber scoring (honours, rubber bonus, unfinished rubbers), IMPs, matchpoints, and the chance of each split of the k cards the opponents hold in a suit, C(k, a) C(26 − k, 13 − a) / C(26, 13).
 - `bidding.js`: the computer's bids and the explanations shown by Hint. A simple standard system (5-card majors, 1NT = 15–17, strong 2♣, weak twos, Stayman and Jacoby transfers, overcalls, takeout and negative doubles). After the first round it adds its points to the range partner has shown and places the contract (part-score, game at about 25 points, slam at about 33). `meaning()` explains any bid in context, so tapping a bid in the table shows what it says.
 - `solver.js`: a double-dummy solver (all four hands known): alpha-beta on "can North-South take k more tricks?", a transposition table keyed by the relative ranks of the cards left, equal cards searched once, and quick-trick cut-offs. Checked against brute force on small deals.
-- `play.js`: the computer's cards and the play hints. Early in a deal it follows the classic rules (lead top of a sequence or partner's suit, second hand low, third hand high, cover an honor, draw trumps, ruff losers, finesse, set up a long suit). With six or fewer tricks left (seven for declarer) it samples the hidden cards many times, consistent with the voids shown and the suit lengths bid, solves each layout exactly and plays the card with the best average: a Monte Carlo search.
-- `app.js`: the page: table, bidding box, play, result with the score line by line and the trump-split odds, a review of all four hands and the play, seven lessons, stats and settings (skip the bidding, hints, four-colour suits, faster play). The game and stats are kept in `localStorage`.
-
+- `play.js`: the computer's cards and the play hints. A computer player gets a masked copy of the deal in which every hand it may not see is replaced by a stand-in that fails if read, so it cannot peek (a test plays 40 deals to prove it). Early in a deal it follows the classic rules (lead top of a sequence or partner's suit, second hand low, third hand high, cover an honor, draw trumps, ruff losers, finesse, set up a long suit). With six or fewer tricks left (seven for declarer) it samples the hidden cards many times, consistent with the voids shown and the suit lengths bid, solves each layout exactly and plays the card with the best average: a Monte Carlo search. `bench/play-bench.js` grades its cards against perfect play.
+- `game.js`: one deal as a state machine with no page code (calls, cards, tricks, scoring, save and restore, records for Analyze, replays, practice deals), so whole deals can be tested in Node.
+- `app.js`: the page, after Pervez's table mockup: the table (four themes, dark pages, card sizes, left-handed layout, landscape), bidding box, tap or drag to play, result with the score line by line and the trump-split odds; tabs Play (duplicate or rubber bridge), Learn (seven lessons from `lessons.js`), Practice (bidding with feedback, declarer, defence), Analyze (replay your last 30 deals) and Profile (stats, advice from your own results, export and delete your data). Everything is kept in `localStorage`; nothing is sent anywhere.
+- Tests: `cd bridge && npm test` (Node 22, 39 tests), run by GitHub Actions on every pull request that touches `bridge/`.

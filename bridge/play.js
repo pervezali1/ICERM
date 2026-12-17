@@ -51,8 +51,37 @@
   function highest(cards) { return cards.reduce((a, b) => rankOf(b) > rankOf(a) ? b : a); }
   const cn = c => cardName(c);
 
+  // ---------- What a player may see ----------
+  // A computer player (or the Hint) gets a copy of the deal in which every hand it is not allowed to see is
+  // replaced by a stand-in that only knows how many cards are left. Its own hand is visible; dummy is visible
+  // after the opening lead; when it plays dummy's cards it sees declarer's hand (it is declarer). Reading a
+  // hidden hand's cards fails loudly, so a test can prove that no decision peeks at cards it may not see.
+  function hiddenHand(n) { return Object.freeze({ length: n, hidden: true }); }
+  function visibleSeats(g, seat) {
+    const dummy = partner(g.declarer);
+    const me = seat === dummy ? g.declarer : seat;
+    const leadMade = g.tricks.length > 0 || g.trick.length > 0;
+    const known = new Set([me]);
+    if (leadMade) known.add(dummy);
+    return known;
+  }
+  function maskedView(g, seat) {
+    const known = visibleSeats(g, seat);
+    return Object.assign({}, g, { hands: g.hands.map((h, s) => known.has(s) ? h.slice() : hiddenHand(h.length)) });
+  }
+
   // ---------- Main entry ----------
-  function choose(g, seat) {
+  function choose(gFull, seat) {
+    const g = maskedView(gFull, seat);
+    const legalAll = legalPlays(gFull.hands[seat], gFull.trick);
+    try {
+      return decide(g, seat);
+    } catch (e) {
+      if (api.debug) throw e;
+      return { card: legalAll.reduce((a, b) => rankOf(b) < rankOf(a) ? b : a), why: "Play a low card." };
+    }
+  }
+  function decide(g, seat) {
     const hand = g.hands[seat];
     const legal = legalPlays(hand, g.trick);
     if (legal.length === 1) return { card: legal[0], why: "Your only " + (g.trick.length && suitOf(legal[0]) === suitOf(g.trick[0].card) ? "card in " + SUIT_NAME[suitOf(legal[0])] + ": you must follow suit." : "card.") };
@@ -476,7 +505,7 @@
     return Math.min(n, Math.max(mine.length, theirs.length));
   }
 
-  const api = { choose, info, sample };
+  const api = { choose, info, sample, maskedView, visibleSeats, debug: false };
   root.BridgePlay = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
