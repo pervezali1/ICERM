@@ -284,6 +284,54 @@
   .choice b { font-size: 14px; } .choice span { display: block; font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
   .choice.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
   .panel > p.d { font-size: 13px; color: var(--text-2); margin: 0; }
+  /* Bridge Academy (Learn) */
+  .chip.back { margin: 0 0 6px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 800; color: #fff; background: var(--ok); border-radius: 999px; padding: 1px 8px; vertical-align: 2px; margin-left: 4px; }
+  .acbar { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 7px 0 3px; }
+  .acbar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .pcard .acst, .skillrow .acst { display: block; font-size: 12px; color: var(--text-2); }
+  .pcard span.badge, .skillrow span.badge { color: #fff; font-size: 11px; display: inline-block; }
+  .acq .qt { color: var(--text); font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+  .acq .auction { margin: 0 auto 8px; }
+  .acq .hbox, .live .hbox { background: var(--surface-2); border-radius: 10px; padding: 8px 12px; margin: 0 0 8px; color: var(--text); }
+  .acshow { background: var(--surface-2); border-radius: 10px; padding: 8px 12px; margin: 0 0 8px; font-weight: 700; font-size: 14.5px; color: var(--text); line-height: 1.6; }
+  .actrick { display: flex; justify-content: center; gap: 10px; margin: 6px 0 10px; }
+  .actrick figure { margin: 0; text-align: center; }
+  .actrick .card { --cw: 46px; }
+  .actrick .slot { display: block; width: 46px; height: 64px; border: 2px dashed var(--line); border-radius: 7px; }
+  .actrick figcaption { font-size: 11px; font-weight: 700; color: var(--text-2); margin-top: 3px; text-transform: uppercase; letter-spacing: .4px; }
+  .acopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .acopts.wide { grid-template-columns: 1fr; }
+  .opt { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--text); padding: 11px 10px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; touch-action: manipulation; text-align: center; }
+  .acopts.wide .opt { text-align: left; font-size: 14px; }
+  .opt:disabled { cursor: default; opacity: .75; }
+  .opt.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, var(--surface)); opacity: 1; }
+  .opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); opacity: 1; }
+  .acq .fb, .live .fb { margin: 10px 0 0; padding: 9px 11px; border-radius: 10px; background: var(--surface-2); border-left: 4px solid var(--ok); color: var(--text); font-size: 14px; line-height: 1.45; }
+  .acq .fb.no { border-left-color: var(--bad); }
+  .acnext { width: 100%; margin-bottom: 8px; }
+  .acsum { color: var(--ink-2); font-size: 13px; margin: 4px 4px 10px; }
+  .linkbtn { border: 0; background: none; padding: 0; font: inherit; color: var(--gold); text-decoration: underline; cursor: pointer; }
+  .panel.live { border-style: dashed; }
+  .live .btn.wide, .live > .btn { width: 100%; margin-top: 10px; }
+  .live dl.coach { border-top: 0; padding-top: 0; font-size: 13.5px; }
+  .odds { margin: 8px 0; }
+  .oddrow { display: grid; grid-template-columns: 120px 1fr 52px 64px; gap: 8px; align-items: center; font-size: 13.5px; margin: 4px 0; color: var(--text); }
+  .oddrow .acbar { margin: 0; height: 10px; }
+  .oddrow b, .oddrow em { text-align: right; font-variant-numeric: tabular-nums; font-style: normal; }
+  .oddrow em { color: var(--text-2); }
+  .oddrow.hd { font-size: 11px; color: var(--text-2); }
+  .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin: 4px 0 10px; }
+  .calc label span { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-2); margin-bottom: 3px; }
+  .calc select { width: 100%; font: inherit; font-size: 15px; padding: 7px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); }
+  .list tr.tot td { border-bottom: 0; }
+  table.mini { border-collapse: collapse; margin: 4px 0 2px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  table.mini th, table.mini td { padding: 3px 14px 3px 0; text-align: left; border-bottom: 1px solid var(--surface-2); color: var(--text); }
+  table.mini th { font-size: 11.5px; color: var(--text-2); }
+  .acres.ok h3 { color: var(--ok); } .acres.no h3 { color: var(--bad); }
+  .skillrow { display: grid; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--surface-2); padding: 9px 0; color: var(--text); font: inherit; cursor: pointer; }
+  .skillrow b { font-size: 14.5px; }
+  @media (max-width: 380px) { .oddrow { grid-template-columns: 96px 1fr 48px 56px; font-size: 12.5px; } }
   /* Check with all four hands (Analyze) */
   .jobp .bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-top: 4px; }
   .jobp .bar i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
@@ -448,7 +496,7 @@
 <script src="play.js"></script>
 <script src="game.js"></script>
 <script src="analysis.js"></script>
-<script src="lessons.js"></script>
+<script src="academy.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

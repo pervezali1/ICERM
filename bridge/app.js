@@ -34,7 +34,7 @@
   // ---------- Game state ----------
   let G = Game.restore(read(KEY));
   const ui = { token: 0, undo: [], hint: null, info: null, selLevel: 0, justPlayed: null, collecting: false, dealing: false, sel: null,
-    tab: "Play", returnTab: "Play", settingsPage: "", analyzeId: null, timer: null, sheet: null, sheetCall: -1, lesson: 0, replayFrom: 1 };
+    tab: "Play", returnTab: "Play", settingsPage: "", analyzeId: null, timer: null, sheet: null, sheetCall: -1, replayFrom: 1 };
   const save = () => write(KEY, G);
   const rand32 = () => (Math.random() * 4294967296) >>> 0;
   function resetUi() {
@@ -517,7 +517,8 @@
         '<div><button class="call' + (opts.sel === i ? " sel" : "") + (art ? " alert" : "") + '" data-i="' + i + '" aria-label="' + SEAT_NAME[(g.dealer + i) % 4] + ": " + E.callText(c) + (art ? ", artificial" : "") + '">' + callHtml(c) + "</button></div>");
     });
     const st = E.auctionState(g.dealer, g.calls);
-    if (!st.over && !opts.plain) cells.push(st.turn === 2 && userControls(2) ? '<div class="q">?</div>' : '<div class="dots">…</div>');
+    if (!st.over && opts.ask) cells.push('<div class="q">?</div>');
+    else if (!st.over && !opts.plain) cells.push(st.turn === 2 && userControls(2) ? '<div class="q">?</div>' : '<div class="dots">…</div>');
     while (cells.length % 4) cells.push("<div></div>");
     const rows = [];
     for (let i = 0; i < cells.length; i += 4) rows.push('<div class="row">' + cells.slice(i, i + 4).join("") + "</div>");
@@ -869,18 +870,176 @@
     window.scrollTo(0, 0);
   }
 
-  // ---------- Learn ----------
+  // ---------- Learn: the Bridge Academy (academy.js) ----------
+  const AC = window.BridgeAcademy;
   const demo = cards => '<div class="demo">' + cards.map(c => { const r = RANKS.indexOf(c.slice(0, -1)), s = "CDHS".indexOf(c.slice(-1)); return cardHtml(s * 13 + r, "", ' tabindex="-1"'); }).join("") + "</div>";
-  const LESSONS = window.BridgeLessons.make(demo);
-  function renderLearn() {
-    const i = ui.lesson, L = LESSONS[i];
-    if (!prog.lessons.includes(i)) { prog.lessons.push(i); write(KEY_PROG, prog); }
-    $("viewLearn").innerHTML = '<h2>Learn bridge</h2><p class="lead">Seven short lessons, from what a trick is to how the score is counted.</p><div class="chips">' +
-      LESSONS.map((x, j) => '<button class="chip' + (j === i ? " on" : "") + '" data-lesson="' + j + '">' + (j + 1) + ". " + x.t + (prog.lessons.includes(j) && j !== i ? ' <span class="tick">✓</span>' : "") + "</button>").join("") +
-      '</div><div class="panel"><h3>' + (i + 1) + ". " + L.t + '</h3><div class="tx">' + L.h() + "</div></div>" +
-      '<div class="btns" style="margin-top:0">' + (i > 0 ? '<button class="btn" data-lesson="' + (i - 1) + '">← ' + LESSONS[i - 1].t + "</button>" : "<span></span>") +
-      (i < LESSONS.length - 1 ? '<button class="btn main" data-lesson="' + (i + 1) + '">' + LESSONS[i + 1].t + " →</button>" : '<button class="btn main" data-tab="Practice">Practise →</button>') + "</div>";
+  AC.migrate(prog);
+  const ac = { mod: -1, page: "lesson", lesson: 0, q: null, picked: -1, run: { n: 0, ok: 0 }, check: null, live: null };
+  const acCtx = () => ({ conv: settings.conv });
+  const acRnd = () => E.rng(rand32());
+  const saveProg = () => write(KEY_PROG, prog);
+  function handBoxHtml(hand, label) {
+    return '<div class="hbox acq-hand">' + (label ? '<div class="nm">' + esc(label) + "</div>" : "") + [3, 2, 1, 0].map(s => '<div class="ln"><b class="s' + s + '">' + SUIT_SYM[s] + "</b>" + (E.sortHand(hand).filter(c => suitOf(c) === s).map(c => RANKS[rankOf(c)]).join(" ") || "—") + "</div>").join("") + "</div>";
   }
+  function trickRowHtml(trick, shown) {
+    return '<div class="actrick">' + trick.map((p, i) => '<figure class="' + (i < shown ? "" : "hid") + '">' + (i < shown ? cardHtml(p.card, "", ' tabindex="-1" aria-hidden="true"') : '<span class="slot"></span>') + "<figcaption>" + (p.seat === 2 ? "You" : SEAT_NAME[p.seat]) + "</figcaption></figure>").join("") + "</div>";
+  }
+  function questionHtml(q, picked, reveal) {
+    let html = '<div class="panel acq"><p class="qt">' + suitsHtml(q.text) + "</p>";
+    if (q.auction) html += '<div class="acauc">' + auctionHtml({ dealer: q.auction.dealer, calls: q.auction.calls, conv: settings.conv }, { plain: true, ask: true }) + "</div>";
+    if (q.trick) html += trickRowHtml(q.trick, 4);
+    if (q.hand) html += handBoxHtml(q.hand, "Your hand");
+    if (q.show) html += '<div class="acshow">' + q.show.map(l => "<div>" + suitsHtml(l) + "</div>").join("") + "</div>";
+    const done = picked >= 0 || reveal;
+    html += '<div class="acopts' + (q.opts.length === 2 || q.opts.some(o => o.length > 16) ? " wide" : "") + '">' + q.opts.map((o, i) => {
+      const cls = !done ? "" : o === q.ans ? " right" : i === picked ? " wrong" : "";
+      return '<button class="opt' + cls + '" data-opt="' + i + '"' + (done ? " disabled" : "") + ">" + suitsHtml(o) + "</button>";
+    }).join("") + "</div>";
+    if (done) {
+      const ok = reveal || q.opts[picked] === q.ans;
+      html += '<div class="fb ' + (ok ? "ok" : "no") + '" role="status">' + (reveal ? "" : ok ? "<b>Right.</b> " : "<b>Not quite: " + suitsHtml(q.ans) + ".</b> ") + suitsHtml(q.why) + "</div>";
+    }
+    return html + "</div>";
+  }
+  // hand-count questions must not give the answer away in the label
+  function stLine(st) {
+    return st.stage + " · lessons " + st.read + "/" + st.lessons + (st.asked ? " · exercises " + Math.round(100 * st.acc) + "% of " + st.asked : "") + (st.tries && !st.mastered ? " · best check " + st.best + "/" + AC.CHECK_LEN : "");
+  }
+  function academyHome() {
+    const sts = AC.MODULES.map(m => AC.status(prog, m.key)), done = sts.filter(x => x.mastered).length;
+    return '<h2>Bridge Academy</h2><p class="lead">Seven modules, from your first trick to slam bidding. Each has short lessons, a demonstration to try, exercises with explanations, and a mastery check: ' + AC.CHECK_LEN + " questions, pass with " + AC.PASS_MARK + '.</p><div class="practice">' +
+      AC.MODULES.map((m, i) => { const st = sts[i]; return '<button class="pcard acmod" data-mod="' + i + '"><span class="ic">' + (i + 1) + "</span><div><b>" + esc(m.t) + (st.mastered ? ' <span class="badge">Mastered</span>' : "") + "</b><span>" + esc(m.blurb) + '</span><span class="acbar" aria-hidden="true"><i style="width:' + st.bar + '%"></i></span><span class="acst">' + esc(stLine(st)) + "</span></div></button>"; }).join("") +
+      '</div><p class="foot">' + done + " of " + AC.MODULES.length + " modules mastered. Exercises are made up fresh from the game's own rules, so they never run out. Progress stays on this device.</p>";
+  }
+  function chipHtml(act, label, on, tick) { return '<button class="chip' + (on ? " on" : "") + '" data-ac="' + act + '">' + esc(label) + (tick && !on ? ' <span class="tick">✓</span>' : "") + "</button>"; }
+  function moduleHtml() {
+    const m = AC.MODULES[ac.mod], sk = AC.skillOf(prog, m.key);
+    let html = '<button class="chip back" data-ac="home">← Academy</button><h2>' + (ac.mod + 1) + ". " + esc(m.t) + '</h2><div class="chips">' +
+      m.lessons.map((L, j) => chipHtml("lesson:" + j, L.t, ac.page === "lesson" && ac.lesson === j, sk.read.includes(j))).join("") +
+      chipHtml("ex", "Exercises", ac.page === "ex", sk.asked >= 10) + chipHtml("check", "Mastery check", ac.page === "check", sk.mastered) + "</div>";
+    if (ac.page === "lesson") html += lessonHtml(m);
+    else if (ac.page === "ex") html += exerciseHtml(m);
+    else html += masteryHtml(m);
+    return html;
+  }
+  function lessonHtml(m) {
+    const L = m.lessons[ac.lesson], last = ac.lesson === m.lessons.length - 1;
+    AC.markRead(prog, m.key, ac.lesson); saveProg();
+    let html = '<div class="panel"><h3>' + esc(L.t) + '</h3><div class="tx">' + L.h(demo) + "</div></div>";
+    if (L.live) html += liveHtml(m, L.live);
+    return html + '<div class="btns" style="margin-top:0">' + (ac.lesson > 0 ? '<button class="btn" data-ac="lesson:' + (ac.lesson - 1) + '">← ' + esc(m.lessons[ac.lesson - 1].t) + "</button>" : "<span></span>") +
+      (last ? '<button class="btn main" data-ac="ex">Exercises →</button>' : '<button class="btn main" data-ac="lesson:' + (ac.lesson + 1) + '">' + esc(m.lessons[ac.lesson + 1].t) + " →</button>") + "</div>";
+  }
+  function newQuestion() { ac.q = AC.question(ac.mod, acRnd(), acCtx()); ac.picked = -1; }
+  function exerciseHtml(m) {
+    if (!ac.q || ac.q.mod !== m.key) newQuestion();
+    const st = AC.status(prog, m.key);
+    return questionHtml(ac.q, ac.picked) + (ac.picked >= 0 ? '<button class="btn main wide acnext" data-ac="ex-next">Next question</button>' : "") +
+      '<p class="acsum">This session: ' + ac.run.ok + " of " + ac.run.n + " right. All time: " + st.right + " of " + st.asked + "." +
+      (st.stage === "Ready for the check" ? ' You look ready for the <button class="linkbtn" data-ac="check">mastery check</button>.' : "") + "</p>";
+  }
+  function masteryHtml(m) {
+    const c = ac.check && ac.check.mod === m.key ? ac.check : null, sk = AC.skillOf(prog, m.key);
+    if (!c) return '<div class="panel"><h3>Mastery check</h3><p>' + AC.CHECK_LEN + " new questions covering the whole module. Answer " + AC.PASS_MARK + " of " + AC.CHECK_LEN + " correctly to master it; you see each explanation as you go.</p><p>" +
+      (sk.mastered ? "You have mastered this module" + (sk.at ? " (" + esc(sk.at) + ")" : "") + ". Take the check again any time." : sk.tries ? "Your best so far: " + sk.best + " of " + AC.CHECK_LEN + "." : "Not taken yet.") +
+      '</p><button class="btn main wide" data-ac="check-start">Start the check</button></div>';
+    if (c.i >= c.qs.length) {
+      const passed = c.score >= AC.PASS_MARK, next = ac.mod + 1 < AC.MODULES.length ? ac.mod + 1 : -1;
+      return '<div class="panel acres ' + (passed ? "ok" : "no") + '"><h3>' + c.score + " of " + c.qs.length + (passed ? ": module mastered" : ": not yet") + "</h3><p>" +
+        (passed ? (c.first ? "Well done: " + esc(m.skill) + " is now marked as mastered on your Profile." : "Mastered again.") : "You need " + AC.PASS_MARK + ". Try a few more exercises, then take the check again: the questions are new each time.") +
+        '</p><div class="btns"><button class="btn" data-ac="check-start">Try again</button>' + (passed && next >= 0 ? '<button class="btn main" data-mod="' + next + '">Next: ' + esc(AC.MODULES[next].t) + "</button>" : '<button class="btn main" data-ac="ex">Exercises</button>') + "</div></div>";
+    }
+    return '<p class="acsum">Question ' + (c.i + 1) + " of " + c.qs.length + " · " + c.score + " right so far</p>" + questionHtml(c.qs[c.i], c.picked) +
+      (c.picked >= 0 ? '<button class="btn main wide acnext" data-ac="check-next">' + (c.i === c.qs.length - 1 ? "See your result" : "Next question") + "</button>" : "");
+  }
+
+  // Interactive demonstrations under a lesson
+  function liveHtml(m, kind) {
+    const type = typeof kind === "string" ? kind : "examples";
+    if (!ac.live || ac.live.type !== type || ac.live.lesson !== ac.mod + ":" + ac.lesson) ac.live = newLive(type, kind);
+    const L = ac.live;
+    let html = '<div class="panel live"><h3>' + ({ trick: "Try it: who wins the trick?", hand: "Try it: value a hand", finesse: "Try it: finesse or drop?", score: "Try it: score calculator", examples: "Worked examples" })[type] + "</h3>";
+    if (type === "trick") {
+      const q = L.q;
+      html += '<p class="sm">' + suitsHtml(q.trump === 4 ? "No trumps" : "Trumps: " + SUIT_NAME[q.trump] + " " + SUIT_SYM[q.trump]) + " · " + SEAT_NAME[q.trick[0].seat] + " leads</p>" + trickRowHtml(q.trick, L.shown);
+      html += L.shown < 4 ? '<button class="btn wide" data-ac="live-next">Next card</button>' : '<div class="fb ok">' + suitsHtml(q.why) + '</div><button class="btn wide" data-ac="live-new">Deal another trick</button>';
+    } else if (type === "hand") {
+      const f = B.features(L.hand), len = f.len, lp = len.reduce((a, n) => a + Math.max(0, n - 4), 0);
+      const op = B.choose(2, [], L.hand, [false, false], settings.conv);
+      const rows = [["High-card points", String(f.hp)], ["Shape", len.slice().sort((a, b) => b - a).join("-") + (f.bal ? ", balanced" : ", unbalanced")],
+        ["Length points", lp ? "+" + lp + " (cards over four in a suit)" : "none"], ["Rule of 20", f.hp + " + " + len.slice().sort((a, b) => b - a).slice(0, 2).join(" + ") + " = " + f.rule20 + (f.rule20 >= 20 ? ": enough to open" : "")],
+        ["Losing trick count", f.ltc + " losers"], ["The system opens", E.callText(op.call)]];
+      html += handBoxHtml(L.hand, "Your hand") + '<dl class="coach">' + rows.map(r => "<dt>" + r[0] + "</dt><dd>" + suitsHtml(r[1]) + "</dd>").join("") + '</dl><p class="sm">' + suitsHtml(op.why) + '</p><button class="btn wide" data-ac="live-new">Deal another hand</button>';
+    } else if (type === "finesse") {
+      const m2 = 13 - L.fit, o = AC.queenOdds(m2), sim = L.sim;
+      html += '<p class="sm">You hold A-K-J and small cards in a suit, missing the queen and the ten. How many cards between you and dummy?</p><div class="chips">' + [7, 8, 9, 10].map(n => '<button class="chip' + (n === L.fit ? " on" : "") + '" data-ac="live-fit:' + n + '">' + n + " cards</button>").join("") + "</div>";
+      const bar = (lab, exact, got) => '<div class="oddrow"><span>' + lab + '</span><span class="acbar"><i style="width:' + (100 * exact).toFixed(1) + '%"></i></span><b>' + (100 * exact).toFixed(1) + "%</b>" + (sim ? "<em>" + (100 * got / sim.n).toFixed(1) + "%</em>" : "") + "</div>";
+      html += '<div class="odds"><div class="oddrow hd"><span></span><span></span><b>Exact</b>' + (sim ? "<em>In " + sim.n.toLocaleString("en-US") + " deals</em>" : "") + "</div>" + bar("Play for the drop", o.drop, sim && sim.drop) + bar("Finesse", o.finesse, sim && sim.finesse) + "</div>";
+      html += '<p class="sm">Exact: every way the ' + m2 + " missing cards can lie, weighted by how many deals give it. The drop wins when the queen falls under the ace and king; the finesse (ace first, then towards the jack) when East holds the queen with at most two others, or it is alone. " + (o.drop > o.finesse ? "Here the drop is better." : "Here the finesse is better.") + "</p>" +
+        (sim ? '<p class="sm">Random deals wobble: after ' + sim.n.toLocaleString("en-US") + " of them the figures usually sit within about " + (100 / Math.sqrt(sim.n)).toFixed(1) + " points of the exact ones (two standard errors). Keep dealing and they close in.</p>" : "") +
+        '<button class="btn wide" data-ac="live-sim">Deal 1,000 random layouts</button>';
+    } else if (type === "score") {
+      const k = { level: L.level, strain: L.strain, doubled: L.dbl }, r = E.scoreDeal(k, L.tricks, L.vul);
+      const sel = (key, val, opts) => '<label><span>' + key[1] + '</span><select data-live="' + key[0] + '">' + opts.map(o => '<option value="' + o[0] + '"' + (o[0] === val ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select></label>";
+      html += '<div class="calc">' + sel(["level", "Contract"], L.level, [1, 2, 3, 4, 5, 6, 7].map(n => [n, String(n)])) + sel(["strain", "Strain"], L.strain, [0, 1, 2, 3, 4].map(n => [n, STRAIN_TXT[n]])) +
+        sel(["dbl", "Doubled"], L.dbl, [[0, "No"], [1, "Doubled"], [2, "Redoubled"]]) + sel(["vul", "Vulnerable"], L.vul ? 1 : 0, [[0, "No"], [1, "Yes"]]) + sel(["tricks", "Tricks taken"], L.tricks, Array.from({ length: 14 }, (_, n) => [n, String(n)])) + "</div>";
+      html += '<table class="list">' + r.lines.map(l => "<tr><td>" + suitsHtml(l[0]) + "</td><td>" + signed(l[1]) + "</td></tr>").join("") + '<tr class="tot"><td><b>' + (r.made ? "Declarer's side scores" : "The defenders score") + "</b></td><td><b>" + Math.abs(r.score) + "</b></td></tr></table>";
+    } else {
+      html += questionHtml(L.q, -1, true) + '<button class="btn wide" data-ac="live-new">Another example</button>';
+    }
+    return html + "</div>";
+  }
+  function newLive(type, kind) {
+    const base = { type, lesson: ac.mod + ":" + ac.lesson }, rnd = acRnd();
+    if (type === "trick") return Object.assign(base, { q: AC.GEN.trick(rnd), shown: 1 });
+    if (type === "hand") return Object.assign(base, { hand: E.sortHand(E.dealCards(rand32())[2]) });
+    if (type === "finesse") return Object.assign(base, { fit: 8, sim: null });
+    if (type === "score") return Object.assign(base, { level: 4, strain: 3, dbl: 0, vul: false, tricks: 10 });
+    return Object.assign(base, { q: AC.question(ac.mod, rnd, acCtx(), kind.examples[Math.floor(rnd() * kind.examples.length)]) });
+  }
+  function openModule(i) {
+    const sk = AC.skillOf(prog, AC.MODULES[i].key);
+    Object.assign(ac, { mod: i, page: "lesson", lesson: Math.max(0, AC.MODULES[i].lessons.findIndex((L, j) => !sk.read.includes(j))), live: null, q: null, picked: -1 });
+    if (ui.tab !== "Learn") showTab("Learn"); else { renderLearn(); window.scrollTo(0, 0); }
+  }
+  function acAction(a) {
+    const [k, v] = a.split(":");
+    let top = true;
+    switch (k) {
+      case "home": ac.mod = -1; break;
+      case "lesson": ac.page = "lesson"; ac.lesson = +v; ac.live = null; break;
+      case "ex": ac.page = "ex"; break;
+      case "check": ac.page = "check"; break;
+      case "ex-next": newQuestion(); break;
+      case "check-start": ac.page = "check"; ac.check = { mod: AC.MODULES[ac.mod].key, qs: AC.makeCheck(ac.mod, acRnd(), acCtx()), i: 0, picked: -1, score: 0, first: false }; break;
+      case "check-next": ac.check.i++; ac.check.picked = -1; break;
+      case "live-next": ac.live.shown++; top = false; break;
+      case "live-new": ac.live = newLive(ac.live.type, AC.MODULES[ac.mod].lessons[ac.lesson].live); top = false; break;
+      case "live-fit": ac.live.fit = +v; ac.live.sim = null; top = false; break;
+      case "live-sim": {
+        const r = AC.simulateQueen(13 - ac.live.fit, 1000, acRnd()), s0 = ac.live.sim || { n: 0, drop: 0, finesse: 0 };
+        ac.live.sim = { n: s0.n + r.n, drop: s0.drop + r.drop, finesse: s0.finesse + r.finesse }; top = false; break;
+      }
+    }
+    renderLearn();
+    if (top) window.scrollTo(0, 0);
+  }
+  function acAnswer(i) {
+    const m = AC.MODULES[ac.mod];
+    if (ac.page === "ex" && ac.q && ac.picked < 0) {
+      ac.picked = i;
+      const ok = ac.q.opts[i] === ac.q.ans;
+      ac.run.n++; if (ok) ac.run.ok++;
+      AC.recordAnswer(prog, m.key, ok); saveProg();
+    } else if (ac.page === "check" && ac.check && ac.check.picked < 0 && ac.check.i < ac.check.qs.length) {
+      const c = ac.check, q = c.qs[c.i];
+      c.picked = i;
+      if (q.opts[i] === q.ans) c.score++;
+      if (c.i === c.qs.length - 1) { c.first = AC.recordCheck(prog, m.key, c.score, new Date().toISOString().slice(0, 10)).first; saveProg(); }
+    } else return;
+    renderLearn();
+  }
+  function renderLearn() { $("viewLearn").innerHTML = ac.mod < 0 ? academyHome() : moduleHtml(); }
 
   // ---------- Practice ----------
   function renderPractice() {
@@ -1009,7 +1168,8 @@
       tile(pct(stats.bidMatched, stats.bidAsked), "Bidding practice: calls matching the system (" + stats.bidMatched + " of " + stats.bidAsked + ")") +
       tile(stats.rubbersWon + " / " + stats.rubbers, "Rubbers won / played") +
       tile(stats.best === null ? "–" : signed(stats.best), "Best duplicate deal") +
-      tile(prog.lessons.length + " / " + LESSONS.length, "Lessons opened") + "</div>";
+      tile(AC.MODULES.filter(m => AC.status(prog, m.key).mastered).length + " / " + AC.MODULES.length, "Academy modules mastered") + "</div>";
+    html += '<div class="panel"><h3>Skills</h3><p class="sm">From your Academy lessons, exercises and mastery checks. Tap a skill to work on it.</p>' + AC.MODULES.map((m, i) => { const st = AC.status(prog, m.key); return '<button class="skillrow" data-mod="' + i + '"><span><b>' + esc(m.skill) + "</b>" + (st.mastered ? ' <span class="badge">Mastered</span>' : "") + '<span class="acst">' + esc(stLine(st)) + '</span></span><span class="acbar" aria-hidden="true"><i style="width:' + st.bar + '%"></i></span></button>'; }).join("") + "</div>";
     html += '<div class="panel"><h3>What to practise next</h3>' + adviceHtml() + "</div>";
     html += '<div class="panel"><h3>Recent deals</h3>';
     if (!hist.length) html += "<p>No deals finished yet.</p>";
@@ -1189,7 +1349,9 @@
     if (t.dataset.tab) { closeSheet(); return showTab(t.dataset.tab); }
     if (t.dataset.practice) { closeSheet(); return startDeal(t.dataset.practice); }
     if (t.dataset.seg) { const [k, v] = t.dataset.seg.split(":"); setSetting(k, v); if (ui.sheet) renderSheet(); return; }
-    if (t.dataset.lesson !== undefined) { ui.lesson = +t.dataset.lesson; renderLearn(); window.scrollTo(0, 0); return; }
+    if (t.dataset.mod !== undefined) { closeSheet(); return openModule(+t.dataset.mod); }
+    if (t.dataset.ac) return acAction(t.dataset.ac);
+    if (t.dataset.opt !== undefined) return acAnswer(+t.dataset.opt);
     if (t.dataset.rec && t.tagName === "TR") { ui.analyzeId = t.dataset.rec; ui.sheetCall = -1; ui.replayFrom = 1; showTab("Analyze"); return; }
     if (t.classList.contains("card") || t.classList.contains("r")) {
       if (t.dataset.card !== undefined && !t.closest(".trick") && !t.closest(".demo")) return userPlay(+t.dataset.card);
@@ -1246,6 +1408,8 @@
     }
   });
   document.addEventListener("change", e => {
+    const lk = e.target.dataset && e.target.dataset.live;
+    if (lk && ac.live) { ac.live[lk] = +e.target.value; if (lk === "vul") ac.live.vul = e.target.value === "1"; renderLearn(); return; }
     const k = e.target.dataset && e.target.dataset.set;
     if (k) setSetting(k, e.target.checked);
     const ck = e.target.dataset && e.target.dataset.conv;
@@ -1299,5 +1463,5 @@
   else step();
   const TABS = { learn: "Learn", practice: "Practice", analyze: "Analyze", profile: "Profile", settings: "Settings", stats: "Profile" };
   if (TABS[startTab]) showTab(TABS[startTab]);
-  window.BridgeApp = { get state() { return G; }, newDeal, startDeal, step, settings, get rubber() { return rubber; }, get inWorker() { return brain.inWorker; }, get level() { return effectiveLevel(); }, get stats() { return stats; } };
+  window.BridgeApp = { get state() { return G; }, newDeal, startDeal, step, settings, get rubber() { return rubber; }, get inWorker() { return brain.inWorker; }, get level() { return effectiveLevel(); }, get stats() { return stats; }, get academy() { return ac; } };
 })();
