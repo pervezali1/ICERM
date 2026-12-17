@@ -117,6 +117,16 @@
       </div>
     </a>
 
+    <a class="card" href="bridge/">
+      <canvas id="thumb-bridge" aria-hidden="true"></canvas>
+      <div class="body">
+        <h2>Bridge</h2>
+        <p>Contract bridge for one player: you sit South with a computer partner against two computer opponents. Bid with a bidding box, where Hint explains every bid in plain words and a tap on any bid shows what it means, then play the cards and see the score worked out line by line, with the odds of how the opponents' trumps split. Near the end of each deal the computer samples possible layouts of the cards it cannot see and solves each one exactly, a small Monte Carlo method. Seven short lessons for beginners. Plays on phones too.</p>
+        <div class="tags"><span>Probability</span><span>Monte Carlo + exact search</span><span>Card game</span></div>
+        <span class="open">Play →</span>
+      </div>
+    </a>
+
     <a class="card" href="calculus-lab/">
       <canvas id="thumb-calculus" aria-hidden="true"></canvas>
       <div class="body">
@@ -500,7 +510,49 @@ function drawSliding() {
     if (t === 14 || t === 15) { ctx.strokeStyle = "#c8322f"; ctx.lineWidth = Math.max(2, cell * 0.05); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x + 2, y + 2, cell - 4, cell - 4, cell * 0.08) : ctx.rect(x + 2, y + 2, cell - 4, cell - 4); ctx.stroke(); }
   });
 }
-function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudokus(); drawMaze(); drawSliding(); drawCalculus(); }
+// A bridge table: your hand face up at the bottom, a trick in the middle, card backs for the other three.
+function drawBridge() {
+  const canvas = document.getElementById("thumb-bridge");
+  const { ctx, w, h } = setup(canvas);
+  ctx.fillStyle = "#f5f6f8"; ctx.fillRect(0, 0, w, h);
+  const rr = (x, y, a, b, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, a, b, r) : ctx.rect(x, y, a, b); };
+  const tx = w * 0.05, ty = h * 0.06, tw = w * 0.9, th = h * 0.88;
+  ctx.fillStyle = "#e4efe8"; ctx.strokeStyle = "#c7dccf"; ctx.lineWidth = 1; rr(tx, ty, tw, th, h * 0.07); ctx.fill(); ctx.stroke();
+  const cw = h * 0.19, ch = cw * 1.4;
+  const colors = ["#1a7a4c", "#d46a12", "#c8322f", "#1b1f24"], sym = ["♣", "♦", "♥", "♠"];
+  function face(x, y, rank, s, rot) {
+    ctx.save(); ctx.translate(x + cw / 2, y + ch / 2); ctx.rotate(rot || 0); ctx.translate(-cw / 2, -ch / 2);
+    ctx.shadowColor = "rgba(0,0,0,.15)"; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+    ctx.fillStyle = "#fff"; rr(0, 0, cw, ch, cw * 0.13); ctx.fill(); ctx.shadowColor = "transparent";
+    ctx.strokeStyle = "#c9d0d9"; ctx.stroke();
+    ctx.fillStyle = colors[s]; ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.font = "800 " + Math.round(cw * 0.34) + "px system-ui, sans-serif"; ctx.fillText(rank, cw * 0.09, cw * 0.06);
+    ctx.font = Math.round(cw * 0.3) + "px system-ui, sans-serif"; ctx.fillText(sym[s], cw * 0.1, cw * 0.42);
+    ctx.font = Math.round(cw * 0.46) + "px system-ui, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText(sym[s], cw * 0.93, ch * 0.97);
+    ctx.restore();
+  }
+  function back(x, y, a, b) {
+    ctx.fillStyle = "#fff"; rr(x - 1.5, y - 1.5, a + 3, b + 3, a * 0.16); ctx.fill();
+    ctx.fillStyle = "#3f7bd6"; rr(x, y, a, b, a * 0.14); ctx.fill();
+    ctx.save(); rr(x, y, a, b, a * 0.14); ctx.clip(); ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = a * 0.12;
+    for (let k = -b; k < a + b; k += a * 0.32) { ctx.beginPath(); ctx.moveTo(x + k, y); ctx.lineTo(x + k + b, y + b); ctx.stroke(); }
+    ctx.restore();
+  }
+  // North, West, East: backs
+  const bw = cw * 0.62, bh = bw * 1.4;
+  for (let i = 0; i < 5; i++) back(w / 2 - bw * 1.4 + i * bw * 0.45, ty + h * 0.04, bw, bh);
+  for (let i = 0; i < 4; i++) { back(tx + w * 0.04 + i * bw * 0.3, h * 0.38, bw, bh); back(tx + tw - w * 0.04 - bw - i * bw * 0.3, h * 0.38, bw, bh); }
+  // the trick
+  face(w / 2 - cw * 0.5, h * 0.27, "K", 2, -0.05);
+  face(w / 2 - cw * 1.55, h * 0.4, "4", 2, -0.12);
+  face(w / 2 + cw * 0.55, h * 0.4, "A", 2, 0.1);
+  // your hand
+  const hand = [["A", 3], ["Q", 3], ["9", 3], ["7", 3], ["J", 2], ["8", 2], ["K", 0], ["10", 0], ["5", 0], ["Q", 1], ["6", 1]];
+  const step = Math.min(cw * 0.55, (tw * 0.84 - cw) / (hand.length - 1));
+  const x0 = w / 2 - (cw + step * (hand.length - 1)) / 2, y0 = ty + th - ch * 0.82;
+  hand.forEach(([r, s], i) => face(x0 + i * step, y0 - (s === 2 ? ch * 0.1 : 0), r, s, 0));
+}
+function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudokus(); drawMaze(); drawSliding(); drawBridge(); drawCalculus(); }
 // The Sudoku card opens whichever Sudoku game was played last.
 try { const last = localStorage.getItem("icerm-sudoku-game"); if (last === "mirror" || last === "slider") document.getElementById("card-sudoku").href = `sudoku/${last}/`; } catch (e) {}
 drawAll();
