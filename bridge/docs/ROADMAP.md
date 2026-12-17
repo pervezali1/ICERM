@@ -50,9 +50,9 @@ Acceptance criteria: a new player can open the page on a phone, play a complete 
 ## Phase 3: Bridge Academy
 
 - [x] Bridge Academy: 7 modules, 21 lessons, interactive demonstrations (tricks, hand valuation, worked examples, finesse-or-drop lab, score calculator), 24 kinds of generated exercises with explanations, five-question mastery checks (version 5)
-- [ ] Bridge puzzles with progressive hints and full solutions
-- [ ] Mathematics laboratory: suit-break, finesse vs drop, restricted choice, vacant places, HCP distributions, expected value of a sacrifice, Monte Carlo simulator
-- [x] Progress tracking: practice accuracy, and per-skill mastery for each Academy module on Profile (version 5)
+- [x] Bridge puzzles with progressive hints and full solutions: 36 double-dummy endings in three tiers, each checked by the solver; hints count, suit, card, then the solution (version 6)
+- [x] Mathematics laboratory: suit breaks with vacant places, finesse vs drop, restricted choice, partner's points and fit given your hand (HCP distributions), expected value of a sacrifice in points and IMPs; every tool exact and checked by a Monte Carlo simulation (version 6)
+- [x] Progress tracking: practice accuracy, and per-skill mastery for each Academy module on Profile (version 5); puzzles solved per tier (version 6)
 
 ## Phase 4: advanced gameplay
 

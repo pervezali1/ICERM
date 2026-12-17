@@ -332,6 +332,49 @@
   .skillrow { display: grid; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--surface-2); padding: 9px 0; color: var(--text); font: inherit; cursor: pointer; }
   .skillrow b { font-size: 14.5px; }
   @media (max-width: 380px) { .oddrow { grid-template-columns: 96px 1fr 48px 56px; font-size: 12.5px; } }
+  /* Learn: double-dummy puzzles */
+  .secs { margin: 2px 0 12px; }
+  .pzcount { font-size: 12px; font-weight: 600; color: var(--text-2); font-family: system-ui, sans-serif; }
+  .pzgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-top: 8px; }
+  .pzbtn { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--text); padding: 7px 4px; font: inherit; cursor: pointer; text-align: center; line-height: 1.3; touch-action: manipulation; }
+  .pzbtn b { display: block; font-size: 14.5px; } .pzbtn span { display: block; font-size: 12px; color: var(--text-2); }
+  .pzbtn.solved { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
+  .pzpanel { padding: 12px 10px; }
+  .pzb { display: grid; grid-template-columns: 1fr minmax(118px, 1.1fr) 1fr; grid-template-areas: "n n n" "w m e" "s s s"; gap: 8px 6px; align-items: center; }
+  .pzn { grid-area: n; } .pzs { grid-area: s; } .pzw { grid-area: w; } .pze { grid-area: e; } .pzm { grid-area: m; }
+  .pzh { color: var(--text); font-weight: 700; font-size: 14px; line-height: 1.5; min-width: 0; }
+  .pzh .ln { white-space: nowrap; } .pzh .ln b { display: inline-block; width: 15px; }
+  .pze { justify-self: end; } .pzw { justify-self: start; }
+  .pznm { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-2); margin-bottom: 3px; }
+  .pzn .pznm, .pzs .pznm { text-align: center; }
+  .pzturn { display: inline-block; background: var(--hl); color: #202526; border-radius: 999px; padding: 0 7px; font-size: 10px; letter-spacing: .3px; margin-left: 3px; }
+  .pzcards { display: flex; justify-content: center; padding-top: 4px; }
+  .pzcards .card { --cw: 42px; margin-left: -5px; }
+  .pzcards .card:first-child { margin-left: 0; }
+  .pzcards .card.gap { margin-left: 4px; }
+  .pzcards .card.legal:hover { transform: translateY(-4px); }
+  .pzm { position: relative; height: 128px; width: 118px; justify-self: center; }
+  .pzm .card { --cw: 36px; }
+  .pzt { position: absolute; }
+  .pztn { top: 0; left: 50%; transform: translateX(-50%); } .pzts { bottom: 0; left: 50%; transform: translateX(-50%); }
+  .pztw { left: 0; top: 50%; transform: translateY(-50%); } .pzte { right: 0; top: 50%; transform: translateY(-50%); }
+  .pzm.old .pzt { opacity: .55; }
+  .pzm:not(.old):empty { border: 2px dashed var(--line); border-radius: 12px; }
+  .pzscore { text-align: center; font-size: 13.5px; color: var(--text); margin: 10px 0 2px; }
+  .pzlast { text-align: center; }
+  .pzfb { margin: 10px 0 0; padding: 9px 11px; border-radius: 10px; background: var(--surface-2); border-left: 4px solid var(--ok); color: var(--text); font-size: 14px; line-height: 1.45; }
+  .pzfb.no { border-left-color: var(--bad); }
+  .pzbtns { margin-top: 10px; display: flex; gap: 8px; }
+  .pzbtns .btn { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; }
+  .pzscore .sm { font-size: 12px; color: var(--text-2); }
+  /* Learn: maths lab */
+  .lab .btns .btn { flex: 1 1 0; }
+  .hist { display: flex; align-items: flex-end; gap: 2px; height: 110px; margin: 12px 0 18px; border-bottom: 1px solid var(--line); }
+  .hist span { flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; position: relative; }
+  .hist i { display: block; width: 100%; background: var(--accent); border-radius: 2px 2px 0 0; min-height: 1px; }
+  .hist em { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 10.5px; color: var(--text-2); margin-top: 2px; }
+  .lab .hbox { background: var(--surface-2); border-radius: 10px; padding: 8px 12px; margin: 0 0 8px; color: var(--text); }
+  @media (max-width: 380px) { .pzcards .card { --cw: 38px; margin-left: -6px; } .pzh { font-size: 13px; } .pzm { width: 108px; } }
   /* Check with all four hands (Analyze) */
   .jobp .bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-top: 4px; }
   .jobp .bar i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
@@ -497,6 +540,8 @@
 <script src="game.js"></script>
 <script src="analysis.js"></script>
 <script src="academy.js"></script>
+<script src="puzzles.js"></script>
+<script src="maths.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
