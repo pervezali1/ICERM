@@ -139,3 +139,22 @@ test("adaptive level: up after 3 wins in 4, down after 3 losses in 4, within the
   a = { level: "beginner", recent: [false, false, false] }; a = Game.adapt(a, false); assert.equal(a.level, "beginner");
   assert.equal(Game.adapt(null, true).level, "intermediate");
 });
+
+test("the convention card stays with the deal: computer bids, records, saves and replays", () => {
+  const B = require("../bidding.js");
+  const G = Game.create({ mode: "duplicate", dealNo: 4, seed: 1171, conv: B.ALL_CONV });
+  assert.deepEqual(Object.keys(G.conv).sort(), Object.keys(B.ALL_CONV).sort());
+  while (G.phase === "bid") Game.applyCall(G, Game.computerCall(G, Game.turnSeat(G)).call);
+  assert.ok(G.calls.some(c => c.t === "bid" && c.level === 4 && c.strain === 4), "Blackwood in this auction");
+  const plain = Game.create({ mode: "duplicate", dealNo: 4, seed: 1171 });
+  assert.equal(plain.conv, null);
+  while (plain.phase === "bid") Game.applyCall(plain, Game.computerCall(plain, Game.turnSeat(plain)).call);
+  assert.ok(!plain.calls.some(c => c.t === "bid" && c.level === 4 && c.strain === 4), "no Blackwood without the card");
+  Game.playOut(G);
+  const rec = JSON.parse(JSON.stringify(Game.record(G)));
+  assert.deepEqual(Game.fromRecord(rec).conv, G.conv);
+  assert.deepEqual(Game.replayFrom(Game.fromRecord(rec), 5).conv, G.conv);
+  assert.deepEqual(Game.restore(JSON.parse(JSON.stringify(G))).conv, G.conv);
+  assert.equal(Game.cardOf({ rkcb: true, nonsense: true, texas: false }).rkcb, true);
+  assert.deepEqual(Object.keys(Game.cardOf({ rkcb: true, nonsense: true, texas: false })), ["rkcb"]);
+});

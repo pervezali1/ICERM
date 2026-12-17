@@ -181,7 +181,7 @@
       if (!res) break;
       for (const c of cands) sums.set(c, sums.get(c) + res.get(c));
       used++;
-      if (Date.now() - t0 > L.ms && used >= 8) break;
+      if (Date.now() - t0 > L.ms && used >= (L.min || 8)) break;
     }
     if (!used) return null;
     const ns = seat % 2 === 0;
@@ -197,7 +197,8 @@
     let why = "Play " + cn(best) + ". I tried each card against " + used + " random layouts of the cards you can't see and worked out perfect play for each";
     if (bestV / used - worst < 0.05) why += ": every card does equally well here, so play a low one.";
     else why += ": this card does best, about " + fmt(ownTricks + avgSide) + " tricks in all for your side.";
-    return { card: best, why, mc: true };
+    const table = cands.map(c => ({ card: c, tricks: ownTricks + (ns ? sums.get(c) : used * R - sums.get(c)) / used })).sort((a, b) => b.tricks - a.tricks || rankOf(a.card) - rankOf(b.card));
+    return { card: best, why, mc: true, table, layouts: used };
   }
   const fmt = x => (Math.round(x * 10) / 10).toString();
 
@@ -273,16 +274,17 @@
     }
     const follows = legal;   // all legal cards are of the led suit
     const low = lowest(follows);
+    const partnerLed = trick[0].seat === partner(seat);
     if (pos === 4) {
-      if (pardWinning) return { card: low, why: beats(low) ? "Play " + cn(low) + ", your lowest " + SUIT_ONE[led] + ". Partner was winning anyway." : "Play low (" + cn(low) + "). Partner is already winning the trick." };
+      if (pardWinning) return signal(g, seat, I, follows, partnerLed ? "attitude" : "count") || { card: low, why: beats(low) ? "Play " + cn(low) + ", your lowest " + SUIT_ONE[led] + ". Partner was winning anyway." : "Play low (" + cn(low) + "). Partner is already winning the trick." };
       if (cheapestWin !== undefined) return { card: cheapestWin, why: "Win with " + cn(cheapestWin) + ", the cheapest card that takes the trick." };
-      return { card: low, why: "Play low (" + cn(low) + "). You cannot beat " + cn(curCard) + "." };
+      return signal(g, seat, I, follows, "count") || { card: low, why: "Play low (" + cn(low) + "). You cannot beat " + cn(curCard) + "." };
     }
     if (pos === 3) {
       // partner led (pos 3 means partner is the leader)
       const partnerCardWinsSure = pardWinning && isMasterAgainst(I, curCard, after, g);
-      if (partnerCardWinsSure) return { card: low, why: "Play low (" + cn(low) + "). Partner's " + cn(curCard) + " will win the trick." };
-      if (cheapestWin === undefined) return { card: low, why: "Play low (" + cn(low) + "). You cannot beat " + cn(curCard) + "." };
+      if (partnerCardWinsSure) return signal(g, seat, I, follows, "attitude") || { card: low, why: "Play low (" + cn(low) + "). Partner's " + cn(curCard) + " will win the trick." };
+      if (cheapestWin === undefined) return signal(g, seat, I, follows, "attitude") || { card: low, why: "Play low (" + cn(low) + "). You cannot beat " + cn(curCard) + "." };
       // finesse logic for declarer's side: cheapest winning card if only one card between it and our higher card is missing
       const mine = follows.slice().sort((a, b) => rankOf(b) - rankOf(a));
       const top = mine[0];
@@ -308,7 +310,76 @@
     if (I.isDecl && cheapestWin !== undefined && isMaster(I, cheapestWin) && !pardAfterCanWin(g, I, seat, led)) {
       return { card: cheapestWin, why: "Win with " + cn(cheapestWin) + ": it is the highest card left in " + SUIT_NAME[led] + "." };
     }
+    const sg = signal(g, seat, I, follows, "count");
+    if (sg) { sg.why = "Second hand low, with a count signal: " + sg.why[0].toLowerCase() + sg.why.slice(1); return sg; }
     return { card: low, why: "Second hand low: play " + cn(low) + " and let partner, who plays last, decide." };
+  }
+
+  // ---------- Defensive signals (standard carding) ----------
+  // Attitude: on partner's lead, a high spot card asks partner to go on with the suit; the lowest card says no.
+  // Count: the first time declarer leads a suit, a high spot card shows an even number of cards, the lowest an
+  // odd number. Only spot cards up to the nine are used, so a signal never gives up a likely trick.
+  function wantsSuit(g, seat, s) {
+    const cs = bySuit(g.hands[seat], s), r = cs.map(rankOf);
+    if (g.trump !== 4 && s === g.trump) return false;
+    if (r.includes(12) || r.includes(11) || (r.includes(10) && r.includes(9))) return true;
+    // the queen when partner led the ace or king (partner then usually holds the other one)
+    if (r.includes(10) && g.trick.length && g.trick[0].seat === partner(seat) && suitOf(g.trick[0].card) === s && rankOf(g.trick[0].card) >= 11) return true;
+    return g.trump !== 4 && cs.length === 2 && bySuit(g.hands[seat], g.trump).length > 0;   // a doubleton: ruff the third round
+  }
+  function signal(g, seat, I, follows, kind) {
+    if (!api.signals || I.isDecl || follows.length < 2) return null;
+    const s = suitOf(follows[0]);
+    if (g.trump !== 4 && s === g.trump) return null;
+    const low = lowest(follows);
+    const name = SUIT_NAME[s];
+    if (kind === "attitude") {
+      if (!wantsSuit(g, seat, s)) return { card: low, why: "Play " + cn(low) + ", your lowest " + SUIT_ONE[s] + ": a low card tells partner you do not want " + name + " continued (attitude signal).", signal: "discourage" };
+      const hi = follows.filter(c => c !== low && rankOf(c) <= 7 && rankOf(c) >= 4).sort((a, b) => rankOf(b) - rankOf(a))[0];
+      if (hi === undefined) return null;
+      return { card: hi, why: "Play " + cn(hi) + ": a high spot card asks partner to continue " + name + " (attitude signal). You hold " + (bySuit(g.hands[seat], s).some(c => rankOf(c) >= 11) ? "a high card there" : "a doubleton and can ruff the third round") + ".", signal: "encourage" };
+    }
+    if (playedCount(g, seat, s) > 0) return null;
+    const n = bySuit(g.hands[seat], s).length;
+    if (n % 2) return { card: low, why: "Play " + cn(low) + ", your lowest: it shows an odd number of " + name + " (count signal).", signal: "odd" };
+    const hi = follows.filter(c => c !== low && rankOf(c) <= 6).sort((a, b) => rankOf(b) - rankOf(a))[0];
+    if (hi === undefined) return null;
+    return { card: hi, why: "Play " + cn(hi) + ", higher than you need: it shows an even number of " + name + " (count signal). You will play a lower one next time.", signal: "even" };
+  }
+  // Partner's attitude signals and discards, as this seat can read them: for each suit, +1 (asked for it),
+  // -1 (asked not to lead it) or null. A card counts as high only if partner could have held a lower one.
+  function readSignals(g, seat, I) {
+    const p = partner(seat), out = [null, null, null, null];
+    if (!api.signals) return out;
+    const all = g.tricks.map((t, i) => ({ cards: t.cards, n: i + 1, done: true })).concat(g.trick.length ? [{ cards: g.trick, n: g.tricks.length + 1, done: false }] : []);
+    const laterByPartner = new Set();
+    for (const t of all) for (const x of t.cards) if (x.seat === p) laterByPartner.add(x.card);
+    for (let ti = 0; ti < all.length; ti++) {
+      const t = all[ti], led = suitOf(t.cards[0].card);
+      const pc = t.cards.find(x => x.seat === p);
+      if (!pc || t.cards[0].seat === p) continue;
+      const c = pc.card, s = suitOf(c), r = rankOf(c);
+      if (r >= 8 || out[s]) continue;
+      if (t.done && trickWinner(t.cards, g.trump) === p) continue;
+      let kind;
+      if (s === led && t.cards[0].seat === seat) kind = "follow";
+      else if (s !== led && (g.trump === 4 || s !== g.trump)) kind = "discard";
+      else continue;
+      // lower cards partner could have held then: unseen now, or played by partner later
+      const before = new Set();
+      for (let k = 0; k <= ti; k++) for (const x of all[k].cards) if (x.seat !== p || k < ti) before.add(x.card);
+      let possible = 0;
+      for (let q = 0; q < r; q++) {
+        const cc = s * 13 + q;
+        if (before.has(cc)) continue;
+        if (I.unseen.includes(cc) || (laterByPartner.has(cc) && cc !== c)) possible++;
+      }
+      let v = 0;
+      if (possible === 0 || r <= 2) v = -1;
+      else if (r >= 5 || (r === 4 && possible >= 2)) v = 1;
+      if (v) out[s] = { v, card: c, trick: t.n, kind };
+    }
+    return out;
   }
   function lowestOfTopSequence(I, mineDesc) {
     // among my cards from the top down, keep going while the next card is equivalent (no unseen card between)
@@ -372,7 +443,18 @@
       const ruffable = !nt && declSeats.some(d => I.voids[d][s] || (I.known.includes(d) && !g.hands[d].some(c => suitOf(c) === s) && g.hands[d].some(c => suitOf(c) === g.trump)));
       if (isMaster(I, cs[0]) && !ruffable) return { card: cs[0], why: "Cash " + cn(cs[0]) + ": it is the highest " + SUIT_ONE[s] + " left, so it wins the trick now." };
     }
-    // 2. return partner's opening lead suit
+    // 2. partner asked for a suit with a signal
+    const sig = readSignals(g, seat, I);
+    for (let s = 0; s < 4; s++) {
+      const a = sig[s];
+      if (!a || a.v <= 0) continue;
+      const cs = bySuit(hand, s);
+      if (!cs.length || (s === g.trump && !nt)) continue;
+      if (!nt && declSeats.some(d => I.voids[d][s])) continue;
+      const card = cs.length === 2 ? cs[0] : cs[cs.length - 1];
+      return { card, why: "Lead " + cn(card) + ": partner's " + cn(a.card) + " on trick " + a.trick + (a.kind === "discard" ? " was an encouraging discard: a high spot card asks for that suit." : " asked you to continue " + SUIT_NAME[s] + " (a high spot card encourages).") };
+    }
+    // 3. return partner's opening lead suit
     const first = g.tricks[0];
     const ourLeads = g.tricks.filter(t => t.cards[0].seat === partner(seat)).map(t => suitOf(t.cards[0].card));
     for (const s of ourLeads.concat(first && sideOf(first.cards[0].seat) === sideOf(seat) ? [suitOf(first.cards[0].card)] : [])) {
@@ -381,13 +463,14 @@
       const card = cs.length === 2 ? cs[0] : cs[cs.length - 1];
       return { card, why: "Return partner's suit: lead " + cn(card) + ". Partner led " + SUIT_NAME[s] + ", so keep attacking there." };
     }
-    // 3. no trumps: my longest suit; suits: a suit where dummy is weak, avoid giving a ruff and discard
+    // 4. no trumps: my longest suit; suits: a suit where dummy is weak, avoid giving a ruff and discard
     let best = null, bestScore = -1e9;
     const dummy = I.dummy;
     for (let s = 0; s < 4; s++) {
       const cs = bySuit(hand, s);
       if (!cs.length) continue;
       let score = 0;
+      if (sig[s] && sig[s].v < 0) score -= 4;          // partner discouraged it
       if (nt) score += cs.length * 2;
       if (!nt && s === g.trump) score -= 4;
       const dcs = I.known.includes(dummy) ? bySuit(g.hands[dummy], s) : [];
@@ -529,7 +612,39 @@
     return Math.min(n, Math.max(mine.length, theirs.length));
   }
 
-  const api = { choose, info, sample, maskedView, visibleSeats, LEVELS, random: Math.random, debug: false };
+  // ---------- For the coach ----------
+  // Expert analysis: every legal card tried against many layouts of the hidden cards (never the real ones).
+  function analyse(gFull, seat, opts) {
+    opts = opts || {};
+    const g = maskedView(gFull, seat);
+    const legal = legalPlays(gFull.hands[seat], gFull.trick);
+    const I = info(g, seat);
+    if (legal.length === 1) return { card: legal[0], why: "Your only legal card.", table: [{ card: legal[0], tricks: null }], layouts: 0 };
+    if (!I.leadMade) return null;      // the opening lead: nothing is known yet but the bidding
+    const left = Math.max(...g.hands.map(h => h.length));
+    const L = { nodes: opts.nodes || 2000000, ms: opts.ms || 2500, min: opts.min || 3 };
+    return monteCarlo(g, seat, I, legal, opts.samples || (left <= 6 ? 40 : left <= 9 ? 24 : 12), L);
+  }
+  // Counting for the coach, from this seat's view: sure tricks for declarer; tricks needed and partner's
+  // signals for a defender.
+  function coachInfo(gFull, seat) {
+    const g = maskedView(gFull, seat);
+    const I = info(g, seat);
+    const declSide = sideOf(g.declarer), need = g.need, tricksLeft = g.hands[seat].length;
+    const out = { isDecl: I.isDecl, need, won: g.won.slice(), declSide, tricksLeft, trump: g.trump };
+    if (I.isDecl) {
+      const me = g.declarer, dm = partner(g.declarer);
+      if (I.known.includes(me) && I.known.includes(dm)) {
+        out.sure = [0, 1, 2, 3].map(s => sureTricks(I, bySuit(g.hands[me], s), bySuit(g.hands[dm], s)));
+        out.trumpsOut = g.trump === 4 ? 0 : I.unseen.filter(c => suitOf(c) === g.trump).length;
+      }
+    } else {
+      out.signals = readSignals(g, seat, I).map((a, s) => a ? { suit: s, v: a.v, card: a.card, trick: a.trick, kind: a.kind } : null).filter(Boolean);
+    }
+    return out;
+  }
+
+  const api = { choose, info, sample, maskedView, visibleSeats, analyse, coachInfo, LEVELS, random: Math.random, signals: true, debug: false };
   root.BridgePlay = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

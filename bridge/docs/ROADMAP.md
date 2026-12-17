@@ -37,13 +37,13 @@ Acceptance criteria: a new player can open the page on a phone, play a complete 
 
 ## Phase 2: intelligent gameplay
 
-- [x] Five difficulty levels (Beginner, Intermediate, Advanced, Expert, Adaptive) for East and West; partner never below Advanced; each level benchmarked against perfect play (version 3, `AI_DESIGN.md`). Levels change the card play only; bidding by level comes with conventions
-- [ ] Conventions: Blackwood / Roman Key Card Blackwood, Gerber, Texas transfers, Jacoby 2NT, splinters, Michaels, Unusual 2NT, support doubles, fourth suit forcing, new minor forcing, Lebensohl
-- [ ] Selectable systems: SAYC (current base), 2/1 game forcing, Acol; a convention card screen; partner always uses the same card
-- [ ] Hand evaluation additions: losing trick count, controls, suit quality in more decisions
-- [ ] Defensive signals (attitude, count, suit preference) used by the computer and explained by the coach
+- [x] Five difficulty levels (Beginner, Intermediate, Advanced, Expert, Adaptive) for East and West; partner never below Advanced; each level benchmarked against perfect play (version 3, `AI_DESIGN.md`). Levels change the card play only; every level bids the same
+- [~] Conventions: Roman Key Card Blackwood (with the king ask), Gerber, Texas transfers, Jacoby 2NT, splinters, Michaels, Unusual 2NT done and tested (version 4, `BIDDING_SYSTEM.md`). Missing: support doubles, fourth suit forcing, new minor forcing, Lebensohl
+- [~] Selectable systems: the convention card screen, with every player using the same card and each deal keeping its card, is done (version 4). Missing: 2/1 game forcing and Acol as alternatives to the SAYC-style base
+- [~] Hand evaluation additions: losing trick count computed and shown by the coach (version 4). Missing: using it, controls and suit quality in bidding decisions
+- [~] Defensive signals: attitude (on partner's lead) and count (on declarer's lead) given; attitude signals and discards read when choosing a lead; explained by the Hint and the coach (version 4). Measured over 40 deals with them on and off: no measurable change in the computer's own defence (AI_DESIGN.md). Missing: suit preference, and count signals read by the computer
 - [ ] Better declarer technique: hold-up, ducking, entries, crossruff, safety plays, counting
-- [ ] Coach with three levels (Quick hint, Detailed, Expert analysis); "How many winners/losers?", "What might partner hold?"
+- [x] Coach with three levels (Quick, Detailed, Expert analysis): sure tricks and tricks needed, losing trick count, what partner and the others have shown, partner's signals, every card tried against layouts of the hidden cards (version 4)
 - [x] Double-dummy analysis of the finished deal in a Web Worker: makeable contracts table, per-card "this card cost a trick" check (Analyze, version 3)
 - [x] Faster double-dummy solver (about 3.5 times faster than version 2, same answers)
 

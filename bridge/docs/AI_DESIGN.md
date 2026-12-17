@@ -16,17 +16,21 @@ A computer player sees exactly what a human in its seat would see:
 
 How it is enforced:
 
-- **Bidding.** `game.js` calls `BridgeBidding.choose(dealer, calls, ownHand, vul)`. The function is never given the other hands.
+- **Bidding.** `game.js` calls `BridgeBidding.choose(dealer, calls, ownHand, vul, conventionCard)`. The function is never given the other hands.
 - **Card play.** `game.js` calls `BridgePlay.choose(view, seat)`. Before deciding, `play.js` builds a **masked view** (`maskedView`): every hand the seat may not see is replaced by a frozen stand-in that only knows how many cards are left (`{length, hidden: true}`). Any attempt to read a hidden card (`hand[0]`, `hand.includes(c)`, `hand.some(...)`) fails or throws.
 - **Test.** `tests/play.test.js` plays 40 whole deals with `BridgePlay.debug = true`, so an attempt to read a hidden card stops the test instead of falling back to a safe card. Another test checks which hands are hidden for the opening leader, the next defender, dummy and declarer.
 
-Full information (all four hands) is used in only two places, both after the fact: the benchmark script `bench/play-bench.js`, which grades the computer's cards, and **Check with all four hands** in Analyze (`analysis.js`), which you start yourself on a finished deal. The app shows you all four hands only once a deal is over.
+The **coach** (version 4) goes through the same masked view: its counting (`Game.coachInfo`) and its expert analysis (`Game.coachAnalyse`) start from `playView` and `maskedView` like a computer player, and a test runs the analysis with `debug` on so a peek would throw.
+
+Full information (all four hands) is used in only two places, both after the fact: the benchmark scripts `bench/play-bench.js` and `bench/signals-ab.js`, which grade the computer's cards, and **Check with all four hands** in Analyze (`analysis.js`), which you start yourself on a finished deal. The app shows you all four hands only once a deal is over.
 
 ## Bidding (`bidding.js`)
 
 Rule-based, written out in `BIDDING_SYSTEM.md`. The same rules explain any call (`meaning()`), so the Hint, the tap-a-bid explanations and the "!" alerts always agree with what the computer actually does.
 
 After the first round each player adds its own points to the range its partner has shown and places the contract: part-score, game at about 25 combined points, slam at about 33.
+
+Since version 4 every player bids with the same **convention card** (Jacoby 2NT, splinters, Texas, Gerber, Roman Key Card Blackwood, Michaels, Unusual 2NT; each can be switched off). With a trump suit agreed, a slam is no longer bid directly: the computer asks with Blackwood first and stops in five when two key cards are missing. Details in `BIDDING_SYSTEM.md`.
 
 ## Card play (`play.js`)
 
@@ -37,7 +41,8 @@ Two methods, chosen by how many cards are left.
 - **Opening lead**: partner's bid suit, top of touching honours, fourth highest from the longest suit against no trumps, a singleton for a ruff against a suit contract, top of a weak suit; avoid underleading an ace or leading away from a short king, and avoid suits the opponents bid.
 - **Second hand low, third hand high**, cover an honour with an honour, win cheaply.
 - **Declarer**: draw trumps, ruff losers in the hand with no cards left in the suit, cash sure tricks when they are enough, play high cards from the short side first, lead towards honours (finesse), set up a long suit.
-- **Defence**: return partner's suit, cash winners, avoid leading into dummy's winners or giving a ruff and discard, avoid leading away from a king or queen.
+- **Defence**: cash winners, lead the suit partner asked for with a signal, return partner's suit, avoid leading into dummy's winners or giving a ruff and discard, avoid leading away from a king or queen, avoid a suit partner discouraged.
+- **Signals** (version 4, see below): attitude on partner's lead, count on declarer's lead.
 
 Each rule writes the reason shown by the Hint ("Second hand plays low ...").
 
@@ -91,6 +96,35 @@ Speed in version 3 (one core of the cloud sandbox, 30 random endings each, all l
 
 A whole deal from the start (52 cards) takes about 1.6 s per strain and opening leader on average (6.3 s in version 2); the 20 searches of the makeable-contracts table take 4 to 30 s on a computer, longer on a phone.
 
+### Defensive signals (version 4)
+
+Standard carding, given and read by the computer defenders while the rules are in charge (before the Monte Carlo search takes over near the end):
+
+- **Attitude.** When partner leads and the defender is not trying to win the trick (partner's card is sure to win, or it cannot beat the card that is winning), it plays a high spot card (6 to 9) to ask for the suit when it holds the ace or king there, the queen and jack, the queen after partner led the ace or king, or a doubleton with trumps left in a suit contract. Otherwise it plays its lowest card to say no.
+- **Count.** The first time declarer's side leads a suit (not trumps), a defender who is playing low shows its length: a higher spot card (up to the 8) with an even number, the lowest with an odd number.
+- **Reading.** Before choosing a lead, a defender looks at partner's first card in each suit that was not played to win: on its own lead, or as a discard. A card counts as high only if partner could have held a lower one (one still unseen, or one partner played later); the 2 or partner's lowest possible card says no. A suit partner asked for is led next (unless declarer's side can ruff it); a suit partner discouraged is avoided.
+- **Discards.** The computer throws its least useful card, which is a low card from a suit it does not want led, so its discards read as "no" in that suit.
+- **Not done yet**: suit-preference signals, and using partner's count to decide when to hold up or duck. The Monte Carlo search does not use signals; it uses voids shown and suit lengths from the bidding.
+
+The Hint explains each signal ("a high spot card asks partner to continue hearts (attitude signal)"). `BridgePlay.signals = false` switches them off for comparison.
+
+**Measured effect** (Dec 17, Intermediate level, the same 40 deals played twice by four computer players, once with signals and once without, every card graded against double-dummy; `node bench/signals-ab.js 10 intermediate N` for N = 1, 11, 21, 31, same grading as `npm run bench`):
+
+| | Defenders' cards costing a trick | Tricks given away | Declarer side's cards costing a trick |
+| --- | --- | --- | --- |
+| Signals on | 7.2 % (54 of 751) | 77 | 8.9 % (72 of 808) |
+| Signals off | 7.1 % (54 of 758) | 76 | 8.9 % (72 of 812) |
+
+That is no measurable difference either way at this sample size (the Monte Carlo player's time caps also make repeated runs differ by a trick or two). In a second run, 5 of 94 graded signal cards (5.3 %) cost a trick themselves, mostly a count signal that played a higher spot card than it needed; that is below the defenders' overall rate. Signals stay on because they are standard practice and because they matter to you: when you defend with North, North's signals tell you about its hand, and North reads yours. They are not claimed to make the computer stronger.
+
+## The coach (version 4)
+
+Settings › Game › Coach sets how much the Hint explains:
+
+- **Quick**: the suggested call or card and the reason, as before.
+- **Detailed**: in the bidding, your points, shape and losing trick count, what partner has shown (points and suit lengths from `shownBy`), the combined range with what it is enough for, and any eight-card fit. In the play, declarer gets the tricks needed and the sure tricks per suit counted from declarer's hand and dummy, and how many trumps are still out; a defender gets the tricks needed to beat the contract, partner's signals as read above, and what declarer showed in the bidding.
+- **Expert analysis**: adds what every player has shown in the bidding and, in the play, every legal card tried against layouts of the hidden cards (sampled like the Monte Carlo player, consistent with the play so far and the bidding, solved exactly), with the average tricks for your side for each card. It runs in the worker, for about 2.5 seconds at most with at least 3 layouts; early in the deal that is only a few layouts, and the coach says how many. Never at the opening lead, when nothing but your own hand is visible.
+
 ## Check with all four hands (`analysis.js`, Analyze)
 
 On a finished deal, you can ask for two things. Both run in the worker and are saved with the deal.
@@ -136,9 +170,8 @@ Results, version 2, benchmark deals 1 to 60 (`node bench/play-bench.js 15 1`, `1
 
 What this does **not** show: how the computer compares with human players, or with other bridge programs. No such benchmark has been run, so Bridge Master makes no claim about expert strength.
 
-## Still to do (Phase 2, part 2 and later)
+## Still to do
 
-- Conventions and competitive bidding judgment (the bidding is the same at every level today).
-- Defensive signals (attitude, count, suit preference) given and read by the computer, and inference from the play.
+- Competitive bidding judgment and more conventions (support doubles, fourth suit forcing, new minor forcing, Lebensohl); the bidding is the same at every level.
+- Suit-preference signals, reading partner's count, and inference from the play in the Monte Carlo sampling.
 - Declarer technique: hold-up, ducking, entries, safety plays, counting.
-- A coach with three levels of detail.

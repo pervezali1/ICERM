@@ -13,11 +13,12 @@ self.onmessage = e => {
   }
 };
 
-// app.js runs the same three jobs itself when a worker cannot be started.
+// app.js runs the same jobs itself when a worker cannot be started.
 function run(job, onProgress) {
   const Game = self.BridgeGame, A = self.BridgeAnalysis;
   switch (job.type) {
     case "card": return Game.computerCard(job.G, job.seat, job.level);
+    case "analyse": return Game.coachAnalyse(job.G, job.seat, job.opts);
     case "check": return A.checkPlay(Game.fromRecord(job.rec), { onProgress });
     case "table": return A.makeable(job.hands0, { onProgress });
     default: throw new Error("Unknown job " + job.type);

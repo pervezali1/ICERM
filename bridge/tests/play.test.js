@@ -103,3 +103,75 @@ test("levels: partner never below Advanced; weaker levels slip, stronger ones do
     assert.equal(differs, total, "a forced slip always changes the card");
   } finally { P.random = realRandom; }
 });
+
+// A deal built by hand: South declares 4♠, West leads the ace of hearts.
+const H = s => {   // "AKQ2.K32.Q4.J432" = spades.hearts.diamonds.clubs
+  const out = [], parts = s.split(".");
+  [3, 2, 1, 0].forEach((suit, i) => { for (const ch of parts[i]) if (ch !== "-") out.push(E.cardOf(suit, "23456789TJQKA".indexOf(ch))); });
+  return out;
+};
+const C = t => E.cardOf("CDHS".indexOf(t[t.length - 1]), "23456789TJQKA".indexOf(t[0]));
+function signalDeal(eastHearts, southHearts) {
+  const hands = [H("KQJ.J43.AKQ2.432"), H("6." + eastHearts + ".JT987.QJT9"), H("AT987." + southHearts + ".3.AK5"), H("5432.AQ5.654.876")];
+  return { hands, trump: 3, declarer: 2, tricks: [], trick: [], leader: 3, need: 10, won: [0, 0] };
+}
+function playCard(g, seat, card) { g.hands[seat] = g.hands[seat].filter(c => c !== card); g.trick.push({ seat, card }); }
+
+test("signals: attitude on partner's lead, read when partner leads again; count on declarer's lead", () => {
+  P.debug = true;
+  try {
+    // East holds the king: a high spot card (8♥) asks West to continue
+    let g = signalDeal("K82", "T976");
+    playCard(g, 3, C("AH")); playCard(g, 0, C("3H"));
+    let r = P.choose(g, 1, "advanced");
+    assert.equal(E.cardName(r.card), "8♥", r.why);
+    assert.match(r.why, /attitude/);
+    // West reads it: after the trick, West continues hearts with the queen
+    playCard(g, 1, r.card); playCard(g, 2, C("6H"));
+    g.tricks.push({ leader: 3, cards: g.trick, winner: 3 }); g.trick = []; g.leader = 3; g.won = [0, 1];
+    r = P.choose(g, 3, "advanced");
+    assert.equal(E.cardName(r.card), "Q♥", r.why);
+    assert.match(r.why, /asked you to continue/);
+    // with signals switched off, the same position is played without them
+    P.signals = false;
+    assert.doesNotMatch(P.choose(g, 3, "advanced").why, /asked you/);
+    P.signals = true;
+    // no honour in hearts: the lowest card says "no"
+    g = signalDeal("872", "KT96");
+    playCard(g, 3, C("AH")); playCard(g, 0, C("3H"));
+    r = P.choose(g, 1, "advanced");
+    assert.equal(E.cardName(r.card), "2♥", r.why);
+    assert.match(r.why, /do not want/);
+    // count: declarer leads a club; West (three clubs: odd) plays the lowest
+    g = signalDeal("K82", "T976");
+    g.tricks.push({ leader: 3, cards: [{ seat: 3, card: C("2S") }, { seat: 0, card: C("JS") }, { seat: 1, card: C("6S") }, { seat: 2, card: C("AS") }], winner: 2 });
+    for (const [s, c] of [[3, "2S"], [0, "JS"], [1, "6S"], [2, "AS"]]) g.hands[s] = g.hands[s].filter(x => x !== C(c));
+    g.leader = 2; g.won = [1, 0];
+    playCard(g, 2, C("5C"));
+    r = P.choose(g, 3, "advanced");
+    assert.equal(E.cardName(r.card), "6♣", r.why);
+    assert.match(r.why, /odd number/);
+  } finally { P.debug = false; P.signals = true; }
+});
+
+test("the coach: expert analysis tries every card on layouts it may see, and counts sure tricks", () => {
+  let G;
+  for (let s = 1; ; s++) { G = Game.create({ dealNo: 3, seed: s * 31 }); while (G.phase === "bid") Game.applyCall(G, Game.computerCall(G, Game.turnSeat(G)).call); if (G.phase === "play") break; }
+  P.debug = true;
+  try {
+    assert.equal(Game.coachAnalyse(G, Game.turnSeat(G)), null, "nothing to analyse at the opening lead");
+    for (let k = 0; k < 6 || E.legalPlays(G.hands[Game.turnSeat(G)], G.trick).length < 2; k++) { const s = Game.turnSeat(G); Game.applyCard(G, s, Game.computerCard(G, s).card); if (G.trick.length === 4) Game.collectTrick(G); }
+    const seat = Game.turnSeat(G);
+    const a = Game.coachAnalyse(G, seat, { ms: 400, samples: 6, min: 2 });   // a peek at a hidden hand would throw
+    const legal = E.legalPlays(G.hands[seat], G.trick);
+    assert.equal(a.table.length, legal.length);
+    assert.ok(a.layouts >= 2);
+    assert.ok(a.table.every(t => t.tricks >= 0 && t.tricks <= 13));
+    const ci = Game.coachInfo(G, G.contract.declarer);
+    assert.equal(ci.isDecl, true);
+    assert.equal(ci.sure.length, 4);
+    const di = Game.coachInfo(G, (G.contract.declarer + 1) % 4);
+    assert.equal(di.isDecl, false);
+    assert.ok(Array.isArray(di.signals));
+  } finally { P.debug = false; }
+});
