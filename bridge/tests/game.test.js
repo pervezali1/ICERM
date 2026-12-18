@@ -158,3 +158,49 @@ test("the convention card stays with the deal: computer bids, records, saves and
   assert.equal(Game.cardOf({ rkcb: true, nonsense: true, texas: false }).rkcb, true);
   assert.deepEqual(Object.keys(Game.cardOf({ rkcb: true, nonsense: true, texas: false })), ["rkcb"]);
 });
+
+test("sharing a deal: the link round-trips, the result is scored the same way, bad links are refused", () => {
+  // a finished rubber-style deal with its own dealer and vulnerability (not the board's)
+  const G = Game.create({ mode: "rubber", dealNo: 3, seed: 4242, dealer: 1, vul: [true, false] });
+  Game.playOut(G);
+  assert.equal(G.phase, "done");
+  const p = Game.shareParams(G);
+  assert.deepEqual([p.seed, p.deal, p.dealer, p.vul], [4242, 3, 1, "ns"]);
+  const url = new URLSearchParams(Object.entries(p).map(([k, v]) => [k, String(v)]));
+  const sh = Game.parseShare(k => url.get(k));
+  assert.deepEqual([sh.seed, sh.dealNo, sh.dealer, sh.vul], [4242, 3, 1, [true, false]]);
+  // the same cards come back from the seed
+  const H = Game.create({ mode: "shared", dealNo: sh.dealNo, seed: sh.seed, dealer: sh.dealer, vul: sh.vul });
+  assert.deepEqual(H.hands0, G.hands0);
+  assert.equal(H.dealer, G.dealer); assert.deepEqual(H.vul, G.vul);
+  // the sharer's result, scored for North-South at duplicate: same as the game's own duplicate score
+  if (G.contract) {
+    assert.deepEqual(sh.friend.contract, { level: G.contract.level, strain: G.contract.strain, doubled: G.contract.doubled, declarer: G.contract.declarer });
+    assert.equal(sh.friend.tricks, G.result.declTricks);
+    const side = G.contract.declarer % 2, s = E.scoreDeal(G.contract, G.result.declTricks, G.vul[side]).score;
+    assert.equal(Game.friendScore(sh.friend, sh.vul), side === 0 ? s : -s);
+  } else assert.deepEqual(sh.friend, { passedOut: true });
+  // a deal not finished yet carries no result
+  assert.equal(Game.shareParams(Game.create({ dealNo: 5, seed: 9 })).r, undefined);
+  // known scores: 4♠ doubled by South, 10 tricks, NS vulnerable = +790; 3NT by East vulnerable, 8 tricks = +100 to NS
+  const get = o => k => o[k] === undefined ? null : o[k];
+  const a = Game.parseShare(get({ seed: "12345", deal: "7", dealer: "2", vul: "ns", r: "4SX-S-10" }));
+  assert.equal(Game.friendScore(a.friend, a.vul), 790);
+  assert.equal(Game.friendScore({ contract: { level: 3, strain: 4, doubled: 0, declarer: 1 }, tricks: 8 }, [false, true]), 100);
+  assert.equal(Game.friendScore({ passedOut: true }, [false, false]), 0);
+  // missing dealer and vulnerability: the board's own
+  const b = Game.parseShare(get({ seed: "99", deal: "2" }));
+  assert.equal(b.dealer, 1); assert.deepEqual(b.vul, [true, false]); assert.equal(b.friend, null);
+  // refused or ignored
+  for (const seed of ["", "abc", "-5", "1.5", "99999999999", "4294967296"]) assert.equal(Game.parseShare(get({ seed })), null, seed);
+  assert.equal(Game.parseShare(get({ seed: "5", deal: "0" })).dealNo, 1);
+  assert.equal(Game.parseShare(get({ seed: "5", dealer: "7" })).dealer, 0);
+  for (const r of ["8S-S-10", "4S-S-14", "4Q-S-10", "4S-X-10", "<script>"]) assert.equal(Game.parseShare(get({ seed: "5", r })).friend, null, r);
+  // a shared deal is a practice-like mode, kept through save and restore and in its record
+  assert.equal(Game.MODES.shared.counts, false);
+  H.shared = { friend: sh.friend };
+  assert.deepEqual(Game.restore(JSON.parse(JSON.stringify(H))).shared, H.shared);
+  Game.playOut(H);
+  const rec = Game.record(H);
+  assert.deepEqual(Game.fromRecord(JSON.parse(JSON.stringify(rec))).shared, H.shared);
+});

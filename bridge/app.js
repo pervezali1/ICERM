@@ -85,16 +85,17 @@
     showTab("Play");
     step();
   }
-  const newDeal = () => G && G.mode === "analysis" ? resumeOrNew() : startDeal(G && PRACTICE.includes(G.mode) ? G.mode : normalMode());
+  const newDeal = () => G && (G.mode === "analysis" || G.mode === "shared") ? resumeOrNew() : startDeal(G && PRACTICE.includes(G.mode) ? G.mode : normalMode());
   function restartDeal() {
     // the same cards from the start; a finished deal that already counted is replayed for analysis
     const mode = G.phase === "done" && G.counted ? "analysis" : G.mode;
     const keepAuction = G.mode === "declarer" || G.mode === "defence" || (G.mode === "analysis" && G.source && (G.source === "declarer" || G.source === "defence"));
     const src = G.mode === "analysis" ? G.source : G.mode;
-    const recId = G.recordId || G.sourceRecord;
+    const recId = G.recordId || G.sourceRecord, shared = G.shared;
     resetUi();
     G = Game.create({ mode, dealNo: G.dealNo, seed: G.seed, dealer: G.dealer, vul: G.vul, calls: keepAuction ? G.calls : undefined, conv: G.conv });
     if (mode === "analysis") { G.source = src; G.sourceRecord = recId; }
+    if (shared) G.shared = shared;
     ui.dealing = true;
     save(); showTab("Play"); step();
   }
@@ -110,6 +111,49 @@
     G = Game.create({ mode: "analysis", dealNo: rec.dealNo, seed: rec.seed, dealer: rec.dealer, vul: rec.vul, calls: keep ? rec.calls : undefined, conv: rec.conv });
     G.source = rec.mode; G.sourceRecord = rec.id;
     ui.dealing = true; save(); showTab("Play"); step();
+  }
+
+  // A deal from a link someone shared: played like a practice hand (not in your totals); an unfinished game is kept aside.
+  function openSharedDeal(sh) {
+    leaveBiddingSummary(); park(); resetUi();
+    G = Game.create({ mode: "shared", dealNo: sh.dealNo, seed: sh.seed, dealer: sh.dealer, vul: sh.vul, conv: settings.conv });
+    G.shared = { friend: sh.friend || null };
+    ui.dealing = true; saveAll(); showTab("Play"); step();
+  }
+
+  // ---------- Sharing (version 7) ----------
+  // The phone's share sheet where there is one; otherwise the text and link are copied to paste anywhere.
+  const appUrl = () => location.origin + location.pathname;
+  function dealUrl(g) { const p = Game.shareParams(g); return appUrl() + "?" + Object.keys(p).map(k => k + "=" + encodeURIComponent(p[k])).join("&"); }
+  function dealShareText(g) {
+    const R = g.phase === "done" ? g.result : null, k = g.contract, head = "Board " + g.dealNo + " on " + CFG.name;
+    if (!R) return head + ". Play it and see how you do:";
+    if (R.passedOut) return head + " was passed out. Can you find a contract? Play the same cards:";
+    return head + ": " + E.contractText(k) + " by " + SEAT_NAME[k.declarer] + ", " + R.declTricks + " tricks, " + signed(Game.friendScore({ contract: k, tricks: R.declTricks }, g.vul)) + " for North-South. Play the same cards and compare:";
+  }
+  async function shareOut(title, text, url, btn) {
+    const data = { title, text, url };
+    if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+      try { await navigator.share(data); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const was = btn ? btn.textContent : "";
+    try {
+      await navigator.clipboard.writeText(text + " " + url);
+      if (btn) { btn.textContent = "Copied ✓"; setTimeout(() => { btn.textContent = was; }, 2200); }
+      announce("Copied. Paste it into a message to share it.");
+    } catch (e) {
+      // no clipboard either: show the link so it can be copied by hand
+      if (btn && !(btn.nextElementSibling && btn.nextElementSibling.classList.contains("sharelink"))) btn.insertAdjacentHTML("afterend", '<p class="sharelink">' + esc(text) + " <b>" + esc(url) + "</b></p>");
+    }
+  }
+  function sharedHtml() {
+    const f = G.shared && G.shared.friend, R = G.result;
+    if (!f || !R) return "";
+    const theirs = Game.friendScore(f, G.vul), mine = R.passedOut ? 0 : R.nsScore, d = mine - theirs, im = Math.abs(E.imps(d));
+    return '<div class="panel"><h3>Against the shared result</h3><table class="sum"><tr><td>Theirs: ' + (f.passedOut ? "passed out" : contractWords(f.contract) + " by " + SEAT_NAME[f.contract.declarer] + ", " + f.tricks + " tricks") + "</td><td>" + signed(theirs) + "</td></tr>" +
+      "<tr><td>Yours: " + (R.passedOut ? "passed out" : contractWords(G.contract) + " by " + SEAT_NAME[G.contract.declarer] + ", " + R.declTricks + " tricks") + "</td><td>" + signed(mine) + "</td></tr></table><p>" +
+      (d > 0 ? "You did " + d + " points better: " + im + " IMP" + (im === 1 ? "" : "s") + " at teams." : d < 0 ? "They did " + (-d) + " points better: " + im + " IMP" + (im === 1 ? "" : "s") + " at teams." : "The same score.") +
+      ' Both of you played South, with the computer as partner and opponents. Share yours back with the button above.</p></div>';
   }
 
   // ---------- Who does what ----------
@@ -154,6 +198,7 @@
     if (g.mode === "duplicate") return "Board " + pad2(g.dealNo) + " · Duplicate Bridge";
     if (g.mode === "rubber") return "Rubber bridge · Deal " + g.dealNo;
     if (g.mode === "analysis") return "Replay of board " + pad2(g.dealNo) + " · not scored";
+    if (g.mode === "shared") return "Shared board " + pad2(g.dealNo) + " · not in your totals";
     return Game.MODES[g.mode].label;
   }
   function announce(text) { const el = $("live"); if (el) el.textContent = text; }
@@ -708,9 +753,11 @@
     const R = G.result;
     let html = "";
     const practice = PRACTICE.includes(G.mode);
-    const nextLbl = practice ? "Next practice hand" : "Next deal";
+    const nextLbl = practice ? "Next practice hand" : G.mode === "shared" ? (parked() ? "Back to your game" : "Next deal") : "Next deal";
+    const canShare = G.mode === "duplicate" || G.mode === "rubber" || G.mode === "shared";
     if (R.passedOut) {
-      html += '<div class="panel"><h2>Passed out</h2><p>Nobody opened the bidding, so the cards are thrown in and nobody scores.</p><div class="btns"><button class="btn" data-act="analyze-last">See all 4 hands</button><button class="btn main" data-act="next">' + nextLbl + "</button></div></div>";
+      html += '<div class="panel"><h2>Passed out</h2><p>Nobody opened the bidding, so the cards are thrown in and nobody scores.</p><div class="btns"><button class="btn" data-act="analyze-last">See all 4 hands</button><button class="btn main" data-act="next">' + nextLbl + "</button>" +
+        (canShare ? '<button class="btn wide" data-act="share-deal">Share this deal</button>' : "") + "</div></div>" + sharedHtml();
     } else {
       const k = G.contract, side = declSide();
       const need = k.level + 6, got = R.declTricks, ours = side === 0;
@@ -725,10 +772,12 @@
           '<tr class="t"><td>This deal, for ' + (ours ? "your side" : "East-West") + "</td><td>" + R.score + "</td></tr>";
         if (G.mode === "duplicate") html += '<tr class="t"><td>Your running total, ' + stats.dupDeals + " deal" + (stats.dupDeals === 1 ? "" : "s") + "</td><td>" + signed(stats.total) + "</td></tr>";
         html += "</table>";
-        if (G.mode !== "duplicate") html += "<p>" + (G.mode === "analysis" ? "A replay: it doesn't change your stats or the original result." : "Practice hands don't change your running total.") + "</p>";
+        if (G.mode !== "duplicate") html += "<p>" + (G.mode === "analysis" ? "A replay: it doesn't change your stats or the original result." : G.mode === "shared" ? "A shared deal: it doesn't change your running total." : "Practice hands don't change your running total.") + "</p>";
       }
-      html += '<div class="btns"><button class="btn" data-act="analyze-last">Analyze this deal</button><button class="btn" data-act="replay">Play it again</button><button class="btn main wide" data-act="next">' + nextLbl + "</button>" +
+      html += '<div class="btns"><button class="btn" data-act="analyze-last">Analyze this deal</button><button class="btn" data-act="replay">Play it again</button>' +
+        (canShare ? '<button class="btn wide" data-act="share-deal">Share this deal</button>' : "") + '<button class="btn main wide" data-act="next">' + nextLbl + "</button>" +
         (practice || G.mode === "analysis" ? '<button class="btn wide" data-act="leave-practice">' + (parked() ? "Back to your game" : practice ? "Stop practising" : "Back to normal play") + "</button>" : "") + "</div></div>";
+      html += sharedHtml();
       html += mathHtml(G);
     }
     html += '<p class="foot">' + (G.mode === "rubber" ? "Rubber bridge: deals add up until one side wins two games." : G.mode === "duplicate" ? "Duplicate scoring: each deal counts on its own." : "") + "</p>";
@@ -808,6 +857,7 @@
         (parked() && G.mode !== "duplicate" && G.mode !== "rubber" ? '<button class="btn" data-act="leave-practice">Back to your game (' + esc(modeTitle(parked()).split(" · ")[0]) + ")</button>" : "") +
         '<button class="btn" data-act="go-practice">Practice hands</button>' +
         '<button class="btn" data-act="settings">Settings</button>' +
+        '<button class="btn" data-act="share-app">Share ' + esc(CFG.name) + "</button>" +
         (installEvt ? '<button class="btn" data-act="install">Install the app</button>' : "") +
         '<a class="btn" href="../">All apps</a>' +
         '<button class="btn" data-act="close">Close</button>';
@@ -1108,7 +1158,7 @@
     const turnNS = !pz.done && PZ.toPlay(st) % 2 === 0;
     html += '<div class="btns pzbtns">';
     if (pz.sol) html += (pz.done ? "" : '<button class="btn main" data-pz="step"' + (pz.busy ? " disabled" : "") + ">Next card</button>") + '<button class="btn" data-pz="restart">Play it yourself</button>';
-    else if (pz.done && !pz.wrong) html += '<button class="btn" data-pz="restart">Play it again</button>' + (pzNext() ? '<button class="btn main" data-pz="open:' + pzNext() + '">Next puzzle →</button>' : '<button class="btn main" data-pz="list">All puzzles</button>');
+    else if (pz.done && !pz.wrong) html += '<button class="btn" data-pz="restart">Play it again</button>' + (!pz.sol ? '<button class="btn" data-pz="share">Share</button>' : "") + (pzNext() ? '<button class="btn main" data-pz="open:' + pzNext() + '">Next puzzle →</button>' : '<button class="btn main" data-pz="list">All puzzles</button>');
     else html += (pz.shown < PZ.HINTS ? '<button class="btn" data-pz="hint"' + (turnNS && !pz.busy && !pz.wrong ? "" : " disabled") + ">Hint" + (pz.shown ? " " + (pz.shown + 1) + " of " + PZ.HINTS : "") + "</button>" : '<button class="btn" data-pz="solution"' + (pz.busy ? " disabled" : "") + ">Show the solution</button>") +
       '<button class="btn" data-pz="undo"' + (pz.hist.length && !pz.busy ? "" : " disabled") + ">Undo</button>" + '<button class="btn" data-pz="restart"' + (pz.busy ? " disabled" : "") + ">Start again</button>";
     return html + "</div></div>";
@@ -1154,6 +1204,10 @@
     switch (k) {
       case "list": pz.token++; pz.st = null; pz.id = null; renderLearn(); window.scrollTo(0, 0); return;
       case "open": return openPuzzle(v);
+      case "share": {
+        const p = PZ.byId(pz.id), how = !pz.hints && !pz.mistakes ? " with no hints ★" : pz.hints ? " with " + pz.hints + " hint" + (pz.hints > 1 ? "s" : "") : "";
+        return shareOut(CFG.name, "I solved double-dummy puzzle " + p.id + " (" + PZ.TIERS[p.tier].t.toLowerCase() + ") in " + CFG.name + how + ". Only one first card works: can you find it?", appUrl() + "#puzzle=" + p.id, document.querySelector('[data-pz="share"]'));
+      }
       case "restart": return openPuzzle(pz.id);
       case "undo": {
         if (pz.busy || !pz.hist.length) return;
@@ -1676,6 +1730,8 @@
       case "export": return exportData();
       case "wipe": return wipe(t);
       case "install": return doInstall();
+      case "share-deal": return shareOut(CFG.name, dealShareText(G), dealUrl(G), t);
+      case "share-app": return shareOut(CFG.name, CFG.name + ": contract bridge against the computer, with lessons, double-dummy puzzles and a maths lab. Free, no ads, works offline.", appUrl(), t);
     }
   });
   document.addEventListener("change", e => {
@@ -1728,14 +1784,21 @@
   applyLook();
   const startTab = (location.hash || "").slice(1);
   const qs = new URLSearchParams(location.search);
-  if (qs.get("seed")) {   // ?seed=…&deal=… opens a particular deal (for sharing or testing)
-    G = Game.create({ mode: "duplicate", dealNo: Math.max(1, parseInt(qs.get("deal"), 10) || 1), seed: parseInt(qs.get("seed"), 10) >>> 0, conv: settings.conv });
-    ui.dealing = true; save(); step();
-    history.replaceState(null, "", location.pathname + location.hash);
-  } else if (!G) startDeal(normalMode());
+  const sharedDeal = qs.get("seed") ? Game.parseShare(k => qs.get(k)) : null;
+  if (qs.get("seed")) history.replaceState(null, "", location.pathname + location.hash);   // a reload must not reopen it
+  if (sharedDeal) openSharedDeal(sharedDeal);   // ?seed=…&deal=…&dealer=…&vul=…&r=… : a deal someone shared (see Game.shareParams)
+  else if (!G) startDeal(normalMode());
   else step();
   const TABS = { learn: "Learn", practice: "Practice", analyze: "Analyze", profile: "Profile", settings: "Settings", stats: "Profile" };
-  if (TABS[startTab]) showTab(TABS[startTab]);
+  // #puzzle=H3 opens a puzzle (from a shared link), also when only the hash changes in an open page
+  function openFromHash() {
+    const m = /^#puzzle=([EMH]\d{1,2})$/.exec(location.hash);
+    if (!m || !PZ.byId(m[1])) return false;
+    closeSheet(); ac.sec = "puzzles"; ac.mod = -1; showTab("Learn"); openPuzzle(m[1]);
+    return true;
+  }
+  window.addEventListener("hashchange", openFromHash);
+  if (!openFromHash() && TABS[startTab]) showTab(TABS[startTab]);
   window.BridgeApp = { get state() { return G; }, newDeal, startDeal, step, settings, get rubber() { return rubber; }, get inWorker() { return brain.inWorker; }, get level() { return effectiveLevel(); }, get stats() { return stats; }, get academy() { return ac; },
     get puzzle() { return pz; }, puzzleAnswer() { const o = pz.st && PZ.options(pz.st, pzSolver()); return o && o.goodGroups.length ? o.goodGroups[0][0] : null; } };
 })();

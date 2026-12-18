@@ -1,5 +1,15 @@
 # Bridge Master: changelog
 
+## Version 7 (December 18, 2026): share buttons
+
+- **Share this deal** on the result screen (duplicate, rubber and shared deals): sends a link that opens the same 52 cards, with the same dealer and vulnerability, and your result (contract, declarer, tricks). On a phone it opens the share sheet; on a computer the text and link are copied.
+- **Opening a shared deal**: the deal is played like a practice hand (not in your totals); a game you had not finished is kept aside and comes back with "Back to your game". When it ends, "Against the shared result" shows both results, the difference in points and in IMPs. Shared deals appear in Analyze as "Shared deal".
+- **Share** after solving a puzzle: a link that opens that puzzle (`#puzzle=H3`), saying whether you solved it with no hints.
+- **Share Bridge Master** in the menu.
+- Links carry only the deal and the result: no names, no hands, nothing about you. Nothing is counted or tracked.
+- 80 automated tests (new: share links round-trip, shared results scored like the game, bad links refused).
+- Offline cache `icerm-bridge-v7`.
+
 ## Version 6 (December 17, 2026): Phase 3, part 2: puzzles and the mathematics lab
 
 - **Double-dummy puzzles** (Learn › Puzzles): 36 endings, 12 easy (four or five cards each), 12 medium (six) and 12 hard (seven or eight). All four hands are on view; you play North and South, and the computer defends perfectly with the double-dummy solver. In every puzzle exactly one first card (or cards of equal value) works, and cashing a top winner first fails. A wrong card is flagged at once with how many tricks the defence can now hold you to; Undo takes it back. Hints come in three steps for the position in front of you (the count of tricks needed and top winners, the suit or high/low, the card), then the full solution, one North-South card at a time with a note on each ("the only card that works", "any of these works"). The puzzles were picked by `bench/make-puzzles.js` from 30,000 random endings, and the tests check every one again with the solver.
