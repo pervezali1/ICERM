@@ -33,6 +33,8 @@ Every file is served as it is. There is no bundler, framework or package to inst
 | `analysis.js` | After a deal: which cards gave away tricks against perfect play, and what each side could make (all four hands known). | engine, solver |
 | `worker.js` | Web Worker: runs computer cards, hints, the coach's expert analysis and the after-deal analysis off the page's main thread. | engine, bidding, solver, play, game, analysis |
 | `academy.js` | The Bridge Academy (Learn tab): seven modules of lessons, the exercise generators (built on the engine, the bidding system and the scoring), mastery checks, the finesse-or-drop odds, and progress per skill. No page code. | engine, bidding |
+| `puzzles.js` | Double-dummy puzzles (Learn tab): the 36 puzzles as PBN-style deals, playing one (whose turn, legal cards, the defenders' best card from the solver), the hints and the step-by-step solution, and puzzle progress. No page code. | engine, solver |
+| `maths.js` | The mathematics lab (Learn tab): exact suit breaks with vacant places, restricted choice, points distributions, partner's length, the value of a sacrifice, and the simulations that check them. No page code. | engine |
 | `app.js` | The page: table, bidding box, sheets, tabs (Play, Learn, Practice, Analyze, Profile), settings, sounds, drag to play. | all of the above |
 | `index.html` | Markup and all styles (themes, dark pages, card sizes, landscape). | – |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installable app and offline cache. | – |
@@ -63,7 +65,7 @@ The game object `G` is plain JSON. It carries the convention card the deal was d
 | `icerm-bridge-stats` | Totals for the Profile tab, and the Adaptive level with your last results. |
 | `icerm-bridge-history` | The last 30 finished deals, for Analyze (seed + calls + cards, about 1–2 KB each), with the level played and, once you ask for them, the check of the play and the makeable-contracts table. |
 | `icerm-bridge-rubber` | The rubber in progress. |
-| `icerm-bridge-progress` | Board counter, lessons opened before version 5, and `academy`: per module the lessons read, exercises answered and right, mastery check tries and best score, mastered and the date. |
+| `icerm-bridge-progress` | Board counter, lessons opened before version 5, and `academy`: per module the lessons read, exercises answered and right, mastery check tries and best score, mastered and the date. `puzzles` (version 6): per puzzle the tries, the date first solved, solved cleanly (no hint, no wrong card), fewest hints in a solve, and whether the solution was shown. |
 
 Profile → *Save a copy* downloads all of these as one JSON file; *Delete all my data* removes them.
 

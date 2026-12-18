@@ -1,5 +1,14 @@
 # Bridge Master: changelog
 
+## Version 6 (December 17, 2026): Phase 3, part 2: puzzles and the mathematics lab
+
+- **Double-dummy puzzles** (Learn › Puzzles): 36 endings, 12 easy (four or five cards each), 12 medium (six) and 12 hard (seven or eight). All four hands are on view; you play North and South, and the computer defends perfectly with the double-dummy solver. In every puzzle exactly one first card (or cards of equal value) works, and cashing a top winner first fails. A wrong card is flagged at once with how many tricks the defence can now hold you to; Undo takes it back. Hints come in three steps for the position in front of you (the count of tricks needed and top winners, the suit or high/low, the card), then the full solution, one North-South card at a time with a note on each ("the only card that works", "any of these works"). The puzzles were picked by `bench/make-puzzles.js` from 30,000 random endings, and the tests check every one again with the solver.
+- **Mathematics lab** (Learn › Maths lab): how a suit breaks, with vacant places; finesse or drop; restricted choice; what partner holds given your hand (exact chance of each point count, game and slam values together, an eight-card fit); the value of a sacrifice in points and IMPs, with the break-even chance. Each tool gives the exact figure by counting deals and checks it by dealing random hands on request, with the size of the expected wobble.
+- **Progress**: puzzles solved (and solved cleanly, with no hint and no wrong card) per tier, on the puzzle list and on Profile.
+- Learn now has three sections: Modules, Puzzles, Maths lab.
+- 79 automated tests (new: `puzzles.test.js`, `maths.test.js`).
+- Offline cache `icerm-bridge-v6`.
+
 ## Version 5 (December 17, 2026): Phase 3, part 1: the Bridge Academy
 
 - **Bridge Academy** on the Learn tab, replacing the seven single lessons: seven modules (Tricks and trumps; Valuing your hand; Opening and responding; Competitive bidding; Declarer play; Defence; Slams and scoring) with 21 short lessons. The old lessons are folded in, and lessons you had opened count as read.

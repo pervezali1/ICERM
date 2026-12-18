@@ -874,7 +874,7 @@
   const AC = window.BridgeAcademy;
   const demo = cards => '<div class="demo">' + cards.map(c => { const r = RANKS.indexOf(c.slice(0, -1)), s = "CDHS".indexOf(c.slice(-1)); return cardHtml(s * 13 + r, "", ' tabindex="-1"'); }).join("") + "</div>";
   AC.migrate(prog);
-  const ac = { mod: -1, page: "lesson", lesson: 0, q: null, picked: -1, run: { n: 0, ok: 0 }, check: null, live: null };
+  const ac = { sec: "modules", mod: -1, page: "lesson", lesson: 0, q: null, picked: -1, run: { n: 0, ok: 0 }, check: null, live: null };
   const acCtx = () => ({ conv: settings.conv });
   const acRnd = () => E.rng(rand32());
   const saveProg = () => write(KEY_PROG, prog);
@@ -907,7 +907,7 @@
   }
   function academyHome() {
     const sts = AC.MODULES.map(m => AC.status(prog, m.key)), done = sts.filter(x => x.mastered).length;
-    return '<h2>Bridge Academy</h2><p class="lead">Seven modules, from your first trick to slam bidding. Each has short lessons, a demonstration to try, exercises with explanations, and a mastery check: ' + AC.CHECK_LEN + " questions, pass with " + AC.PASS_MARK + '.</p><div class="practice">' +
+    return "<h2>Bridge Academy</h2>" + secChips() + '<p class="lead">Seven modules, from your first trick to slam bidding. Each has short lessons, a demonstration to try, exercises with explanations, and a mastery check: ' + AC.CHECK_LEN + " questions, pass with " + AC.PASS_MARK + '.</p><div class="practice">' +
       AC.MODULES.map((m, i) => { const st = sts[i]; return '<button class="pcard acmod" data-mod="' + i + '"><span class="ic">' + (i + 1) + "</span><div><b>" + esc(m.t) + (st.mastered ? ' <span class="badge">Mastered</span>' : "") + "</b><span>" + esc(m.blurb) + '</span><span class="acbar" aria-hidden="true"><i style="width:' + st.bar + '%"></i></span><span class="acst">' + esc(stLine(st)) + "</span></div></button>"; }).join("") +
       '</div><p class="foot">' + done + " of " + AC.MODULES.length + " modules mastered. Exercises are made up fresh from the game's own rules, so they never run out. Progress stays on this device.</p>";
   }
@@ -999,7 +999,7 @@
   }
   function openModule(i) {
     const sk = AC.skillOf(prog, AC.MODULES[i].key);
-    Object.assign(ac, { mod: i, page: "lesson", lesson: Math.max(0, AC.MODULES[i].lessons.findIndex((L, j) => !sk.read.includes(j))), live: null, q: null, picked: -1 });
+    Object.assign(ac, { sec: "modules", mod: i, page: "lesson", lesson: Math.max(0, AC.MODULES[i].lessons.findIndex((L, j) => !sk.read.includes(j))), live: null, q: null, picked: -1 });
     if (ui.tab !== "Learn") showTab("Learn"); else { renderLearn(); window.scrollTo(0, 0); }
   }
   function acAction(a) {
@@ -1007,6 +1007,7 @@
     let top = true;
     switch (k) {
       case "home": ac.mod = -1; break;
+      case "sec": ac.sec = v; ac.mod = -1; if (ui.tab !== "Learn") { showTab("Learn"); return; } break;
       case "lesson": ac.page = "lesson"; ac.lesson = +v; ac.live = null; break;
       case "ex": ac.page = "ex"; break;
       case "check": ac.page = "check"; break;
@@ -1039,7 +1040,272 @@
     } else return;
     renderLearn();
   }
-  function renderLearn() { $("viewLearn").innerHTML = ac.mod < 0 ? academyHome() : moduleHtml(); }
+  function secChips() {
+    return '<div class="chips secs">' + [["modules", "Modules"], ["puzzles", "Puzzles"], ["lab", "Maths lab"]].map(x => chipHtml("sec:" + x[0], x[1], ac.sec === x[0])).join("") + "</div>";
+  }
+  function renderLearn() {
+    $("viewLearn").innerHTML = ac.sec === "puzzles" ? (pz.st ? puzzleHtml() : puzzleListHtml()) : ac.sec === "lab" ? labHtml() : ac.mod < 0 ? academyHome() : moduleHtml();
+  }
+
+  // ---------- Learn: double-dummy puzzles (puzzles.js) ----------
+  const PZ = window.BridgePuzzles;
+  const pz = { id: null, st: null, hist: [], hints: 0, shown: 0, hintText: "", mistakes: 0, wrong: null, sol: false, note: "", busy: false, done: false, first: false, token: 0 };
+  let pzSolverObj = null;
+  const pzSolver = () => pzSolverObj || (pzSolverObj = PZ.makeSolver());
+  const today = () => new Date().toISOString().slice(0, 10);
+  function puzzleListHtml() {
+    const P = prog.puzzles || {}, sm = PZ.summary(prog);
+    let html = "<h2>Bridge Academy</h2>" + secChips() + '<p class="lead">Double-dummy puzzles: all four hands are on view, you play North and South, and the computer defends perfectly (it sees every card too). In each one only one first card works. Hints come in three steps: the count, the suit, the card; then the full solution.</p>' +
+      '<p class="acsum">Solved ' + sm.solved + " of " + sm.total + (sm.solved ? " · " + sm.clean + " with no hint and no wrong card ★" : "") + "</p>";
+    PZ.TIERS.forEach((T, i) => {
+      html += '<div class="panel"><h3>' + esc(T.t) + ' <small class="pzcount">' + sm.tiers[i].solved + " of " + sm.tiers[i].total + " solved</small></h3><p class=\"sm\">" + esc(T.blurb) + '</p><div class="pzgrid">' +
+        PZ.LIST.filter(p => p.tier === i).map(p => {
+          const e = P[p.id] || {}, k = PZ.parseDeal(p.deal)[0].length;
+          return '<button class="pzbtn' + (e.solved ? " solved" : "") + '" data-pz="open:' + p.id + '"><b>' + p.id + (e.clean ? " ★" : e.solved ? " ✓" : "") + "</b><span>" + p.target + " of " + k + "</span><span>" + suitsHtml(p.trump === 4 ? "NT" : SUIT_SYM[p.trump]) + "</span></button>";
+        }).join("") + "</div></div>";
+    });
+    return html + '<p class="foot">Each puzzle was found by searching 30,000 random endings for positions with exactly one winning first card, and is checked again by the double-dummy solver in the app\'s tests. "Against any defence" means even defenders who can see all the cards.</p>';
+  }
+  function openPuzzle(id) {
+    const p = PZ.byId(id); if (!p) return;
+    pz.token++;
+    Object.assign(pz, { id, st: PZ.start(p), hist: [], hints: 0, shown: 0, hintText: "", mistakes: 0, wrong: null, sol: false, note: "", busy: false, done: false, first: false });
+    PZ.recordStart(prog, id); saveProg();
+    renderLearn(); window.scrollTo(0, 0);
+  }
+  function pzHandHtml(seat) {
+    const st = pz.st, turn = PZ.toPlay(st), mine = turn === seat && !pz.busy && !pz.sol && !pz.done, lg = mine ? PZ.legal(st) : [];
+    const lbl = '<div class="pznm">' + SEAT_NAME[seat] + (turn === seat && !pz.done ? ' <span class="pzturn">' + (seat % 2 ? "to play" : pz.sol ? "to play" : "your turn") + "</span>" : "") + "</div>";
+    if (seat % 2) return '<div class="pzh pz' + "nesw"[seat] + '">' + lbl + [3, 2, 1, 0].map(s => '<div class="ln"><b class="s' + s + '">' + SUIT_SYM[s] + "</b>" + (st.hands[seat].filter(c => suitOf(c) === s).sort((a, b) => b - a).map(c => RANKS[rankOf(c)]).join(" ") || "—") + "</div>").join("") + "</div>";
+    let prev = -1;
+    const cards = E.sortHand(st.hands[seat]).map(c => {
+      const gap = prev >= 0 && suitOf(c) !== prev; prev = suitOf(c);
+      return cardHtml(c, (lg.includes(c) ? "legal" : mine ? "dim" : "") + (gap ? " gap" : ""), ' data-pzc="' + c + '"' + (lg.includes(c) ? "" : ' tabindex="-1"'));
+    }).join("");
+    return '<div class="pzh pz' + "nesw"[seat] + '">' + lbl + '<div class="pzcards">' + (cards || '<span class="sm">No cards left</span>') + "</div></div>";
+  }
+  function pzTrickHtml() {
+    const st = pz.st, cur = st.trick.length ? st.trick : st.last ? st.last.cards : [], old = !st.trick.length && !!st.last;
+    return '<div class="pzm' + (old ? " old" : "") + '" aria-label="Cards on the table">' + cur.map(p => '<span class="pzt pzt' + "nesw"[p.seat] + '">' + cardHtml(p.card, "", ' tabindex="-1" aria-hidden="true"') + "</span>").join("") + "</div>";
+  }
+  function puzzleHtml() {
+    const p = PZ.byId(pz.id), st = pz.st, left = PZ.tricksLeft(st), ew = st.tricks.length - st.ns, need = Math.max(0, p.target - st.ns);
+    const sk = (prog.puzzles || {})[p.id] || {};
+    let html = '<button class="chip back" data-pz="list">← Puzzles</button><h2>Puzzle ' + p.id + "</h2>";
+    html += '<p class="acsum">' + suitsHtml(PZ.strainText(p.trump)) + ". " + SEAT_NAME[p.leader] + " is on lead. Take <b>" + p.target + "</b> of the " + st.k + " tricks against any defence." + (sk.solved ? " You have solved this one" + (sk.clean ? " cleanly ★" : "") + "." : "") + "</p>";
+    html += '<div class="panel pzpanel"><div class="pzb">' + [0, 3, 1, 2].map(pzHandHtml).join("") + pzTrickHtml() + "</div>";
+    html += '<div class="pzscore">North-South <b>' + st.ns + "</b> · East-West <b>" + ew + "</b>" + (pz.done ? "" : " · " + left + " left, you need " + need + " more") +
+      (st.last && !st.trick.length && !pz.done ? '<br><span class="sm">' + SEAT_NAME[st.last.winner] + " won the last trick (shown faded).</span>" : "") + "</div>";
+    if (st.last && st.trick.length) html += '<p class="sm pzlast">Last trick: ' + st.last.cards.map(x => SEAT_NAME[x.seat][0] + " " + suitsHtml(E.cardName(x.card))).join(", ") + ", won by " + SEAT_NAME[st.last.winner] + ".</p>";
+    // what to say
+    let fb = "", cls = "ok";
+    if (pz.done && !pz.sol && !pz.wrong && st.ns >= p.target) fb = "<b>Solved.</b> North-South took " + st.ns + " of " + st.k + " tricks" + (!pz.hints && !pz.mistakes ? " with no hint and no wrong card: a clean solve ★" : pz.hints ? " (with " + pz.hints + " hint" + (pz.hints > 1 ? "s" : "") + ")" : "") + ".";
+    else if (pz.done && pz.sol) fb = "<b>That is the solution:</b> " + st.ns + " tricks. Start again to play it yourself.";
+    else if (pz.wrong) { cls = "no"; fb = "<b>The " + suitsHtml(E.cardName(pz.wrong.card)) + " falls short.</b> After it the defence can hold you to " + pz.wrong.best + " trick" + (pz.wrong.best === 1 ? "" : "s") + (pz.done ? ", and it did." : ". Undo it and try again, or play on to see how they beat you."); }
+    else if (pz.sol && pz.note) fb = suitsHtml(pz.note);
+    else if (pz.hintText) fb = "<b>Hint " + pz.shown + " of " + PZ.HINTS + ":</b> " + suitsHtml(pz.hintText);
+    if (fb) html += '<div class="fb pzfb ' + cls + '" role="status">' + fb + "</div>";
+    const turnNS = !pz.done && PZ.toPlay(st) % 2 === 0;
+    html += '<div class="btns pzbtns">';
+    if (pz.sol) html += (pz.done ? "" : '<button class="btn main" data-pz="step"' + (pz.busy ? " disabled" : "") + ">Next card</button>") + '<button class="btn" data-pz="restart">Play it yourself</button>';
+    else if (pz.done && !pz.wrong) html += '<button class="btn" data-pz="restart">Play it again</button>' + (pzNext() ? '<button class="btn main" data-pz="open:' + pzNext() + '">Next puzzle →</button>' : '<button class="btn main" data-pz="list">All puzzles</button>');
+    else html += (pz.shown < PZ.HINTS ? '<button class="btn" data-pz="hint"' + (turnNS && !pz.busy && !pz.wrong ? "" : " disabled") + ">Hint" + (pz.shown ? " " + (pz.shown + 1) + " of " + PZ.HINTS : "") + "</button>" : '<button class="btn" data-pz="solution"' + (pz.busy ? " disabled" : "") + ">Show the solution</button>") +
+      '<button class="btn" data-pz="undo"' + (pz.hist.length && !pz.busy ? "" : " disabled") + ">Undo</button>" + '<button class="btn" data-pz="restart"' + (pz.busy ? " disabled" : "") + ">Start again</button>";
+    return html + "</div></div>";
+  }
+  function pzNext() {
+    const P = prog.puzzles || {}, i = PZ.LIST.findIndex(p => p.id === pz.id);
+    const after = PZ.LIST.slice(i + 1).concat(PZ.LIST.slice(0, i)).find(p => !(P[p.id] && P[p.id].solved));
+    return after ? after.id : null;
+  }
+  function pzSnapshot() { return { st: PZ.clone(pz.st), wrong: pz.wrong }; }
+  function pzUserCard(card) {
+    const st = pz.st, seat = PZ.toPlay(st);
+    if (pz.busy || pz.sol || pz.done || seat < 0 || seat % 2 || !PZ.legal(st).includes(card)) return;
+    const o = PZ.options(st, pzSolver());
+    pz.hist.push(pzSnapshot());
+    if (o && !o.good.includes(card) && !pz.wrong) { pz.wrong = { card, best: o.ev.get(card) }; pz.mistakes++; }
+    PZ.play(st, card); buzz();
+    pz.shown = 0; pz.hintText = "";
+    pzDefend();
+  }
+  // The defenders' cards, one at a time with a short pause so you can follow them.
+  function pzDefend() {
+    const st = pz.st, seat = PZ.toPlay(st), tok = pz.token;
+    if (seat < 0) return pzFinish();
+    if (seat % 2 === 0) { pz.busy = false; renderLearn(); return; }
+    pz.busy = true; renderLearn();
+    const wait = pz.sol || document.body.classList.contains("calm") ? 0 : delay(420);
+    setTimeout(() => {
+      if (tok !== pz.token || pz.st !== st) return;
+      const c = PZ.defend(st, pzSolver());
+      if (c === null || c === undefined) { pz.busy = false; renderLearn(); return; }
+      PZ.play(st, c);
+      pzDefend();
+    }, wait);
+  }
+  function pzFinish() {
+    pz.busy = false; pz.done = true;
+    if (!pz.sol && !pz.wrong && pz.st.ns >= pz.st.target) { pz.first = PZ.recordSolve(prog, pz.id, pz.hints, pz.mistakes, today()).first; saveProg(); }
+    renderLearn();
+  }
+  function pzAction(a) {
+    const [k, v] = a.split(":");
+    switch (k) {
+      case "list": pz.token++; pz.st = null; pz.id = null; renderLearn(); window.scrollTo(0, 0); return;
+      case "open": return openPuzzle(v);
+      case "restart": return openPuzzle(pz.id);
+      case "undo": {
+        if (pz.busy || !pz.hist.length) return;
+        const s = pz.hist.pop(); pz.st = s.st; pz.wrong = s.wrong; pz.done = false; pz.shown = 0; pz.hintText = ""; pz.token++;
+        return renderLearn();
+      }
+      case "hint": {
+        if (pz.busy || pz.done || pz.shown >= PZ.HINTS || PZ.toPlay(pz.st) % 2) return;
+        pz.shown++; pz.hints++;
+        pz.hintText = PZ.hint(pz.st, pz.shown, pzSolver()) || "The solver ran out of time on this position.";
+        return renderLearn();
+      }
+      case "solution": {
+        pz.token++;
+        const p = PZ.byId(pz.id);
+        Object.assign(pz, { st: PZ.start(p), hist: [], wrong: null, sol: true, done: false, busy: false, shown: 0, hintText: "", note: "Each tap plays North-South's next card and then the defence's best reply." });
+        PZ.recordSeen(prog, pz.id); saveProg();
+        return renderLearn();
+      }
+      case "step": {
+        if (!pz.sol || pz.busy || pz.done) return;
+        const s = PZ.solutionStep(pz.st, pzSolver());
+        if (!s) return;
+        PZ.play(pz.st, s.card);
+        pz.note = SEAT_NAME[s.seat] + " plays the " + E.cardName(s.card) + ". " + s.note;
+        // the defence answers straight away
+        while (PZ.toPlay(pz.st) % 2 === 1) { const c = PZ.defend(pz.st, pzSolver()); if (c === null || c === undefined) break; PZ.play(pz.st, c); }
+        if (PZ.toPlay(pz.st) < 0) pz.done = true;
+        return renderLearn();
+      }
+    }
+  }
+
+  // ---------- Learn: the mathematics laboratory (maths.js) ----------
+  const MA = window.BridgeMaths;
+  const LAB_TOOLS = [["breaks", "Suit breaks"], ["finesse", "Finesse or drop"], ["restricted", "Restricted choice"], ["points", "Partner's hand"], ["sacrifice", "Sacrifices"]];
+  const lab = { tool: "breaks", m: 5, vw: 13, ve: 13, fit: 8, rm: 4, rc: "random", hand: null, sac: { them: 3, vt: 1, us: 2, uLevel: 5, vu: 0, down: 2, p: 70 }, sim: null };
+  const pc = (x, d) => (100 * x).toFixed(d === undefined ? 1 : d) + "%";
+  const lsel = (key, label, val, opts) => '<label><span>' + label + '</span><select data-lab="' + key + '">' + opts.map(o => '<option value="' + o[0] + '"' + (String(o[0]) === String(val) ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") + "</select></label>";
+  const wobble = n => '<p class="sm">After ' + n.toLocaleString("en-US") + " random deals the simulated figures usually sit within about " + (100 / Math.sqrt(n)).toFixed(1) + " points of the exact ones (two standard errors, at most). Deal more and they close in.</p>";
+  const simBtn = (label) => '<button class="btn wide" data-lab-act="sim">' + label + "</button>";
+  function labRow(label, exact, got, n) {
+    return '<div class="oddrow"><span>' + label + '</span><span class="acbar"><i style="width:' + Math.min(100, 100 * exact).toFixed(1) + '%"></i></span><b>' + pc(exact) + "</b>" + (n ? "<em>" + pc(got / n) + "</em>" : "") + "</div>";
+  }
+  const labHead = (n, what) => '<div class="oddrow hd"><span></span><span></span><b>Exact</b>' + (n ? "<em>In " + n.toLocaleString("en-US") + " " + (what || "deals") + "</em>" : "") + "</div>";
+  function labHtml() {
+    let html = "<h2>Bridge Academy</h2>" + secChips() + '<p class="lead">The mathematics behind the game. Each tool works out the exact chance by counting every way the cards can lie, then lets you check it by dealing thousands of random hands.</p>' +
+      '<div class="chips">' + LAB_TOOLS.map(t => '<button class="chip' + (lab.tool === t[0] ? " on" : "") + '" data-lab-act="tool:' + t[0] + '">' + t[1] + "</button>").join("") + "</div>";
+    html += '<div class="panel live lab">' + ({ breaks: labBreaks, finesse: labFinesse, restricted: labRestricted, points: labPoints, sacrifice: labSacrifice })[lab.tool]() + "</div>";
+    return html;
+  }
+  function labBreaks() {
+    const s = MA.splits(lab.m, lab.vw, lab.ve), sim = lab.sim && lab.sim.tool === "breaks" ? lab.sim : null;
+    let html = "<h3>How will the suit break?</h3>" + '<div class="calc">' + lsel("m", "Cards missing", lab.m, [2, 3, 4, 5, 6, 7, 8].map(n => [n, String(n)])) +
+      lsel("vw", "West's unknown cards", lab.vw, Array.from({ length: 14 }, (_, n) => [n, String(n)])) + lsel("ve", "East's unknown cards", lab.ve, Array.from({ length: 14 }, (_, n) => [n, String(n)])) + "</div>";
+    if (lab.m > lab.vw + lab.ve) return html + '<p class="sm">There are more missing cards than unknown places. Raise West\'s or East\'s unknown cards.</p>';
+    html += '<div class="odds">' + labHead(sim && sim.n) + s.filter(x => x.west <= lab.vw && x.east <= lab.ve).map(x => labRow("West " + x.west + " · East " + x.east, x.p, sim && sim.west[x.west], sim && sim.n)).join("") + "</div>";
+    if (lab.vw === 13 && lab.ve === 13) html += '<p class="sm">Both ways together: ' + MA.splitsTogether(lab.m).map(x => x.split + " " + pc(x.p)).join(", ") + ". A particular missing card, say the queen, is with West half the time.</p>";
+    else html += '<p class="sm">Vacant places: West has ' + lab.vw + " unknown cards and East " + lab.ve + ", so any one missing card is with West " + lab.vw + " times in " + (lab.vw + lab.ve) + " (" + pc(MA.vacantWest(lab.vw, lab.ve)) + "). Once a defender has shown length in one suit, the other suits are more likely to be with their partner.</p>";
+    html += '<p class="sm">Exact: the chance that West gets a given number of the missing cards counts the ways to fill West\'s unknown places from all the unknown cards (combinations, C(n, k)).</p>';
+    return html + (sim ? wobble(sim.n) : "") + simBtn("Deal 1,000 random layouts");
+  }
+  function labFinesse() {
+    const m2 = 13 - lab.fit, o = AC.queenOdds(m2), sim = lab.sim && lab.sim.tool === "finesse" ? lab.sim : null;
+    let html = "<h3>Finesse or drop?</h3><p class=\"sm\">You hold A-K-J and small cards in a suit between your hand and dummy, missing the queen and the ten.</p>" +
+      '<div class="calc">' + lsel("fit", "Cards you hold together", lab.fit, [7, 8, 9, 10].map(n => [n, n + " cards"])) + "</div>";
+    html += '<div class="odds">' + labHead(sim && sim.n) + labRow("Play for the drop", o.drop, sim && sim.drop, sim && sim.n) + labRow("Finesse", o.finesse, sim && sim.finesse, sim && sim.n) + "</div>";
+    html += '<p class="sm">' + (o.drop > o.finesse ? "With " + lab.fit + " cards the drop is better." : "With " + lab.fit + " cards the finesse is better.") + ' The old saying "eight ever, nine never" sums it up.</p>';
+    return html + (sim ? wobble(sim.n) : "") + simBtn("Deal 1,000 random layouts");
+  }
+  function labRestricted() {
+    const r = MA.restricted(lab.rm, lab.rc), sim = lab.sim && lab.sim.tool === "restricted" ? lab.sim : null;
+    let html = "<h3>Restricted choice</h3><p class=\"sm\">You are missing the queen and the jack" + (lab.rm > 2 ? " and " + (lab.rm - 2) + " small card" + (lab.rm > 3 ? "s" : "") : "") + ". You cash the ace: West follows small and East drops the queen. Next round, do you finesse against West's jack, or play for the drop (East started with Q-J)?</p>" +
+      '<div class="calc">' + lsel("rm", "Cards missing", lab.rm, [3, 4, 5, 6].map(n => [n, String(n)])) + lsel("rc", "East with Q-J drops", lab.rc, [["random", "either, at random"], ["always", "always the queen"]]) + "</div>";
+    html += '<div class="odds">' + labHead(sim && sim.kept, "matching deals") + labRow("Finesse", r.finesse, sim && sim.finesse, sim && sim.kept) + labRow("Play for the drop", r.drop, sim && sim.kept - sim.finesse, sim && sim.kept) + "</div>";
+    html += '<p class="sm">Before any card is played, East holding the queen alone and East holding exactly Q-J are almost equally likely (' + pc(r.alone, 2) + " and " + pc(r.both, 2) + "). But with Q-J, East " + (lab.rc === "random" ? "drops the queen only half the time" : "would always drop the queen, so the two cases count in full") + ". The card East chose tells you something: a defender with a free choice is less likely to have made this one. " + (r.finesse > r.drop ? "So the finesse is better, about " + (r.finesse / r.drop).toFixed(1) + " to 1." : "Against this defender the drop is slightly better.") + "</p>";
+    if (sim) html += '<p class="sm">Of ' + sim.n.toLocaleString("en-US") + " random layouts, " + sim.kept.toLocaleString("en-US") + " had East dropping the queen with West following small; those are the ones counted.</p>" + wobble(sim.kept);
+    return html + simBtn("Deal 20,000 random layouts");
+  }
+  function labPoints() {
+    if (!lab.hand) lab.hand = E.sortHand(E.dealCards(rand32())[2]);
+    const hand = lab.hand, mine = E.hcp(hand), cnt = MA.unseenCounts(hand), p = MA.hcpDist(cnt, 13), len = E.suitLengths(hand);
+    const ls = [3, 2, 1, 0].reduce((b, s) => len[s] > len[b] ? s : b, 3), ld = MA.lengthDist(len[ls]);
+    const game = Math.max(0, 25 - mine), slam = Math.max(0, 33 - mine), fitNeed = Math.max(0, 8 - len[ls]);
+    const fitP = ld.slice(fitNeed).reduce((a, x) => a + x, 0);
+    const sim = lab.sim && lab.sim.tool === "points" ? lab.sim : null;
+    const simAt = h => sim ? sim.hcp.slice(h).reduce((a, x) => a + x, 0) : 0;
+    let html = "<h3>What does partner hold?</h3>" + handBoxHtml(hand, "Your hand · " + mine + " points") +
+      '<p class="sm">Partner\'s 13 cards come from the 39 you cannot see. The exact chances count every possible hand; the simulation deals partner\'s hand at random.</p><div class="odds">' + labHead(sim && sim.n);
+    html += '<div class="oddrow"><span>Average points</span><span></span><b>' + MA.mean(p).toFixed(2) + "</b>" + (sim ? "<em>" + (sim.hcp.reduce((a, x, h) => a + x * h, 0) / sim.n).toFixed(2) + "</em>" : "") + "</div>";
+    html += labRow(game ? "At least " + game + " (game together: 25)" : "Game values: you have 25 alone", game ? MA.atLeast(p, game) : 1, simAt(game), sim && sim.n);
+    html += labRow("At least " + slam + " (small slam: 33)", MA.atLeast(p, slam), simAt(slam), sim && sim.n);
+    html += labRow(fitNeed ? fitNeed + "+ " + SUIT_NAME[ls] + " (an eight-card fit)" : "Eight-card " + E.SUIT_ONE[ls] + " fit: you hold " + len[ls], fitP, sim ? sim.len.slice(fitNeed).reduce((a, x) => a + x, 0) : 0, sim && sim.n);
+    html += "</div>";
+    // the exact distribution as bars
+    const top = Math.max(...p);
+    html += '<div class="hist" aria-label="Chance of each number of points for partner">' + p.slice(0, 31).map((x, h) => '<span title="' + h + " points: " + pc(x) + '"><i style="height:' + (100 * x / top).toFixed(1) + '%"></i>' + (h % 5 === 0 ? "<em>" + h + "</em>" : "") + "</span>").join("") + '</div><p class="sm hl">Partner\'s points, 0 to 30: exact chance of each.</p>';
+    if (sim) html += wobble(sim.n);
+    return html + '<div class="btns" style="margin-top:6px"><button class="btn" data-lab-act="hand">Deal me another hand</button><button class="btn main" data-lab-act="sim">Deal partner 1,000 hands</button></div>';
+  }
+  const SAC_THEM = [[3, "4♠"], [2, "4♥"], [4, "3NT"], [0, "5♣"], [1, "5♦"]];
+  function labSacrifice() {
+    const S0 = lab.sac, them = { level: S0.them === 4 ? 3 : S0.them >= 2 ? 4 : 5, strain: S0.them, doubled: 0 };
+    const opts = [];
+    for (let lv = them.level; lv <= 7; lv++) for (let s = 0; s < 5; s++) if ((lv - 1) * 5 + s > (them.level - 1) * 5 + them.strain && s !== S0.them) opts.push([lv + ":" + s, lv + (s === 4 ? "NT" : SUIT_SYM[s])]);
+    if (!opts.some(o => o[0] === S0.uLevel + ":" + S0.us)) { const [a, b] = opts[0][0].split(":"); S0.uLevel = +a; S0.us = +b; }
+    const us = { level: S0.uLevel, strain: S0.us }, r = MA.sacrifice(them, !!S0.vt, us, !!S0.vu, S0.down, S0.p / 100);
+    let html = "<h3>Is the sacrifice worth it?</h3><p class=\"sm\">They bid a game. You can outbid them and go down doubled instead. Is it cheaper than letting them play?</p><div class=\"calc\">" +
+      lsel("sac.them", "They bid", S0.them, SAC_THEM) + lsel("sac.vt", "They are vulnerable", S0.vt, [[0, "No"], [1, "Yes"]]) +
+      lsel("sac.contract", "You bid", S0.uLevel + ":" + S0.us, opts) + lsel("sac.vu", "You are vulnerable", S0.vu, [[0, "No"], [1, "Yes"]]) +
+      lsel("sac.down", "Tricks down, doubled", S0.down, [1, 2, 3, 4, 5].map(n => [n, String(n)])) +
+      lsel("sac.p", "Chance their game makes", S0.p, Array.from({ length: 21 }, (_, i) => [i * 5, i * 5 + "%"])) + "</div>";
+    html += '<table class="mini"><tr><th></th><th>You pass</th><th>You sacrifice</th></tr>' +
+      "<tr><td>They would make it</td><td>" + signed(-r.make) + "</td><td>" + signed(r.sac) + "</td></tr>" +
+      "<tr><td>They would go one down</td><td>" + signed(r.set) + "</td><td>" + signed(r.sac) + "</td></tr>" +
+      "<tr><td><b>On average</b></td><td><b>" + signed(Math.round(r.pass)) + "</b></td><td><b>" + signed(r.sac) + "</b></td></tr></table>";
+    const be = r.breakEven;
+    html += '<p class="sm">' + (r.gainPts > 0 ? "<b>Sacrifice:</b> it gains about " + Math.round(r.gainPts) + " points a deal" : r.gainPts < 0 ? "<b>Let them play:</b> the sacrifice loses about " + Math.round(-r.gainPts) + " points a deal" : "It makes no difference on average") +
+      ", or " + signed(Math.round(r.gainImps * 10) / 10) + " IMPs against a team-mate who passes. " +
+      (be > 1 ? "Going " + S0.down + " down costs more than their game is worth, so it never pays." : be <= 0 ? "It pays even if their game would always fail." : "It pays when their game makes more than " + pc(be, 0) + " of the time (the break-even point: " + (r.set - r.sac) + " / " + (r.set + r.make) + ").") + "</p>";
+    return html + '<p class="sm">Simplified on purpose: they make exactly their game or go one down, and your sacrifice is doubled.</p>';
+  }
+  function labAction(a) {
+    const [k, v] = a.split(":");
+    if (k === "tool") { lab.tool = v; lab.sim = null; renderLearn(); return; }
+    if (k === "hand") { lab.hand = null; lab.sim = null; renderLearn(); return; }
+    if (k !== "sim") return;
+    const rnd = acRnd(), old = lab.sim && lab.sim.tool === lab.tool ? lab.sim : null;
+    if (lab.tool === "breaks") {
+      const r = MA.simulateSplits(lab.m, lab.vw, lab.ve, 1000, rnd);
+      lab.sim = { tool: "breaks", n: r.n + (old ? old.n : 0), west: r.west.map((x, i) => x + (old ? old.west[i] : 0)) };
+    } else if (lab.tool === "finesse") {
+      const r = AC.simulateQueen(13 - lab.fit, 1000, rnd);
+      lab.sim = { tool: "finesse", n: r.n + (old ? old.n : 0), drop: r.drop + (old ? old.drop : 0), finesse: r.finesse + (old ? old.finesse : 0) };
+    } else if (lab.tool === "restricted") {
+      const r = MA.simulateRestricted(lab.rm, 20000, rnd, lab.rc);
+      lab.sim = { tool: "restricted", n: r.n + (old ? old.n : 0), kept: r.kept + (old ? old.kept : 0), finesse: r.finesse + (old ? old.finesse : 0) };
+    } else if (lab.tool === "points") {
+      const len = E.suitLengths(lab.hand), ls = [3, 2, 1, 0].reduce((b, s) => len[s] > len[b] ? s : b, 3);
+      const r = MA.simulatePartner(lab.hand, ls, 1000, rnd);
+      lab.sim = { tool: "points", n: r.n + (old ? old.n : 0), hcp: r.hcp.map((x, i) => x + (old ? old.hcp[i] : 0)), len: r.len.map((x, i) => x + (old ? old.len[i] : 0)) };
+    }
+    renderLearn();
+  }
+  function labChange(key, val) {
+    if (key.startsWith("sac.")) {
+      const f = key.slice(4);
+      if (f === "contract") { const [a, b] = val.split(":"); lab.sac.uLevel = +a; lab.sac.us = +b; }
+      else lab.sac[f] = +val;
+    } else { lab[key] = key === "rc" ? val : +val; lab.sim = null; }
+    renderLearn();
+  }
 
   // ---------- Practice ----------
   function renderPractice() {
@@ -1168,8 +1434,10 @@
       tile(pct(stats.bidMatched, stats.bidAsked), "Bidding practice: calls matching the system (" + stats.bidMatched + " of " + stats.bidAsked + ")") +
       tile(stats.rubbersWon + " / " + stats.rubbers, "Rubbers won / played") +
       tile(stats.best === null ? "–" : signed(stats.best), "Best duplicate deal") +
-      tile(AC.MODULES.filter(m => AC.status(prog, m.key).mastered).length + " / " + AC.MODULES.length, "Academy modules mastered") + "</div>";
-    html += '<div class="panel"><h3>Skills</h3><p class="sm">From your Academy lessons, exercises and mastery checks. Tap a skill to work on it.</p>' + AC.MODULES.map((m, i) => { const st = AC.status(prog, m.key); return '<button class="skillrow" data-mod="' + i + '"><span><b>' + esc(m.skill) + "</b>" + (st.mastered ? ' <span class="badge">Mastered</span>' : "") + '<span class="acst">' + esc(stLine(st)) + '</span></span><span class="acbar" aria-hidden="true"><i style="width:' + st.bar + '%"></i></span></button>'; }).join("") + "</div>";
+      tile(AC.MODULES.filter(m => AC.status(prog, m.key).mastered).length + " / " + AC.MODULES.length, "Academy modules mastered") +
+      tile(PZ.summary(prog).solved + " / " + PZ.LIST.length, "Double-dummy puzzles solved (" + PZ.summary(prog).clean + " with no hint)") + "</div>";
+    html += '<div class="panel"><h3>Skills</h3><p class="sm">From your Academy lessons, exercises and mastery checks. Tap a skill to work on it.</p>' + AC.MODULES.map((m, i) => { const st = AC.status(prog, m.key); return '<button class="skillrow" data-mod="' + i + '"><span><b>' + esc(m.skill) + "</b>" + (st.mastered ? ' <span class="badge">Mastered</span>' : "") + '<span class="acst">' + esc(stLine(st)) + '</span></span><span class="acbar" aria-hidden="true"><i style="width:' + st.bar + '%"></i></span></button>'; }).join("") +
+      (() => { const sm = PZ.summary(prog); return '<button class="skillrow" data-ac="sec:puzzles"><span><b>Card-play puzzles</b><span class="acst">' + PZ.TIERS.map((T, i) => T.t + " " + sm.tiers[i].solved + "/" + sm.tiers[i].total).join(" · ") + (sm.solved ? " · " + sm.clean + " clean" : "") + '</span></span><span class="acbar" aria-hidden="true"><i style="width:' + Math.round(100 * sm.solved / sm.total) + '%"></i></span></button>'; })() + "</div>";
     html += '<div class="panel"><h3>What to practise next</h3>' + adviceHtml() + "</div>";
     html += '<div class="panel"><h3>Recent deals</h3>';
     if (!hist.length) html += "<p>No deals finished yet.</p>";
@@ -1351,6 +1619,9 @@
     if (t.dataset.seg) { const [k, v] = t.dataset.seg.split(":"); setSetting(k, v); if (ui.sheet) renderSheet(); return; }
     if (t.dataset.mod !== undefined) { closeSheet(); return openModule(+t.dataset.mod); }
     if (t.dataset.ac) return acAction(t.dataset.ac);
+    if (t.dataset.pz) return pzAction(t.dataset.pz);
+    if (t.dataset.pzc !== undefined) return pzUserCard(+t.dataset.pzc);
+    if (t.dataset.labAct) return labAction(t.dataset.labAct);
     if (t.dataset.opt !== undefined) return acAnswer(+t.dataset.opt);
     if (t.dataset.rec && t.tagName === "TR") { ui.analyzeId = t.dataset.rec; ui.sheetCall = -1; ui.replayFrom = 1; showTab("Analyze"); return; }
     if (t.classList.contains("card") || t.classList.contains("r")) {
@@ -1410,6 +1681,8 @@
   document.addEventListener("change", e => {
     const lk = e.target.dataset && e.target.dataset.live;
     if (lk && ac.live) { ac.live[lk] = +e.target.value; if (lk === "vul") ac.live.vul = e.target.value === "1"; renderLearn(); return; }
+    const lb = e.target.dataset && e.target.dataset.lab;
+    if (lb) return labChange(lb, e.target.value);
     const k = e.target.dataset && e.target.dataset.set;
     if (k) setSetting(k, e.target.checked);
     const ck = e.target.dataset && e.target.dataset.conv;
@@ -1463,5 +1736,6 @@
   else step();
   const TABS = { learn: "Learn", practice: "Practice", analyze: "Analyze", profile: "Profile", settings: "Settings", stats: "Profile" };
   if (TABS[startTab]) showTab(TABS[startTab]);
-  window.BridgeApp = { get state() { return G; }, newDeal, startDeal, step, settings, get rubber() { return rubber; }, get inWorker() { return brain.inWorker; }, get level() { return effectiveLevel(); }, get stats() { return stats; }, get academy() { return ac; } };
+  window.BridgeApp = { get state() { return G; }, newDeal, startDeal, step, settings, get rubber() { return rubber; }, get inWorker() { return brain.inWorker; }, get level() { return effectiveLevel(); }, get stats() { return stats; }, get academy() { return ac; },
+    get puzzle() { return pz; }, puzzleAnswer() { const o = pz.st && PZ.options(pz.st, pzSolver()); return o && o.goodGroups.length ? o.goodGroups[0][0] : null; } };
 })();
