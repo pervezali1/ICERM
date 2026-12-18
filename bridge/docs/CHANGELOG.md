@@ -1,5 +1,15 @@
 # Bridge Master: changelog
 
+## Version 5 (December 17, 2026): Phase 3, part 1: the Bridge Academy
+
+- **Bridge Academy** on the Learn tab, replacing the seven single lessons: seven modules (Tricks and trumps; Valuing your hand; Opening and responding; Competitive bidding; Declarer play; Defence; Slams and scoring) with 21 short lessons. The old lessons are folded in, and lessons you had opened count as read.
+- **Interactive demonstrations**: deal tricks card by card and see who wins; deal hands and see points, shape, length points, the rule of 20, losing trick count and what the system opens; worked examples of openings, responses, bids over 1NT, overcalls, answers to a takeout double, opening leads, second and third hand play and signals; a finesse-or-drop lab with the exact chances and 1,000 random layouts at a tap; a score calculator; a table of how suits break, computed by the app.
+- **Exercises**: 24 kinds, generated fresh each time from the game's own engine, bidding system (with your convention card) and scoring, so they never run out and always agree with the Hint. Every answer is explained.
+- **Mastery checks**: five new questions per module covering each kind of exercise; four right masters the module.
+- **Skills on Profile**: each module's progress (lessons read, exercise accuracy, best check, mastered), from your own answers only; tap one to work on it. "Lessons opened" becomes "Academy modules mastered".
+- 67 automated tests (new: `academy.test.js`, which also checks bidding answers against the system and defence answers against the computer defenders).
+- `lessons.js` became `academy.js`. Offline cache `icerm-bridge-v5`.
+
 ## Version 4 (December 17, 2026): Phase 2, part 2: conventions, signals, coach
 
 - **Convention card** (Settings › Bidding): Jacoby 2NT, splinter raises, Texas transfers, Gerber, Roman Key Card Blackwood (1430, with the king ask), Michaels cue-bid and Unusual 2NT. All on by default; each can be switched off, or "Basic system only". Every player uses the same card, the computer players and the Hint included. A deal keeps the card it was dealt with, so Analyze explains it the same way later; deals from earlier versions keep their old meanings. Tapping a conventional call in the auction names the convention.
