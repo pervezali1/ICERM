@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+<title>Mathematics Lab · Sudoku</title>
+<meta name="description" content="How the Sudoku app makes and solves its puzzles: backtracking step by step, constraint satisfaction, unique solutions, symmetry, counting grids, a solver race, and the groups behind Mirror and Slider Sudoku. Computed live on your device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='%23ffffff' stroke='%231b1f24' stroke-width='2'/%3E%3Cpath d='M11.3 2v28M20.7 2v28M2 11.3h28M2 20.7h28' stroke='%231b1f24' stroke-width='1.5'/%3E%3Crect x='11.3' y='11.3' width='9.4' height='9.4' fill='%232f6fd0'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6f8; --surface-1: #ffffff; --surface-2: #eef1f5; --border: #d6dbe2;
+    --text-primary: #1b1f24; --text-secondary: #5a636e; --body-text: #2c333b; --accent: #2f6fd0; --link: #1f5fbf;
+    --fill: #2f6fd0; --ok: #1a8754; --bad: #c8322f; --warn: #b26a00;
+    --line: #cfd5dd; --line-strong: #3a4350; --peer: #edf1f7; --sel: #b9d0f4;
+    --try-bg: #fdecc8; --try-line: #e39b16; --ok-bg: #dcf3e6; --bad-bg: #fbe7e6; --gone: #b8c0ca;
+    --orbit: #e7defb; --orbit-strong: #c9b5f5;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: inherit; touch-action: manipulation; }
+  a { color: var(--link); }
+  [hidden] { display: none !important; }
+  main { max-width: 980px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .back { display: inline-flex; align-items: center; gap: 4px; margin: 4px 0 2px; padding: 6px 2px; color: var(--link); text-decoration: none; font-weight: 600; }
+  .back:hover { text-decoration: underline; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 10px 0 4px; letter-spacing: -.01em; }
+  .lead { color: var(--text-secondary); margin: 0 0 14px; max-width: 46em; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; padding: 0; list-style: none; }
+  .toc a { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--surface-1); border: 1px solid var(--border); color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .toc a b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--fill); color: #fff; font-size: 12px; }
+  .toc a:hover { border-color: var(--accent); }
+
+  section.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px; padding: 4px 20px 20px; margin: 16px 0 0; scroll-margin-top: 10px; }
+  h2 { font-size: 21px; line-height: 1.25; margin: 16px 0 6px; display: flex; align-items: baseline; gap: 10px; }
+  h2 .num { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fill); color: #fff; font-size: 15px; transform: translateY(-2px); }
+  h3 { font-size: 16.5px; margin: 22px 0 4px; }
+  p { margin: 8px 0; color: var(--body-text); }
+  .card > p, .notes p, .card > h3 + p { max-width: 50em; }
+  .notes { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 4px; }
+  .notes p { font-size: 14.5px; }
+  .sub { border-top: 1px dashed var(--border); margin-top: 18px; }
+  .math { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .big { font-variant-numeric: tabular-nums; }
+  footer { margin-top: 22px; color: var(--text-secondary); font-size: 12.5px; text-align: center; }
+
+  /* A widget: the board, and a panel of controls and readouts beside it (below it on a phone). */
+  .lab { display: grid; gap: 14px 22px; margin: 12px 0 4px; align-items: start; }
+  @media (min-width: 720px) { .lab { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); } .lab.wide-left { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); } }
+  .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .panel > .btn { align-self: flex-start; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-1); font-weight: 600; font-size: 14.5px; cursor: pointer; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary { background: var(--fill); border-color: var(--fill); color: #fff; }
+  .btn svg { width: 16px; height: 16px; fill: currentColor; }
+  @media (hover: hover) { .btn:hover:not(:disabled) { border-color: #9aa6b5; } .btn.primary:hover:not(:disabled) { filter: brightness(1.08); } }
+  .seg { display: inline-flex; flex-wrap: wrap; padding: 3px; gap: 2px; border-radius: 11px; background: var(--surface-2); }
+  .seg button { border: 0; background: transparent; padding: 6px 11px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--text-secondary); min-height: 32px; }
+  .seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 3px rgba(16, 24, 40, .14); }
+  .seg button:disabled { opacity: .4; cursor: default; }
+  .lbl { font-size: 13px; color: var(--text-secondary); font-weight: 600; margin-right: 2px; }
+  .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+  .stat { background: var(--surface-2); border-radius: 10px; padding: 6px 11px; min-width: 76px; }
+  .stat b { display: block; font-size: 19px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--text-secondary); }
+  .msg { min-height: 46px; margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14.5px; color: var(--body-text); }
+  .msg.ok { background: var(--ok-bg); }
+  .msg.bad { background: var(--bad-bg); }
+  .msg.try { background: var(--try-bg); }
+  .speed { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+  .speed input { width: 110px; accent-color: var(--accent); }
+  .progress { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; }
+  table.t { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; width: 100%; max-width: 560px; }
+  table.t th, table.t td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+  table.t th:first-child, table.t td:first-child { text-align: left; }
+  table.t th { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
+  table.t tr.on td { background: var(--peer); }
+  .scroll { overflow-x: auto; }
+  .result { font-size: 15px; }
+  .result b { font-variant-numeric: tabular-nums; }
+
+  /* Boards: a CSS grid of cells, sized by the container so digits scale with it. */
+  .board { --n: 9; --nc: 3; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(var(--n), minmax(0, 1fr)); width: 100%; max-width: 360px; aspect-ratio: 1; border: 2px solid var(--line-strong); border-radius: 6px; overflow: hidden; background: var(--surface-1); container-type: inline-size; user-select: none; -webkit-user-select: none; }
+  .board.mini { max-width: 150px; border-radius: 4px; }
+  .board.mid { max-width: 260px; }
+  .c { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: transparent; font-size: calc(58cqw / var(--n)); line-height: 1; font-weight: 450; color: var(--text-primary); font-variant-numeric: tabular-nums; transition: background-color .15s; }
+  button.c { cursor: pointer; }
+  .c.br { border-right: 2px solid var(--line-strong); }
+  .c.bb { border-bottom: 2px solid var(--line-strong); }
+  .c.lc { border-right: 0; }
+  .c.lr { border-bottom: 0; }
+  .c.clue { font-weight: 700; }
+  .c.put { color: var(--accent); font-weight: 600; }
+  .c.ded { color: var(--ok); font-weight: 600; }
+  .c.peer { background: var(--peer); }
+  .c.sel { background: var(--sel); }
+  .c.cur { background: var(--try-bg); box-shadow: inset 0 0 0 2px var(--try-line); z-index: 1; }
+  .c.dead { background: var(--bad-bg); box-shadow: inset 0 0 0 2px var(--bad); z-index: 1; }
+  .c.good { background: var(--ok-bg); }
+  .c.diff { background: var(--try-bg); }
+  .c.gone { color: var(--gone); text-decoration: line-through; font-weight: 400; }
+  .c.hole { color: transparent; }
+  .c.pat { box-shadow: inset 0 0 0 2px var(--try-line); z-index: 1; }
+  .c.unit { background: var(--peer); }
+  .c.orb { background: var(--orbit); }
+  .c.orb2 { background: var(--orbit-strong); }
+  .c.dot::after { content: ""; position: absolute; right: 9%; top: 9%; width: 18%; height: 18%; border-radius: 50%; background: var(--ok); }
+  .c .nt { position: absolute; inset: 6%; display: grid; grid-template-columns: repeat(var(--nc), 1fr); grid-auto-rows: 1fr; font-size: calc(24cqw / var(--n)); font-weight: 500; color: var(--text-secondary); }
+  .c .nt i { font-style: normal; display: grid; place-items: center; line-height: 1; }
+  .c .nt i.x { color: var(--bad); text-decoration: line-through; font-weight: 700; }
+  .c .nt i.k { color: var(--warn); font-weight: 800; }
+  .pair { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .pair figure { margin: 0; }
+  .pair figcaption { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; max-width: 150px; }
+
+  /* Section 1: the search tree. */
+  .tree { width: 100%; height: 170px; display: block; border-radius: 10px; background: var(--surface-2); }
+  .path { display: flex; flex-wrap: wrap; gap: 4px; font-size: 12.5px; min-height: 24px; }
+  .path span { padding: 2px 7px; border-radius: 6px; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+  .path span.forced { opacity: .65; }
+  .path span.last { background: var(--try-bg); }
+
+  /* Section 2: the deduction log, the exact cover table and the cage sets. */
+  .log { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow: auto; font-size: 13.5px; border-radius: 10px; background: var(--surface-2); }
+  .log li { padding: 5px 10px; border-bottom: 1px solid var(--border); }
+  .log li:first-child { background: var(--try-bg); }
+  .log li:last-child { border-bottom: 0; }
+  .tier { display: inline-block; min-width: 18px; padding: 0 5px; margin-right: 6px; border-radius: 5px; font-size: 11.5px; font-weight: 700; text-align: center; color: #fff; }
+  .tier.t1 { background: #1a8754; } .tier.t2 { background: #b26a00; } .tier.t3 { background: #c8322f; }
+  .ec-wrap { display: grid; gap: 12px; align-items: start; }
+  @media (min-width: 720px) { .ec-wrap { grid-template-columns: 240px minmax(0, 1fr); } }
+  .ec-heads { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 520px; font-size: 11.5px; color: var(--text-secondary); text-align: center; line-height: 1.25; }
+  canvas.ec { width: 100%; max-width: 520px; aspect-ratio: 1; display: block; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border); touch-action: manipulation; }
+  .ec-pad { display: flex; gap: 6px; margin-top: 8px; }
+  .ec-pad .btn { min-width: 40px; padding: 6px 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-secondary); }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .sets { display: flex; flex-wrap: wrap; gap: 6px; max-height: 190px; overflow: auto; }
+  .sets span { padding: 3px 8px; border-radius: 7px; background: var(--surface-2); font-variant-numeric: tabular-nums; font-size: 14px; }
+  .sets span.one { background: var(--ok-bg); font-weight: 700; }
+  .digits { display: flex; flex-wrap: wrap; gap: 4px; }
+  .digits button { width: 34px; height: 36px; padding: 0; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-1); font-weight: 700; cursor: pointer; }
+  .digits button[aria-pressed="false"] { background: var(--surface-2); color: var(--gone); text-decoration: line-through; }
+  .stepper { display: inline-flex; align-items: center; gap: 4px; }
+  .stepper .btn { min-width: 38px; padding: 6px 0; }
+  .stepper b { min-width: 34px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; }
+
+  /* Section 6: the race bars. */
+  .racers { display: flex; flex-direction: column; gap: 10px; }
+  .racer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+  .racer .name { font-weight: 650; }
+  .racer .name small { font-weight: 400; color: var(--text-secondary); }
+  .racer .num { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+  .racer .bar { grid-column: 1 / -1; height: 12px; border-radius: 0 4px 4px 0; background-color: var(--surface-2); overflow: hidden;
+    background-image: repeating-linear-gradient(to right, transparent 0 calc(100% / 9 - 1px), var(--border) calc(100% / 9 - 1px) calc(100% / 9)); }
+  .rscale { position: relative; height: 16px; font-size: 11.5px; color: var(--text-secondary); margin-top: -4px; }
+  .rscale span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .rscale span:first-child { transform: none; }
+  .rscale span:last-child { transform: translateX(-100%); }
+  .racer .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 0 4px 4px 0; transition: width .3s; }
+  .racer.stopped .bar i { background: var(--bad); }
+  .racer .note { grid-column: 1 / -1; font-size: 12.5px; color: var(--text-secondary); }
+
+  /* Section 7: shapes and the slide grid. */
+  .shapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 520px; }
+  .shape { border-radius: 10px; background: var(--surface-2); padding: 6px 4px 5px; text-align: center; font-size: 12px; color: var(--text-secondary); border: 2px solid transparent; }
+  .shape.same { border-color: var(--ok); background: var(--ok-bg); color: var(--text-primary); }
+  .shape svg { width: 100%; height: 64px; display: block; }
+  .shape .tile-on { fill: var(--accent); stroke: var(--surface-1); stroke-width: .08; }
+  .shape .mark { fill: #fff; }
+  .slide { --n: 4; display: grid; grid-template-columns: 30px repeat(var(--n), minmax(0, 1fr)) 30px; grid-template-rows: 30px repeat(var(--n), minmax(0, 1fr)) 30px; width: 100%; max-width: 380px; aspect-ratio: 1; gap: 2px; user-select: none; -webkit-user-select: none; }
+  .slide .arrow { border: 0; border-radius: 6px; background: var(--surface-2); color: var(--text-secondary); padding: 0; cursor: pointer; font-size: 13px; display: grid; place-items: center; }
+  @media (hover: hover) { .slide .arrow:hover { background: var(--sel); color: var(--text-primary); } }
+  .slide .tile { border: 0; padding: 0; border-radius: 5px; display: grid; place-items: center; font-weight: 700; font-variant-numeric: tabular-nums; background: hsl(var(--h) 60% 86%); color: #1b1f24; cursor: pointer; font-size: clamp(10px, calc(150px / var(--n)), 22px); transition: background-color .2s, box-shadow .2s; }
+  .slide .tile.home { opacity: .6; }
+  .slide .tile.pick { box-shadow: inset 0 0 0 3px var(--line-strong); }
+  .slide .tile.moved { box-shadow: inset 0 0 0 3px var(--try-line); opacity: 1; }
+  .cyc { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; background: var(--surface-2); border-radius: 10px; padding: 8px 10px; word-break: break-word; min-height: 38px; }
+  #slOrders { overflow-wrap: anywhere; }
+  .bigint { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; word-break: break-all; color: var(--text-secondary); }
+</style>
+<style id="darkTheme" media="(prefers-color-scheme: dark)">
+  /* Dark mode. Auto (the default) follows the phone's or computer's light or dark setting through this element's media;
+     Appearance in the games' Settings can pin Light or Dark, and the script below then sets the media to "not all" or "all". */
+  :root {
+    color-scheme: dark;
+    --bg: #121418; --surface-1: #1c1f25; --surface-2: #262a31; --border: #363b44;
+    --text-primary: #e6e9ed; --text-secondary: #9ba3ae; --body-text: #c9ced5; --accent: #7aa7f7; --link: #86b2ff;
+    --fill: #2f6fd0; --ok: #45c486; --bad: #ff7a73; --warn: #f0b252;
+    --line: #333840; --line-strong: #7d8794; --peer: #242a33; --sel: #284570;
+    --try-bg: #4a3a12; --try-line: #f0b252; --ok-bg: #173a29; --bad-bg: #45252a; --gone: #555c66;
+    --orbit: #2f2848; --orbit-strong: #4a3d78;
+  }
+  .seg button[aria-pressed="true"] { background: #3a404b; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+  .slide .tile { background: hsl(var(--h) 35% 32%); color: #eef1f5; }
+  .shape .mark { fill: #121418; }
+  @media (hover: hover) { .btn:hover:not(:disabled) { border-color: #5b6470; } }
+</style>
+<script>
+// Appearance: Auto (the default) follows the phone's or computer's light or dark setting through the media of the style above;
+// Light or Dark, chosen in the games' Settings, is kept for every Sudoku page in localStorage icerm-sudoku-theme and pins it.
+function applyTheme(mode) {
+  try { mode = mode || localStorage.getItem("icerm-sudoku-theme"); } catch (e) {}
+  mode = mode === "light" || mode === "dark" ? mode : "auto";
+  const css = document.getElementById("darkTheme");
+  if (css) css.media = mode === "dark" ? "all" : mode === "light" ? "not all" : "(prefers-color-scheme: dark)";
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = mode === "dark" || (mode === "auto" && /dark/.test(m.media)) ? "#121418" : "#f5f6f8"; });
+  return mode;
+}
+applyTheme();
+addEventListener("storage", e => { if (e.key === "icerm-sudoku-theme") applyTheme(); });
+</script>
+</head>
+<body>
+<main>
+  <a class="back" id="back" href="../">← Back to Sudoku</a>
+  <h1>Mathematics Lab</h1>
+  <p class="lead">How the puzzles in this app are made, checked and solved. Every board on this page runs the app's own solver and generator, on your device, as you watch, and every number is computed here unless a paper is named.</p>
+  <ul class="toc">
+    <li><a href="#s1"><b>1</b>Backtracking</a></li>
+    <li><a href="#s2"><b>2</b>Constraints</a></li>
+    <li><a href="#s3"><b>3</b>One solution</a></li>
+    <li><a href="#s4"><b>4</b>Symmetry</a></li>
+    <li><a href="#s5"><b>5</b>Counting</a></li>
+    <li><a href="#s6"><b>6</b>Solver race</a></li>
+    <li><a href="#s7"><b>7</b>Groups</a></li>
+  </ul>
+
+  <!-- ───────────── 1. Backtracking ───────────── -->
+  <section class="card" id="s1">
+    <h2><span class="num">1</span>Backtracking, step by step</h2>
+    <p>A computer solves Sudoku by organised trial and error. It chooses an empty cell, writes a digit that doesn't clash, and carries on. When some cell has no digit left, it undoes its last choice and tries the next one. This is depth-first search with backtracking, and every game in the app uses it to check its puzzles.</p>
+    <div class="lab">
+      <div class="panel">
+        <div class="board" id="s1Board"></div>
+      </div>
+      <div class="panel">
+        <div class="row"><span class="seg" id="s1Size" role="group" aria-label="Grid size"><button data-n="4" aria-pressed="false">4×4</button><button data-n="6" aria-pressed="true">6×6</button></span>
+          <span class="seg" id="s1Rule" role="group" aria-label="Which cell to fill next"><button data-rule="mrv" aria-pressed="true">Fewest digits</button><button data-rule="first" aria-pressed="false">First empty cell</button></span></div>
+        <div class="row"><button class="btn primary" id="s1Step">Step</button><button class="btn" id="s1Play">Play</button><button class="btn" id="s1Finish">Finish</button><button class="btn" id="s1New">New puzzle</button></div>
+        <label class="speed">Slow <input type="range" id="s1Speed" min="0" max="4" step="1" value="2" aria-label="Speed"> Fast</label>
+        <p class="msg" id="s1Msg" role="status"></p>
+        <div class="stats"><div class="stat"><b id="s1Tries">0</b><span>digits tried</span></div><div class="stat"><b id="s1Dead">0</b><span>dead ends</span></div><div class="stat"><b id="s1Depth">0</b><span>digits on the path</span></div><div class="stat"><b id="s1Sols">0</b><span>solutions</span></div></div>
+        <canvas class="tree" id="s1Tree" aria-label="The search tree so far"></canvas>
+        <div><span class="lbl">The choices on the current path</span><div class="path" id="s1Path"></div></div>
+        <p class="result" id="s1Compare"></p>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>Which cell first?</b> The games' solver always picks the empty cell with the fewest digits left. In constraint programming this is the "minimum remaining values" rule. A cell with one digit left costs nothing, and a cell with two splits the search in two at most. Switch to <i>First empty cell</i> to fill cells in reading order instead, and compare the number of tries.</p>
+      <p><b>Why it keeps going after a solution.</b> The generator must know that a puzzle has only one solution, so the search counts solutions. It stops at a second one, or when every branch is used up. A puzzle with exactly one solution is always searched to the end.</p>
+      <p><b>The tree.</b> Each dot is a digit written into a cell. A branch goes down while the choices hold up, and a new branch starts to the right after backing up. Red marks a dead end, green a solution, and blue the path in use now.</p>
+    </div>
+  </section>
+
+  <!-- ───────────── 2. Constraint satisfaction ───────────── -->
+  <section class="card" id="s2">
+    <h2><span class="num">2</span>Constraint satisfaction</h2>
+    <p>Sudoku is a constraint satisfaction problem: 81 variables (the cells), each with the domain <span class="math">{1, …, 9}</span>, and 27 "all different" constraints (the rows, columns and boxes). Solving by reasoning means shrinking the domains, the candidates, until each cell has one digit left.</p>
+    <h3>Reasoning one step at a time</h3>
+    <div class="lab">
+      <div class="panel"><div class="board" id="s2Board"></div></div>
+      <div class="panel">
+        <div class="row"><span class="seg" id="s2Level" role="group" aria-label="Level"><button data-level="easy" aria-pressed="false">Easy</button><button data-level="medium" aria-pressed="false">Medium</button><button data-level="hard" aria-pressed="true">Hard</button><button data-level="expert" aria-pressed="false">Expert</button></span></div>
+        <div class="row"><button class="btn primary" id="s2Next">Next deduction</button><button class="btn" id="s2Play">Play</button><button class="btn" id="s2Restart">Restart</button><button class="btn" id="s2New">New puzzle</button></div>
+        <p class="msg" id="s2Msg" role="status"></p>
+        <div class="stats" id="s2Tally"></div>
+        <ol class="log" id="s2Log" aria-label="Deductions, newest first"></ol>
+      </div>
+    </div>
+    <div class="notes">
+      <p>This is the human-style solver that grades every Classic puzzle. It always uses the easiest technique that makes progress: singles first <span class="tier t1">1</span>, then locked candidates and pairs <span class="tier t2">2</span>, then triples, X-wings and swordfish <span class="tier t3">3</span>. A puzzle's level is the hardest tier its solution path needs. Easy and Medium need only singles, Hard needs tier 2 and Expert tier 3.</p>
+      <p>Tap a cell to see its <i>peers</i>: the 20 cells that share its row, column or box. Its candidates are the digits that none of its peers holds.</p>
+    </div>
+
+    <div class="sub">
+    <h3>Sudoku as exact cover</h3>
+    <p>Each placement, a digit in a cell, satisfies four constraints: the cell is filled, and its row, its column and its box each contain that digit. A 4×4 grid has 64 placements and 64 constraints, so the whole puzzle is a 64 × 64 table of 0s and 1s with four 1s in each row. A solved grid is a set of 16 rows that covers every column exactly once.</p>
+    <div class="ec-wrap">
+      <div class="panel">
+        <div class="board mid" id="ecBoard"></div>
+        <div class="ec-pad" id="ecPad" role="group" aria-label="Digit to write"><button class="btn" data-d="1">1</button><button class="btn" data-d="2">2</button><button class="btn" data-d="3">3</button><button class="btn" data-d="4">4</button><button class="btn" data-d="0" aria-label="Erase">⌫</button></div>
+        <div class="row"><button class="btn" id="ecFill">Fill a solution</button><button class="btn" id="ecClear">Clear</button></div>
+      </div>
+      <div class="panel">
+        <div class="ec-heads" aria-hidden="true"><span>cell filled</span><span>row has digit</span><span>column has digit</span><span>box has digit</span></div>
+        <canvas class="ec" id="ecCanvas" aria-label="The 64 by 64 exact cover table"></canvas>
+        <div class="legend"><span><i style="background: var(--line-strong)"></i>a 1 in the table</span><span><i style="background: var(--accent)"></i>your placements</span><span><i style="background: var(--ok)"></i>covered once</span><span><i style="background: var(--bad)"></i>covered twice or more</span></div>
+        <p class="msg" id="ecMsg" role="status"></p>
+      </div>
+    </div>
+    <div class="notes">
+      <p>Rows are placements, ordered by cell and then digit. The four blocks of columns are, from left to right: cell filled, row has digit, column has digit, box has digit. Tap a cell of the small grid, then a digit. On 9×9 the table is 729 × 324. Knuth's Algorithm X searches such tables for exact covers, and with his "dancing links" it is one of the racers in section 6.</p>
+    </div>
+    </div>
+
+    <div class="sub">
+    <h3>Killer cages</h3>
+    <p>A Killer cage is a small constraint problem of its own: <i>k</i> different digits with a given sum. Choose a size and a sum to list the digit sets that fit. Tap a digit to rule it out, as the cage's row, column or box might.</p>
+    <div class="lab">
+      <div class="panel">
+        <div class="row"><span class="lbl">Cells</span><span class="stepper"><button class="btn" id="cgKm" aria-label="Fewer cells">−</button><b id="cgK">3</b><button class="btn" id="cgKp" aria-label="More cells">+</button></span>
+          <span class="lbl" style="margin-left: 10px">Sum</span><span class="stepper"><button class="btn" id="cgSm" aria-label="Smaller sum">−</button><b id="cgS">15</b><button class="btn" id="cgSp" aria-label="Larger sum">+</button></span></div>
+        <div class="digits" id="cgDigits" role="group" aria-label="Digits allowed"></div>
+      </div>
+      <div class="panel">
+        <p class="msg" id="cgMsg" role="status"></p>
+        <div class="sets" id="cgSets"></div>
+      </div>
+    </div>
+    <div class="notes"><p>A cage of <i>k</i> cells sums to at least <span class="math">1 + 2 + … + k = k(k + 1)/2</span> and at most <span class="math">9 + 8 + … + (10 − k) = k(19 − k)/2</span>. The sums at both ends have one digit set each, which is why small and large cages are the usual footholds.</p></div>
+    </div>
+  </section>
+
+  <!-- ───────────── 3. One solution ───────────── -->
+  <section class="card" id="s3">
+    <h2><span class="num">3</span>One solution: digging holes</h2>
+    <p>Every puzzle in the app starts as a completed grid made by the search of section 1, trying digits in random order. The generator then takes clues away. It keeps a removal only if two checks pass: the exact solver still finds exactly one solution, and the human-style solver of section 2 can still finish the puzzle with the level's techniques.</p>
+    <div class="lab">
+      <div class="panel">
+        <div class="board" id="s3Board"></div>
+      </div>
+      <div class="panel">
+        <div class="row"><span class="seg" id="s3Size" role="group" aria-label="Grid size"><button data-n="4" aria-pressed="false">4×4</button><button data-n="6" aria-pressed="true">6×6</button><button data-n="9" aria-pressed="false">9×9</button></span>
+          <span class="seg" id="s3Level" role="group" aria-label="Level"><button data-level="easy" aria-pressed="false">Easy</button><button data-level="medium" aria-pressed="true">Medium</button><button data-level="hard" aria-pressed="false">Hard</button></span></div>
+        <div class="row"><button class="btn primary" id="s3Step">Step</button><button class="btn" id="s3Play">Play</button><button class="btn" id="s3Finish">Finish</button><button class="btn" id="s3New">New grid</button></div>
+        <p class="msg" id="s3Msg" role="status"></p>
+        <div class="stats"><div class="stat"><b id="s3Clues">36</b><span>clues</span></div><div class="stat"><b id="s3Kept">0</b><span>removals kept</span></div><div class="stat"><b id="s3Two">0</b><span>back: 2 solutions</span></div><div class="stat"><b id="s3Logic">0</b><span>back: too hard</span></div></div>
+        <div class="pair" id="s3Pair" hidden>
+          <figure><div class="board mini" id="s3A"></div><figcaption>The grid the generator is digging.</figcaption></figure>
+          <figure><div class="board mini" id="s3B"></div><figcaption>Another grid that fits the same clues.</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>Half-turn pairs.</b> Clues are removed in pairs of cells that swap places under a half turn of the grid, so every puzzle in the app has a symmetric pattern of clues (section 4).</p>
+      <p><b>Unavoidable sets.</b> When a removal lets in a second solution, the two grids differ in only some cells, shaded above. Every puzzle for this grid must keep a clue somewhere in those cells, or both grids would fit. The smallest possible such sets have four cells: two digits that swap around a rectangle spread over two boxes.</p>
+      <p><b>Where it stops.</b> Each level sets a floor on the number of clues: on 9×9, Easy keeps 37 to 40 and Medium 30 to 32. Hard and Expert use 17, the fewest any 9×9 puzzle can have, so in practice they dig until no pair can go. One pass over the pairs is enough: a pair that had to stay can never go later, because taking away more clues only lets in more solutions.</p>
+    </div>
+
+    <div class="sub">
+    <h3>Dig it yourself</h3>
+    <p>Tap a clue to remove it, and tap an empty cell to put its digit back. The counter shows how many completed grids fit the clues that are left.</p>
+    <div class="lab">
+      <div class="panel"><div class="board mid" id="dyBoard"></div></div>
+      <div class="panel">
+        <div class="row"><span class="seg" id="dySize" role="group" aria-label="Grid size"><button data-n="4" aria-pressed="true">4×4</button><button data-n="6" aria-pressed="false">6×6</button></span><button class="btn" id="dyNew">New grid</button><button class="btn" id="dyAll">Put all back</button></div>
+        <label class="check"><input type="checkbox" id="dyShow" checked> Show the clues that can still go (green dots)</label>
+        <p class="msg" id="dyMsg" role="status"></p>
+      </div>
+    </div>
+    <div class="notes"><p>A puzzle is <i>minimal</i> when every clue is needed: taking away any one of them lets in a second solution. Digging one clue at a time until no clue can go always ends at a minimal puzzle, but different orders end at different ones, often with different numbers of clues. When the clues allow several grids, the shaded cells are where another grid differs from this one.</p></div>
+    </div>
+  </section>
+
+  <!-- ───────────── 4. Symmetry ───────────── -->
+  <section class="card" id="s4">
+    <h2><span class="num">4</span>Symmetry</h2>
+    <h3>Symmetric clue patterns</h3>
+    <p>The symmetry of a puzzle's clue pattern is the puzzle maker's choice. The cells fall into <i>orbits</i> under the chosen symmetry, pairs for a half turn and fours for a quarter turn, and clues are removed one whole orbit at a time. Tap a cell to see its orbit.</p>
+    <div class="lab">
+      <div class="panel"><div class="board" id="s4Board"></div></div>
+      <div class="panel">
+        <div class="row"><span class="seg" id="s4Sym" role="group" aria-label="Symmetry"></span></div>
+        <div class="row"><button class="btn primary" id="s4Dig">Dig a puzzle</button><button class="btn" id="s4Orbits">Show the orbits</button><button class="btn" id="s4Many">Dig 100 of each</button></div>
+        <p class="msg" id="s4Msg" role="status"></p>
+        <div class="progress" id="s4Prog" hidden><i></i></div>
+        <div class="scroll"><table class="t" id="s4Table" hidden><thead><tr><th>Symmetry</th><th>Orbits</th><th>Fewest clues</th><th>Average</th><th>Most</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+    <div class="notes"><p>Bigger orbits mean coarser steps, so more symmetry usually leaves more clues. <i>Dig 100 of each</i> measures it: for each symmetry it digs 100 fresh 9×9 grids in random order. Here a removal only has to keep the solution unique, with no level check. The games use the half turn.</p></div>
+
+    <div class="sub">
+    <h3>Symmetries of the grid</h3>
+    <p>Some changes turn every Sudoku grid into another Sudoku grid: relabelling the digits, swapping two rows inside a band (a row of three boxes), swapping two bands, the same for columns and stacks, and reflecting in the main diagonal. Try them: the grid stays a Sudoku.</p>
+    <div class="lab">
+      <div class="panel"><div class="board" id="gsBoard"></div></div>
+      <div class="panel">
+        <div class="row" id="gsBtns">
+          <button class="btn" data-op="relabel">Relabel digits</button><button class="btn" data-op="rows">Swap 2 rows in a band</button><button class="btn" data-op="bands">Swap 2 bands</button>
+          <button class="btn" data-op="cols">Swap 2 columns in a stack</button><button class="btn" data-op="stacks">Swap 2 stacks</button><button class="btn" data-op="transpose">Reflect in the diagonal</button><button class="btn" data-op="turn">Quarter turn</button>
+        </div>
+        <p class="msg" id="gsMsg" role="status"></p>
+      </div>
+    </div>
+    <div class="notes">
+      <p>These moves generate a group. On 9×9 it has <span class="math">9! · 6⁴ · 6⁴ · 2 = 1,218,998,108,160</span> elements: 9! relabellings, 6⁴ ways to order the bands and the rows inside each band, 6⁴ more for stacks and columns, and the reflection. On 4×4 it has <span class="math">4! · 2³ · 2³ · 2 = 3,072</span>. A quarter turn is in it too: reflect in the diagonal, then reverse the order of the columns.</p>
+    </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 5. Counting ───────────── -->
+  <section class="card" id="s5">
+    <h2><span class="num">5</span>Counting</h2>
+    <h3>How many completed grids?</h3>
+    <p>Counting by brute force means running the solver of section 1 to the end with no limit on solutions. Relabelling the digits shows that every possible first row occurs equally often, so it is enough to count the grids whose first row is <span class="math">1 2 3 4</span> and multiply by <span class="math">4! = 24</span>, or <span class="math">1 2 3 4 5 6</span> and multiply by <span class="math">6! = 720</span>.</p>
+    <div class="row"><button class="btn primary" id="cnt4">Count 4×4 grids</button><button class="btn primary" id="cnt6">Count 6×6 grids</button><button class="btn" id="cnt6all">Count all 6×6 grids the long way</button></div>
+    <div class="progress" id="cntProg" hidden style="margin-top: 10px; max-width: 560px"><i></i></div>
+    <div class="result" id="cntOut" style="margin-top: 8px"></div>
+    <div class="notes"><p>9×9 is out of reach this way. Felgenhauer and Jarvis (2005) counted the 9×9 grids with the same idea taken much further. They fixed the top-left box by relabelling and sorted the 2,612,736 ways to finish the top band into 44 classes that complete in the same number of ways. Then they counted the completions for one band from each class by computer: <span class="math">6,670,903,752,021,072,936,960</span> grids.</p></div>
+
+    <div class="sub">
+    <h3>Essentially different grids</h3>
+    <p>Two grids are essentially the same when a symmetry of section 4 turns one into the other. The grids then fall into orbits, and Burnside's lemma counts the orbits as the average number of grids a symmetry leaves unchanged: <span class="math">#orbits = (1/|G|) Σ<sub>g∈G</sub> |Fix(g)|</span>.</p>
+    <div class="row"><button class="btn primary" id="bsGo">Sort the 4×4 grids</button></div>
+    <div id="bsOut" style="margin-top: 10px"></div>
+    <div class="notes"><p>The same lemma, with a long computer search for the grids each symmetry fixes, gives 5,472,730,538 essentially different 9×9 grids (Russell and Jarvis, 2006).</p></div>
+    </div>
+
+    <div class="sub">
+    <h3>The fewest clues</h3>
+    <p>How few clues can a puzzle with one solution have? On 4×4 the Lab can try every set of clues.</p>
+    <div class="row"><button class="btn primary" id="fc3">Try every 3-clue 4×4 puzzle</button><button class="btn primary" id="fc4">Try every 4-clue 4×4 puzzle</button></div>
+    <div class="progress" id="fcProg" hidden style="margin-top: 10px; max-width: 560px"><i></i></div>
+    <div class="lab" style="margin-top: 6px"><div class="panel"><div class="result" id="fcOut"></div></div><div class="panel"><div class="board mini" id="fcBoard" hidden></div><button class="btn" id="fcAnother" hidden>Show another</button></div></div>
+    <div class="notes"><p>On 9×9 the answer is 17. McGuire, Tugemann and Civario proved in 2012 that no 16-clue puzzle has a unique solution, by an exhaustive search of every completed grid that took about 7 million CPU hours.</p></div>
+    </div>
+  </section>
+
+  <!-- ───────────── 6. Solver race ───────────── -->
+  <section class="card" id="s6">
+    <h2><span class="num">6</span>Solver race</h2>
+    <p>Four ways to solve the same 9×9 puzzle. Each runs until it has proved that the solution is the only one. <i>Steps</i> counts the digits each one writes into the grid, including the ones it takes back later, and for dancing links the rows of the table it picks.</p>
+    <div class="lab">
+      <div class="panel">
+        <div class="row"><span class="seg" id="rcPuzzle" role="group" aria-label="Puzzle"><button data-p="hard" aria-pressed="true">Hard</button><button data-p="expert" aria-pressed="false">Expert</button><button data-p="inkala" aria-pressed="false">Inkala 2012</button><button data-p="anti" aria-pressed="false">Anti-backtracking</button></span></div>
+        <div class="board" id="rcBoard"></div>
+      </div>
+      <div class="panel">
+        <div class="row"><button class="btn primary" id="rcGo">Start the race</button><button class="btn" id="rcStop" disabled>Stop</button><button class="btn" id="rcNew">New Hard puzzle</button></div>
+        <p class="msg" id="rcMsg" role="status"></p>
+        <div class="racers" id="rcRacers"></div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>The puzzles.</b> Hard and Expert come from the Classic generator. Arto Inkala published his puzzle in 2012 as one of the hardest for people: the app's human-style solver can't make a single deduction in it, yet it barely slows a computer. The anti-backtracking puzzle, from Wikipedia's article on Sudoku solving algorithms, is built against plain backtracking. Its solution's first row is 9 8 7 6 5 4 3 2 1, so trying the digits in order goes wrong as often as it can, but singles alone solve it.</p>
+      <p><b>Steps are not the whole story.</b> A step of logic first or of dancing links does more work than a step of plain backtracking, so the times are shown too. The bars use a log scale: each faint mark is ten times the one before, so equal gaps mean equal ratios. A racer stops after 30 seconds or 250 million steps.</p>
+    </div>
+  </section>
+
+  <!-- ───────────── 7. Groups ───────────── -->
+  <section class="card" id="s7">
+    <h2><span class="num">7</span>Groups in Mirror and Slider</h2>
+    <h3>Mirror Sudoku: the symmetries of the square</h3>
+    <p>Twin regions in Mirror Sudoku are related by one of the 8 symmetries of the square (the dihedral group D<sub>4</sub>) followed by a slide. Here are a shape's 8 images. Images equal to the shape itself (after sliding) are outlined in green.</p>
+    <div class="lab wide-left">
+      <div class="panel">
+        <div class="shapes" id="shImages"></div>
+      </div>
+      <div class="panel">
+        <div class="row"><span class="lbl">Cells</span><span class="seg" id="shSize" role="group" aria-label="Number of cells"><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button><button data-n="6" aria-pressed="true">6</button><button data-n="9" aria-pressed="false">9</button></span></div>
+        <div class="row"><button class="btn" id="shPrev" aria-label="Previous shape">‹</button><button class="btn" id="shNext" aria-label="Next shape">›</button><button class="btn" id="shSym">A symmetric one</button><button class="btn" id="shAsym">One with no symmetry</button></div>
+        <p class="msg" id="shMsg" role="status"></p>
+        <div class="scroll"><table class="t" id="shTable"></table></div>
+      </div>
+    </div>
+    <div class="notes">
+      <p>The moves that leave a shape unchanged form its <i>stabilizer</i> H, a subgroup of D<sub>4</sub>, and the orbit-stabilizer theorem says (number of different images) × |H| = 8. Mirror uses only shapes with no symmetry, where H holds just the identity and all 8 images differ. Then exactly one of the 8 moves lays one twin on the other. For a symmetric shape the moves that do it form a whole coset gH, and the twin map would be ambiguous. The table counts every shape of that size: <i>fixed</i> shapes are different up to sliding, <i>free</i> ones up to sliding, turning and flipping, and each free shape stands for 8/|H| fixed ones.</p>
+    </div>
+
+    <div class="sub">
+    <h3>Slider Sudoku: slides are permutations</h3>
+    <p>A slide moves the cells of one row or column one step around a cycle. Number the cells, and every sequence of slides is a permutation of the numbers. Use the arrows to slide. Then tap a cell and press <i>Commutator</i>: it slides that cell's row right, its column down, the row back left and the column back up.</p>
+    <div class="lab">
+      <div class="panel"><div class="slide" id="slGrid"></div></div>
+      <div class="panel">
+        <div class="row"><span class="seg" id="slSize" role="group" aria-label="Grid size"><button data-n="4" aria-pressed="true">4×4</button><button data-n="6" aria-pressed="false">6×6</button><button data-n="9" aria-pressed="false">9×9</button></span></div>
+        <div class="row"><button class="btn primary" id="slComm">Commutator</button><button class="btn" id="slMix">Mix</button><button class="btn" id="slReset">Reset</button></div>
+        <p class="msg" id="slMsg" role="status"></p>
+        <div><span class="lbl">The permutation in cycle notation</span><div class="cyc" id="slCyc"></div></div>
+        <div class="stats"><div class="stat"><b id="slSlides">0</b><span>slides</span></div><div class="stat"><b id="slMoved">0</b><span>cells moved</span></div><div class="stat"><b id="slSign">even</b><span>sign</span></div></div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>Only three cells move.</b> A row cycle and a column cycle share exactly one cell, and the commutator <span class="math">R C R⁻¹ C⁻¹</span> of two such cycles is always a 3-cycle.</p>
+      <p><b>Even or odd.</b> A cycle of length <i>N</i> is a product of <i>N</i> − 1 swaps. On 9×9 a slide is a 9-cycle, an even permutation, so every sequence of slides is even. The 3-cycles that commutators make can be moved anywhere by conjugating with slides, and 3-cycles generate the alternating group, so the slides reach every even permutation: all of A<sub>81</sub>. On 4×4 and 6×6 a slide is an odd permutation, and the slides reach the whole symmetric group S<sub>16</sub> or S<sub>36</sub>. The Slider page checked this with the Schreier–Sims algorithm.</p>
+      <p id="slOrders"></p>
+    </div>
+    </div>
+  </section>
+
+  <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. The engine is copied unchanged from the Classic page. Lab version 1 (Dec 16, 2026).</footer>
+</main>
+<script id="engine">
+// ───────────────────────── Engine (copied unchanged from the Classic page) ─────────────────────────
+let N = 9, NN = 81, BR = 3, BC = 3, ALL = 0x1ff;
+let ROW_OF, COL_OF, BOX_OF;
+let UNITS = [];            // 3N units: rows 0..N−1, columns N..2N−1, boxes 2N..3N−1
+let PEERS = [];            // the cells that share a unit with each cell
+let UNITS_OF = [];         // the three units of each cell
+function setSize(n) {
+  N = n; NN = n * n; BR = n === 6 ? 2 : Math.round(Math.sqrt(n)); BC = n / BR; ALL = (1 << n) - 1;
+  const per = N / BC;      // boxes side by side in a band
+  ROW_OF = new Uint8Array(NN); COL_OF = new Uint8Array(NN); BOX_OF = new Uint8Array(NN);
+  for (let i = 0; i < NN; i++) {
+    const r = (i / N) | 0, c = i % N;
+    ROW_OF[i] = r; COL_OF[i] = c; BOX_OF[i] = per * ((r / BR) | 0) + ((c / BC) | 0);
+  }
+  UNITS = [];
+  for (let u = 0; u < N; u++) UNITS.push(Array.from({ length: N }, (_, k) => N * u + k));
+  for (let u = 0; u < N; u++) UNITS.push(Array.from({ length: N }, (_, k) => N * k + u));
+  for (let b = 0; b < N; b++) {
+    const r0 = BR * ((b / per) | 0), c0 = BC * (b % per);
+    UNITS.push(Array.from({ length: N }, (_, k) => N * (r0 + ((k / BC) | 0)) + c0 + (k % BC)));
+  }
+  PEERS = []; UNITS_OF = [];
+  for (let i = 0; i < NN; i++) {
+    UNITS_OF.push([ROW_OF[i], N + COL_OF[i], 2 * N + BOX_OF[i]]);
+    const set = new Set();
+    for (const u of UNITS_OF[i]) for (const j of UNITS[u]) if (j !== i) set.add(j);
+    PEERS.push([...set]);
+  }
+}
+setSize(9);
+const POP = new Uint8Array(512), LOW = new Uint8Array(512);   // popcount; smallest digit in a mask
+for (let m = 1; m < 512; m++) { POP[m] = POP[m >> 1] + (m & 1); LOW[m] = (m & 1) ? 1 : LOW[m >> 1] + 1; }
+
+function shuffle(a, rand) {
+  for (let i = a.length - 1; i > 0; i--) { const j = (rand() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// Exact solver: depth-first search, branching on the cell with the fewest candidates.
+// Returns the number of solutions, stopping at `limit`; writes the first one into `out`.
+// With `rand`, digits are tried in random order (used to make random complete grids).
+function solve(grid, limit = 2, out = null, rand = null) {
+  const g = Int8Array.from(grid);
+  const rows = new Uint16Array(N), cols = new Uint16Array(N), boxes = new Uint16Array(N);
+  for (let i = 0; i < NN; i++) {
+    const v = g[i]; if (!v) continue;
+    const bit = 1 << (v - 1);
+    if ((rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]) & bit) return 0;
+    rows[ROW_OF[i]] |= bit; cols[COL_OF[i]] |= bit; boxes[BOX_OF[i]] |= bit;
+  }
+  let count = 0;
+  const order = Array.from({ length: N }, (_, k) => k + 1);
+  function rec() {
+    let best = -1, bestMask = 0, bestN = N + 1;
+    for (let i = 0; i < NN; i++) {
+      if (g[i]) continue;
+      const m = ALL & ~(rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]);
+      if (POP[m] < bestN) { best = i; bestMask = m; bestN = POP[m]; if (bestN <= 1) break; }
+    }
+    if (best < 0) { if (count === 0 && out) out.set(g); count++; return count >= limit; }
+    if (bestN === 0) return false;
+    const r = ROW_OF[best], c = COL_OF[best], b = BOX_OF[best];
+    for (const d of rand ? shuffle(order.slice(), rand) : order) {
+      const bit = 1 << (d - 1);
+      if (!(bestMask & bit)) continue;
+      g[best] = d; rows[r] |= bit; cols[c] |= bit; boxes[b] |= bit;
+      const stop = rec();
+      g[best] = 0; rows[r] &= ~bit; cols[c] &= ~bit; boxes[b] &= ~bit;
+      if (stop) return true;
+    }
+    return false;
+  }
+  rec();
+  return count;
+}
+
+function candidates(grid) {
+  const cand = new Uint16Array(NN);
+  for (let i = 0; i < NN; i++) {
+    if (grid[i]) continue;
+    let used = 0;
+    for (const j of PEERS[i]) if (grid[j]) used |= 1 << (grid[j] - 1);
+    cand[i] = ALL & ~used;
+  }
+  return cand;
+}
+
+// Human-style solver, used to grade puzzles. It always applies the easiest technique that
+// makes progress. Tier 1: naked and hidden singles. Tier 2: + locked candidates (pointing and
+// claiming), naked and hidden pairs. Tier 3: + naked and hidden triples, X-wing, swordfish.
+// Returns { solved, hardest }, hardest = the highest tier the solve path needed.
+const T_SINGLES = 1, T_BASIC = 2, T_ADVANCED = 3;
+function logicSolve(grid, tier) {
+  const g = Int8Array.from(grid), cand = candidates(g);
+  let hardest = 0, left = 0;
+  for (let i = 0; i < NN; i++) if (!g[i]) left++;
+
+  function place(i, d) {
+    g[i] = d; cand[i] = 0; left--;
+    const keep = ~(1 << (d - 1));
+    for (const j of PEERS[i]) cand[j] &= keep;
+  }
+  function eliminate(cells, mask, except) {
+    let changed = false;
+    for (const j of cells) if (!except.includes(j) && (cand[j] & mask)) { cand[j] &= ~mask; changed = true; }
+    return changed;
+  }
+  function singles() {       // 1 = placed a digit, 0 = none found, −1 = contradiction
+    for (let i = 0; i < NN; i++) {
+      if (g[i]) continue;
+      if (!cand[i]) return -1;
+      if (POP[cand[i]] === 1) { place(i, LOW[cand[i]]); return 1; }
+    }
+    for (const unit of UNITS) {
+      for (let d = 1; d <= N; d++) {
+        const bit = 1 << (d - 1); let where = -1, n = 0, placed = false;
+        for (const j of unit) { if (g[j] === d) { placed = true; break; } if (cand[j] & bit) { n++; where = j; } }
+        if (placed) continue;
+        if (n === 0) return -1;
+        if (n === 1) { place(where, d); return 1; }
+      }
+    }
+    return 0;
+  }
+  function lockedCandidates() {
+    for (let u = 0; u < 3 * N; u++) {
+      for (let d = 1; d <= N; d++) {
+        const bit = 1 << (d - 1), cells = UNITS[u].filter(j => cand[j] & bit);
+        if (cells.length < 2) continue;
+        if (u >= 2 * N) {          // pointing: confined to one row or column of a box
+          const r = ROW_OF[cells[0]], c = COL_OF[cells[0]];
+          if (cells.every(j => ROW_OF[j] === r) && eliminate(UNITS[r], bit, cells)) return true;
+          if (cells.every(j => COL_OF[j] === c) && eliminate(UNITS[N + c], bit, cells)) return true;
+        } else {                // claiming: confined to one box of a row or column
+          const b = BOX_OF[cells[0]];
+          if (cells.every(j => BOX_OF[j] === b) && eliminate(UNITS[2 * N + b], bit, cells)) return true;
+        }
+      }
+    }
+    return false;
+  }
+  function nakedSubsets(size) {
+    for (const unit of UNITS) {
+      const open = unit.filter(j => !g[j] && POP[cand[j]] <= size);
+      if (open.length < size) continue;
+      const pick = [];
+      const rec = (start, mask) => {
+        if (pick.length === size) return POP[mask] === size && eliminate(unit, mask, pick);
+        for (let k = start; k < open.length; k++) {
+          const m = mask | cand[open[k]];
+          if (POP[m] > size) continue;
+          pick.push(open[k]);
+          if (rec(k + 1, m)) return true;
+          pick.pop();
+        }
+        return false;
+      };
+      if (rec(0, 0)) return true;
+    }
+    return false;
+  }
+  function hiddenSubsets(size) {
+    for (const unit of UNITS) {
+      const digits = [];     // [d, mask of positions k in the unit where d is a candidate]
+      for (let d = 1; d <= N; d++) {
+        let m = 0; const bit = 1 << (d - 1);
+        for (let k = 0; k < N; k++) if (!g[unit[k]] && (cand[unit[k]] & bit)) m |= 1 << k;
+        if (m && POP[m] <= size) digits.push([d, m]);
+      }
+      if (digits.length < size) continue;
+      const pick = [];
+      const rec = (start, pos) => {
+        if (pick.length === size) {
+          if (POP[pos] !== size) return false;
+          let dm = 0; for (const d of pick) dm |= 1 << (d - 1);
+          let changed = false;
+          for (let k = 0; k < N; k++) if ((pos & (1 << k)) && (cand[unit[k]] & ~dm)) { cand[unit[k]] &= dm; changed = true; }
+          return changed;
+        }
+        for (let k = start; k < digits.length; k++) {
+          const p = pos | digits[k][1];
+          if (POP[p] > size) continue;
+          pick.push(digits[k][0]);
+          if (rec(k + 1, p)) return true;
+          pick.pop();
+        }
+        return false;
+      };
+      if (rec(0, 0)) return true;
+    }
+    return false;
+  }
+  function fish(size) {      // X-wing (2) and swordfish (3), based on rows and on columns
+    for (let d = 1; d <= N; d++) {
+      const bit = 1 << (d - 1);
+      for (const byRow of [true, false]) {
+        const at = (a, b) => byRow ? N * a + b : N * b + a;
+        const lines = [];
+        for (let a = 0; a < N; a++) {
+          let m = 0;
+          for (let b = 0; b < N; b++) if (cand[at(a, b)] & bit) m |= 1 << b;
+          if (POP[m] >= 2 && POP[m] <= size) lines.push([a, m]);
+        }
+        const pick = [];
+        const rec = (start, cover) => {
+          if (pick.length === size) {
+            if (POP[cover] !== size) return false;
+            let changed = false;
+            for (let b = 0; b < N; b++) if (cover & (1 << b)) for (let a = 0; a < N; a++) {
+              if (!pick.includes(a) && (cand[at(a, b)] & bit)) { cand[at(a, b)] &= ~bit; changed = true; }
+            }
+            return changed;
+          }
+          for (let k = start; k < lines.length; k++) {
+            const cv = cover | lines[k][1];
+            if (POP[cv] > size) continue;
+            pick.push(lines[k][0]);
+            if (rec(k + 1, cv)) return true;
+            pick.pop();
+          }
+          return false;
+        };
+        if (rec(0, 0)) return true;
+      }
+    }
+    return false;
+  }
+
+  while (left > 0) {
+    const s = singles();
+    if (s < 0) return { solved: false, hardest };
+    if (s > 0) { hardest = Math.max(hardest, T_SINGLES); continue; }
+    if (tier >= T_BASIC && (lockedCandidates() || nakedSubsets(2) || hiddenSubsets(2))) { hardest = Math.max(hardest, T_BASIC); continue; }
+    if (tier >= T_ADVANCED && (nakedSubsets(3) || hiddenSubsets(3) || fish(2) || fish(3))) { hardest = T_ADVANCED; continue; }
+    return { solved: false, hardest };
+  }
+  return { solved: true, hardest };
+}
+
+// Levels: the techniques allowed, the tier that must actually be needed, hints allowed, the sizes offered, and the clue range per size.
+const LEVELS = {
+  easy:   { name: "Easy",   tier: T_SINGLES,  need: T_SINGLES,  hints: 0, sizes: [4, 6, 9], clues: { 4: [8, 8], 6: [18, 20], 9: [37, 40] },
+            what: { 4: "8 clues", 6: "18–20 clues", 9: "37–40 clues" } },
+  medium: { name: "Medium", tier: T_SINGLES,  need: T_SINGLES,  hints: 1, sizes: [4, 6, 9], clues: { 4: [4, 6], 6: [12, 14], 9: [30, 32] },
+            what: { 4: "4–6 clues", 6: "12–14 clues", 9: "30–32 clues" } },
+  // Searching thousands of puzzles: a 4×4 never needs more than singles, and a 6×6 needs triples or an X-wing only about once in 4,000.
+  hard:   { name: "Hard",   tier: T_BASIC,    need: T_BASIC,    hints: 2, sizes: [6, 9], clues: { 6: [8, 8], 9: [17, 17] },
+            what: { 6: "needs pairs", 9: "needs pairs" }, why: { 4: "A 4×4 never needs more than singles." } },
+  expert: { name: "Expert", tier: T_ADVANCED, need: T_ADVANCED, hints: 2, sizes: [9], clues: { 9: [17, 17] },
+            what: { 9: "needs triples" }, why: { 4: "A 4×4 never needs more than singles.", 6: "A 6×6 almost never needs triples or an X-wing." } },
+};
+
+// Remove clues in half-turn-symmetric pairs, in random order, keeping a removal only if the
+// solution stays unique and the level's techniques still solve the puzzle.
+function dig(solution, level, rand) {
+  const L = LEVELS[level];
+  const [lo, hi] = L.clues[N], target = lo + ((rand() * (hi - lo + 1)) | 0);
+  const puzzle = Int8Array.from(solution);
+  let clues = NN;
+  for (const i of shuffle(Array.from({ length: Math.ceil(NN / 2) }, (_, k) => k), rand)) {
+    const j = NN - 1 - i, n = i === j ? 1 : 2;
+    if (clues - n < target) continue;
+    const a = puzzle[i], b = puzzle[j];
+    puzzle[i] = 0; puzzle[j] = 0;
+    if (solve(puzzle, 2) === 1 && logicSolve(puzzle, L.tier).solved) clues -= n;
+    else { puzzle[i] = a; puzzle[j] = b; }
+  }
+  return { puzzle, clues };
+}
+
+// Generate in short slices so the page stays responsive on a phone. Keeps the hardest
+// candidate seen and returns as soon as one needs the level's techniques (or time runs out).
+// With a seed (a daily puzzle) it counts tries instead of watching the clock, so every device makes the same puzzle.
+function generateAsync(level, done, budgetMs = 9000, seed = null) {
+  const L = LEVELS[level], t0 = performance.now(), rand = seed || Math.random;
+  let best = null, tries = 0;
+  function slice() {
+    const ts = performance.now();
+    do {
+      const solution = new Int8Array(NN);
+      solve(new Int8Array(NN), 1, solution, rand);
+      const { puzzle, clues } = dig(solution, level, rand);
+      const grade = logicSolve(puzzle, L.tier).hardest;
+      const cand = { puzzle, solution, clues, grade };
+      if (!best || grade > best.grade || (grade === best.grade && clues < best.clues)) best = cand;
+      if (grade >= L.need) return done(cand);
+      if (seed ? ++tries >= 600 : performance.now() - t0 > budgetMs) return done(best);
+    } while (performance.now() - ts < 35);
+    setTimeout(slice, 0);
+  }
+  setTimeout(slice, 30);
+}
+</script>
+<script id="raceCode">
+"use strict";
+// ── Solver race: four ways to solve the same puzzle, each counting to two solutions (so it proves the solution is unique). ──
+// Runs inside a Web Worker made from this text plus the engine, so a slow solver never freezes the page.
+// Each returns { count, steps, ms, stopped }: steps = digits written into the grid (or rows picked, for dancing links), undone ones included.
+var RACE_CAP = 250000000, RACE_MS = 30000;
+var raceTick = null;            // called every million steps (the worker reports progress with it)
+
+// 1. Plain backtracking: the first empty cell in reading order, digits 1, 2, 3, … in order.
+function raceNaive(grid) {
+  const g = Int8Array.from(grid), rows = new Uint16Array(N), cols = new Uint16Array(N), boxes = new Uint16Array(N), empties = [];
+  for (let i = 0; i < NN; i++) {
+    const v = g[i]; if (!v) { empties.push(i); continue; }
+    const bit = 1 << (v - 1);
+    if ((rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]) & bit) return { count: 0, steps: 0 };
+    rows[ROW_OF[i]] |= bit; cols[COL_OF[i]] |= bit; boxes[BOX_OF[i]] |= bit;
+  }
+  let count = 0, steps = 0, stopped = false;
+  const t0 = performance.now();
+  function rec(k) {
+    if (k === empties.length) { count++; return count >= 2; }
+    const i = empties[k], r = ROW_OF[i], c = COL_OF[i], b = BOX_OF[i], used = rows[r] | cols[c] | boxes[b];
+    for (let d = 1; d <= N; d++) {
+      const bit = 1 << (d - 1);
+      if (used & bit) continue;
+      if (++steps % 1000000 === 0) { if (raceTick) raceTick(steps); if (steps >= RACE_CAP || performance.now() - t0 > RACE_MS) { stopped = true; return true; } }
+      rows[r] |= bit; cols[c] |= bit; boxes[b] |= bit;
+      const stop = rec(k + 1);
+      rows[r] &= ~bit; cols[c] &= ~bit; boxes[b] &= ~bit;
+      if (stop) return true;
+    }
+    return false;
+  }
+  rec(0);
+  return { count, steps, stopped };
+}
+
+// 2. The games' solver: solve() from the engine, with a counter added (same order of cells and digits).
+function raceMRV(grid) {
+  const g = Int8Array.from(grid);
+  const rows = new Uint16Array(N), cols = new Uint16Array(N), boxes = new Uint16Array(N);
+  for (let i = 0; i < NN; i++) {
+    const v = g[i]; if (!v) continue;
+    const bit = 1 << (v - 1);
+    if ((rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]) & bit) return { count: 0, steps: 0 };
+    rows[ROW_OF[i]] |= bit; cols[COL_OF[i]] |= bit; boxes[BOX_OF[i]] |= bit;
+  }
+  let count = 0, steps = 0, stopped = false;
+  const t0 = performance.now();
+  function rec() {
+    let best = -1, bestMask = 0, bestN = N + 1;
+    for (let i = 0; i < NN; i++) {
+      if (g[i]) continue;
+      const m = ALL & ~(rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]);
+      if (POP[m] < bestN) { best = i; bestMask = m; bestN = POP[m]; if (bestN <= 1) break; }
+    }
+    if (best < 0) { count++; return count >= 2; }
+    if (bestN === 0) return false;
+    const r = ROW_OF[best], c = COL_OF[best], b = BOX_OF[best];
+    for (let d = 1; d <= N; d++) {
+      const bit = 1 << (d - 1);
+      if (!(bestMask & bit)) continue;
+      if (++steps % 1000000 === 0) { if (raceTick) raceTick(steps); if (steps >= RACE_CAP || performance.now() - t0 > RACE_MS) { stopped = true; return true; } }
+      g[best] = d; rows[r] |= bit; cols[c] |= bit; boxes[b] |= bit;
+      const stop = rec();
+      g[best] = 0; rows[r] &= ~bit; cols[c] &= ~bit; boxes[b] &= ~bit;
+      if (stop) return true;
+    }
+    return false;
+  }
+  rec();
+  return { count, steps, stopped };
+}
+
+// 3. Logic first: naked and hidden singles until they stop, then guess in the cell with the fewest candidates, and repeat.
+function raceLogic(grid) {
+  let count = 0, steps = 0, guesses = 0, stopped = false;
+  const t0 = performance.now();
+  function propagate(g, cand) {        // false = contradiction
+    for (;;) {
+      let moved = false;
+      for (let i = 0; i < NN; i++) {
+        if (g[i]) continue;
+        if (!cand[i]) return false;
+        if (POP[cand[i]] === 1) { if (!put(g, cand, i, LOW[cand[i]])) return false; moved = true; }
+      }
+      for (const unit of UNITS) {
+        for (let d = 1; d <= N; d++) {
+          const bit = 1 << (d - 1); let where = -1, n = 0, placed = false;
+          for (const j of unit) { if (g[j] === d) { placed = true; break; } if (cand[j] & bit) { n++; where = j; } }
+          if (placed) continue;
+          if (n === 0) return false;
+          if (n === 1) { if (!put(g, cand, where, d)) return false; moved = true; }
+        }
+      }
+      if (!moved) return true;
+    }
+  }
+  function put(g, cand, i, d) {
+    if (g[i]) return g[i] === d;
+    if (!(cand[i] & (1 << (d - 1)))) return false;
+    g[i] = d; cand[i] = 0; steps++;
+    const keep = ~(1 << (d - 1));
+    for (const j of PEERS[i]) cand[j] &= keep;
+    return true;
+  }
+  function rec(g, cand) {
+    if (!propagate(g, cand)) return false;
+    let best = -1, bestN = N + 1;
+    for (let i = 0; i < NN; i++) if (!g[i] && POP[cand[i]] < bestN) { best = i; bestN = POP[cand[i]]; if (bestN === 2) break; }
+    if (best < 0) { count++; return count >= 2; }
+    for (let d = 1; d <= N; d++) {
+      if (!(cand[best] & (1 << (d - 1)))) continue;
+      if (performance.now() - t0 > RACE_MS) { stopped = true; return true; }
+      const g2 = Int8Array.from(g), c2 = Uint16Array.from(cand);
+      guesses++;
+      if (put(g2, c2, best, d) && rec(g2, c2)) return true;
+    }
+    return false;
+  }
+  const g = Int8Array.from(grid);
+  for (let i = 0; i < NN; i++) if (g[i]) for (const j of PEERS[i]) if (g[j] === g[i]) return { count: 0, steps: 0, guesses: 0 };
+  rec(g, candidates(g));
+  return { count, steps, guesses, stopped };
+}
+
+// 4. Knuth's Algorithm X with dancing links. Sudoku as exact cover: N³ rows (a digit in a cell), 4N² columns (cell filled,
+// row has the digit, column has it, box has it). Always branch on the column with the fewest rows left.
+function raceDLX(grid) {
+  const C = 4 * NN, R = NN * N;
+  const L = [], Rt = [], U = [], D = [], col = [], rowOf = [], size = new Int32Array(C + 1);
+  for (let c = 0; c <= C; c++) { L[c] = c - 1; Rt[c] = c + 1; U[c] = c; D[c] = c; col[c] = c; rowOf[c] = -1; }
+  L[0] = C; Rt[C] = 0;                               // node 0 is the root; columns are 1..C
+  for (let i = 0; i < NN; i++) for (let d = 1; d <= N; d++) {
+    const r = ROW_OF[i], c = COL_OF[i], b = BOX_OF[i], k = d - 1;
+    const cs = [1 + i, 1 + NN + N * r + k, 1 + 2 * NN + N * c + k, 1 + 3 * NN + N * b + k];
+    let first = -1;
+    for (const cc of cs) {
+      const x = col.length;
+      col.push(cc); rowOf.push(i * N + k);
+      U.push(U[cc]); D.push(cc); D[U[cc]] = x; U[cc] = x; size[cc]++;
+      if (first < 0) { first = x; L.push(x); Rt.push(x); }
+      else { L.push(L[first]); Rt.push(first); Rt[L[first]] = x; L[first] = x; }
+    }
+  }
+  function cover(c) {
+    Rt[L[c]] = Rt[c]; L[Rt[c]] = L[c];
+    for (let i = D[c]; i !== c; i = D[i]) for (let j = Rt[i]; j !== i; j = Rt[j]) { U[D[j]] = U[j]; D[U[j]] = D[j]; size[col[j]]--; }
+  }
+  function uncover(c) {
+    for (let i = U[c]; i !== c; i = U[i]) for (let j = L[i]; j !== i; j = L[j]) { size[col[j]]++; U[D[j]] = j; D[U[j]] = j; }
+    Rt[L[c]] = c; L[Rt[c]] = c;
+  }
+  // The clues: cover the columns of each clue's row first (a repeated digit makes this fail).
+  const covered = new Uint8Array(C + 1);
+  for (let i = 0; i < NN; i++) {
+    if (!grid[i]) continue;
+    const rr = i * N + grid[i] - 1;
+    let x = C + 1; while (rowOf[x] !== rr) x++;
+    for (let j = x, first = true; first || j !== x; j = Rt[j], first = false) {
+      if (covered[col[j]]) return { count: 0, steps: 0 };
+      covered[col[j]] = 1; cover(col[j]);
+    }
+  }
+  let count = 0, steps = 0, stopped = false;
+  const t0 = performance.now();
+  function search() {
+    if (Rt[0] === 0) { count++; return count >= 2; }
+    let c = Rt[0], s = size[c];
+    for (let j = Rt[c]; j !== 0; j = Rt[j]) if (size[j] < s) { c = j; s = size[j]; if (s <= 1) break; }
+    if (s === 0) return false;
+    cover(c);
+    for (let r = D[c]; r !== c; r = D[r]) {
+      if (++steps % 1000000 === 0) { if (raceTick) raceTick(steps); if (steps >= RACE_CAP || performance.now() - t0 > RACE_MS) { stopped = true; uncover(c); return true; } }
+      for (let j = Rt[r]; j !== r; j = Rt[j]) cover(col[j]);
+      const stop = search();
+      for (let j = L[r]; j !== r; j = L[j]) uncover(col[j]);
+      if (stop) { uncover(c); return true; }
+    }
+    uncover(c);
+    return false;
+  }
+  search();
+  return { count, steps, stopped };
+}
+</script>
+<script>
+"use strict";
+// ───────────────────────── The Lab ─────────────────────────
+// Everything below uses the engine above (setSize, solve, candidates, logicSolve, dig, LEVELS, …) unchanged.
+// The engine keeps the grid size in globals (N, NN, ROW_OF, …), so each section calls useN(n) before it touches the engine.
+const $ = id => document.getElementById(id);
+const fmt = x => Number(x).toLocaleString("en-US");
+// A stat tile: the number, and its label in singular or plural.
+function setStat(id, n, one, many) { const b = $(id); b.textContent = fmt(n); b.nextElementSibling.textContent = n === 1 ? one : many; }
+const useN = n => { if (N !== n) setSize(n); };
+const rcName = i => `r${ROW_OF[i] + 1}c${COL_OF[i] + 1}`;
+const digitList = m => { const a = []; for (let d = 1; d <= 9; d++) if (m & (1 << (d - 1))) a.push(d); return a; };
+const braces = m => `{${digitList(m).join(", ")}}`;
+const tick = () => new Promise(r => setTimeout(r, 0));
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ms = t => t < 10 ? `${t.toFixed(1)} ms` : t < 10000 ? `${fmt(Math.round(t))} ms` : `${(t / 1000).toFixed(1)} s`;
+const BOX9 = ["top-left", "top", "top-right", "left", "middle", "right", "bottom-left", "bottom", "bottom-right"];
+const boxName = b => N === 9 ? `the ${BOX9[b]} box` : `box ${b + 1}`;
+const unitName = u => u < N ? `row ${u + 1}` : u < 2 * N ? `column ${u - N + 1}` : boxName(u - 2 * N);
+const toGrid = s => Int8Array.from([...s].map(ch => ch === "." || ch === "0" ? 0 : +ch));
+function msg(el, html, kind = "") { el.innerHTML = html; el.className = "msg" + (kind ? " " + kind : ""); }
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+function segInit(el, onPick) {
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled || !el.contains(b) || b.getAttribute("aria-pressed") === "true") return;
+    for (const x of el.querySelectorAll("button")) x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    onPick(b.dataset);
+  });
+}
+
+// A board: a grid of cells; set(i, value, classes) shows a digit, or { notes, x, k } shows candidates (x struck out, k marked).
+function makeBoard(host, n, onTap) {
+  host.textContent = "";
+  host.style.setProperty("--n", n); host.style.setProperty("--nc", n === 4 ? 2 : 3);
+  const br = n === 6 ? 2 : Math.round(Math.sqrt(n)), bc = n / br, cells = [], base = [];
+  for (let i = 0; i < n * n; i++) {
+    const r = (i / n) | 0, c = i % n, el = document.createElement(onTap ? "button" : "div");
+    let cls = "c";
+    cls += c === n - 1 ? " lc" : (c + 1) % bc === 0 ? " br" : "";
+    cls += r === n - 1 ? " lr" : (r + 1) % br === 0 ? " bb" : "";
+    el.className = cls; base.push(cls);
+    if (onTap) { el.type = "button"; el.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}`); el.addEventListener("click", () => onTap(i)); }
+    host.appendChild(el); cells.push(el);
+  }
+  return {
+    n, cells,
+    set(i, v, extra = "") {
+      const el = cells[i];
+      el.className = base[i] + (extra ? " " + extra : "");
+      if (v && typeof v === "object") {
+        let h = '<span class="nt">';
+        for (let d = 1; d <= n; d++) { const b = 1 << (d - 1); h += (v.notes & b) ? `<i class="${(v.x & b) ? "x" : (v.k & b) ? "k" : ""}">${d}</i>` : "<i></i>"; }
+        el.innerHTML = h + "</span>";
+      } else el.textContent = v ? String(v) : "";
+    },
+    fill(values, clsOf = () => "") { for (let i = 0; i < n * n; i++) this.set(i, values[i], clsOf(i)); },
+  };
+}
+
+// A grid that differs from `known` and fits the clues, or null. It uses the engine's own solve(): for each empty cell, try each
+// other digit there and ask solve() for one solution.
+function anotherSolution(puzzle, known) {
+  const g = Int8Array.from(puzzle), out = new Int8Array(NN);
+  for (let i = 0; i < NN; i++) {
+    if (g[i]) continue;
+    for (let d = 1; d <= N; d++) {
+      if (d === known[i]) continue;
+      g[i] = d;
+      if (solve(g, 1, out) === 1) return out;
+    }
+    g[i] = 0;
+  }
+  return null;
+}
+function randomGrid(n) { useN(n); const out = new Int8Array(NN); solve(new Int8Array(NN), 1, out, Math.random); return out; }
+function isSudoku(g) {
+  for (const unit of UNITS) { let m = 0; for (const j of unit) m |= g[j] ? 1 << (g[j] - 1) : 0; if (m !== ALL) return false; }
+  return true;
+}
+
+// A worker with the engine and the race code, for jobs that take a while: making a new puzzle with generateAsync (the games'
+// generator, unchanged) and the solver race. It has its own copy of the engine's globals, so it never disturbs the page's.
+const WORKER_SRC = () => document.getElementById("engine").textContent + "\n" + document.getElementById("raceCode").textContent + `
+onmessage = e => {
+  const m = e.data;
+  if (m.cmd === "gen") {
+    setSize(m.n);
+    generateAsync(m.level, p => postMessage({ puzzle: Array.from(p.puzzle), solution: Array.from(p.solution), grade: p.grade, clues: p.clues }));
+  } else if (m.cmd === "race") {
+    setSize(9);
+    const g = Int8Array.from(m.puzzle);
+    for (const who of ["mrv", "logic", "dlx", "naive"]) {
+      const f = { mrv: raceMRV, logic: raceLogic, dlx: raceDLX, naive: raceNaive }[who];
+      raceTick = steps => postMessage({ who, steps, running: true });
+      postMessage({ who, start: true });
+      const t0 = performance.now(), r = f(g);
+      postMessage(Object.assign({ who, ms: performance.now() - t0 }, r));
+    }
+    postMessage({ done: true });
+  }
+};`;
+let workerURL = null;
+function newWorker() {
+  if (!workerURL) workerURL = URL.createObjectURL(new Blob([WORKER_SRC()], { type: "text/javascript" }));
+  return new Worker(workerURL);
+}
+let genChain = Promise.resolve();
+function generateInWorker(level, n) {          // one at a time; resolves to { puzzle, solution, grade, clues }
+  const job = genChain.then(() => new Promise((resolve, reject) => {
+    let w;
+    try { w = newWorker(); } catch (err) { reject(err); return; }
+    w.onmessage = e => { w.terminate(); resolve(e.data); };
+    w.onerror = err => { w.terminate(); reject(err); };
+    w.postMessage({ cmd: "gen", level, n });
+  }));
+  genChain = job.catch(() => {});
+  return job;
+}
+
+// Puzzles made beforehand by the Classic generator (generateAsync with a seeded random), so the page opens with no wait.
+const SAMPLES = { "easy": ".57.6284..6...5.7221...4..6....9...56..537..97...2....5..2...3843.1...5..2975.16.", "medium": "34...56...721.....5.1.643..9....14..2.......3..74....5..364.9.8.....912...98...36", "hard": "..6..1..34..2....5..84...9....7...4..8.1.5.2..4...3....1...42..3....9..75..3..8..", "expert": ".7...96....1.2..89...8..31....5...97.........69...3....68..2...23..5.4....74...6.", "inkala": "8..........36......7..9.2...5...7.......457.....1...3...1....68..85...1..9....4..", "anti": "..............3.85..1.2.......5.7.....4...1...9.......5......73..2.1........4...9" };
+
+// ───────────────────────── 1. Backtracking ─────────────────────────
+// The search of solve(), as a generator that reports each move. With rule "mrv" it makes exactly the moves solve() makes
+// (same cell order, digits in increasing order), and with "first" it takes the first empty cell in reading order.
+function* searchSteps(grid, rule) {
+  const g = Int8Array.from(grid);
+  const rows = new Uint16Array(N), cols = new Uint16Array(N), boxes = new Uint16Array(N);
+  for (let i = 0; i < NN; i++) {
+    const v = g[i]; if (!v) continue;
+    const bit = 1 << (v - 1);
+    rows[ROW_OF[i]] |= bit; cols[COL_OF[i]] |= bit; boxes[BOX_OF[i]] |= bit;
+  }
+  let count = 0;
+  function* rec(depth) {
+    let best = -1, bestMask = 0, bestN = N + 1;
+    if (rule === "mrv") {
+      for (let i = 0; i < NN; i++) {
+        if (g[i]) continue;
+        const m = ALL & ~(rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]);
+        if (POP[m] < bestN) { best = i; bestMask = m; bestN = POP[m]; if (bestN <= 1) break; }
+      }
+    } else {
+      for (let i = 0; i < NN; i++) if (!g[i]) { best = i; bestMask = ALL & ~(rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]); bestN = POP[bestMask]; break; }
+    }
+    if (best < 0) { count++; yield { t: "sol", count }; return count >= 2; }
+    if (bestN === 0) { yield { t: "dead", cell: best }; return false; }
+    const r = ROW_OF[best], c = COL_OF[best], b = BOX_OF[best], opts = digitList(bestMask);
+    for (let k = 0; k < opts.length; k++) {
+      const d = opts[k], bit = 1 << (d - 1);
+      g[best] = d; rows[r] |= bit; cols[c] |= bit; boxes[b] |= bit;
+      yield { t: "try", cell: best, d, k, of: opts.length, mask: bestMask, depth: depth + 1 };
+      const stop = yield* rec(depth + 1);
+      g[best] = 0; rows[r] &= ~bit; cols[c] &= ~bit; boxes[b] &= ~bit;
+      if (stop) return true;
+      yield { t: "undo", cell: best, d, k, of: opts.length, depth };
+    }
+    return false;
+  }
+  yield* rec(0);
+  yield { t: "end", count };
+}
+
+const S1 = { n: 6, rule: "mrv", puzzle: null, gen: null, vals: null, board: null, timer: 0, playing: false, done: false };
+const SPEEDS = [700, 300, 110, 35, 6];
+const TREE_MAX = 60000;
+function s1Puzzle(n) {
+  // A sparse puzzle from the games' digging, so the search has real choices to make: 4×4 Medium (4–6 clues) or 6×6 Hard (8 clues).
+  useN(n);
+  let best = null;
+  for (let tries = 0; tries < 30; tries++) {
+    const sol = new Int8Array(NN); solve(new Int8Array(NN), 1, sol, Math.random);
+    const { puzzle } = dig(sol, n === 4 ? "medium" : "hard", Math.random);
+    const a = raceMRV(puzzle).steps, f = raceNaive(puzzle).steps, empty = puzzle.filter(v => !v).length;
+    // Prefer some real guessing for "fewest digits" and a clear gap to "first empty cell", with a count small enough to watch.
+    const score = (a > empty + 2 ? 2 : 0) + (f <= 3000 ? Math.min(f / a, 12) : 0);
+    if (!best || score > best.score) best = { puzzle, score };
+  }
+  return best.puzzle;
+}
+function s1Reset(newPuzzle) {
+  s1Stop();
+  useN(S1.n);
+  if (newPuzzle || !S1.puzzle || S1.puzzle.length !== NN) S1.puzzle = s1Puzzle(S1.n);
+  S1.vals = Int8Array.from(S1.puzzle);
+  S1.gen = searchSteps(S1.puzzle, S1.rule);
+  S1.done = false;
+  S1.st = { tries: 0, dead: 0, depth: 0, sols: 0 };
+  S1.root = { x: 0, d: 0, p: null, kids: 0, st: "" };
+  S1.nodes = [S1.root]; S1.cur = S1.root; S1.maxX = 0; S1.maxD = 1; S1.treeFull = false;
+  S1.path = []; S1.last = null; S1.solution = null;
+  S1.board = makeBoard($("s1Board"), S1.n);
+  s1Draw();
+  msg($("s1Msg"), `A ${S1.n}×${S1.n} puzzle with ${S1.puzzle.filter(v => v).length} clues and one solution. Press <b>Step</b> to watch the search, or <b>Play</b>.`);
+  const a = raceMRV(S1.puzzle).steps, f = raceNaive(S1.puzzle).steps;
+  $("s1Compare").innerHTML = `On this puzzle the whole search takes <b>${fmt(a)}</b> tries with the fewest-digits rule and <b>${fmt(f)}</b> with the first empty cell.`;
+  s1Buttons();
+}
+function s1Apply(ev) {
+  const st = S1.st;
+  if (ev.t === "try") {
+    st.tries++; S1.vals[ev.cell] = ev.d; st.depth = ev.depth;
+    S1.path.push(ev);
+    if (!S1.treeFull) {
+      const p = S1.cur, node = { p, d: p.d + 1, x: p.kids ? ++S1.maxX : p.x, kids: 0, st: "" };
+      p.kids++; S1.nodes.push(node); S1.cur = node; if (node.d > S1.maxD) S1.maxD = node.d;
+      if (S1.nodes.length > TREE_MAX) S1.treeFull = true;
+    }
+  } else if (ev.t === "undo") {
+    S1.vals[ev.cell] = 0; st.depth = ev.depth; S1.path.pop();
+    if (!S1.treeFull) S1.cur = S1.cur.p;
+  } else if (ev.t === "dead") { st.dead++; if (!S1.treeFull) S1.cur.st = "dead"; }
+  else if (ev.t === "sol") { st.sols = ev.count; if (ev.count === 1) S1.solution = Int8Array.from(S1.vals); if (!S1.treeFull) S1.cur.st = "sol"; }
+  else if (ev.t === "end") S1.done = true;
+  S1.last = ev;
+}
+function s1Text(ev) {
+  if (!ev) return "";
+  const at = ev.cell >= 0 ? rcName(ev.cell) : "";
+  switch (ev.t) {
+    case "try":
+      if (ev.of === 1) return [`${at} has one digit left, <b>${ev.d}</b>: write it.`, "try"];
+      if (ev.k === 0) return [`${at} has ${ev.of} digits left, ${braces(ev.mask)}: try <b>${ev.d}</b> (choice 1 of ${ev.of}).`, "try"];
+      return [`Next digit at ${at}: try <b>${ev.d}</b> (choice ${ev.k + 1} of ${ev.of}).`, "try"];
+    case "dead": return [`${at} has no digit left: a dead end. Back up.`, "bad"];
+    case "undo": return ev.k + 1 < ev.of ? [`Take back ${ev.d} at ${at}, then try its next digit.`, ""] : [`Take back ${ev.d} at ${at}. It has no digit left to try, so back up further.`, ""];
+    case "sol": return ev.count === 1 ? [`Every cell is filled: solution 1. Keep searching to see whether there is another.`, "ok"] : [`A second solution: this puzzle is not unique.`, "bad"];
+    case "end": return S1.st.sols === 1 ? [`Search finished after <b>${fmt(S1.st.tries)}</b> tries and ${fmt(S1.st.dead)} dead end${S1.st.dead === 1 ? "" : "s"}: <b>exactly one solution</b>, shown in green.`, "ok"] : [`Search stopped: ${S1.st.sols} solutions.`, "bad"];
+  }
+  return ["", ""];
+}
+function s1Draw() {
+  useN(S1.n);
+  const ev = S1.last, curCell = ev && (ev.t === "try" || ev.t === "dead" || ev.t === "undo") ? ev.cell : -1;
+  S1.board.fill(S1.vals, i => S1.puzzle[i] ? "clue" : (i === curCell ? (ev.t === "dead" ? "dead" : "cur") : S1.vals[i] ? "put" : ""));
+  if (ev && ev.t === "dead") S1.board.set(ev.cell, "", "dead");
+  if (ev && ev.t === "end" && S1.solution) for (let i = 0; i < NN; i++) if (!S1.puzzle[i]) S1.board.set(i, S1.solution[i], "put good");
+  const st = S1.st;
+  setStat("s1Tries", st.tries, "digit tried", "digits tried"); setStat("s1Dead", st.dead, "dead end", "dead ends"); setStat("s1Depth", st.depth, "digit on the path", "digits on the path"); setStat("s1Sols", st.sols, "solution", "solutions");
+  if (ev) { const [t, k] = s1Text(ev); msg($("s1Msg"), t, k); }
+  const p = S1.path, show = p.slice(-24);
+  $("s1Path").innerHTML = (p.length > show.length ? "<span>…</span>" : "") + show.map((e, k) => `<span class="${e.of === 1 ? "forced" : ""}${k === show.length - 1 ? " last" : ""}">${rcName(e.cell)}=${e.d}${e.of > 1 ? ` <small>${e.k + 1}/${e.of}</small>` : ""}</span>`).join("") || '<span class="forced">none yet</span>';
+  s1Tree();
+}
+function s1Tree() {
+  const cv = $("s1Tree"), dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (!W) return;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const x = cv.getContext("2d");
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+  if (S1.treeFull) {
+    x.fillStyle = css("--text-secondary"); x.font = "13px system-ui, sans-serif"; x.textAlign = "center";
+    x.fillText(`Too many tries to draw (over ${fmt(TREE_MAX)}).`, W / 2, H / 2);
+    return;
+  }
+  const pad = 10, sx = (W - 2 * pad) / Math.max(1, S1.maxX), sy = (H - 2 * pad) / Math.max(1, S1.maxD);
+  const X = n => pad + n.x * sx, Y = n => pad + n.d * sy;
+  x.lineWidth = 1.2; x.strokeStyle = css("--line-strong"); x.globalAlpha = .45;
+  x.beginPath();
+  for (const n of S1.nodes) if (n.p) { x.moveTo(X(n.p), Y(n.p)); x.lineTo(X(n), Y(n.p)); x.lineTo(X(n), Y(n)); }
+  x.stroke(); x.globalAlpha = 1;
+  x.strokeStyle = css("--accent"); x.lineWidth = 2.2; x.beginPath();
+  for (let n = S1.cur; n.p; n = n.p) { x.moveTo(X(n.p), Y(n.p)); x.lineTo(X(n), Y(n.p)); x.lineTo(X(n), Y(n)); }
+  x.stroke();
+  const dot = (n, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(X(n), Y(n), r, 0, 7); x.fill(); };
+  const small = S1.nodes.length < 400;
+  if (small) for (const n of S1.nodes) dot(n, 2, css("--line-strong"));
+  for (const n of S1.nodes) if (n.st === "dead") dot(n, small ? 3.5 : 2.5, css("--bad")); else if (n.st === "sol") dot(n, 5, css("--ok"));
+  dot(S1.cur, 4, css("--accent"));
+}
+function s1Step() {
+  if (S1.done) return false;
+  useN(S1.n);
+  const r = S1.gen.next();
+  if (r.done) { S1.done = true; return false; }
+  s1Apply(r.value);
+  return !S1.done;
+}
+function s1Buttons() {
+  $("s1Step").disabled = S1.done; $("s1Finish").disabled = S1.done; $("s1Play").disabled = S1.done;
+  $("s1Play").textContent = S1.playing ? "Pause" : "Play";
+}
+function s1Stop() { S1.playing = false; clearTimeout(S1.timer); s1Buttons(); }
+function s1Loop() {
+  if (!S1.playing) return;
+  const more = s1Step(); s1Draw();
+  if (!more) { s1Stop(); return; }
+  S1.timer = setTimeout(s1Loop, SPEEDS[+$("s1Speed").value]);
+}
+async function s1Finish() {
+  s1Stop(); $("s1Finish").disabled = true; $("s1Step").disabled = true; $("s1Play").disabled = true;
+  let t = performance.now();
+  while (s1Step()) if (performance.now() - t > 30) { s1Draw(); await tick(); t = performance.now(); }
+  s1Draw(); s1Buttons();
+}
+segInit($("s1Size"), d => { S1.n = +d.n; s1Reset(true); });
+segInit($("s1Rule"), d => { S1.rule = d.rule; s1Reset(false); });
+$("s1Step").onclick = () => { s1Stop(); s1Step(); s1Draw(); s1Buttons(); };
+$("s1Play").onclick = () => { if (S1.playing) s1Stop(); else { S1.playing = true; s1Buttons(); s1Loop(); } };
+$("s1Finish").onclick = s1Finish;
+$("s1New").onclick = () => s1Reset(true);
+
+// ───────────────────────── 2. Constraint satisfaction ─────────────────────────
+// logicSolve() from the engine, one deduction at a time: the same techniques in the same order, with a record of what each
+// step found. A puzzle's grade is the highest tier this path needs, exactly as logicSolve() reports it.
+function logicStepper(grid, tier) {
+  const g = Int8Array.from(grid), cand = candidates(g);
+  let left = 0, ev = null;
+  for (let i = 0; i < NN; i++) if (!g[i]) left++;
+  const rm = (j, m) => { ev.removed.push([j, m]); };
+  function place(i, d) {
+    g[i] = d; cand[i] = 0; left--;
+    const keep = ~(1 << (d - 1));
+    for (const j of PEERS[i]) cand[j] &= keep;
+  }
+  function eliminate(cells, mask, except) {
+    let changed = false;
+    for (const j of cells) if (!except.includes(j) && (cand[j] & mask)) { rm(j, cand[j] & mask); cand[j] &= ~mask; changed = true; }
+    return changed;
+  }
+  function singles() {
+    for (let i = 0; i < NN; i++) {
+      if (g[i]) continue;
+      if (!cand[i]) return -1;
+      if (POP[cand[i]] === 1) { const d = LOW[cand[i]]; Object.assign(ev, { name: "Naked single", cells: [i], put: [i, d], text: `${rcName(i)} has only <b>${d}</b> left.` }); place(i, d); return 1; }
+    }
+    for (let u = 0; u < UNITS.length; u++) {
+      const unit = UNITS[u];
+      for (let d = 1; d <= N; d++) {
+        const bit = 1 << (d - 1); let where = -1, n = 0, placed = false;
+        for (const j of unit) { if (g[j] === d) { placed = true; break; } if (cand[j] & bit) { n++; where = j; } }
+        if (placed) continue;
+        if (n === 0) return -1;
+        if (n === 1) { Object.assign(ev, { name: "Hidden single", unit: u, cells: [where], put: [where, d], text: `<b>${d}</b> has one place left in ${unitName(u)}: ${rcName(where)}.` }); place(where, d); return 1; }
+      }
+    }
+    return 0;
+  }
+  function lockedCandidates() {
+    for (let u = 0; u < 3 * N; u++) {
+      for (let d = 1; d <= N; d++) {
+        const bit = 1 << (d - 1), cells = UNITS[u].filter(j => cand[j] & bit);
+        if (cells.length < 2) continue;
+        const note = (line, how) => Object.assign(ev, { name: "Locked candidates", unit: u, cells, digits: bit, text: how });
+        if (u >= 2 * N) {
+          const r = ROW_OF[cells[0]], c = COL_OF[cells[0]];
+          if (cells.every(j => ROW_OF[j] === r)) { note(r, `In ${unitName(u)}, <b>${d}</b> can only go in row ${r + 1}, so it comes out of the rest of row ${r + 1}.`); if (eliminate(UNITS[r], bit, cells)) return true; }
+          if (cells.every(j => COL_OF[j] === c)) { note(N + c, `In ${unitName(u)}, <b>${d}</b> can only go in column ${c + 1}, so it comes out of the rest of column ${c + 1}.`); if (eliminate(UNITS[N + c], bit, cells)) return true; }
+        } else {
+          const b = BOX_OF[cells[0]];
+          if (cells.every(j => BOX_OF[j] === b)) { note(2 * N + b, `In ${unitName(u)}, <b>${d}</b> can only go in ${boxName(b)}, so it comes out of the rest of that box.`); if (eliminate(UNITS[2 * N + b], bit, cells)) return true; }
+        }
+      }
+    }
+    return false;
+  }
+  function nakedSubsets(size) {
+    for (let u = 0; u < UNITS.length; u++) {
+      const unit = UNITS[u], open = unit.filter(j => !g[j] && POP[cand[j]] <= size);
+      if (open.length < size) continue;
+      const pick = [];
+      const rec = (start, mask) => {
+        if (pick.length === size) {
+          if (POP[mask] !== size) return false;
+          Object.assign(ev, { name: size === 2 ? "Naked pair" : "Naked triple", unit: u, cells: pick.slice(), digits: mask, text: `${pick.map(rcName).join(", ")} hold only ${braces(mask)} between them, so those digits come out of the rest of ${unitName(u)}.` });
+          return eliminate(unit, mask, pick);
+        }
+        for (let k = start; k < open.length; k++) {
+          const m = mask | cand[open[k]];
+          if (POP[m] > size) continue;
+          pick.push(open[k]);
+          if (rec(k + 1, m)) return true;
+          pick.pop();
+        }
+        return false;
+      };
+      if (rec(0, 0)) return true;
+    }
+    return false;
+  }
+  function hiddenSubsets(size) {
+    for (let u = 0; u < UNITS.length; u++) {
+      const unit = UNITS[u], digits = [];
+      for (let d = 1; d <= N; d++) {
+        let m = 0; const bit = 1 << (d - 1);
+        for (let k = 0; k < N; k++) if (!g[unit[k]] && (cand[unit[k]] & bit)) m |= 1 << k;
+        if (m && POP[m] <= size) digits.push([d, m]);
+      }
+      if (digits.length < size) continue;
+      const pick = [];
+      const rec = (start, pos) => {
+        if (pick.length === size) {
+          if (POP[pos] !== size) return false;
+          let dm = 0; for (const d of pick) dm |= 1 << (d - 1);
+          let changed = false;
+          const cells = [];
+          for (let k = 0; k < N; k++) if (pos & (1 << k)) cells.push(unit[k]);
+          for (let k = 0; k < N; k++) if ((pos & (1 << k)) && (cand[unit[k]] & ~dm)) { rm(unit[k], cand[unit[k]] & ~dm); cand[unit[k]] &= dm; changed = true; }
+          if (changed) Object.assign(ev, { name: size === 2 ? "Hidden pair" : "Hidden triple", unit: u, cells, digits: dm, text: `In ${unitName(u)}, ${braces(dm)} fit only in ${cells.map(rcName).join(", ")}, so those cells lose their other digits.` });
+          return changed;
+        }
+        for (let k = start; k < digits.length; k++) {
+          const p = pos | digits[k][1];
+          if (POP[p] > size) continue;
+          pick.push(digits[k][0]);
+          if (rec(k + 1, p)) return true;
+          pick.pop();
+        }
+        return false;
+      };
+      if (rec(0, 0)) return true;
+    }
+    return false;
+  }
+  function fish(size) {
+    for (let d = 1; d <= N; d++) {
+      const bit = 1 << (d - 1);
+      for (const byRow of [true, false]) {
+        const at = (a, b) => byRow ? N * a + b : N * b + a;
+        const lines = [];
+        for (let a = 0; a < N; a++) {
+          let m = 0;
+          for (let b = 0; b < N; b++) if (cand[at(a, b)] & bit) m |= 1 << b;
+          if (POP[m] >= 2 && POP[m] <= size) lines.push([a, m]);
+        }
+        const pick = [];
+        const rec = (start, cover) => {
+          if (pick.length === size) {
+            if (POP[cover] !== size) return false;
+            let changed = false;
+            for (let b = 0; b < N; b++) if (cover & (1 << b)) for (let a = 0; a < N; a++) {
+              if (!pick.includes(a) && (cand[at(a, b)] & bit)) { rm(at(a, b), bit); cand[at(a, b)] &= ~bit; changed = true; }
+            }
+            if (changed) {
+              const cells = [], A = byRow ? "rows" : "columns", B = byRow ? "columns" : "rows", bs = [];
+              for (const a of pick) for (let b = 0; b < N; b++) if (cand[at(a, b)] & bit) cells.push(at(a, b));
+              for (let b = 0; b < N; b++) if (cover & (1 << b)) bs.push(b + 1);
+              Object.assign(ev, { name: size === 2 ? "X-wing" : "Swordfish", unit: null, cells, digits: bit, text: `In ${A} ${pick.map(a => a + 1).join(", ")}, <b>${d}</b> fits only in ${B} ${bs.join(", ")}, so it comes out of the rest of those ${B}.` });
+            }
+            return changed;
+          }
+          for (let k = start; k < lines.length; k++) {
+            const cv = cover | lines[k][1];
+            if (POP[cv] > size) continue;
+            pick.push(lines[k][0]);
+            if (rec(k + 1, cv)) return true;
+            pick.pop();
+          }
+          return false;
+        };
+        if (rec(0, 0)) return true;
+      }
+    }
+    return false;
+  }
+  return {
+    g, cand,
+    step() {             // one deduction: { name, tier, text, cells, put, removed, unit, digits }, or { end, solved }
+      if (left === 0) return { end: true, solved: true };
+      ev = { removed: [] };
+      const s = singles();
+      if (s < 0) return { end: true, solved: false };
+      if (s > 0) { ev.tier = T_SINGLES; return ev; }
+      if (tier >= T_BASIC && (lockedCandidates() || nakedSubsets(2) || hiddenSubsets(2))) { ev.tier = T_BASIC; return ev; }
+      if (tier >= T_ADVANCED && (nakedSubsets(3) || hiddenSubsets(3) || fish(2) || fish(3))) { ev.tier = T_ADVANCED; return ev; }
+      return { end: true, solved: false };
+    },
+  };
+}
+
+const S2 = { level: "hard", puzzle: null, stepper: null, ev: null, sel: -1, tally: {}, hardest: 0, steps: 0, timer: 0, playing: false, done: false };
+const LEVEL_OF_TIER = ["", "Easy or Medium", "Hard", "Expert"];
+function s2Load(puzzle) {
+  s2Stop();
+  S2.puzzle = Int8Array.from(puzzle);
+  useN(9);
+  S2.stepper = logicStepper(S2.puzzle, T_ADVANCED);
+  S2.ev = null; S2.sel = -1; S2.tally = {}; S2.hardest = 0; S2.steps = 0; S2.done = false;
+  $("s2Log").innerHTML = "";
+  msg($("s2Msg"), `${S2.level === "easy" || S2.level === "expert" ? "An" : "A"} ${LEVELS[S2.level].name} puzzle from the Classic generator, with ${S2.puzzle.filter(v => v).length} clues. The small digits are each cell's candidates. Press <b>Next deduction</b>.`);
+  s2Draw(); s2Buttons();
+}
+function s2Draw() {
+  useN(9);
+  const st = S2.stepper, ev = S2.ev, removed = new Map();
+  if (ev && ev.removed) for (const [j, m] of ev.removed) removed.set(j, (removed.get(j) || 0) | m);
+  const pat = new Set(ev && ev.cells || []), unit = new Set(ev && ev.unit != null ? UNITS[ev.unit] : []);
+  const peers = new Set(S2.sel >= 0 ? PEERS[S2.sel] : []);
+  for (let i = 0; i < NN; i++) {
+    let cls = S2.puzzle[i] ? "clue" : st.g[i] ? "ded" : "";
+    if (i === S2.sel) cls += " sel"; else if (peers.has(i)) cls += " peer"; else if (unit.has(i)) cls += " unit";
+    if (ev && ev.put && ev.put[0] === i) cls += " good";
+    else if (pat.has(i)) cls += " pat";
+    if (st.g[i]) S2.board.set(i, st.g[i], cls);
+    else { const x = removed.get(i) || 0; S2.board.set(i, { notes: st.cand[i] | x, x, k: pat.has(i) ? (ev.digits || 0) : 0 }, cls); }
+  }
+  const order = ["Naked single", "Hidden single", "Locked candidates", "Naked pair", "Hidden pair", "Naked triple", "Hidden triple", "X-wing", "Swordfish"];
+  $("s2Tally").innerHTML = `<div class="stat"><b>${S2.steps}</b><span>deduction${S2.steps === 1 ? "" : "s"}</span></div>` + order.filter(k => S2.tally[k]).map(k => `<div class="stat"><b>${S2.tally[k]}</b><span>${k === "X-wing" ? k : k.toLowerCase()}${S2.tally[k] > 1 && !/s$/.test(k) ? "s" : ""}</span></div>`).join("") + `<div class="stat"><b>${S2.hardest || "–"}</b><span>hardest tier</span></div>`;
+}
+function s2Step() {
+  if (S2.done) return false;
+  useN(9);
+  const ev = S2.stepper.step();
+  if (ev.end) {
+    S2.done = true; S2.ev = null;
+    const grade = logicSolve(S2.puzzle, T_ADVANCED);
+    msg($("s2Msg"), ev.solved ? `Solved by reasoning alone in ${S2.steps} deductions. The hardest tier used is <b>${S2.hardest}</b>, so the puzzle grades as <b>${LEVEL_OF_TIER[S2.hardest]}</b>${grade.hardest === S2.hardest ? " (logicSolve() agrees)" : ""}.` : `Stuck: no technique of tiers 1 to 3 makes progress here. Such a puzzle needs guessing, and the generator never serves one.`, ev.solved ? "ok" : "bad");
+    return false;
+  }
+  S2.ev = ev; S2.steps++; S2.sel = -1;
+  S2.tally[ev.name] = (S2.tally[ev.name] || 0) + 1;
+  S2.hardest = Math.max(S2.hardest, ev.tier);
+  const li = document.createElement("li");
+  li.innerHTML = `<span class="tier t${ev.tier}">${ev.tier}</span><b>${ev.name}.</b> ${ev.text}`;
+  $("s2Log").prepend(li);
+  const n = ev.removed.length;
+  msg($("s2Msg"), `<span class="tier t${ev.tier}">${ev.tier}</span><b>${ev.name}.</b> ${ev.text}${ev.put ? "" : ` ${n} candidate${n === 1 ? "" : "s"} struck out.`}`, ev.tier > 1 ? "try" : "ok");
+  return true;
+}
+function s2Buttons() { $("s2Next").disabled = S2.done; $("s2Play").disabled = S2.done; $("s2Play").textContent = S2.playing ? "Pause" : "Play"; }
+function s2Stop() { S2.playing = false; clearTimeout(S2.timer); s2Buttons(); }
+function s2Loop() { if (!S2.playing) return; const more = s2Step(); s2Draw(); if (!more) { s2Stop(); return; } S2.timer = setTimeout(s2Loop, REDUCED ? 600 : 450); }
+function s2Tap(i) {
+  useN(9);
+  S2.sel = S2.sel === i ? -1 : i;
+  if (S2.sel >= 0) {
+    const g = S2.stepper.g;
+    let held = 0; for (const j of PEERS[i]) if (g[j]) held |= 1 << (g[j] - 1);
+    msg($("s2Msg"), g[i] ? `${rcName(i)} holds ${g[i]}. Its ${PEERS[i].length} peers (shaded) can't hold ${g[i]}.` : `${rcName(i)}: its ${PEERS[i].length} peers (shaded) hold ${braces(held)}, which leaves ${braces(ALL & ~held)}${S2.stepper.cand[i] !== (ALL & ~held) ? `. Deductions so far have narrowed that to ${braces(S2.stepper.cand[i])}` : ""}.`);
+  }
+  s2Draw();
+}
+S2.board = makeBoard($("s2Board"), 9, s2Tap);
+segInit($("s2Level"), d => { S2.level = d.level; s2Load(toGrid(SAMPLES[d.level])); });
+$("s2Next").onclick = () => { s2Stop(); s2Step(); s2Draw(); s2Buttons(); };
+$("s2Play").onclick = () => { if (S2.playing) s2Stop(); else { S2.playing = true; s2Buttons(); s2Loop(); } };
+$("s2Restart").onclick = () => s2Load(S2.puzzle);
+$("s2New").onclick = async () => {
+  s2Stop(); $("s2New").disabled = true;
+  msg($("s2Msg"), `Making a new ${LEVELS[S2.level].name} puzzle with the Classic generator…`);
+  try { const p = await generateInWorker(S2.level, 9); s2Load(p.puzzle); }
+  catch (e) { msg($("s2Msg"), "This browser couldn't start the generator.", "bad"); }
+  $("s2New").disabled = false;
+};
+
+// Exact cover on 4×4: 64 placements (rows) × 64 constraints (columns).
+const EC = { vals: new Int8Array(16), sel: 0, board: null };
+const ecCols = (i, d) => { const r = i >> 2, c = i & 3, b = 2 * (r >> 1) + (c >> 1), k = d - 1; return [i, 16 + 4 * r + k, 32 + 4 * c + k, 48 + 4 * b + k]; };
+function ecDraw() {
+  const cv = $("ecCanvas"), dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth;
+  if (!W) return;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(W * dpr); }
+  const x = cv.getContext("2d"), s = W / 64;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W);
+  const cover = new Uint8Array(64), chosen = new Set();
+  for (let i = 0; i < 16; i++) if (EC.vals[i]) { chosen.add(4 * i + EC.vals[i] - 1); for (const c of ecCols(i, EC.vals[i])) cover[c]++; }
+  const ok = css("--ok"), bad = css("--bad"), acc = css("--accent"), ink = css("--line-strong"), line = css("--line");
+  for (let c = 0; c < 64; c++) if (cover[c]) { x.fillStyle = cover[c] === 1 ? ok : bad; x.globalAlpha = .22; x.fillRect(c * s, 0, s, W); }
+  x.globalAlpha = .14; x.fillStyle = acc;
+  for (const r of chosen) x.fillRect(0, r * s, W, s);
+  x.globalAlpha = 1; x.strokeStyle = line; x.lineWidth = 1;
+  x.beginPath();
+  for (let k = 1; k < 16; k++) { x.moveTo(0, k * 4 * s); x.lineTo(W, k * 4 * s); }
+  x.stroke();
+  x.strokeStyle = ink; x.lineWidth = 1.5; x.beginPath();
+  for (let k = 1; k < 4; k++) { x.moveTo(k * 16 * s, 0); x.lineTo(k * 16 * s, W); }
+  x.stroke();
+  for (let i = 0; i < 16; i++) for (let d = 1; d <= 4; d++) {
+    const r = 4 * (i) + d - 1, on = chosen.has(r);
+    x.fillStyle = on ? acc : ink; x.globalAlpha = on ? 1 : .55;
+    for (const c of ecCols(i, d)) { const pdg = on ? 0 : s * .18; x.fillRect(c * s + pdg, r * s + pdg, s - 2 * pdg, s - 2 * pdg); }
+  }
+  x.globalAlpha = 1;
+  let once = 0, more = 0;
+  for (let c = 0; c < 64; c++) { if (cover[c] === 1) once++; else if (cover[c] > 1) more++; }
+  const placed = EC.vals.filter(v => v).length;
+  msg($("ecMsg"), once === 64 ? `All 64 columns are covered exactly once by your 16 rows: an exact cover, so the grid is a solved 4×4 Sudoku.` :
+    `${placed} placement${placed === 1 ? "" : "s"}: <b>${once}</b> of 64 columns covered once${more ? `, <b>${more}</b> covered twice or more (a clash)` : ""}, ${64 - once - more} not covered yet.`, once === 64 ? "ok" : more ? "bad" : "");
+  for (let i = 0; i < 16; i++) {
+    const clash = EC.vals[i] && ecCols(i, EC.vals[i]).some(c => cover[c] > 1);
+    EC.board.set(i, EC.vals[i], (i === EC.sel ? "sel " : "") + (clash ? "dead" : EC.vals[i] ? "put" : ""));
+  }
+}
+EC.board = makeBoard($("ecBoard"), 4, i => { EC.sel = i; ecDraw(); });
+$("ecPad").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; EC.vals[EC.sel] = +b.dataset.d; if (+b.dataset.d) EC.sel = (EC.sel + 1) % 16; ecDraw(); });
+$("ecFill").onclick = () => { EC.vals = randomGrid(4); ecDraw(); };
+$("ecClear").onclick = () => { EC.vals = new Int8Array(16); EC.sel = 0; ecDraw(); };
+
+// Killer cages: the sets of k different digits from 1 to 9 with sum s.
+const CG = { k: 3, s: 15, allowed: 0x1ff };
+const cgMin = k => k * (k + 1) / 2, cgMax = k => k * (19 - k) / 2;
+function cgDraw() {
+  const { k, s } = CG;
+  $("cgK").textContent = k; $("cgS").textContent = s;
+  $("cgKm").disabled = k <= 1; $("cgKp").disabled = k >= 9; $("cgSm").disabled = s <= cgMin(k); $("cgSp").disabled = s >= cgMax(k);
+  const all = [], fit = [];
+  for (let m = 1; m < 512; m++) {
+    if (POP[m] !== k) continue;
+    let sum = 0; for (let d = 1; d <= 9; d++) if (m & (1 << (d - 1))) sum += d;
+    if (sum !== s) continue;
+    all.push(m); if ((m & ~CG.allowed) === 0) fit.push(m);
+  }
+  let must = 0x1ff, may = 0;
+  for (const m of fit) { must &= m; may |= m; }
+  $("cgSets").innerHTML = fit.map(m => `<span class="${fit.length === 1 ? "one" : ""}">${digitList(m).join(" + ")}</span>`).join("") || "";
+  const ruled = all.length - fit.length;
+  let t = `<b>${fit.length}</b> digit set${fit.length === 1 ? "" : "s"} of ${k} different digits add up to ${s}${ruled ? ` (${ruled} more without the digits you ruled out)` : ""}.`;
+  if (fit.length) {
+    if (must) t += ` Every set contains ${braces(must)}, so the cage must hold ${POP[must] === 1 ? "that digit" : "those digits"}.`;
+    const never = 0x1ff & ~may & CG.allowed;
+    if (never && k > 1) t += ` No set uses ${braces(never)}, so ${POP[never] === 1 ? "it" : "they"} can't go in the cage.`;
+  } else t += " This cage can't be filled.";
+  msg($("cgMsg"), t, fit.length === 1 ? "ok" : fit.length ? "" : "bad");
+  $("cgDigits").innerHTML = Array.from({ length: 9 }, (_, j) => `<button data-d="${j + 1}" aria-pressed="${(CG.allowed >> j) & 1 ? "true" : "false"}" aria-label="Digit ${j + 1}">${j + 1}</button>`).join("");
+}
+const cgClamp = () => { CG.s = Math.max(cgMin(CG.k), Math.min(cgMax(CG.k), CG.s)); cgDraw(); };
+$("cgKm").onclick = () => { CG.k--; cgClamp(); };
+$("cgKp").onclick = () => { CG.k++; cgClamp(); };
+$("cgSm").onclick = () => { CG.s--; cgClamp(); };
+$("cgSp").onclick = () => { CG.s++; cgClamp(); };
+$("cgDigits").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; CG.allowed ^= 1 << (+b.dataset.d - 1); cgDraw(); });
+
+// ───────────────────────── 3. One solution ─────────────────────────
+// dig() from the engine, one pair at a time: the same random choices in the same order, so with the same random numbers it
+// digs exactly the same puzzle. Each removal is checked by solve() (exactly one solution) and logicSolve() (the level's techniques).
+function* digSteps(solution, level, rand) {
+  const L = LEVELS[level];
+  const [lo, hi] = L.clues[N], target = lo + ((rand() * (hi - lo + 1)) | 0);
+  const puzzle = Int8Array.from(solution);
+  let clues = NN;
+  yield { t: "start", target };
+  for (const i of shuffle(Array.from({ length: Math.ceil(NN / 2) }, (_, k) => k), rand)) {
+    const j = NN - 1 - i, n = i === j ? 1 : 2;
+    if (clues - n < target) { yield { t: "skip", i, j, target }; continue; }
+    yield { t: "try", i, j };
+    const a = puzzle[i], b = puzzle[j];
+    puzzle[i] = 0; puzzle[j] = 0;
+    const count = solve(puzzle, 2);
+    if (count === 1 && logicSolve(puzzle, L.tier).solved) { clues -= n; yield { t: "keep", i, j, clues }; }
+    else {
+      const other = count > 1 ? anotherSolution(puzzle, solution) : null;
+      puzzle[i] = a; puzzle[j] = b;
+      yield { t: "back", i, j, why: count > 1 ? "two" : "logic", other, clues };
+    }
+  }
+  yield { t: "end", clues, puzzle };
+}
+
+const S3 = { n: 6, level: "medium", sol: null, p: null, gen: null, ev: null, timer: 0, playing: false, done: false };
+function s3Levels() {
+  for (const b of $("s3Level").querySelectorAll("button")) {
+    const ok = LEVELS[b.dataset.level].sizes.includes(S3.n);
+    b.disabled = !ok; b.title = ok ? "" : "Not on this size";
+  }
+  if (!LEVELS[S3.level].sizes.includes(S3.n)) { S3.level = "medium"; for (const b of $("s3Level").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.level === "medium" ? "true" : "false"); }
+}
+function s3Reset(newGrid) {
+  s3Stop(); s3Levels();
+  useN(S3.n);
+  if (newGrid || !S3.sol || S3.sol.length !== NN) S3.sol = randomGrid(S3.n);
+  S3.p = Int8Array.from(S3.sol);
+  S3.gen = digSteps(S3.sol, S3.level, Math.random);
+  S3.ev = null; S3.done = false; S3.kept = 0; S3.two = 0; S3.logic = 0; S3.skipped = 0;
+  S3.board = makeBoard($("s3Board"), S3.n);
+  $("s3Pair").hidden = true;
+  s3Step(); s3Draw(); s3Buttons();
+}
+function s3Step() {
+  if (S3.done) return false;
+  useN(S3.n);
+  const r = S3.gen.next();
+  if (r.done) { S3.done = true; return false; }
+  const ev = S3.ev = r.value;
+  if (ev.t === "keep") { S3.p[ev.i] = 0; S3.p[ev.j] = 0; S3.kept++; }
+  else if (ev.t === "back") { if (ev.why === "two") S3.two++; else S3.logic++; }
+  else if (ev.t === "skip") S3.skipped++;
+  else if (ev.t === "end") S3.done = true;
+  return !S3.done;
+}
+function s3Draw() {
+  useN(S3.n);
+  const ev = S3.ev, two = ev && ev.t === "back" && ev.other;
+  const pair = ev && ev.i != null ? new Set([ev.i, ev.j]) : new Set();
+  for (let i = 0; i < NN; i++) {
+    if (pair.has(i)) {
+      const k = ev.t === "keep" ? "good" : ev.t === "back" ? "dead" : "cur";
+      S3.board.set(i, ev.t === "keep" ? "" : S3.sol[i], `${k}${ev.t === "try" || ev.t === "skip" ? " gone" : " clue"}`);
+    } else S3.board.set(i, S3.p[i], S3.p[i] ? "clue" : two && ev.other[i] !== S3.sol[i] ? "diff" : "");
+  }
+  const nm = ev && ev.i != null ? (ev.i === ev.j ? rcName(ev.i) : `${rcName(ev.i)} and ${rcName(ev.j)}`) : "";
+  const lvl = LEVELS[S3.level].name;
+  if (ev) {
+    if (ev.t === "start") msg($("s3Msg"), `A completed ${S3.n}×${S3.n} grid. ${lvl} keeps at least <b>${ev.target}</b> clues here. Press <b>Step</b> to try the first pair.`);
+    else if (ev.t === "try") msg($("s3Msg"), `Take away ${nm}${ev.i === ev.j ? " (the centre, its own partner)" : ", which swap under a half turn"}, and check…`, "try");
+    else if (ev.t === "skip") msg($("s3Msg"), `${nm}: removing ${ev.i === ev.j ? "it" : "them"} would go below the ${lvl} floor of ${ev.target} clues, so skip.`);
+    else if (ev.t === "keep") msg($("s3Msg"), `Still exactly one solution, and the ${lvl} techniques still finish it: keep the hole${ev.i === ev.j ? "" : "s"}. ${ev.clues} clues left.`, "ok");
+    else if (ev.t === "back" && ev.why === "two") {
+      let diff = 0; for (let i = 0; i < NN; i++) if (ev.other[i] !== S3.sol[i]) diff++;
+      msg($("s3Msg"), `Now more than one grid fits: put ${ev.i === ev.j ? "it" : "them"} back. Another grid differs from this one in ${diff} cells, shaded in the small grids below.`, "bad");
+    }
+    else if (ev.t === "back") msg($("s3Msg"), `Still one solution, but it needs harder techniques than ${lvl} allows: put ${ev.i === ev.j ? "it" : "them"} back.`, "bad");
+    else if (ev.t === "end") {
+      const real = logicSolve(ev.puzzle, T_ADVANCED).hardest, need = LEVELS[S3.level].need;
+      msg($("s3Msg"), `Done: every pair has been tried. The puzzle has <b>${ev.clues}</b> clues and one solution, and the human-style solver needs tier ${real} for it.` +
+        (real < need ? ` ${lvl} asks for tier ${need}, so the generator would throw this puzzle away and dig a fresh grid, again and again until one needs tier ${need}.` : ""), real < need ? "" : "ok");
+    }
+  }
+  if (two) {
+    $("s3Pair").hidden = false;
+    const a = makeBoard($("s3A"), S3.n), b = makeBoard($("s3B"), S3.n);
+    for (let i = 0; i < NN; i++) {
+      const d = ev.other[i] !== S3.sol[i] ? " diff" : "", c = S3.p[i] && !pair.has(i) ? "clue" : "";
+      a.set(i, S3.sol[i], c + d); b.set(i, ev.other[i], c + d);
+    }
+  }
+  $("s3Clues").textContent = S3.p.filter(v => v).length; setStat("s3Kept", S3.kept, "removal kept", "removals kept"); $("s3Two").textContent = S3.two; $("s3Logic").textContent = S3.logic;
+}
+function s3Buttons() { $("s3Step").disabled = S3.done; $("s3Finish").disabled = S3.done; $("s3Play").disabled = S3.done; $("s3Play").textContent = S3.playing ? "Pause" : "Play"; }
+function s3Stop() { S3.playing = false; clearTimeout(S3.timer); s3Buttons(); }
+function s3Loop() {
+  if (!S3.playing) return;
+  const more = s3Step(); s3Draw();
+  if (!more) { s3Stop(); return; }
+  S3.timer = setTimeout(s3Loop, S3.ev.t === "skip" ? 120 : S3.ev.t === "try" ? 380 : 650);
+}
+segInit($("s3Size"), d => { S3.n = +d.n; s3Reset(true); });
+segInit($("s3Level"), d => { S3.level = d.level; s3Reset(false); });
+$("s3Step").onclick = () => { s3Stop(); s3Step(); s3Draw(); s3Buttons(); };
+$("s3Play").onclick = () => { if (S3.playing) s3Stop(); else { S3.playing = true; s3Buttons(); s3Loop(); } };
+$("s3Finish").onclick = () => { s3Stop(); let last = null; while (s3Step()) if (S3.ev.t === "back" && S3.ev.why === "two") last = S3.ev; if (last && !(S3.ev && S3.ev.other)) { s3Draw(); const keep = S3.ev; S3.ev = last; s3Draw(); S3.ev = keep; } s3Draw(); s3Buttons(); };
+$("s3New").onclick = () => s3Reset(true);
+
+// Dig it yourself.
+const DY = { n: 4, sol: null, clue: null };
+function dyReset(newGrid) {
+  useN(DY.n);
+  if (newGrid || !DY.sol || DY.sol.length !== NN) DY.sol = randomGrid(DY.n);
+  DY.clue = new Uint8Array(NN).fill(1);
+  DY.board = makeBoard($("dyBoard"), DY.n, i => { DY.clue[i] ^= 1; dyDraw(); });
+  dyDraw();
+}
+function dyDraw() {
+  useN(DY.n);
+  const p = DY.sol.map((v, i) => DY.clue[i] ? v : 0), LIMIT = DY.n === 4 ? 1000 : 20000;
+  const count = solve(p, LIMIT), clues = DY.clue.reduce((a, b) => a + b, 0);
+  const other = count > 1 ? anotherSolution(p, DY.sol) : null, can = new Set();
+  if (count === 1) for (let i = 0; i < NN; i++) if (p[i]) { p[i] = 0; if (solve(p, 2) === 1) can.add(i); p[i] = DY.sol[i]; }
+  const dots = $("dyShow").checked;
+  for (let i = 0; i < NN; i++) DY.board.set(i, p[i], p[i] ? "clue" + (dots && can.has(i) ? " dot" : "") : other && other[i] !== DY.sol[i] ? "diff" : "");
+  if (count === 1) msg($("dyMsg"), can.size ? `<b>1</b> grid fits these ${clues} clues: the solution is unique. ${can.size} of the clues can still go.` : `<b>1</b> grid fits, and every one of the ${clues} clues is needed: a <b>minimal</b> puzzle.`, can.size ? "" : "ok");
+  else msg($("dyMsg"), `<b>${count >= LIMIT ? fmt(LIMIT) + " or more" : fmt(count)}</b> grids fit these ${clues} clues. Shaded: where one of the others differs from this grid. A clue back in a shaded cell rules that one out.`, "bad");
+}
+segInit($("dySize"), d => { DY.n = +d.n; dyReset(true); });
+$("dyNew").onclick = () => dyReset(true);
+$("dyAll").onclick = () => { DY.clue.fill(1); dyDraw(); };
+$("dyShow").onchange = dyDraw;
+
+// ───────────────────────── 4. Symmetry ─────────────────────────
+// ── Clue patterns with a symmetry: the cells fall into orbits under the chosen symmetries, and clues are removed one orbit at a time. ──
+const SYMS = {
+  none:    { name: "None",        maps: [] },
+  half:    { name: "Half turn",   maps: [(r, c) => [N - 1 - r, N - 1 - c]] },
+  mirror:  { name: "Mirror ↔",    maps: [(r, c) => [r, N - 1 - c]] },
+  diag:    { name: "Diagonal",    maps: [(r, c) => [c, r]] },
+  quarter: { name: "Quarter turn", maps: [(r, c) => [c, N - 1 - r]] },
+  both:    { name: "Both mirrors", maps: [(r, c) => [r, N - 1 - c], (r, c) => [N - 1 - r, c]] },
+};
+function orbitsOf(sym) {            // the orbits of the group generated by the symmetry's maps, as lists of cells
+  const seen = new Uint8Array(NN), out = [];
+  for (let i = 0; i < NN; i++) {
+    if (seen[i]) continue;
+    const orb = [i]; seen[i] = 1;
+    for (let k = 0; k < orb.length; k++) for (const f of SYMS[sym].maps) {
+      const [r, c] = f(ROW_OF[orb[k]], COL_OF[orb[k]]), j = N * r + c;
+      if (!seen[j]) { seen[j] = 1; orb.push(j); }
+    }
+    out.push(orb);
+  }
+  return out;
+}
+// Remove whole orbits in random order, keeping a removal only if the exact solver still finds one solution: the same rule as dig(),
+// without a level (any technique is allowed), so it stops at a puzzle where every remaining orbit of clues is needed.
+function digSym(solution, sym, rand) {
+  const puzzle = Int8Array.from(solution);
+  for (const orb of shuffle(orbitsOf(sym), rand)) {
+    const keep = orb.map(i => puzzle[i]);
+    for (const i of orb) puzzle[i] = 0;
+    if (solve(puzzle, 2) !== 1) orb.forEach((i, k) => { puzzle[i] = keep[k]; });
+  }
+  return puzzle;
+}
+const S4 = { sym: "half", grid: null, puzzle: null, sel: -1, orbits: false };
+function s4Draw() {
+  useN(9);
+  const orbs = orbitsOf(S4.sym), id = new Int16Array(NN);
+  orbs.forEach((o, k) => o.forEach(i => { id[i] = k; }));
+  const selOrb = S4.sel >= 0 ? new Set(orbs[id[S4.sel]]) : new Set();
+  for (let i = 0; i < NN; i++) {
+    let cls = selOrb.has(i) ? (i === S4.sel ? "orb2" : "orb") : "";
+    if (S4.orbits) { S4.board.set(i, id[i] + 1, cls + " put"); S4.board.cells[i].style.fontSize = "calc(40cqw / var(--n))"; continue; }
+    S4.board.cells[i].style.fontSize = "";
+    const v = S4.puzzle ? S4.puzzle[i] : S4.grid[i];
+    S4.board.set(i, v, (S4.puzzle && v ? "clue " : "") + cls);
+  }
+}
+function s4Dig() {
+  useN(9);
+  S4.grid = randomGrid(9);
+  const t0 = performance.now();
+  S4.puzzle = digSym(S4.grid, S4.sym, Math.random);
+  const t = performance.now() - t0, orbs = orbitsOf(S4.sym), clues = S4.puzzle.filter(v => v).length;
+  const keptOrbits = orbs.filter(o => S4.puzzle[o[0]]).length;
+  S4.orbits = false; S4.sel = -1; s4Draw();
+  msg($("s4Msg"), `${SYMS[S4.sym].name}: the 81 cells form ${orbs.length} orbits. This dig kept <b>${clues}</b> clues in ${keptOrbits} orbits, and the puzzle has one solution (${ms(t)}). Tap a cell to see its orbit.`);
+}
+function s4Tap(i) {
+  S4.sel = S4.sel === i ? -1 : i; s4Draw();
+  if (S4.sel >= 0) {
+    useN(9);
+    const orb = orbitsOf(S4.sym).find(o => o.includes(i));
+    msg($("s4Msg"), `The orbit of ${rcName(i)} under ${SYMS[S4.sym].name.toLowerCase()}: ${orb.map(rcName).join(", ")} (${orb.length} cell${orb.length > 1 ? "s" : ""}). These are always clues together or holes together.`);
+  }
+}
+S4.board = makeBoard($("s4Board"), 9, s4Tap);
+$("s4Sym").innerHTML = Object.entries(SYMS).map(([k, s]) => `<button data-sym="${k}" aria-pressed="${k === S4.sym}">${s.name}</button>`).join("");
+segInit($("s4Sym"), d => { S4.sym = d.sym; S4.sel = -1; if (S4.puzzle) s4Dig(); else s4Draw(); for (const tr of $("s4Table").querySelectorAll("tbody tr")) tr.classList.toggle("on", tr.dataset.sym === S4.sym); });
+$("s4Dig").onclick = s4Dig;
+$("s4Orbits").onclick = () => {
+  S4.orbits = !S4.orbits; s4Draw();
+  $("s4Orbits").textContent = S4.orbits ? "Show the digits" : "Show the orbits";
+  useN(9);
+  if (S4.orbits) msg($("s4Msg"), `Each cell shows the number of its orbit: cells with the same number form one orbit. ${SYMS[S4.sym].name} gives ${orbitsOf(S4.sym).length} orbits.`);
+};
+$("s4Many").onclick = async () => {
+  const b = $("s4Many"); b.disabled = true; $("s4Dig").disabled = true;
+  const keys = Object.keys(SYMS), RUNS = 100, res = {}, bar = $("s4Prog");
+  bar.hidden = false;
+  let done = 0, t = performance.now();
+  for (const k of keys) {
+    const cl = [];
+    for (let r = 0; r < RUNS; r++) {
+      useN(9);
+      cl.push(digSym(randomGrid(9), k, Math.random).filter(v => v).length);
+      done++;
+      if (performance.now() - t > 30) { bar.firstElementChild.style.width = `${100 * done / (RUNS * keys.length)}%`; await tick(); t = performance.now(); }
+    }
+    useN(9);
+    res[k] = { orbits: orbitsOf(k).length, min: Math.min(...cl), max: Math.max(...cl), avg: cl.reduce((a, b) => a + b, 0) / cl.length };
+  }
+  bar.hidden = true; b.disabled = false; $("s4Dig").disabled = false;
+  $("s4Table").hidden = false;
+  $("s4Table").tBodies[0].innerHTML = keys.map(k => `<tr data-sym="${k}" class="${k === S4.sym ? "on" : ""}"><td>${SYMS[k].name}</td><td>${res[k].orbits}</td><td>${res[k].min}</td><td>${res[k].avg.toFixed(1)}</td><td>${res[k].max}</td></tr>`).join("");
+  msg($("s4Msg"), `${RUNS} digs of fresh 9×9 grids for each symmetry. The fewer and bigger the orbits, the more clues are left.`);
+};
+
+// Symmetries of the grid.
+const GS = { g: null, moves: 0 };
+const pick2 = n => { const a = (Math.random() * n) | 0; let b = (Math.random() * (n - 1)) | 0; if (b >= a) b++; return a < b ? [a, b] : [b, a]; };
+function gsApply(op) {
+  useN(9);
+  const g = GS.g, h = new Int8Array(81), changed = new Set();
+  const at = (r, c) => g[9 * r + c];
+  let text = "";
+  if (op === "relabel") {
+    let p; do { p = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], Math.random); } while (p.every((v, k) => v === k + 1));
+    for (let i = 0; i < 81; i++) h[i] = p[g[i] - 1];
+    text = "Relabelled the digits: " + p.map((v, k) => `${k + 1}→${v}`).join(", ") + ".";
+  } else if (op === "rows" || op === "cols") {
+    const band = (Math.random() * 3) | 0, [a, b] = pick2(3), x = 3 * band + a, y = 3 * band + b;
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      const R = op === "rows" ? (r === x ? y : r === y ? x : r) : r, C = op === "cols" ? (c === x ? y : c === y ? x : c) : c;
+      h[9 * r + c] = at(R, C); if (R !== r || C !== c) changed.add(9 * r + c);
+    }
+    text = op === "rows" ? `Swapped rows ${x + 1} and ${y + 1}, both in the ${["top", "middle", "bottom"][band]} band.` : `Swapped columns ${x + 1} and ${y + 1}, both in the ${["left", "middle", "right"][band]} stack.`;
+  } else if (op === "bands" || op === "stacks") {
+    const [a, b] = pick2(3), f = v => { const k = (v / 3) | 0; return k === a ? 3 * b + v % 3 : k === b ? 3 * a + v % 3 : v; };
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      const R = op === "bands" ? f(r) : r, C = op === "stacks" ? f(c) : c;
+      h[9 * r + c] = at(R, C); if (R !== r || C !== c) changed.add(9 * r + c);
+    }
+    const nm = op === "bands" ? ["top", "middle", "bottom"] : ["left", "middle", "right"];
+    text = `Swapped the ${nm[a]} and ${nm[b]} ${op === "bands" ? "bands" : "stacks"}.`;
+  } else if (op === "transpose") {
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) { h[9 * r + c] = at(c, r); if (r !== c) changed.add(9 * r + c); }
+    text = "Reflected in the main diagonal: row k became column k.";
+  } else {
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) { h[9 * r + c] = at(8 - c, r); if (r !== 4 || c !== 4) changed.add(9 * r + c); }
+    text = "Turned a quarter turn clockwise.";
+  }
+  GS.g = h; GS.moves++;
+  const ok = isSudoku(h);
+  for (let i = 0; i < 81; i++) GS.board.set(i, h[i], changed.has(i) ? "diff" : "");
+  msg($("gsMsg"), `${text} ${ok ? `Still a Sudoku ✓ (every row, column and box checked). ${GS.moves} move${GS.moves > 1 ? "s" : ""} so far.` : "Not a Sudoku!"}`, ok ? "ok" : "bad");
+}
+GS.board = makeBoard($("gsBoard"), 9);
+$("gsBtns").addEventListener("click", e => { const b = e.target.closest("button"); if (b) gsApply(b.dataset.op); });
+
+// ───────────────────────── 5. Counting ─────────────────────────
+function permutations(a) {
+  if (a.length <= 1) return [a.slice()];
+  const out = [];
+  a.forEach((x, k) => { for (const p of permutations(a.slice(0, k).concat(a.slice(k + 1)))) out.push([x].concat(p)); });
+  return out;
+}
+function countFirstRow(n, row) { useN(n); const g = new Int8Array(NN); g.set(row); return solve(g, 1e12); }
+const CNT = {};
+const cntShow = () => { $("cntOut").innerHTML = ["c4", "c6", "c6all"].filter(k => CNT[k]).map(k => `<p>${CNT[k]}</p>`).join(""); };
+$("cnt4").onclick = () => {
+  const t0 = performance.now(), first = countFirstRow(4, [1, 2, 3, 4]), t1 = performance.now(), all = solve(new Int8Array(16), 1e12), t2 = performance.now();
+  CNT.c4 = `<b>4×4:</b> ${first} grids have first row 1 2 3 4 (${ms(t1 - t0)}), so there are ${first} × 24 = <b>${fmt(first * 24)}</b>. Counting every grid directly gives <b>${fmt(all)}</b> too (${ms(t2 - t1)}).`;
+  cntShow();
+};
+$("cnt6").onclick = () => {
+  const t0 = performance.now(), first = countFirstRow(6, [1, 2, 3, 4, 5, 6]), t = performance.now() - t0;
+  CNT.c6 = `<b>6×6:</b> ${fmt(first)} grids have first row 1 2 3 4 5 6 (${ms(t)}), so there are ${fmt(first)} × 720 = <b>${fmt(first * 720)}</b>.`;
+  cntShow();
+};
+let cntStop = false, cntRunning = false;
+$("cnt6all").onclick = async () => {
+  const b = $("cnt6all");
+  if (cntRunning) { cntStop = true; return; }
+  cntRunning = true; cntStop = false; b.textContent = "Stop";
+  const rows = permutations([1, 2, 3, 4, 5, 6]), bar = $("cntProg"), seen = new Set();
+  bar.hidden = false;
+  let total = 0, k = 0, t = performance.now();
+  const t0 = t;
+  for (const row of rows) {
+    if (cntStop) break;
+    const c = countFirstRow(6, row); total += c; seen.add(c); k++;
+    if (performance.now() - t > 40) { bar.firstElementChild.style.width = `${100 * k / rows.length}%`; b.textContent = `Stop (${fmt(total)} so far)`; await tick(); t = performance.now(); }
+  }
+  const time = performance.now() - t0;
+  bar.hidden = true; b.textContent = "Count all 6×6 grids the long way"; cntRunning = false;
+  CNT.c6all = k === rows.length ?
+    `<b>6×6, the long way:</b> one search for each of the 720 first rows, ${ms(time)} in all: <b>${fmt(total)}</b> grids.${seen.size === 1 ? ` Every first row gives the same ${fmt([...seen][0])}, as relabelling predicts.` : ""}` :
+    `<b>6×6, the long way:</b> stopped after ${k} of the 720 first rows, ${fmt(total)} grids so far.`;
+  cntShow();
+};
+
+// Burnside on 4×4: the 288 grids under the 3,072 symmetries (128 ways to move cells × 24 relabellings).
+function allGrids4() {
+  useN(4);
+  const out = [], g = new Int8Array(16);
+  const rec = i => {
+    if (i === 16) { out.push(Int8Array.from(g)); return; }
+    for (let d = 1; d <= 4; d++) { if (PEERS[i].some(j => g[j] === d)) continue; g[i] = d; rec(i + 1); g[i] = 0; }
+  };
+  rec(0);
+  return out;
+}
+function cellMaps4() {            // the 128 position maps: order the bands and the rows in each, the same for columns, transpose or not
+  const lines = [];
+  for (const band of [[0, 1], [1, 0]]) for (const a of [[0, 1], [1, 0]]) for (const b of [[0, 1], [1, 0]]) lines.push([0, 1, 2, 3].map(r => 2 * band[r >> 1] + [a, b][r >> 1][r & 1]));
+  const maps = [];
+  for (const rp of lines) for (const cp of lines) for (const tr of [0, 1]) maps.push(Array.from({ length: 16 }, (_, i) => { const R = rp[i >> 2], C = cp[i & 3]; return tr ? 4 * C + R : 4 * R + C; }));
+  return maps;
+}
+$("bsGo").onclick = () => {
+  const t0 = performance.now(), grids = allGrids4(), maps = cellMaps4(), labels = permutations([1, 2, 3, 4]);
+  const canon = g => { let best = null; for (const m of maps) { const map = [0, 0, 0, 0, 0]; let n = 0, s = ""; for (const j of m) { const v = g[j]; if (!map[v]) map[v] = ++n; s += map[v]; } if (best === null || s < best) best = s; } return best; };
+  const classes = new Map();
+  for (const g of grids) { const c = canon(g); if (!classes.has(c)) classes.set(c, []); classes.get(c).push(g); }
+  // Burnside: for each symmetry (a cell map m and a relabelling p), count the grids it leaves unchanged.
+  let sum = 0, moving = 0;
+  const fixes = new Map();
+  for (const m of maps) for (const p of labels) {
+    let f = 0;
+    for (const g of grids) { let ok = true; for (let i = 0; i < 16; i++) if (p[g[m[i]] - 1] !== g[i]) { ok = false; break; } if (ok) f++; }
+    sum += f; if (f) moving++;
+    fixes.set(f, (fixes.get(f) || 0) + 1);
+  }
+  const t = performance.now() - t0, G = maps.length * labels.length;
+  const reps = [...classes.values()].sort((a, b) => a.length - b.length);
+  const stabOf = g => { let s = 0; for (const m of maps) for (const p of labels) { let ok = true; for (let i = 0; i < 16; i++) if (p[g[m[i]] - 1] !== g[i]) { ok = false; break; } if (ok) s++; } return s; };
+  const dist = [...fixes.entries()].filter(([f]) => f).sort((a, b) => b[0] - a[0]).map(([f, c]) => `${fmt(c)} fix${c === 1 ? "es" : ""} ${f}`).join(", ");
+  $("bsOut").innerHTML = `<p class="result">The ${grids.length} grids fall into <b>${classes.size}</b> orbits under the ${fmt(G)} symmetries (${ms(t)}):</p><div class="pair">` +
+    reps.map((c, k) => `<figure><div class="board mini" id="bsRep${k}"></div><figcaption>${c.length} grids look like this one. ${fmt(stabOf(c[0]))} symmetries leave it unchanged, and ${c.length} × ${stabOf(c[0])} = ${fmt(G)}.</figcaption></figure>`).join("") +
+    `</div><p class="result">Burnside's lemma: the ${fmt(G)} symmetries leave ${fmt(sum)} grids unchanged in total, and ${fmt(sum)} / ${fmt(G)} = <b>${sum / G}</b> orbits. Only ${fmt(moving)} of the symmetries fix any grid at all: ${dist}.</p>`;
+  reps.forEach((c, k) => { const b = makeBoard($("bsRep" + k), 4); b.fill(c[0], () => "clue"); });
+};
+
+// The fewest clues on 4×4: try every set of k cells with every choice of digits.
+let fcHits = [], fcBusy = false;
+function combos(n, k) { const out = [], a = []; const rec = s => { if (a.length === k) { out.push(a.slice()); return; } for (let i = s; i < n; i++) { a.push(i); rec(i + 1); a.pop(); } }; rec(0); return out; }
+async function fcRun(k) {
+  if (fcBusy) return; fcBusy = true; $("fc3").disabled = $("fc4").disabled = true;
+  const sets = combos(16, k), per = 4 ** k, bar = $("fcProg"), patterns = new Set();
+  bar.hidden = false; fcHits = [];
+  let tried = 0, unique = 0, t = performance.now();
+  const t0 = t;
+  for (let s = 0; s < sets.length; s++) {
+    useN(4);
+    const cells = sets[s], p = new Int8Array(16);
+    for (let m = 0; m < per; m++) {
+      let x = m; for (const c of cells) { p[c] = x % 4 + 1; x = (x / 4) | 0; }
+      tried++;
+      if (solve(p, 2) === 1) { unique++; patterns.add(s); if (fcHits.length < 5000 || Math.random() < 5000 / unique) fcHits[fcHits.length < 5000 ? fcHits.length : (Math.random() * 5000) | 0] = Int8Array.from(p); }
+    }
+    if (performance.now() - t > 30) { bar.firstElementChild.style.width = `${100 * (s + 1) / sets.length}%`; await tick(); t = performance.now(); }
+  }
+  bar.hidden = true; fcBusy = false; $("fc3").disabled = $("fc4").disabled = false;
+  const time = performance.now() - t0;
+  $("fcOut").innerHTML = `<p>${fmt(sets.length)} ways to choose ${k} cells × 4<sup>${k}</sup> choices of digits = <b>${fmt(tried)}</b> puzzles with ${k} clues, each checked by solve() in ${ms(time)}.</p>` +
+    (unique ? `<p><b>${fmt(unique)}</b> of them have exactly one solution, using ${fmt(patterns.size)} of the ${fmt(sets.length)} ways to place the clues. So 4 is the fewest clues a 4×4 puzzle can have.</p>` : `<p><b>None</b> of them has exactly one solution.</p>`);
+  $("fcBoard").hidden = !unique; $("fcAnother").hidden = !unique;
+  if (unique) fcShow();
+}
+function fcShow() { useN(4); const p = fcHits[(Math.random() * fcHits.length) | 0], b = makeBoard($("fcBoard"), 4); b.fill(p, i => p[i] ? "clue" : ""); }
+$("fc3").onclick = () => fcRun(3);
+$("fc4").onclick = () => fcRun(4);
+$("fcAnother").onclick = fcShow;
+
+// ───────────────────────── 6. Solver race ─────────────────────────
+const RACERS = [
+  { who: "naive", name: "Plain backtracking", sub: "first empty cell, digits in order" },
+  { who: "mrv", name: "Fewest candidates", sub: "the games' solver from section 1" },
+  { who: "logic", name: "Logic first", sub: "singles until stuck, then a guess" },
+  { who: "dlx", name: "Dancing links", sub: "Algorithm X on the exact cover table" },
+];
+const S6 = { p: "hard", puzzles: {}, worker: null, res: {} };
+function s6Puzzle() { return S6.puzzles[S6.p] || toGrid(SAMPLES["race_" + S6.p] || SAMPLES[S6.p]); }
+function s6Show() {
+  useN(9);
+  const p = s6Puzzle(), b = S6.board;
+  b.fill(p, i => p[i] ? "clue" : "");
+  $("rcNew").hidden = !(S6.p === "hard" || S6.p === "expert");
+  $("rcNew").textContent = `New ${S6.p === "hard" ? "Hard" : "Expert"} puzzle`;
+  S6.res = {}; s6Racers();
+  msg($("rcMsg"), `${p.filter(v => v).length} clues. Press <b>Start the race</b>.`);
+}
+function s6Racers() {
+  $("rcRacers").innerHTML = RACERS.map(r => {
+    const x = S6.res[r.who] || {}, w = x.steps ? Math.max(2, 100 * Math.log10(Math.max(1, x.steps)) / 9) : 0;
+    const num = x.steps != null ? `${fmt(x.steps)} steps${x.ms != null ? ` · ${ms(x.ms)}` : ""}` : "";
+    const note = x.state === "run" ? "running…" : x.state === "wait" ? "waiting" : x.stopped ? (x.byYou ? "stopped by you" : "gave up: hit the limit before finishing") : x.ms != null ? (x.count === 1 ? "proved there is exactly one solution" : x.count > 1 ? "found two solutions" : "found no solution") + (x.guesses != null ? (x.guesses ? `, with ${fmt(x.guesses)} guess${x.guesses === 1 ? "" : "es"}` : ", with no guesses") : "") : "";
+    return `<div class="racer${x.stopped ? " stopped" : ""}"><div class="name">${r.name} <small>${r.sub}</small></div><div class="num">${num}</div><div class="bar"><i style="width:${w}%"></i></div><div class="note">${note}</div></div>`;
+  }).join("") + '<div class="rscale" aria-hidden="true"><span style="left:0">1 step</span><span style="left:33.3%">1,000</span><span style="left:66.7%">1 million</span><span style="left:100%">1 billion</span></div>';
+}
+function s6Stop(byYou) {
+  if (S6.worker) { S6.worker.terminate(); S6.worker = null; }
+  if (byYou) for (const r of RACERS) { const x = S6.res[r.who]; if (x && (x.state === "run" || x.state === "wait")) Object.assign(x, { state: "", stopped: true, byYou: true }); }
+  $("rcGo").disabled = false; $("rcStop").disabled = true; $("rcNew").disabled = false;
+  s6Racers();
+}
+$("rcGo").onclick = () => {
+  s6Stop(false);
+  let w;
+  try { w = S6.worker = newWorker(); } catch (e) { msg($("rcMsg"), "This browser couldn't start the race.", "bad"); return; }
+  S6.res = {}; for (const r of RACERS) S6.res[r.who] = { state: "wait" };
+  $("rcGo").disabled = true; $("rcStop").disabled = false; $("rcNew").disabled = true;
+  msg($("rcMsg"), "Racing, one solver at a time, in the background…");
+  let last = 0;
+  w.onmessage = e => {
+    const m = e.data;
+    if (m.done) {
+      s6Stop(false);
+      const fin = RACERS.map(r => [r, S6.res[r.who]]).filter(([, x]) => !x.stopped && x.ms != null);
+      if (!fin.length) { msg($("rcMsg"), "Every racer hit the limit.", "bad"); return; }
+      const fewest = fin.reduce((a, b) => b[1].steps < a[1].steps ? b : a), fastest = fin.reduce((a, b) => b[1].ms < a[1].ms ? b : a);
+      msg($("rcMsg"), `Fewest steps: <b>${fewest[0].name}</b> (${fmt(fewest[1].steps)}). Fastest: <b>${fastest[0].name}</b> (${ms(fastest[1].ms)}).`, "ok");
+      return;
+    }
+    const x = S6.res[m.who];
+    if (m.start) x.state = "run";
+    else if (m.running) { x.steps = m.steps; if (performance.now() - last < 100) return; }
+    else Object.assign(x, m, { state: "" });
+    last = performance.now();
+    s6Racers();
+  };
+  w.onerror = () => { s6Stop(false); msg($("rcMsg"), "The race stopped with an error.", "bad"); };
+  w.postMessage({ cmd: "race", puzzle: Array.from(s6Puzzle()) });
+  s6Racers();
+};
+$("rcStop").onclick = () => { s6Stop(true); msg($("rcMsg"), "Stopped."); };
+$("rcNew").onclick = async () => {
+  s6Stop(false); $("rcNew").disabled = true; $("rcGo").disabled = true;
+  msg($("rcMsg"), `Making a new ${LEVELS[S6.p].name} puzzle with the Classic generator…`);
+  try { const p = await generateInWorker(S6.p, 9); S6.puzzles[S6.p] = Int8Array.from(p.puzzle); s6Show(); }
+  catch (e) { msg($("rcMsg"), "This browser couldn't start the generator.", "bad"); }
+  $("rcNew").disabled = false; $("rcGo").disabled = false;
+};
+S6.board = makeBoard($("rcBoard"), 9);
+segInit($("rcPuzzle"), d => { s6Stop(true); S6.p = d.p; s6Show(); });
+
+// ───────────────────────── 7. Groups ─────────────────────────
+// D4 as in the Mirror page:
+// The eight symmetries of the square (the dihedral group D4) as integer matrices acting on (row, col):
+// (r, c) → (m0 r + m1 c, m2 r + m3 c). Index 0 is the identity.
+const D4 = [
+  { m: [1, 0, 0, 1] },
+  { m: [0, 1, -1, 0],  rot: 90,  short: "¼ turn ↻", tiny: "↻", long: "one is the other turned a quarter turn clockwise" },
+  { m: [-1, 0, 0, -1], rot: 180, short: "½ turn",   tiny: "½", long: "one is the other turned half a turn" },
+  { m: [0, -1, 1, 0],  rot: -90, short: "¼ turn ↺", tiny: "↺", long: "one is the other turned a quarter turn anticlockwise" },
+  { m: [1, 0, 0, -1],  short: "Mirror ↔", tiny: "↔", long: "one is the other flipped left to right, then slid up or down" },
+  { m: [-1, 0, 0, 1],  short: "Mirror ↕", tiny: "↕", long: "one is the other flipped upside down, then slid sideways" },
+  { m: [0, 1, 1, 0],   short: "Mirror ⤡", tiny: "⤡", long: "one is the other flipped in a ↘ diagonal line" },
+  { m: [0, -1, -1, 0], short: "Mirror ⤢", tiny: "⤢", long: "one is the other flipped in a ↗ diagonal line" },
+];
+// ── Polyominoes: shapes of n connected cells, counted live. Fixed = different up to sliding; free = up to sliding, turning and flipping. ──
+// Grows every fixed polyomino one cell at a time from smaller ones, keeping one copy of each (as a sorted, normalized key).
+function polyKey(cells) { return cells.map(([r, c]) => r * 64 + c).sort((a, b) => a - b).join(","); }
+function polyNorm(cells) {
+  let r0 = Infinity, c0 = Infinity;
+  for (const [r, c] of cells) { if (r < r0) r0 = r; if (c < c0) c0 = c; }
+  return cells.map(([r, c]) => [r - r0, c - c0]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+const polyMove = (k, cells) => polyNorm(cells.map(([r, c]) => { const m = D4[k].m; return [m[0] * r + m[1] * c, m[2] * r + m[3] * c]; }));
+function fixedPolyominoes(n) {
+  let level = new Map([["0", [[0, 0]]]]);
+  for (let size = 1; size < n; size++) {
+    const next = new Map();
+    for (const cells of level.values()) {
+      const have = new Set(cells.map(([r, c]) => r * 64 + c));
+      for (const [r, c] of cells) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nr = r + dr, nc = c + dc;
+        if (have.has(nr * 64 + nc)) continue;
+        const shape = polyNorm(cells.concat([[nr, nc]])), key = polyKey(shape);
+        if (!next.has(key)) next.set(key, shape);
+      }
+    }
+    level = next;
+  }
+  return level;
+}
+// Sort the fixed shapes into free ones: each free shape's 8 moved copies (its orbit under D4) are the fixed shapes it stands for.
+// Its stabilizer is the set of moves that give back the same fixed shape; |orbit| × |stabilizer| = 8.
+function freePolyominoes(n) {
+  const fixed = fixedPolyominoes(n), seen = new Set(), free = [];
+  for (const [key, cells] of fixed) {
+    if (seen.has(key)) continue;
+    const images = D4.map((_, k) => polyKey(polyMove(k, cells)));
+    const orbit = new Set(images);
+    for (const k of orbit) seen.add(k);
+    const stab = images.map((k, i) => k === key ? i : -1).filter(i => i >= 0);
+    const holes = hasHole(cells);
+    free.push({ cells, orbit: orbit.size, stab, holes });
+  }
+  return { fixed: fixed.size, free };
+}
+function hasHole(cells) {       // flood the outside of the bounding box (padded by 1); any empty cell not reached is a hole
+  let R = 0, C = 0; for (const [r, c] of cells) { R = Math.max(R, r); C = Math.max(C, c); }
+  const W = C + 3, H = R + 3, filled = new Uint8Array(W * H), out = new Uint8Array(W * H);
+  for (const [r, c] of cells) filled[(r + 1) * W + c + 1] = 1;
+  const stack = [0]; out[0] = 1;
+  while (stack.length) {
+    const p = stack.pop(), r = (p / W) | 0, c = p % W;
+    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nr = r + dr, nc = c + dc, q = nr * W + nc;
+      if (nr < 0 || nc < 0 || nr >= H || nc >= W || out[q] || filled[q]) continue;
+      out[q] = 1; stack.push(q);
+    }
+  }
+  for (let q = 0; q < W * H; q++) if (!filled[q] && !out[q]) return true;
+  return false;
+}
+const SH = { n: 6, cache: {}, idx: 0 };
+const MOVE_NAME = k => D4[k].short || "No move";
+function shMoved(k, cells) {           // the shape moved by D4[k] and slid back to the corner, keeping the order of its cells
+  const m = D4[k].m, pts = cells.map(([r, c]) => [m[0] * r + m[1] * c, m[2] * r + m[3] * c]);
+  const r0 = Math.min(...pts.map(p => p[0])), c0 = Math.min(...pts.map(p => p[1]));
+  return pts.map(([r, c]) => [r - r0, c - c0]);
+}
+function shSvg(cells, size) {
+  const h = Math.max(...cells.map(p => p[0])) + 1, w = Math.max(...cells.map(p => p[1])) + 1, ox = (size - w) / 2, oy = (size - h) / 2;
+  return `<svg viewBox="-0.15 -0.15 ${size + .3} ${size + .3}" aria-hidden="true">` + cells.map(([r, c]) => `<rect class="tile-on" x="${c + ox}" y="${r + oy}" width="1" height="1" rx=".12"/>`).join("") +
+    `<circle class="mark" cx="${cells[0][1] + ox + .5}" cy="${cells[0][0] + oy + .5}" r=".2"/></svg>`;
+}
+async function shData(n) {
+  if (!SH.cache[n]) {
+    if (n >= 8) { msg($("shMsg"), `Growing every ${n}-cell shape, one cell at a time…`); await tick(); await tick(); }
+    const t0 = performance.now(), d = freePolyominoes(n);
+    d.ms = performance.now() - t0;
+    SH.cache[n] = d;
+  }
+  return SH.cache[n];
+}
+async function shDraw() {
+  const d = await shData(SH.n), f = d.free[SH.idx], key = polyKey(polyNorm(f.cells));
+  const size = Math.max(...f.cells.map(p => Math.max(p[0], p[1]))) + 1;
+  $("shImages").innerHTML = D4.map((_, k) => {
+    const im = shMoved(k, f.cells), same = polyKey(polyNorm(im)) === key;
+    return `<div class="shape${same ? " same" : ""}">${shSvg(im, size)}${MOVE_NAME(k)}</div>`;
+  }).join("");
+  const H = f.stab.length, others = f.stab.filter(k => k).map(MOVE_NAME), names = others.length > 1 ? others.slice(0, -1).join(", ") + " and " + others[others.length - 1] : others[0];
+  msg($("shMsg"), `Shape ${SH.idx + 1} of ${fmt(d.free.length)}. <b>${f.orbit}</b> different images, stabilizer of size <b>${H}</b>: ${f.orbit} × ${H} = 8. ` +
+    (H === 1 ? "No symmetry: a twin pair of this shape fixes its move." : `Besides doing nothing, ${names} ${others.length > 1 ? "leave" : "leaves"} it unchanged. A twin pair of this shape would not fix its move, so Mirror never uses it.`), H === 1 ? "ok" : "");
+  const by = {}; for (const s of d.free) by[s.stab.length] = (by[s.stab.length] || 0) + 1;
+  const rows = [1, 2, 4, 8].filter(h => by[h]);
+  const sumFixed = rows.reduce((a, h) => a + by[h] * 8 / h, 0);
+  const extra = SH.n === 9 ? (() => { const c = d.free.filter(s => s.stab.length === 1 && !s.holes && s.cells.every(([r, c]) => r < 4 && c < 4)).length; return `<tr><td colspan="4">${fmt(c)} of the ${fmt(by[1])} with no symmetry fit in a 4×4 square without holes: the shapes Mirror's 9×9 layouts are made of.</td></tr>`; })() : "";
+  const holes = d.free.filter(s => s.holes).length;
+  $("shTable").innerHTML = `<thead><tr><th>Stabilizer size |H|</th><th>Free shapes</th><th>Images each (8/|H|)</th><th>Fixed shapes</th></tr></thead><tbody>` +
+    rows.map(h => `<tr class="${h === H ? "on" : ""}"><td>${h}</td><td>${fmt(by[h])}</td><td>${8 / h}</td><td>${fmt(by[h] * 8 / h)}</td></tr>`).join("") +
+    `<tr><td><b>Total</b></td><td><b>${fmt(d.free.length)}</b></td><td></td><td><b>${fmt(sumFixed)}</b></td></tr>` +
+    `<tr><td colspan="4">Counted directly: ${fmt(d.fixed)} fixed shapes ${d.fixed === sumFixed ? "✓" : "✗"} (${ms(d.ms)})${holes ? `. ${holes} of the free shapes have a hole` : ""}.</td></tr>${extra}</tbody>`;
+}
+async function shJump(want) {
+  const d = await shData(SH.n), L = d.free.length;
+  for (let s = 1; s <= L; s++) { const k = (SH.idx + s) % L; if (want(d.free[k])) { SH.idx = k; break; } }
+  shDraw();
+}
+segInit($("shSize"), async b => { SH.n = +b.n; SH.idx = 0; const d = await shData(SH.n); const k = d.free.findIndex(s => s.stab.length === 1); SH.idx = k >= 0 ? k : 0; shDraw(); });
+$("shPrev").onclick = async () => { const d = await shData(SH.n); SH.idx = (SH.idx - 1 + d.free.length) % d.free.length; shDraw(); };
+$("shNext").onclick = async () => { const d = await shData(SH.n); SH.idx = (SH.idx + 1) % d.free.length; shDraw(); };
+$("shSym").onclick = () => shJump(s => s.stab.length > 1);
+$("shAsym").onclick = () => shJump(s => s.stab.length === 1);
+
+// Slider: slides as permutations of the numbered cells. at[p] = the number now at position p.
+const SL = { n: 4, at: [], slides: 0, pick: 5, busy: false };
+function slBuild() {
+  const n = SL.n, g = $("slGrid");
+  g.style.setProperty("--n", n);
+  let h = "";
+  const place = (r, c) => `style="grid-row:${r + 1};grid-column:${c + 1}"`;
+  for (let c = 0; c < n; c++) {
+    h += `<button class="arrow" data-k="col" data-i="${c}" data-d="-1" ${place(0, c + 1)} aria-label="Slide column ${c + 1} up">▲</button>`;
+    h += `<button class="arrow" data-k="col" data-i="${c}" data-d="1" ${place(n + 1, c + 1)} aria-label="Slide column ${c + 1} down">▼</button>`;
+  }
+  for (let r = 0; r < n; r++) {
+    h += `<button class="arrow" data-k="row" data-i="${r}" data-d="-1" ${place(r + 1, 0)} aria-label="Slide row ${r + 1} left">◀</button>`;
+    h += `<button class="arrow" data-k="row" data-i="${r}" data-d="1" ${place(r + 1, n + 1)} aria-label="Slide row ${r + 1} right">▶</button>`;
+    for (let c = 0; c < n; c++) h += `<button class="tile" data-p="${n * r + c}" ${place(r + 1, c + 1)}></button>`;
+  }
+  g.innerHTML = h;
+}
+function slSlide(kind, i, d, at = SL.at) {
+  const n = SL.n, old = at.slice();
+  for (let k = 0; k < n; k++) {
+    if (kind === "row") at[n * i + k] = old[n * i + (k - d + n) % n];
+    else at[n * k + i] = old[n * ((k - d + n) % n) + i];
+  }
+  return at;
+}
+function slCycles(at) {
+  const NN2 = at.length, where = new Array(NN2), seen = new Uint8Array(NN2), cycles = [];
+  at.forEach((label, p) => { where[label] = p; });          // the number a, at home in cell a, now sits in cell where[a]
+  let all = 0;
+  for (let a = 0; a < NN2; a++) {
+    if (seen[a]) continue;
+    const cyc = []; for (let x = a; !seen[x]; x = where[x]) { seen[x] = 1; cyc.push(x + 1); }
+    all++; if (cyc.length > 1) cycles.push(cyc);
+  }
+  return { cycles, all };
+}
+function slDraw(note) {
+  const n = SL.n, NN2 = n * n;
+  for (const el of $("slGrid").querySelectorAll(".tile")) {
+    const p = +el.dataset.p, label = SL.at[p], hr = (label / n) | 0, hc = label % n;
+    el.textContent = label + 1;
+    el.style.setProperty("--h", Math.round(hr * 300 / n + hc * 9) % 360);
+    el.className = "tile" + (label === p ? " home" : " moved") + (p === SL.pick ? " pick" : "");
+    el.setAttribute("aria-label", `Cell ${p + 1} holds ${label + 1}`);
+  }
+  const { cycles, all } = slCycles(SL.at);
+  const txt = cycles.map(c => `(${c.join(" ")})`).join("");
+  $("slCyc").textContent = cycles.length ? (txt.length > 600 ? txt.slice(0, 600) + " …" : txt) : "( ) the identity: every number is at home";
+  const moved = cycles.reduce((a, c) => a + c.length, 0), even = (NN2 - all) % 2 === 0;
+  setStat("slSlides", SL.slides, "slide", "slides"); setStat("slMoved", moved, "cell moved", "cells moved"); $("slSign").textContent = even ? "even" : "odd";
+  if (note) msg($("slMsg"), note[0], note[1]);
+}
+function slReset() { SL.at = Array.from({ length: SL.n * SL.n }, (_, k) => k); SL.slides = 0; SL.pick = SL.n + 1; slBuild(); slDraw([`Each slide of a ${SL.n}×${SL.n} is a ${SL.n}-cycle, ${SL.n % 2 ? "an even" : "an odd"} permutation. Slide with the arrows, or tap a cell and press <b>Commutator</b>.`, ""]); }
+$("slGrid").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || SL.busy) return;
+  if (b.classList.contains("tile")) { SL.pick = +b.dataset.p; slDraw([`Picked the cell in row ${((SL.pick / SL.n) | 0) + 1}, column ${SL.pick % SL.n + 1}. Press <b>Commutator</b>.`, ""]); return; }
+  slSlide(b.dataset.k, +b.dataset.i, +b.dataset.d); SL.slides++;
+  slDraw([`Slid ${b.dataset.k === "row" ? "row" : "column"} ${+b.dataset.i + 1} ${b.dataset.k === "row" ? (b.dataset.d > 0 ? "right" : "left") : (b.dataset.d > 0 ? "down" : "up")}. ${SL.slides} slide${SL.slides > 1 ? "s" : ""}, so the sign is ${SL.n % 2 ? "even whatever you do" : `(−1)<sup>${SL.slides}</sup> = ${SL.slides % 2 ? "odd" : "even"}`}.`, ""]);
+});
+$("slComm").onclick = async () => {
+  if (SL.busy) return;
+  SL.busy = true; $("slComm").disabled = true;
+  const r = (SL.pick / SL.n) | 0, c = SL.pick % SL.n, seq = [["row", r, 1, "R: row right"], ["col", c, 1, "C: column down"], ["row", r, -1, "R⁻¹: row back left"], ["col", c, -1, "C⁻¹: column back up"]];
+  for (const [k, i, d, t] of seq) {
+    slSlide(k, i, d); SL.slides++;
+    slDraw([`${t}…`, "try"]);
+    await new Promise(res => setTimeout(res, REDUCED ? 250 : 650));
+  }
+  let alone = Array.from({ length: SL.n * SL.n }, (_, k) => k);
+  for (const [k, i, d] of seq) alone = slSlide(k, i, d, alone);
+  const cyc = slCycles(alone).cycles;
+  slDraw([`R C R⁻¹ C⁻¹ for row ${r + 1} and column ${c + 1} is, on its own, the 3-cycle <b>${cyc.map(x => `(${x.join(" ")})`).join("")}</b>: only three cells move, and the permutation is even.`, "ok"]);
+  SL.busy = false; $("slComm").disabled = false;
+};
+$("slMix").onclick = () => { if (SL.busy) return; for (let k = 0; k < 25; k++) { slSlide(Math.random() < .5 ? "row" : "col", (Math.random() * SL.n) | 0, Math.random() < .5 ? 1 : -1); SL.slides++; } slDraw([`25 random slides. On ${SL.n}×${SL.n} the sign is ${SL.n % 2 ? "always even" : "(−1)<sup>number of slides</sup>"}.`, ""]); };
+$("slReset").onclick = () => { if (!SL.busy) slReset(); };
+segInit($("slSize"), d => { if (SL.busy) return; SL.n = +d.n; slReset(); });
+(function slOrders() {
+  const fact = n => { let f = 1n; for (let k = 2n; k <= BigInt(n); k++) f *= k; return f; };
+  const a81 = (fact(81) / 2n).toString(), g = s => BigInt(s).toLocaleString("en-US");
+  $("slOrders").innerHTML = `<b>How big are these groups?</b> |S<sub>16</sub>| = 16! = ${g(fact(16))}. |S<sub>36</sub>| = 36! = ${g(fact(36))}. |A<sub>81</sub>| = 81!/2, a number with ${a81.length} digits: <span class="bigint">${a81}</span>.`;
+})();
+
+// ───────────────────────── The page ─────────────────────────
+// Back: return to the game that opened the Lab (with its Settings still open, if the browser kept the page), or open it.
+(function () {
+  const from = new URLSearchParams(location.search).get("from"), GAME = { classic: "../", mirror: "../mirror/", slider: "../slider/", killer: "../killer/" };
+  const back = $("back");
+  back.href = GAME[from] || "../";
+  back.addEventListener("click", e => {
+    try { const ref = new URL(document.referrer); if (ref.origin === location.origin && /\/sudoku\//.test(ref.pathname) && history.length > 1) { e.preventDefault(); history.back(); } } catch (err) {}
+  });
+  // The contents links scroll without adding history entries, so Back still goes straight back to the game.
+  document.querySelector(".toc").addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" }); });
+})();
+function redrawCanvases() { s1Tree(); ecDraw(); }
+addEventListener("resize", () => { clearTimeout(redrawCanvases.t); redrawCanvases.t = setTimeout(redrawCanvases, 120); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawCanvases);
+addEventListener("storage", e => { if (e.key === "icerm-sudoku-theme") redrawCanvases(); });
+
+s1Reset(true);
+s2Load(toGrid(SAMPLES.hard));
+ecDraw(); cgDraw();
+s3Reset(true); dyReset(true);
+S4.grid = randomGrid(9); s4Draw(); msg($("s4Msg"), "A completed grid. Pick a symmetry and press <b>Dig a puzzle</b>.");
+GS.g = randomGrid(9); GS.board.fill(GS.g); msg($("gsMsg"), "A completed 9×9 grid. Press any move.");
+s6Show();
+shData(6).then(d => { SH.idx = d.free.findIndex(s => s.stab.length === 1); shDraw(); });
+slReset();
+</script>
+</body>
+</html>

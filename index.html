@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mathematical Exploration Apps · ICERM showcase</title>
-<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter, the Poincaré Disk Geodesic Explorer, Sudoku, the Random Walk Maze, Mirror Sudoku, the Sliding Puzzle and the Interactive Calculus Laboratory.">
+<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter, the Poincaré Disk Geodesic Explorer, Sudoku, the Random Walk Maze, Mirror Sudoku, Slider Sudoku, the Sliding Puzzle and the Interactive Calculus Laboratory.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111316' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M2 16h28M16 2a14 14 0 0 1 0 28' fill='none' stroke='%23338ced' stroke-width='1.5'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -90,8 +90,8 @@
     <a class="card" href="sudoku/" id="card-sudoku">
       <canvas id="thumb-sudoku" aria-hidden="true"></canvas>
       <div class="body">
-        <h2>Sudoku: Classic and Mirror</h2>
-        <p>Two Sudoku games in one. Classic: fresh 9×9 puzzles with exactly one solution, graded Easy to Expert by the techniques a person needs. Mirror: regions of the same color are twins, one turned or flipped onto the other, so matching cells hold the same digit; play 4×4, 6×6 or 9×9. Choose Challenge (three hearts, limited hints) or Coach (unlimited hints) when you start. Made for phones too.</p>
+        <h2>Sudoku: Classic, Mirror, Slider and Killer</h2>
+        <p>Four Sudoku games in one. Classic: fresh puzzles with exactly one solution, graded Easy to Expert by the techniques a person needs. Mirror: regions of the same color are twins, one turned or flipped onto the other, so matching cells hold the same digit. Slider: a solved grid mixed up by sliding whole rows and columns round; slide them back. Killer: dashed cages show the sum of their digits, with few or no digits given. All come in 4×4, 6×6 and 9×9. Choose Challenge (three hearts, limited hints) or Coach (unlimited hints) when you start. Made for phones too.</p>
         <div class="tags"><span>Puzzles</span><span>Backtracking search</span><span>Symmetry</span></div>
         <span class="open">Play →</span>
       </div>
@@ -117,12 +117,22 @@
       </div>
     </a>
 
+    <a class="card" href="bridge/">
+      <canvas id="thumb-bridge" aria-hidden="true"></canvas>
+      <div class="body">
+        <h2>Bridge Master</h2>
+        <p>Contract bridge for one player: you sit South with a computer partner against two computer opponents, at a green-felt table. Bid with a bidding box, where Hint explains every bid in plain words and a tap on any bid shows what it means, then tap or drag your cards to play. Duplicate or rubber scoring worked out line by line, practice hands for bidding, declarer play and defence, a replay of every deal from any trick, and the odds of how the opponents' trumps split. The computer only uses the cards it is allowed to see: near the end of each deal it samples possible layouts of the hidden cards and solves each one exactly, a small Monte Carlo method. Installs on a phone and works offline.</p>
+        <div class="tags"><span>Probability</span><span>Monte Carlo + exact search</span><span>Card game</span></div>
+        <span class="open">Play →</span>
+      </div>
+    </a>
+
     <a class="card" href="calculus-lab/">
       <canvas id="thumb-calculus" aria-hidden="true"></canvas>
       <div class="body">
         <h2>Interactive Calculus Laboratory</h2>
-        <p>Practise all of Calculus I, II and III, from limits and derivatives to series, multiple integrals and Stokes' theorem, on problems generated fresh every time, with hints, step-by-step solutions and answer checking. Drag tangent lines, sweep out solids of revolution, follow slope fields, ride along space curves with their TNB frame and probe the divergence and curl of a vector field. Instructors can build worksheets and exams in several versions, with answer keys, LaTeX export and a presentation mode, or send a set as an assignment link and mark the results codes students hand in.</p>
-        <div class="tags"><span>Calculus I–III</span><span>Exact arithmetic</span><span>Worksheets &amp; exams</span><span>Assignments</span></div>
+        <p>A course of 138 lessons in 12 modules, from precalculus to differential equations, with a concept map, lecture mode, applied labs and a reference library. Practise all of Calculus I, II and III, from limits and derivatives to series, multiple integrals and Stokes' theorem, on problems generated fresh every time, with hints, step-by-step solutions and answer checking. Sketch f′, a slope-field solution or a Taylor polynomial with your finger and get it scored, mark maxima and inflection points or aim a solution through a target by dragging on a graph, turn the letters in any function into sliders, see your own answer graphed against the correct one, drag tangent lines, sweep out solids of revolution, follow slope fields, ride along space curves with their TNB frame and probe the divergence and curl of a vector field. Instructors can build worksheets and exams in several versions, with answer keys, LaTeX export and a presentation mode, or send a set as an assignment link, with drag and sketch questions too, and mark the results codes students hand in.</p>
+        <div class="tags"><span>Calculus I–III</span><span>138 lessons</span><span>Sketch &amp; drag</span><span>Exact arithmetic</span><span>Worksheets &amp; exams</span><span>Assignments</span></div>
         <span class="open">Open the lab →</span>
       </div>
     </a>
@@ -500,9 +510,53 @@ function drawSliding() {
     if (t === 14 || t === 15) { ctx.strokeStyle = "#c8322f"; ctx.lineWidth = Math.max(2, cell * 0.05); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x + 2, y + 2, cell - 4, cell - 4, cell * 0.08) : ctx.rect(x + 2, y + 2, cell - 4, cell - 4); ctx.stroke(); }
   });
 }
-function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudokus(); drawMaze(); drawSliding(); drawCalculus(); }
+// A bridge table: your hand face up at the bottom, a trick in the middle, card backs for the other three.
+function drawBridge() {
+  const canvas = document.getElementById("thumb-bridge");
+  const { ctx, w, h } = setup(canvas);
+  ctx.fillStyle = "#103c30"; ctx.fillRect(0, 0, w, h);
+  const rr = (x, y, a, b, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, a, b, r) : ctx.rect(x, y, a, b); };
+  const tx = w * 0.05, ty = h * 0.06, tw = w * 0.9, th = h * 0.88;
+  const felt = ctx.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, w * 0.55);
+  felt.addColorStop(0, "#2a7a5b"); felt.addColorStop(1, "#103c30");
+  ctx.fillStyle = felt; ctx.strokeStyle = "#b69b64"; ctx.lineWidth = 1.3; rr(tx, ty, tw, th, h * 0.09); ctx.fill(); ctx.stroke();
+  const cw = h * 0.19, ch = cw * 1.4;
+  const colors = ["#1a7a4c", "#d46a12", "#b62d37", "#202526"], sym = ["♣", "♦", "♥", "♠"];
+  function face(x, y, rank, s, rot) {
+    ctx.save(); ctx.translate(x + cw / 2, y + ch / 2); ctx.rotate(rot || 0); ctx.translate(-cw / 2, -ch / 2);
+    ctx.shadowColor = "rgba(0,0,0,.15)"; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+    ctx.fillStyle = "#fffdf5"; rr(0, 0, cw, ch, cw * 0.11); ctx.fill(); ctx.shadowColor = "transparent";
+    ctx.strokeStyle = "#d8cfb8"; ctx.stroke();
+    ctx.fillStyle = colors[s]; ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.font = "800 " + Math.round(cw * 0.34) + "px system-ui, sans-serif"; ctx.fillText(rank, cw * 0.09, cw * 0.06);
+    ctx.font = Math.round(cw * 0.3) + "px system-ui, sans-serif"; ctx.fillText(sym[s], cw * 0.1, cw * 0.42);
+    ctx.font = Math.round(cw * 0.46) + "px system-ui, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText(sym[s], cw * 0.93, ch * 0.97);
+    ctx.restore();
+  }
+  function back(x, y, a, b) {
+    ctx.fillStyle = "#d8c9a9"; rr(x - 1, y - 1, a + 2, b + 2, a * 0.12); ctx.fill();
+    ctx.fillStyle = "#233c59"; rr(x, y, a, b, a * 0.1); ctx.fill();
+    ctx.save(); rr(x, y, a, b, a * 0.14); ctx.clip(); ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = a * 0.12;
+    for (let k = -b; k < a + b; k += a * 0.32) { ctx.beginPath(); ctx.moveTo(x + k, y); ctx.lineTo(x + k + b, y + b); ctx.stroke(); }
+    ctx.restore();
+  }
+  // North, West, East: backs
+  const bw = cw * 0.62, bh = bw * 1.4;
+  for (let i = 0; i < 5; i++) back(w / 2 - bw * 1.4 + i * bw * 0.45, ty + h * 0.04, bw, bh);
+  for (let i = 0; i < 4; i++) { back(tx + w * 0.04 + i * bw * 0.3, h * 0.38, bw, bh); back(tx + tw - w * 0.04 - bw - i * bw * 0.3, h * 0.38, bw, bh); }
+  // the trick
+  face(w / 2 - cw * 0.5, h * 0.27, "K", 2, -0.05);
+  face(w / 2 - cw * 1.55, h * 0.4, "4", 2, -0.12);
+  face(w / 2 + cw * 0.55, h * 0.4, "A", 2, 0.1);
+  // your hand
+  const hand = [["A", 3], ["Q", 3], ["9", 3], ["7", 3], ["J", 2], ["8", 2], ["K", 0], ["10", 0], ["5", 0], ["Q", 1], ["6", 1]];
+  const step = Math.min(cw * 0.55, (tw * 0.84 - cw) / (hand.length - 1));
+  const x0 = w / 2 - (cw + step * (hand.length - 1)) / 2, y0 = ty + th - ch * 0.82;
+  hand.forEach(([r, s], i) => face(x0 + i * step, y0 - (s === 2 ? ch * 0.1 : 0), r, s, 0));
+}
+function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudokus(); drawMaze(); drawSliding(); drawBridge(); drawCalculus(); }
 // The Sudoku card opens whichever Sudoku game was played last.
-try { if (localStorage.getItem("icerm-sudoku-game") === "mirror") document.getElementById("card-sudoku").href = "sudoku/mirror/"; } catch (e) {}
+try { const last = localStorage.getItem("icerm-sudoku-game"); if (last === "mirror" || last === "slider") document.getElementById("card-sudoku").href = `sudoku/${last}/`; } catch (e) {}
 drawAll();
 let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(drawAll, 150); });
 </script>

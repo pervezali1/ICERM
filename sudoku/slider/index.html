@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sudoku">
+<script>
+// Opened as the installed app: hide the links to the rest of the website, so Sudoku stands on its own. That is the app
+// installed from the browser (display-mode standalone) or the Android app from Google Play, which opens ?via=play.
+// The Play app is remembered for the visit, since moving between Classic, Mirror, Slider and Killer drops the query.
+try { if (new URLSearchParams(location.search).get("via") === "play") sessionStorage.setItem("icerm-sudoku-play", "1"); } catch (e) {}
+function inPlayApp() { try { return sessionStorage.getItem("icerm-sudoku-play") === "1"; } catch (e) { return false; } }
+if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true) document.documentElement.classList.add("installed");
+</script>
+<title>Slider Sudoku · ICERM showcase</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="description" content="Slider Sudoku: a solved Sudoku has been mixed up by sliding whole rows and columns round. Slide them back until every row, column and box holds each digit once. 4×4, 6×6 and 9×9, from a one-slide Starter to Expert, made for phones too.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='%23ffffff' stroke='%231b1f24' stroke-width='2'/%3E%3Crect x='3' y='11.3' width='26' height='9.4' fill='%232f6fd0'/%3E%3Cpath d='M11.3 2v28M20.7 2v28M2 11.3h28M2 20.7h28' stroke='%231b1f24' stroke-width='1.5'/%3E%3Cpath d='M9 16h14M19.5 13.2 23 16l-3.5 2.8M12.5 13.2 9 16l3.5 2.8' stroke='%23ffffff' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --n: 9; --fs: 0.07;   /* grid size and digit size (a fraction of the board): set per size */
+    color-scheme: light;
+    --bg: #f5f6f8;
+    --surface-1: #ffffff;
+    --surface-2: #eef1f5;
+    --border: #d6dbe2;
+    --text-primary: #1b1f24;
+    --text-secondary: #5a636e;
+    --accent: #2f6fd0;
+    --link: #1f5fbf;
+    --ok: #1a8754;
+    --bad: #c8322f;
+    --line: #cfd5dd;
+    --line-strong: #3a4350;
+    --peer: #edf1f7;
+    --same: #d6e3f7;
+    --sel: #b9d0f4;
+    --bad-bg: #fbe7e6;
+    --off: #fcefd6;          /* a digit that is out of place (not where it was before the mix) */
+    --off-lift: #f5e6c9;     /* the same, on a line that is picked up */
+  }
+  * { box-sizing: border-box; }
+  html {
+    -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    touch-action: manipulation;            /* no double-tap zoom anywhere */
+    overscroll-behavior: none;             /* no pull-to-refresh or rubber-band mid-game */
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0; background: var(--bg); color: var(--text-primary);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  button { font: inherit; color: inherit; touch-action: manipulation; }
+  a { color: var(--link); }
+  [hidden] { display: none !important; }
+
+  /* Board size: the whole game (bar, slide count, board, message, tools) fits one phone screen. */
+  .app {
+    --board: min(calc(100vw - 20px), max(calc(100vh - 232px), 280px), 600px);
+    display: grid; justify-content: center;
+    grid-template-columns: var(--board);
+    grid-template-areas: "bar" "strip" "board" "msg" "tools";
+    row-gap: 8px;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  @supports (height: 100dvh) {
+    .app { --board: min(calc(100vw - 20px), max(calc(100dvh - 232px), 280px), 600px); }
+  }
+
+  .bar { grid-area: bar; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 40px; }
+  .back { justify-self: start; text-decoration: none; font-size: 14px; padding: 8px 4px; }
+  .installed .site-links, .installed .install-help { display: none; }
+  .bar h1 { margin: 0; font-size: 19px; font-weight: 680; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .tag { font-size: 12px; font-weight: 600; color: var(--text-secondary); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; letter-spacing: 0; }
+  .timer {
+    justify-self: end; display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; cursor: pointer;
+    font-variant-numeric: tabular-nums; font-size: 15px; color: var(--text-secondary);
+  }
+  .timer svg { width: 14px; height: 14px; }
+
+  .strip { grid-area: strip; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 26px; }
+  .strip .tag { justify-self: start; }
+  .slides { justify-self: center; font-size: 13.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .slides b { color: var(--text-primary); font-size: 16px; font-weight: 700; }
+  .slides.over b { color: #b86200; }
+  .coach {
+    justify-self: end; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 11px 0 9px;
+    font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation;
+    color: var(--text-secondary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 999px;
+  }
+  .coach .inf { font-size: 17px; line-height: 1; font-weight: 500; margin-top: -1px; }
+  .coach.on { color: #fff; background: var(--ok); border-color: var(--ok); }
+  .coach .lock { display: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+  .coach.locked { color: #8a929c; background: transparent; border-style: dashed; }   /* a Challenge game: Coach stays off until it ends */
+  .coach.locked .inf { display: none; }
+  .coach.locked .lock { display: inline; }
+  .tool .badge.inf { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 11px; padding: 0 4px; }
+
+  .board-wrap { grid-area: board; position: relative; width: var(--board); height: var(--board); }
+  .board {
+    width: 100%; height: 100%; display: grid;
+    grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr);
+    background: var(--surface-1); border: 2px solid var(--line-strong); border-radius: 6px; overflow: hidden;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; touch-action: none;   /* a drag slides a line, never scrolls */
+  }
+  .board:focus-visible { box-shadow: 0 0 0 3px rgba(47, 111, 208, .35); }
+  @media (hover: none) { .board:focus-visible { box-shadow: none; } }
+  .row { display: contents; }
+  .cell {
+    position: relative; display: grid; place-items: center; min-width: 0; min-height: 0;
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    font-size: calc(var(--board) * var(--fs)); line-height: 1; cursor: pointer;
+    font-variant-numeric: tabular-nums; color: var(--text-primary); font-weight: 600; touch-action: none;
+  }
+  .cell.bx { border-right: 2px solid var(--line-strong); }   /* box edges */
+  .cell.cl { border-right: 0; }
+  .cell.by { border-bottom: 2px solid var(--line-strong); }
+  .cell.rl { border-bottom: 0; }
+  .cell.off { background: var(--off); }
+  .cell.peer { background: var(--peer); }
+  .cell.same { background: var(--same); }
+  .cell.bad { color: var(--bad); }
+  .cell.sel { background: var(--sel); }
+  .cell.hinted { animation: hinted 1.6s ease-out; }
+  .cell.done { animation: done 0.7s ease-out; }
+  @keyframes hinted { 0%, 40% { background: rgba(26, 135, 84, .32); } }
+  @keyframes done { 0% { background: rgba(47, 111, 208, .28); } }
+  .board.won .cell { animation: wave 1.1s ease-in-out both; animation-delay: calc(var(--d) * 45ms); }
+  @keyframes wave { 40% { background: rgba(26, 135, 84, .22); transform: scale(0.94); } }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+  #winCover:not([hidden]) .sheet { animation: pop-in .5s cubic-bezier(.18, 1.5, .4, 1) both; }
+  @keyframes pop-in { from { transform: scale(.55); opacity: 0; } }
+  /* A line that is picked up: a strip over the board with three copies of its digits, so it wraps round as it slides. */
+  .cell.lifted { color: transparent; }
+  .lift { position: absolute; z-index: 2; overflow: hidden; pointer-events: none; background: #e6eefb; box-shadow: 0 0 0 1px rgba(47, 111, 208, .55), 0 3px 12px rgba(16, 24, 40, .22); }
+  .lift .track { position: absolute; left: 0; top: 0; display: flex; will-change: transform; }
+  .lift.lift-col .track { flex-direction: column; }
+  .lift .sc { flex: none; display: grid; place-items: center; font-size: calc(var(--board) * var(--fs)); line-height: 1; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; box-shadow: inset -1px 0 0 #b8c8e2; }
+  .lift.lift-col .sc { box-shadow: inset 0 -1px 0 #b8c8e2; }
+  .lift .sc.bad { color: var(--bad); }
+  .lift .sc.off { background: var(--off-lift); }
+  .lift .sep { position: absolute; background: var(--line-strong); }
+  .lift.lift-row .sep { top: 0; bottom: 0; width: 2px; margin-left: -1px; }
+  .lift.lift-col .sep { left: 0; right: 0; height: 2px; margin-top: -1px; }
+
+  .cover {
+    position: absolute; inset: 0; border-radius: 6px; display: grid; place-items: center; padding: 12px; z-index: 3;
+    background: rgba(245, 246, 248, .9); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  }
+  .cover.opaque { background: var(--bg); }
+  .cover.light { background: rgba(255, 255, 255, .55); }
+  .sheet {
+    width: min(100%, 360px); background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(16, 24, 40, .14); padding: 14px; text-align: center;
+  }
+  .sheet h2 { margin: 0 0 10px; font-size: 18px; font-weight: 680; }
+  .sheet p { margin: 0 0 12px; color: var(--text-secondary); font-size: 14px; }
+  .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .levels button {
+    display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 9px 6px; min-height: 54px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+  }
+  .levels button b { font-size: 16px; font-weight: 650; }
+  .levels button span { font-size: 11.5px; color: var(--text-secondary); line-height: 1.25; }
+  .levels button.current, .levels button.suggest { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .levels button[data-level="starter"] { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 8px; min-height: 46px; }
+  .levels .new-pill { font-style: normal; font-size: 11px; font-weight: 700; line-height: 1; color: #fff; background: var(--accent); border-radius: 999px; padding: 3px 8px; }
+  .levels .pb { font-style: normal; font-size: 11.5px; font-weight: 650; color: var(--accent); line-height: 1.25; }
+  .levels .pb:empty { display: none; }
+  /* The New game sheet covers the whole page (not just the board), so it fits and scrolls on small and sideways phones. */
+  #sheet { position: fixed; inset: 0; z-index: 20; border-radius: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+  #sheet .sheet { margin: auto; }
+  @media (max-height: 520px) {
+    #sheet { padding: 8px; }
+    .sheet h2 { margin-bottom: 6px; }
+    .ask { margin-bottom: 4px; }
+    .modes { margin-bottom: 8px; }
+    .modes button, .sizes button { min-height: 40px; padding: 3px 4px; }
+    .sizes { margin-bottom: 8px; }
+  }
+  .bar-end { justify-self: end; display: flex; align-items: center; gap: 2px; }
+  .install {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 7px; border: 1px solid transparent; border-radius: 8px;
+    background: transparent; color: var(--accent); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .install[hidden], .install-row[hidden] { display: none; }
+  .install svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .install span { display: none; }
+  .sheet-install { margin: 10px auto 0; font-size: 13.5px; }
+  .sheet-install svg { width: 17px; height: 17px; }
+  @media (min-width: 760px), (min-width: 640px) and (orientation: landscape) { .install span { display: inline; } }   /* labels where the header has room */
+  @media (max-width: 469px) { .bar-end .install { display: none; } }   /* phones: the gear's Settings panel and the New game sheet offer it */
+  @media (max-width: 379px) {   /* small phones: let the title sit between the link and the buttons */
+    .bar { grid-template-columns: auto 1fr auto; column-gap: 4px; }
+    .bar h1 { justify-self: center; }
+    .timer, .hbtn { padding-left: 4px; padding-right: 4px; }
+  }
+  @media (hover: hover) { .install:hover { background: var(--surface-2); } }
+  .install-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 14px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
+  .install-row span { color: var(--text-secondary); font-size: 14px; }
+  .install-row b { color: var(--text-primary); }
+  .install-row .btn { flex: none; min-height: 40px; padding: 8px 14px; }
+  .btn.share { display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: var(--accent); font-weight: 600; }
+  .btn.share svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #btnShareWin { width: 100%; margin-top: 8px; }
+  #installCover { position: fixed; inset: 0; z-index: 30; border-radius: 0; display: flex; overflow-y: auto; padding: 16px; }
+  #installCover .sheet { margin: auto; }
+  .ask { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .modes button {
+    min-height: 46px; padding: 6px 4px; border: 0; background: var(--surface-1); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.2;
+  }
+  .modes button + button { border-left: 1px solid var(--border); }
+  #games { grid-template-columns: repeat(4, 1fr); }
+  .modes button b { font-size: 15px; font-weight: 650; }
+  .modes button i { font-style: normal; }
+  .modes .hrt { color: #e0393e; }
+  .modes button span { font-size: 11.5px; color: var(--text-secondary); }
+  .modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .modes button[data-coach="1"][aria-pressed="true"] { background: var(--ok); }
+  .modes button[aria-pressed="true"] span, .modes button[aria-pressed="true"] .hrt { color: rgba(255, 255, 255, .9); }
+  .levels button:disabled { opacity: .5; cursor: default; }
+  .sizes { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .sizes button { min-height: 44px; padding: 6px 4px; border: 0; background: var(--surface-1); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; }
+  .sizes button + button { border-left: 1px solid var(--border); }
+  .sizes button b { font-size: 15px; font-weight: 650; }
+  .sizes button span { font-size: 11.5px; color: var(--text-secondary); }
+  .sizes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .sizes button[aria-pressed="true"] span { color: rgba(255, 255, 255, .85); }
+  .sheet .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .btn {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 44px;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .spinner { width: 28px; height: 28px; margin: 4px auto 10px; border-radius: 50%; border: 3px solid var(--surface-2); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .msg {
+    grid-area: msg; margin: 0; min-height: 2.9em; font-size: 13.5px; line-height: 1.4; color: var(--text-secondary);
+    text-align: center; display: flex; align-items: center; justify-content: center;
+  }
+  .msg.ok { color: var(--ok); }
+  .msg.bad { color: var(--bad); }
+
+  .tools { grid-area: tools; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; user-select: none; -webkit-user-select: none; }
+  .tool {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 52px; padding: 4px 2px; background: transparent; border: 0; border-radius: 10px; cursor: pointer;
+    color: var(--text-secondary); font-size: 12px; font-weight: 550;
+  }
+  .tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tool:disabled, .tool.off { opacity: .38; cursor: default; }
+  .tool[aria-pressed="true"] { color: var(--accent); background: rgba(47, 111, 208, .1); }
+  .tool .badge {
+    position: absolute; top: 3px; right: calc(50% - 25px); font-size: 9px; font-weight: 700; line-height: 1;
+    padding: 2px 4px; border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border);
+  }
+  .tool[aria-pressed="true"] .badge { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+
+  @media (hover: hover) {
+    .tool:hover:not(:disabled) { background: var(--surface-2); }
+    .levels button:hover, .btn:hover { border-color: #98a1ad; }
+    .btn.primary:hover { border-color: var(--accent); filter: brightness(1.05); }
+    .timer:hover { border-color: var(--border); background: var(--surface-1); }
+  }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Settings, how to play and how it works live in a full-page panel opened by the gear in the header, so the game screen stays clean. */
+  .hbtn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 7px; border: 1px solid transparent; border-radius: 8px;
+    background: transparent; color: var(--text-secondary); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .hbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .hbtn span { display: none; }
+  @media (min-width: 760px), (min-width: 640px) and (orientation: landscape) { .hbtn span { display: inline; } }
+  @media (hover: hover) { .hbtn:hover { background: var(--surface-2); color: var(--text-primary); } }
+  #settingsCover { position: fixed; inset: 0; z-index: 20; border-radius: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+  .info {
+    margin: auto; width: min(100%, 560px); background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(16, 24, 40, .14); padding: 0 18px 16px; font-size: 14px; text-align: left;
+  }
+  .info-head {
+    position: sticky; top: -16px; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+    margin: 0 -18px 4px; padding: 12px 10px 10px 18px; background: var(--surface-1); border-bottom: 1px solid var(--border); border-radius: 12px 12px 0 0;
+  }
+  .info .info-head h2 { margin: 0; font-size: 18px; font-weight: 680; text-transform: none; letter-spacing: 0; color: var(--text-primary); }
+  .info:focus { outline: none; }
+  .close { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+  .close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  @media (hover: hover) { .close:hover { background: var(--surface-2); color: var(--text-primary); } }
+  @media (max-width: 480px) { #settingsCover { padding: 0; } .info { border-radius: 0; border: 0; min-height: 100%; } .info-head { top: 0; border-radius: 0; } }
+  .info h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); margin: 18px 0 8px; font-weight: 600; }
+  .check { display: flex; align-items: flex-start; gap: 10px; margin: 9px 0; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+  .about { color: var(--text-secondary); font-size: 13.5px; }
+  .about p { margin: 8px 0; }
+  .about b { color: var(--text-primary); font-weight: 600; }
+  .keys-help { display: none; }
+  @media (hover: hover) and (pointer: fine) { .keys-help { display: block; } }
+  kbd { font: 12px ui-monospace, Menlo, monospace; background: var(--surface-1); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--text-primary); }
+  .stats { color: var(--text-secondary); font-size: 13px; }
+  .info h2.best-h { margin-top: 16px; }
+  .best-books { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 18px; }
+  table.best { flex: 1 1 220px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.best caption { text-align: left; font-weight: 650; color: var(--text-primary); padding: 0 0 4px; }
+  table.best th, table.best td { padding: 5px 4px; text-align: center; border-bottom: 1px solid var(--border); }
+  table.best thead th { color: var(--text-secondary); font-weight: 600; font-size: 12px; }
+  table.best tbody th { text-align: left; font-weight: 500; color: var(--text-primary); padding-left: 0; }
+  table.best td.got { color: var(--text-primary); font-weight: 650; }
+  table.best td.none { color: #a3abb6; }
+  table.best td.na { background: var(--surface-2); }
+  .info .best-note { margin: 8px 0 0; }
+  /* Daily puzzle: a row on the New game sheet, and a full-page panel with the streak and a month calendar. */
+  .daily-row {
+    width: 100%; display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 9px 10px 9px 12px; text-align: left;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; color: inherit; font: inherit;
+  }
+  .daily-row .cal-ico { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .daily-row .cal-ico .star { fill: #f2b01e; stroke: none; }
+  .tag .cal-tag { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
+  .dr-text { flex: 1; display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+  .dr-text b { font-size: 15px; font-weight: 650; }
+  .dr-text span { font-size: 12px; color: var(--text-secondary); }
+  .daily-row.done .dr-text span { color: var(--ok); font-weight: 600; }
+  .streak { display: inline-flex; align-items: center; gap: 1px; font-weight: 700; font-size: 15px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .streak svg { width: 20px; height: 20px; }
+  .streak svg, .streak-box .flame { fill: #bcc3cc; }
+  .streak.on { color: #d2600f; }
+  .streak.on svg, .streak-box.on .flame { fill: #f07c1b; }
+  .daily-row .chev { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--text-secondary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #dailyCover { position: fixed; inset: 0; z-index: 25; border-radius: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+  .info.daily { width: min(100%, 440px); }
+  @media (max-width: 480px) { #dailyCover { padding: 0; } }
+  .streak-box { display: flex; align-items: center; gap: 12px; margin: 12px 0 4px; padding: 10px 12px; background: var(--surface-2); border-radius: 12px; }
+  .streak-box .flame { width: 36px; height: 36px; flex: none; }
+  .streak-box b { display: block; font-size: 16px; font-weight: 680; }
+  .streak-box span { font-size: 13px; color: var(--text-secondary); line-height: 1.35; display: block; }
+  .cal-head { display: flex; align-items: center; gap: 2px; margin: 14px 0 6px; }
+  .cal-head b { font-size: 16px; font-weight: 650; min-width: 8.6em; text-align: center; }
+  .cal-count { margin-left: auto; font-weight: 650; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .cal-count i { font-style: normal; color: #f2b01e; }
+  .cal-nav { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 8px; cursor: pointer; color: var(--text-primary); }
+  .cal-nav:disabled { opacity: .3; cursor: default; }
+  .cal-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; text-align: center; align-items: center; }
+  .cal .wd { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); padding: 2px 0 4px; }
+  .day {
+    position: relative; justify-self: center; width: min(100%, 44px); aspect-ratio: 1; border: 0; border-radius: 50%; padding: 0;
+    background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: var(--text-primary); cursor: pointer; font-variant-numeric: tabular-nums;
+  }
+  .day:disabled { color: #c3c9d1; font-weight: 500; cursor: default; }
+  .day.today { box-shadow: inset 0 0 0 2px var(--accent); }
+  .day.sel { background: var(--accent); color: #fff; }
+  .day.solved::after { content: "★"; position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); font-size: 10px; line-height: 1; color: #f2b01e; }
+  .day.sel.solved::after { color: #ffd76a; }
+  @media (hover: hover) { .day:not(:disabled):not(.sel):hover, .cal-nav:not(:disabled):hover { background: var(--surface-2); } .daily-row:hover { border-color: #98a1ad; } }
+  .daily-info { margin: 12px 0 10px; font-size: 14px; color: var(--text-secondary); text-align: center; min-height: 2.7em; }
+  .daily-play { width: 100%; }
+  .info .daily-about { margin: 12px 0 0; font-size: 12.5px; }
+  /* Home screen: Sudoku opens here, a hub for all four games. The title, today's daily puzzle with the streak, Continue for
+     the game played last (with a small picture of its board), New Game, the four games to explore, and tabs along the bottom. */
+  body { --tabh: 60px; }
+  .home { position: fixed; inset: 0; z-index: 15; overflow-y: auto; overscroll-behavior: contain; background: var(--surface-1); }
+  .home-in {
+    width: min(100%, 520px); margin: 0 auto; display: flex; flex-direction: column; gap: 16px;
+    padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(var(--tabh) + 16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .home-now, .home-play { display: contents; }   /* two columns on wide screens */
+  .home-head { display: flex; align-items: center; gap: 12px; padding-top: 6px; }
+  .home-logo { width: 46px; height: 46px; flex: none; border-radius: 11px; box-shadow: 0 3px 10px rgba(47, 111, 208, .22); }
+  .home-name { flex: 1; min-width: 0; }
+  .home .home-title { margin: 0; font-size: clamp(22px, 7vw, 30px); font-weight: 760; letter-spacing: -.02em; line-height: 1.1; color: var(--text-primary); }
+  .home-tag { margin: 3px 0 0; font-size: 14.5px; color: var(--text-secondary); }
+  .home-gear { flex: none; width: 46px; height: 46px; justify-content: center; border-radius: 12px; color: var(--text-primary); }
+  .home-gear svg { width: 27px; height: 27px; }
+  .daily-card {
+    position: relative; overflow: hidden; isolation: isolate; padding: 18px; color: #fff; border-radius: 22px;
+    background: linear-gradient(155deg, #3f7fdc 0%, #2a63bd 80%); box-shadow: 0 12px 28px rgba(47, 111, 208, .26);
+  }
+  .daily-card::after {       /* a faint Sudoku grid in the corner */
+    content: ""; position: absolute; z-index: -1; right: -30px; bottom: -46px; width: 150px; height: 150px; transform: rotate(-14deg); opacity: .14;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90' fill='none' stroke='white' stroke-width='2.4'%3E%3Crect x='2' y='2' width='86' height='86' rx='9'/%3E%3Cpath d='M31 2v86M59 2v86M2 31h86M2 59h86'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .daily-card p { margin: 0; }
+  .dc-top { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+  .dc-cal { width: 26px; height: 26px; flex: none; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dc-cal .dots, .tabbar .dots { stroke-width: 2.4; }
+  .daily-card .dc-kicker { flex: 1; min-width: 0; font-size: 18px; font-weight: 650; }
+  .home-streak {
+    display: inline-flex; align-items: center; gap: 4px; margin: -4px -8px -4px 0; padding: 4px 8px; border: 0; border-radius: 10px;
+    background: transparent; color: #fff; font: inherit; font-size: 18px; font-weight: 650; cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .home-streak[hidden] { display: none; }
+  .home-streak svg { width: 24px; height: 24px; fill: #ffb547; }
+  .daily-card .dc-head { margin-top: 12px; font-size: 25px; font-weight: 720; letter-spacing: -.01em; line-height: 1.2; }
+  .daily-card .dc-sub { margin: 6px 0 16px; font-size: 15px; line-height: 1.35; color: rgba(255, 255, 255, .9); }
+  .dc-play {
+    width: 100%; min-height: 50px; padding: 8px 16px; border: 0; border-radius: 13px; background: #fff; color: var(--accent);
+    font: inherit; font-size: 18px; font-weight: 650; cursor: pointer; box-shadow: 0 3px 8px rgba(16, 24, 40, .16);
+  }
+  .cont-card {
+    width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px; text-align: left; font: inherit; color: var(--text-primary);
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 18px; cursor: pointer; box-shadow: 0 2px 10px rgba(16, 24, 40, .06);
+  }
+  .cont-card[hidden] { display: none; }
+  .cont-board { flex: none; width: clamp(72px, 22vw, 92px); aspect-ratio: 1; }
+  .cont-board svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .mb-bg { fill: var(--surface-1); }
+  .mb-thin { fill: none; stroke: #ccd5e2; stroke-width: .8; }
+  .mb-thick { fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: square; }
+  .mb-frame { fill: none; stroke: var(--accent); stroke-width: 3.2; }
+  .mb-d { fill: var(--text-primary); font-weight: 600; text-anchor: middle; }
+  .mb-d .mb-you { fill: var(--accent); font-weight: 500; }
+  .cont-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .cont-text b { font-size: clamp(16px, 5.2vw, 21px); font-weight: 720; line-height: 1.2; letter-spacing: -.01em; }
+  .cont-text span { font-size: 14.5px; line-height: 1.3; color: var(--text-secondary); }
+  .cont-go { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--fill, var(--accent)); box-shadow: 0 4px 10px rgba(47, 111, 208, .3); }
+  .cont-go svg { width: 22px; height: 22px; fill: #fff; }
+  .home-new {
+    width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 16px;
+    background: var(--fill, var(--accent)); color: #fff; font: inherit; font-size: 21px; font-weight: 680; cursor: pointer; box-shadow: 0 8px 20px rgba(47, 111, 208, .28);
+  }
+  .home-new svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+  .home .home-h { margin: 8px 0 -4px; font-size: 19px; font-weight: 700; color: var(--text-primary); }
+  .explore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* four games, two by two: icon beside the name */
+  .explore button {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 12px; row-gap: 1px; align-items: center; text-align: left;
+    padding: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-1); color: var(--text-primary); font: inherit; cursor: pointer;
+  }
+  .explore .gi { grid-row: 1 / 3; width: 50px; height: 50px; }
+  .explore b { align-self: end; font-size: 18px; font-weight: 700; }
+  .explore span { align-self: start; font-size: 13.5px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gi-cage { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 3 2.2; }
+  .gi-sum { fill: var(--accent); font: 700 7px system-ui, sans-serif; }
+  .gi-bg { fill: var(--surface-1); }
+  .gi-fill { fill: #b3cbf1; }
+  .gi-thin { fill: none; stroke: #c3cfe0; stroke-width: 1.1; }
+  .gi-thick { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: square; }
+  .gi-frame { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .gi-arrow { fill: none; stroke: #1f4f9e; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .home-links { margin: 0; min-height: 36px; display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 14px; }
+  .home-links a { text-decoration: none; padding: 6px 2px; }
+  .installed .home-links { display: none; }
+  .home-btn { justify-self: start; }
+  /* The tabs: Home, the daily calendar, Statistics, Awards and Settings. They stay on top of the panels they open. */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 27; background: var(--surface-1); border-top: 1px solid var(--border);
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .tabbar[hidden] { display: none; }
+  .tabs-in { width: min(100%, 560px); margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tabbar button {
+    min-height: var(--tabh); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 0;
+    border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .tabbar svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tabbar button[aria-current="page"] { color: var(--accent); }
+  .hub #settingsCover, .hub #dailyCover { bottom: calc(var(--tabh) + 1px + env(safe-area-inset-bottom)); }
+  @media (hover: hover) {
+    .dc-play:hover, .home-new:hover, .cont-card:hover .cont-go { filter: brightness(1.06); }
+    .home-streak:hover { background: rgba(255, 255, 255, .14); }
+    .cont-card:hover, .explore button:hover { border-color: #9fb6da; background: #f7faff; }
+    .tabbar button:not([aria-current]):hover { color: var(--text-primary); }
+  }
+  @media (max-width: 374px) {   /* small phones */
+    .home-in { gap: 14px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+    .home-logo { width: 40px; height: 40px; border-radius: 10px; }
+    .home-tag { font-size: 13.5px; }
+    .daily-card { padding: 16px; }
+    .daily-card .dc-head { font-size: 22px; }
+    .daily-card .dc-kicker, .home-streak { font-size: 16px; }
+    .daily-card .dc-sub { font-size: 14px; }
+    .cont-text span { font-size: 12.5px; }
+    .cont-card { gap: 11px; padding: 12px; }
+    .cont-go { width: 38px; height: 38px; }
+    .explore { gap: 8px; }
+    .explore button { column-gap: 8px; padding: 9px; }
+    .explore .gi { width: 38px; height: 38px; }
+    .explore b { font-size: 16px; }
+    .explore span { font-size: 11.5px; }
+    .tabbar button { font-size: 11.5px; }
+  }
+  @media (max-height: 700px) and (orientation: portrait) {   /* short phones */
+    .home-in { gap: 12px; }
+    .daily-card .dc-head { margin-top: 8px; font-size: 22px; }
+    .daily-card .dc-sub { margin-bottom: 12px; }
+    .dc-play { min-height: 46px; }
+    .home-new { min-height: 54px; }
+  }
+  @media (orientation: landscape) and (max-height: 560px), (min-width: 900px) and (orientation: landscape) {   /* sideways phones and computers: two columns */
+    .home-in { width: min(100%, 940px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 14px; align-content: start; }
+    .home-head, .home-links { grid-column: 1 / -1; }
+    .home-now, .home-play { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .home .home-h { margin: 4px 0 -4px; }
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    body { --tabh: 48px; }
+    .home-head { padding-top: 0; }
+    .home .home-title { font-size: 26px; }
+    .daily-card { padding: 14px 16px; }
+    .daily-card .dc-head { margin-top: 6px; font-size: 21px; }
+    .daily-card .dc-sub { margin-bottom: 10px; }
+    .dc-play { min-height: 44px; }
+    .home-new { min-height: 52px; }
+    .home-now, .home-play { gap: 12px; }
+    .cont-card { padding: 10px 12px; }
+    .cont-board { width: 66px; }
+    .explore .gi { width: 42px; height: 42px; }
+    .explore button { padding: 9px 12px; }
+    .tabbar button { flex-direction: row; gap: 7px; font-size: 13px; }
+    .tabbar svg { width: 22px; height: 22px; }
+  }
+  /* Settings menu: grouped rows that open their own pages (Awards, Statistics, Game settings, How to play, Rules, About). */
+  #settingsPanel { background: #edf0f5; }
+  #settingsPanel .info-head { display: grid; grid-template-columns: 40px 1fr 40px; padding: 10px 8px; }
+  #settingsPanel .info-head h2 { grid-column: 2; text-align: center; }
+  #btnSettingsBack { grid-column: 1; color: var(--accent); }
+  #btnSettingsBack svg { width: 24px; height: 24px; stroke-width: 2.4; }
+  #btnSettingsClose { grid-column: 3; }
+  .mgroup { margin: 14px 0 0; background: var(--surface-1); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+  .mgroup > * { position: relative; }
+  .mgroup > * + *::before { content: ""; position: absolute; z-index: 1; top: 0; left: 62px; right: 0; border-top: 1px solid #e3e7ed; }
+  .mrow {
+    width: 100%; display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 8px 12px 8px 14px; border: 0; background: transparent;
+    color: var(--text-primary); font: inherit; font-size: 16.5px; text-align: left; text-decoration: none; cursor: pointer;
+  }
+  .mi { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 9px; background: var(--c); color: #fff; font-style: normal; }
+  .mi svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mlabel { flex: 1; min-width: 0; }
+  .mval { color: var(--text-secondary); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mchev { width: 18px; height: 18px; flex: none; fill: none; stroke: #a3abb6; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mbig { display: grid; gap: 10px; margin-top: 14px; }
+  .mbig .mrow { min-height: 82px; padding: 10px 12px 10px 14px; border-radius: 14px; background: var(--surface-1); font-size: 19px; font-weight: 620; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+  .mi-circle { width: 58px; height: 58px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #e3ecfa; }
+  .mi-circle svg { width: 36px; height: 36px; }
+  .pg-card { margin: 14px 0 0; padding: 2px 16px 14px; background: var(--surface-1); border-radius: 14px; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+  .pg-card > h2:first-child { margin-top: 14px; }
+  .pg-card .about p:first-child { margin-top: 12px; }
+  #settingsPanel footer { margin: 18px 6px 0; text-align: center; }
+  @media (hover: hover) { .mrow:hover { background: #f6f8fb; } .mbig .mrow:hover { background: #fbfcfe; } }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; background: var(--surface-2); text-align: center; }
+  .tile b { font-size: 23px; font-weight: 750; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 12px; line-height: 1.25; color: var(--text-secondary); }
+  .tile.fire b { color: #d2600f; }
+  table.best.stat-table { width: 100%; }
+  table.stat-table td { font-weight: 600; color: var(--text-primary); }
+  .aw-sum { margin: 14px 0 0; font-size: 14px; color: var(--text-secondary); }
+  .aw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 8px; margin: 4px 0 4px; }
+  .aw { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+  .aw-badge { width: 58px; height: 58px; display: grid; place-items: center; margin-bottom: 4px; border-radius: 50%; background: #e4e8ee; color: #aab2bd; }
+  .aw-badge svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .aw b { font-size: 13px; font-weight: 650; line-height: 1.25; color: var(--text-secondary); }
+  .aw-how { font-size: 11.5px; line-height: 1.3; color: #8a929c; }
+  .aw-prog { font-size: 11.5px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .aw.got b { color: var(--text-primary); }
+  .aw.got .aw-badge { color: #fff; box-shadow: 0 4px 10px rgba(16, 24, 40, .16); }
+  .aw.got.daily .aw-badge { background: linear-gradient(150deg, #f7a541, #e2651c); }
+  .aw.got.classic .aw-badge { background: linear-gradient(150deg, #4f8de6, #2a63bd); }
+  .aw.got.mirror .aw-badge { background: linear-gradient(150deg, #9b70e3, #6741bd); }
+  .aw.got.slider .aw-badge { background: linear-gradient(150deg, #ec6fa8, #b83f7a); }
+  .aw.got.killer .aw-badge { background: linear-gradient(150deg, #e8775a, #b8432a); }
+  .aw.got.skill .aw-badge { background: linear-gradient(150deg, #3db47c, #17814f); }
+  .medal .aw-badge { background: transparent; }
+  .medal .aw-badge svg { width: 58px; height: 58px; stroke: none; }
+  .medal .ring-bg { fill: #f3f5f8; stroke: #e1e6ec; stroke-width: 5; }
+  .medal .ring { fill: none; stroke: #f2b01e; stroke-width: 5; stroke-linecap: round; }
+  .medal text { font: 700 11px system-ui, -apple-system, sans-serif; fill: var(--text-secondary); text-anchor: middle; }
+  .medal text.sm { font-size: 10px; font-weight: 600; }
+  .medal.got .aw-badge { box-shadow: none; }
+  .medal.got .ring-bg { fill: #f5b82a; stroke: #e39b16; }
+  .medal.got text { fill: #fff; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  footer { margin-top: 18px; color: var(--text-secondary); font-size: 12px; }
+
+  /* Wide screens and landscape phones: board on the left, controls on the right. */
+  @media (orientation: landscape) and (min-width: 700px) {
+    .app {
+      --board: min(calc(100vh - 92px), calc(100vw - 420px), 640px);
+      grid-template-columns: var(--board) minmax(280px, 340px);
+      grid-template-rows: auto auto auto auto 1fr;
+      grid-template-areas: "bar bar" "board strip" "board tools" "board msg" "board .";
+      column-gap: 28px; row-gap: 10px; padding-top: max(12px, env(safe-area-inset-top));
+    }
+    @supports (height: 100dvh) {
+      .app { --board: min(calc(100dvh - 92px), calc(100vw - 420px), 640px); }
+    }
+    .board-wrap { position: sticky; top: 12px; align-self: start; }
+    .strip { align-self: start; }
+    .msg { text-align: left; justify-content: flex-start; min-height: 3.2em; }
+  }
+  /* Short phones (iPhone SE and similar): trim the controls so a three-line message still fits. */
+  @media (max-height: 620px) and (orientation: portrait) {
+    .tool { min-height: 46px; }
+    .msg { font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cell.hinted, .board.won .cell { animation: none; }
+    .cell.hinted { background: rgba(26, 135, 84, .2); }
+    .spinner { animation-duration: 2.4s; }
+  }
+  /* Appearance in the Settings menu: Auto (follows the device), Light or Dark. */
+  .appear-row { flex-wrap: wrap; row-gap: 8px; cursor: default; }
+  .mgroup .appear-row:hover { background: transparent; }
+  .appear-row .mlabel { flex: 1 0 auto; }            /* on narrow phones the choices wrap under the label instead of squeezing it */
+  .seg { margin-left: auto; display: inline-grid; grid-template-columns: repeat(3, auto); padding: 2px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); }
+  .seg button { min-width: 54px; min-height: 34px; padding: 4px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 3px rgba(16, 24, 40, .16); }
+  /* Play style in the Settings menu: Challenge or Coach for the next new game, with a line under it on what that means. */
+  #playStyle { grid-template-columns: repeat(2, auto); }
+  #playStyle button { padding: 4px 8px; }            /* fits beside its label on a 390-wide phone */
+  .seg i { font-style: normal; }
+  .seg .hrt { color: #e0393e; }
+  .style-note { flex-basis: 100%; margin: -4px 0 2px 48px; font-size: 13px; line-height: 1.35; color: var(--text-secondary); }
+  /* Back up progress: a page of the Settings menu that saves or restores every game's progress in this browser. */
+  .bk-sum { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; line-height: 1.4; }
+  .bk-sum span { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+  .bk-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bk-btns .btn, .bk-one { display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-weight: 600; }
+  .bk-btns svg, .bk-one svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .bk-one { width: 100%; }
+  #bkFile:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .bk-text {
+    display: block; width: 100%; min-height: 72px; margin: 10px 0 8px; padding: 8px 10px; resize: vertical;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); color: var(--text-primary);
+    font: 16px/1.35 ui-monospace, Menlo, Consolas, monospace; word-break: break-all;   /* 16px: phones don't zoom in on it */
+  }
+  .bk-text:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .bk-msg { margin: 8px 0 0; font-size: 13.5px; color: var(--text-secondary); }
+  .bk-msg:empty { display: none; }
+  .bk-msg.ok { color: var(--ok); font-weight: 600; }
+  .bk-msg.bad { color: var(--bad); }
+  .bk-confirm { margin: 12px 0 0; padding: 12px; border: 1.5px solid #e3b25a; border-radius: 12px; background: #fff6e5; }
+  .bk-confirm p { margin: 0 0 8px; font-size: 14px; }
+  .bk-confirm .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+
+  /* Intelligent Coach card in Settings: a link to the lessons page (coach/), with the lessons done. */
+  .msub { display: block; margin-top: 1px; font-size: 13.5px; font-weight: 450; color: var(--text-secondary); }
+  .ic-circle { background: #e2f3e9; }
+</style>
+<style id="darkTheme" media="(prefers-color-scheme: dark)">
+  /* Dark mode. Auto (the default) follows the phone's or computer's light or dark setting through this element's media;
+     Appearance in Settings can pin Light or Dark, and the script below then sets the media to "not all" or "all". */
+  :root {
+    color-scheme: dark;
+    --bg: #121418;
+    --surface-1: #1c1f25;
+    --surface-2: #262a31;
+    --border: #363b44;
+    --text-primary: #e6e9ed;
+    --text-secondary: #9ba3ae;
+    --accent: #7aa7f7;
+    --link: #86b2ff;
+    --ok: #45c486;
+    --bad: #ff7a73;
+    --line: #333840;
+    --line-strong: #7d8794;
+    --peer: #242a33;
+    --same: #233452;
+    --sel: #284570;
+    --bad-bg: #45252a;
+    --fill: #2f6fd0;              /* blue behind white text: buttons, chosen options, today's day */
+    --ok-fill: #1a8754;
+  }
+  .cover { background: rgba(18, 20, 24, .9); }
+  .cover.light { background: rgba(18, 20, 24, .55); }
+  .sheet, .info { box-shadow: 0 10px 32px rgba(0, 0, 0, .5); }
+  .heart-off { fill: #474e58; }
+  .cell.revealed { color: #b592ff; }
+  .tool[aria-pressed="true"] { background: rgba(122, 167, 247, .14); }
+  .btn.primary, .modes button[aria-pressed="true"], .sizes button[aria-pressed="true"], .day.sel,
+  .tool[aria-pressed="true"] .badge { background: var(--fill); border-color: var(--fill); color: #fff; }
+  .coach.on, .tool .badge.inf, .modes button[data-coach="1"][aria-pressed="true"] { background: var(--ok-fill); border-color: var(--ok-fill); }
+  .pad.pencil .key { border-color: #525b68; }
+  .key:active:not(:disabled) { background: var(--same); }
+  table.best td.none { color: #5f6773; }
+  .streak svg, .streak-box .flame { fill: #4a515b; }
+  .streak.on, .tile.fire b { color: #ff9a4d; }
+  .day:disabled { color: #4c535d; }
+  .daily-card { box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
+  .dc-play { color: #2a63bd; }
+  .home-logo, .home-new, .cont-go { box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
+  .cont-card { box-shadow: none; }
+  .mb-thin { stroke: #3a414c; }
+  .gi-fill { fill: #2d4f86; }
+  .gi-thin { stroke: #3d4652; }
+  .gi-arrow { stroke: #d6e4ff; }
+  #settingsPanel { background: var(--bg); }
+  .mgroup > * + *::before { border-top-color: #2d3139; }
+  .mchev { stroke: #5d6571; }
+  .mi-circle { background: #243450; }
+  .aw-badge { background: #2a2f37; color: #5d6571; }
+  .aw-how { color: #858e9a; }
+  .medal .ring-bg { fill: #23272e; stroke: #333943; }
+  .bk-confirm { background: #3a2c12; border-color: #8a6420; }
+  .seg button[aria-pressed="true"] { background: #3a404b; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+  .tool .badge.bank { background: #4a3812; border-color: #8a6420; color: #ffd78a; }
+  .bulbs svg { stroke: #5d6571; }
+  .sheet p.bank-note { background: #3a2c12; border-color: #8a6420; color: #ffd78a; }
+  @media (hover: hover) {
+    .key:hover:not(:disabled), .levels button:hover:not(:disabled), .btn:hover, .daily-row:hover { border-color: #5b6470; }
+    .btn.primary:hover { border-color: var(--fill); }
+    .cont-card:hover, .explore button:hover { border-color: #5b6470; background: #222831; }
+    .mrow:hover, .mbig .mrow:hover { background: #23272f; }
+  }
+  .slides.over b { color: #ffab5e; }
+  .lift { background: #22324d; box-shadow: 0 0 0 1px rgba(122, 167, 247, .6), 0 3px 12px rgba(0, 0, 0, .5); }
+  .lift .sc { box-shadow: inset -1px 0 0 #3b4d6b; }
+  .lift.lift-col .sc { box-shadow: inset 0 -1px 0 #3b4d6b; }
+  :root { --off: #3b2f1d; --off-lift: #4a3a22; }
+  .levels .new-pill { background: var(--fill); }
+  .ic-circle { background: #1d3a2b; }
+</style>
+<script>
+// Appearance: Auto (the default) follows the phone's or computer's light or dark setting through the media of the style above;
+// Light or Dark, chosen in Settings, is kept for every Sudoku page in localStorage icerm-sudoku-theme and pins it.
+function applyTheme(mode) {
+  try { mode = mode || localStorage.getItem("icerm-sudoku-theme"); } catch (e) {}
+  mode = mode === "light" || mode === "dark" ? mode : "auto";
+  const css = document.getElementById("darkTheme");
+  if (css) css.media = mode === "dark" ? "all" : mode === "light" ? "not all" : "(prefers-color-scheme: dark)";
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = mode === "dark" || (mode === "auto" && /dark/.test(m.media)) ? "#121418" : "#f5f6f8"; });
+  return mode;
+}
+applyTheme();
+</script>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <button class="hbtn home-btn" id="btnHome" aria-label="Home" title="Home: daily puzzle, the four games, new game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg><span>Home</span></button>
+    <h1>Slider Sudoku</h1>
+    <div class="bar-end">
+      <button class="install" id="btnInstall" hidden aria-label="Install Sudoku as an app" title="Install Sudoku as an app (works offline)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Install</span></button>
+      <button class="timer" id="timer" aria-label="Pause">
+      <svg id="timerIcon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/></svg>
+      <span id="timerText">0:00</span>
+    </button>
+      <button class="hbtn" id="btnSettings" aria-label="Settings" title="Settings, how to play and how it works" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>Settings</span></button>
+    </div>
+  </header>
+
+  <div class="cover" id="installCover" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+      <h2 id="installTitle">Install Sudoku</h2>
+      <p id="installText"></p>
+      <button class="btn primary" id="btnInstallOk" style="width: 100%">OK</button>
+    </div>
+  </div>
+
+  <div class="strip">
+    <span class="tag" id="levelTag">Easy</span>
+    <span class="slides" id="slides" role="status"></span>
+    <button class="coach" id="btnCoach" title="Coach: unlimited hints. Set Play style in Settings."><span class="inf" aria-hidden="true">∞</span><svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.6"/><path d="M5.3 7V5.1a2.7 2.7 0 0 1 5.4 0V7"/></svg><span>Coach</span></button>
+  </div>
+  <div class="board-wrap">
+    <div class="board" id="board" role="grid" aria-label="Slider Sudoku board: drag a digit to slide its row or column" tabindex="0"></div>
+
+    <div class="cover opaque" id="pauseCover" hidden>
+      <div class="sheet">
+        <h2>Paused</h2>
+        <p id="pauseText">Your game is saved.</p>
+        <button class="btn primary" id="btnResume" style="width: 100%">Resume</button>
+      </div>
+    </div>
+
+    <div class="cover light" id="winCover" hidden>
+      <div class="sheet">
+        <h2>Solved!</h2>
+        <p id="winText"></p>
+        <div class="row2" style="margin-top: 0">
+          <button class="btn" id="btnWinClose">See the grid</button>
+          <button class="btn primary" id="btnWinNew">New game</button>
+        </div>
+        <button class="btn share" id="btnShareWin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg><span>Share your result</span></button>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="msg" id="msg" aria-live="polite"></p>
+
+  <div class="tools">
+    <button class="tool" id="btnUndo" aria-label="Undo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+    <button class="tool" id="btnHint" aria-label="Hint">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint<span class="badge" id="hintBadge">0</span></button>
+    <button class="tool" id="btnNew" aria-label="New game">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>New</button>
+  </div>
+
+
+  <!-- The New game sheet is a full-page overlay at the page level, above the home screen. -->
+  <div class="cover" id="sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div id="sheetChoose">
+        <h2 id="sheetTitle">New game</h2>
+        <button class="daily-row" id="btnDaily">
+          <svg class="cal-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="star" d="m12 11.6 1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3Z"/></svg>
+          <span class="dr-text"><b>Daily puzzle</b><span id="dailySub"></span></span>
+          <span class="streak" id="dailyStreak"></span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <p class="ask" id="askGame">Which Sudoku?</p>
+        <div class="modes" id="games" role="group" aria-labelledby="askGame">
+          <button data-game="classic" aria-pressed="false"><b>Classic</b><span>boxes</span></button>
+          <button data-game="mirror" aria-pressed="false"><b>Mirror</b><span>twin regions</span></button>
+          <button data-game="slider" aria-pressed="true"><b>Slider</b><span>slide lines</span></button>
+          <button data-game="killer" aria-pressed="false"><b>Killer</b><span>cage sums</span></button>
+        </div>
+        <div class="sizes" id="sizes" role="group" aria-label="Size">
+          <button data-n="4" aria-pressed="false"><b>1–4</b><span>4×4</span></button>
+          <button data-n="6" aria-pressed="false"><b>1–6</b><span>6×6</span></button>
+          <button data-n="9" aria-pressed="true"><b>1–9</b><span>9×9</span></button>
+        </div>
+        <div class="levels" id="levels">
+          <button data-level="starter"><b>Starter</b><span></span><em class="new-pill" hidden>Start here</em><i class="pb"></i></button>
+          <button data-level="easy"><b>Easy</b><span></span><i class="pb"></i></button>
+          <button data-level="medium"><b>Medium</b><span></span><i class="pb"></i></button>
+          <button data-level="hard"><b>Hard</b><span></span><i class="pb"></i></button>
+          <button data-level="expert"><b>Expert</b><span></span><i class="pb"></i></button>
+        </div>
+        <div class="row2">
+          <button class="btn" id="btnRestart">Restart this one</button>
+          <button class="btn" id="btnCancel">Keep playing</button>
+        </div>
+        <button class="install sheet-install" id="btnInstall3" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install as an app, works offline</button>
+      </div>
+      <div id="sheetBusy" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="busyText" style="margin: 0">Making a puzzle…</p>
+      </div>
+    </div>
+  </div>
+  <section class="home" id="home" aria-label="Sudoku home" hidden>
+    <div class="home-in">
+      <header class="home-head">
+        <img class="home-logo" src="../icons/icon-192.png" alt="" width="46" height="46">
+        <div class="home-name"><h2 class="home-title">Sudoku Universe</h2><p class="home-tag">Think. Solve. Master.</p></div>
+        <button class="hbtn home-gear" id="btnHomeSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+      </header>
+      <div class="home-now">
+      <div class="daily-card">
+        <div class="dc-top"><svg class="dc-cal" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="dots" d="M8 13.6h.01M12 13.6h.01M16 13.6h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><p class="dc-kicker">Daily Challenge</p><button class="home-streak" id="homeStreak" hidden></button></div>
+        <p class="dc-head">A new puzzle every day</p>
+        <p class="dc-sub" id="homeDailySub"></p>
+        <button class="dc-play" id="btnHomeDaily">Play today's puzzle</button>
+      </div>
+      <button class="cont-card" id="btnContinue" hidden>
+        <span class="cont-board" id="contBoard" aria-hidden="true"></span>
+        <span class="cont-text"><b>Continue playing</b><span id="continueSub"></span><span id="continueNote"></span></span>
+        <span class="cont-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 7.2v9.6l7.4-4.8Z"/></svg></span>
+      </button>
+      </div>
+      <div class="home-play">
+      <button class="home-new" id="btnHomeNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New Game</button>
+      <h3 class="home-h">Explore Sudoku</h3>
+      <div class="explore" id="homeGames" role="group" aria-label="Explore Sudoku: start a new game of">
+        <button data-game="classic"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 32h9.33M41.33 4v9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 32h9.33M41.33 32v9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M4 22.67h9.33M32 4v9.33M4 41.33h9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 41.33h9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 41.33h9.33M32 22.67h9.33M32 32v9.33M32 41.33h9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 41.33h9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 41.33h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Classic</b><span>Traditional</span></button><button data-game="mirror"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="22.67" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="22.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="32" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="32" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="50.67" width="9.33" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M32 4v9.33M4 32h9.33M22.67 13.33v9.33M13.33 22.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M50.67 32v9.33M32 50.67h9.33M41.33 41.33v9.33M41.33 41.33h9.33M32 50.67v9.33M50.67 32h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Mirror</b><span>Twin regions</span></button><button data-game="slider"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="22.67" width="56" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M32 4v9.33M4 32h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M41.33 41.33h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-arrow" d="M12 27.33h40M17 22.83l-5 4.5 5 4.5M47 22.83l5 4.5-5 4.5"/></svg><b>Slider</b><span>Sliding lines</span></button><button data-game="killer"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M18 4v56M46 4v56M4 18h56M4 46h56"/><path class="gi-thick" d="M32 4v56M4 32h56"/><path class="gi-cage" d="M7 7h22v11.5h-11.5v10.5h-10.5ZM35 7h22v22h-11v-11h-11ZM7 35h22v22h-22ZM35 35h22v22h-22Z"/><text class="gi-sum" x="9" y="14">7</text><text class="gi-sum" x="37" y="14">8</text><text class="gi-sum" x="9" y="42">13</text><text class="gi-sum" x="37" y="42">6</text><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Killer</b><span>Cage sums</span></button>
+      </div>
+      </div>
+      <p class="home-links"><a class="site-links" href="../../">← All apps</a><button class="install" id="btnInstallHome" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install app</button></p>
+    </div>
+  </section>
+  <nav class="tabbar" id="tabbar" aria-label="Sudoku" hidden><div class="tabs-in"><button data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg><span>Home</span></button><button data-tab="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="dots" d="M8 13.6h.01M12 13.6h.01M16 13.6h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span>Daily</span></button><button data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="12.5" width="4" height="7.5" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="16" y="8.5" width="4" height="11.5" rx="1"/></svg><span>Stats</span></button><button data-tab="awards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0Z"/><path d="M7.5 6H5a2.6 2.6 0 0 0 3.1 4.2M16.5 6H19a2.6 2.6 0 0 1-3.1 4.2"/><path d="M12 14v3.5M8.5 20.5h7l-.8-3h-5.4Z"/></svg><span>Awards</span></button><button data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>Settings</span></button></div></nav>
+  <div class="cover" id="dailyCover" hidden>
+  <section class="info daily" id="dailyPanel" role="dialog" aria-modal="true" aria-labelledby="dailyTitle" tabindex="-1">
+    <div class="info-head"><h2 id="dailyTitle">Daily puzzle</h2><button class="close" id="btnDailyClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="streak-box" id="streakBox">
+      <svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.4 2.6 1.7 4.3 3.1 5.9 1.5 1.7 3 3.4 3 6.1A6.1 6.1 0 0 1 12 20.6a6.1 6.1 0 0 1-6.1-6.1c0-2.4 1.2-4.2 2.6-5.6.2 1.6.9 2.8 2 3.4-.4-3.3.5-6.4 1.5-9.8Z"/></svg>
+      <div><b id="streakNow"></b><span id="streakTip"></span></div>
+    </div>
+    <div class="cal-head">
+      <button class="cal-nav" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+      <b id="calMonth" aria-live="polite"></b>
+      <button class="cal-nav" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <span class="cal-count" id="calCount"></span>
+    </div>
+    <div class="cal" id="calGrid"></div>
+    <p class="daily-info" id="dailyInfo"></p>
+    <button class="btn primary daily-play" id="btnDailyPlay">Play</button>
+    <p class="about daily-about">One Classic (9×9), one Mirror (6×6), one Slider (9×9) and one Killer (9×9) puzzle a day, the same for every player and played as Challenge. Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Solve the day's puzzle on that day, in any of the four games, to grow your streak; earlier days still earn their star.</p>
+  </section>
+  </div>
+  <div class="cover" id="settingsCover" hidden>
+  <section class="info" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1">
+    <div class="info-head"><button class="close" id="btnSettingsBack" aria-label="Back to Settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h2 id="settingsTitle">Settings</h2><button class="close" id="btnSettingsClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="pg" data-page="menu">
+      <div class="mbig">
+        <button class="mrow" data-go="awards"><i class="mi-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6h12v7a6 6 0 0 1-12 0Z" fill="#f5b82a"/><path d="M10 8.2H7a3.3 3.3 0 0 0 3.6 5.1M22 8.2h3a3.3 3.3 0 0 1-3.6 5.1" fill="none" stroke="#e39b16" stroke-width="2" stroke-linecap="round"/><path d="M14.6 18.6h2.8V22h-2.8Z" fill="#e39b16"/><rect x="10.5" y="22" width="11" height="4" rx="1.3" fill="#2f6fd0"/><path d="m16 8.4.95 1.9 2.1.3-1.5 1.5.35 2.1-1.9-1-1.9 1 .35-2.1-1.5-1.5 2.1-.3Z" fill="#fff"/></svg></i><span class="mlabel">Awards</span><span class="mval" id="awVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="mrow" data-go="stats"><i class="mi-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6.5" y="17" width="5" height="9" rx="1.3" fill="#9dbcec"/><rect x="13.5" y="11.5" width="5" height="14.5" rx="1.3" fill="#5b8fe0"/><rect x="20.5" y="6" width="5" height="20" rx="1.3" fill="#2f6fd0"/></svg></i><span class="mlabel">Statistics</span><span class="mval" id="stVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <a class="mrow" id="coachRow" href="../coach/?from=slider"><i class="mi-circle ic-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7 3.5 13 16 19l12.5-6Z" fill="#1a8754"/><path d="M9 16v5.2c0 1.8 3.1 3.6 7 3.6s7-1.8 7-3.6V16l-7 3.4Z" fill="#136b42"/><path d="M26.5 14v6.5" stroke="#f5b82a" stroke-width="2" stroke-linecap="round"/><circle cx="26.5" cy="21.5" r="1.8" fill="#f5b82a"/></svg></i><span class="mlabel">Intelligent Coach<span class="msub">Learn the logic behind each digit</span></span><span class="mval" id="coachVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="mgroup">
+      <div class="mrow appear-row style-row"><i class="mi" style="--c: #1a8754"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z"/></svg></i><span class="mlabel" id="styleLabel">Play style</span><span class="seg" id="playStyle" role="group" aria-labelledby="styleLabel"><button data-style="challenge" aria-pressed="true"><i class="hrt" aria-hidden="true">♥</i> Challenge</button><button data-style="coach" aria-pressed="false"><i aria-hidden="true">∞</i> Coach</button></span><span class="style-note" id="styleNote"></span></div>
+      <div class="mrow appear-row"><i class="mi" style="--c: #4b4f9e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></svg></i><span class="mlabel" id="appearLabel">Appearance</span><span class="seg" id="appearance" role="group" aria-labelledby="appearLabel"><button data-theme="auto" aria-pressed="true" title="Follow the phone's or computer's setting">Auto</button><button data-theme="light" aria-pressed="false">Light</button><button data-theme="dark" aria-pressed="false">Dark</button></span></div>
+      <button class="mrow" data-go="options"><i class="mi" style="--c: #5f6b7a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></i><span class="mlabel">Game settings</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="mrow" data-go="howto"><i class="mi" style="--c: #ee8a22"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.3 8.6v6.8l5.4-3.4Z" fill="currentColor"/></svg></i><span class="mlabel">How to play</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="mrow" data-go="rules"><i class="mi" style="--c: #1f9e93"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.6 4 5.1v13c3-.5 6-.1 8 1.4 2-1.5 5-1.9 8-1.4v-13c-3-.5-6-.1-8 1.4Z"/><path d="M12 6.5v13"/></svg></i><span class="mlabel">Rules</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+      <div class="mgroup">
+        <button class="mrow" data-go="backup"><i class="mi" style="--c: #2f8fc9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17v4h-17Z"/><path d="M5 8.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5"/><path d="M12 11.5v6M9.3 14.8 12 17.5l2.7-2.7"/></svg></i><span class="mlabel">Back up progress</span><span class="mval" id="bkVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+      <div class="mgroup">
+        <button class="mrow" id="btnShareApp"><i class="mi" style="--c: #2f6fd0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></i><span class="mlabel">Share Sudoku</span></button>
+        <div id="installRow" hidden><button class="mrow" id="btnInstall2"><i class="mi" style="--c: #1a8754"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></i><span class="mlabel">Install as an app</span></button></div>
+      </div>
+      <div class="mgroup">
+      <a class="mrow" href="../lab/?from=slider"><i class="mi" style="--c: #d6455d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6.2L5.3 18.4a1.8 1.8 0 0 0 1.6 2.6h10.2a1.8 1.8 0 0 0 1.6-2.6l-5.2-8.7V3.5"/><path d="M7.6 15.2h8.8"/></svg></i><span class="mlabel">Mathematics Lab</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <button class="mrow" data-go="about"><i class="mi" style="--c: #5a5fd6"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.7v.1"/></svg></i><span class="mlabel">About Slider Sudoku</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <a class="mrow" href="../privacy.html"><i class="mi" style="--c: #8a56c9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.2v5.3c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6.2Z"/><path d="m9 12 2.2 2.2L15.3 10"/></svg></i><span class="mlabel">Privacy policy</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="mgroup site-links">
+        <a class="mrow" href="../../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      </div>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Slider version 9 (Dec 16, 2026).</span></footer>
+    </div>
+    <div class="pg" data-page="awards" hidden>
+      <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
+      <div class="pg-card"><h2>Monthly medals</h2><p class="stats">A medal for each month of daily puzzles. Its ring fills with the days you solve, in any game, and turns gold when every day is solved.</p><div class="aw-grid" id="awMonths"></div></div>
+    </div>
+    <div class="pg" data-page="stats" hidden>
+      <div class="pg-card">
+        <h2>Daily puzzle</h2>
+        <div class="tiles"><div class="tile fire"><b id="stStreak">0</b><span>Current streak</span></div><div class="tile"><b id="stLongest">0</b><span>Longest streak</span></div><div class="tile"><b id="stDaily">0</b><span>Daily puzzles solved</span></div></div>
+      </div>
+      <div class="pg-card">
+        <h2>Games</h2>
+        <table class="best stat-table" id="statTable"></table>
+        <p class="stats best-note" id="statNote"></p>
+      </div>
+      <div class="pg-card">
+      <h2 class="best-h">Best times</h2>
+      <div class="best-books" id="bestTimes"></div>
+      <p class="stats best-note" id="bestNote"></p>
+      </div>
+    </div>
+    <div class="pg" data-page="options" hidden>
+      <div class="pg-card">
+      <label class="check"><input type="checkbox" id="optClashes"> <span>Show clashes: a digit turns red when it repeats in its row, column or box, and the line under the board counts the clashes left</span></label>
+      <label class="check"><input type="checkbox" id="optTint"> <span>Tint what is out of place: a digit that is not where it was before the mix gets a light amber background, so the tinted rows and columns are the ones to slide back</span></label>
+      </div>
+    </div>
+    <div class="pg" data-page="howto" hidden>
+      <div class="pg-card"><div class="about">
+      <p><b>New to Slider?</b> Start with a 4×4 <b>Starter</b>: only one row or one column has slid out of place. Find it, then slide it home.</p>
+      <p><b>Drag to slide.</b> Put your finger (or the mouse) on any digit and drag it sideways to slide its whole row, or up and down to slide its column. A digit that leaves one end comes back at the other. Let go and the line snaps to the nearest step. While you drag, the red digits and the count under the board change, so you can see where the line fits.</p>
+      <p><b>Clashes.</b> A digit is red when it repeats in its row, column or box. The puzzle is solved when nothing is red: every row, column and box holds each digit once. For a harder game, turn the red off under Game settings.</p>
+      <p><b>Out of place.</b> A light amber tint marks every digit that is not where it was before the mix, so the tinted rows and columns are the ones to slide. A line loses its tint as soon as it slides home, and you see it happen while you drag. Turn the tint off under Game settings for a harder game.</p>
+      <p><b>Slides and par.</b> Each puzzle is a solved Sudoku that was mixed up by a few slides, and par is how many. The counter above the board counts your slides; sliding the same line again straight away still counts as one slide, and Undo takes back the last one. Finish on par, or under it if you find a shortcut.</p>
+      <p><b>Hints.</b> A hint makes one slide for you, on a route back to a Sudoku, and counts as a slide. Starter and Easy games have no hints, Medium has one, Hard and Expert have two.</p>
+      <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9), one Mirror puzzle (6×6), one Slider puzzle (9×9) and one Killer puzzle (9×9), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in any of the four games, adds a day to your streak; earlier days still earn their star.</p>
+      <p><b>Classic, Mirror, Slider and Killer.</b> Sudoku, Mirror Sudoku, Slider Sudoku and Killer Sudoku are one app. It opens on a home screen with today's daily puzzle, your streak and a tile for each game; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again. In Killer, dashed cages show the sum of their digits, and no digit repeats inside a cage.</p>
+      <p><b>Challenge or Coach.</b> Choose how you want to play in Settings, under Play style. Challenge, the default, gives each level its hints and keeps your best times. Coach gives unlimited hints at every level and doesn't set a best time. A new game takes the style set when it starts and keeps it (the pill above the board shows a locked Coach in a Challenge game). Daily puzzles are always Challenge.</p>
+      <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
+      <p><b>Moving to another device.</b> Your progress stays in this browser. To take it to a new phone or another browser, open Settings, then Back up progress: save a backup there, and restore it on the other device.</p>
+      <p><b>Light or dark.</b> Sudoku follows your phone's or computer's light or dark setting. To keep it light or dark whatever the device is set to, choose Light or Dark next to Appearance in Settings.</p>
+      </div></div>
+      <div class="pg-card keys-help">
+        <h2>Keyboard</h2>
+        <p class="about">Arrows move the cursor · <kbd>Shift</kbd>+arrows slide its row or column one step · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
+      </div>
+    </div>
+    <div class="pg" data-page="rules" hidden>
+      <div class="pg-card"><div class="about">
+      <p><b>Slide the rows and columns until the grid is a Sudoku:</b> every row, every column and every box holds each digit exactly once. The digits are 1 to 9 on the usual 9×9 grid with 3×3 boxes, 1 to 6 on a 6×6 with 2×3 boxes, and 1 to 4 on a 4×4 with 2×2 boxes.</p>
+      <p><b>A slide moves a whole row or a whole column</b> any number of steps, and the digits that leave one end come back at the other, as if the grid were wrapped round a doughnut. Digits never change; only their places do.</p>
+      <p><b>Every puzzle starts as a solved Sudoku</b> that was mixed up by a few slides. Par is how many. Any Sudoku counts as solved, even one that differs from the grid that was mixed.</p>
+      <p><b>Levels.</b> Starter is mixed by a single slide, of one row or one column, to learn how sliding works. Easy is mixed by 2 slides, all of rows or all of columns. Medium uses 3 slides, rows and columns. Hard uses 4 slides (5 on 9×9) in two runs, and Expert 4, 5 or 6 slides in three runs, criss-crossing, so a column slide carries pieces of the rows slid before it.</p>
+      </div></div>
+    </div>
+    <div class="pg" data-page="backup" hidden>
+      <div class="pg-card">
+        <div class="about"><p>Your streak, awards, statistics, best times and saved games are kept only in this browser. Save a backup to keep them safe, or to move them to a new phone or another browser. One backup holds all four games.</p></div>
+        <p class="bk-sum"><span>In this browser</span><b id="bkNow"></b></p>
+        <p class="bk-msg" id="bkTopMsg" role="status"></p>
+      </div>
+      <div class="pg-card">
+        <h2>Save a backup</h2>
+        <div class="bk-btns">
+          <button class="btn primary" id="btnBkFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Save as a file</button>
+          <button class="btn" id="btnBkCopy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5A1.5 1.5 0 0 0 14 3.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5"/></svg>Copy as text</button>
+        </div>
+        <textarea class="bk-text" id="bkOut" rows="3" readonly hidden aria-label="Backup text"></textarea>
+        <p class="bk-msg" id="bkSaveMsg" role="status"></p>
+      </div>
+      <div class="pg-card">
+        <h2>Restore</h2>
+        <p class="stats">Open a backup file, or paste the text of a backup. Restoring replaces the progress in this browser.</p>
+        <input type="file" class="sr" id="bkFile" accept=".txt,text/plain">
+        <label class="btn bk-one" for="bkFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.2l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18Z"/></svg>Open a backup file</label>
+        <textarea class="bk-text" id="bkIn" rows="3" placeholder="…or paste a backup here" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Paste a backup"></textarea>
+        <button class="btn bk-one" id="btnBkPaste">Restore from the text</button>
+        <div class="bk-confirm" id="bkConfirm" hidden>
+          <p id="bkWhat"></p>
+          <p id="bkWarn"></p>
+          <div class="row2"><button class="btn" id="btnBkCancel">Cancel</button><button class="btn primary" id="btnBkRestore">Replace my progress</button></div>
+        </div>
+        <p class="bk-msg" id="bkMsg" role="status"></p>
+      </div>
+    </div>
+    <div class="pg" data-page="about" hidden>
+      <div class="pg-card"><div class="about">
+      <p><b>How a puzzle is made.</b> The generator fills a random complete grid (the same one Classic Sudoku uses: a depth-first search that always branches on the cell with the fewest possible digits, trying the digits in random order). Then it mixes the grid with the level's slides. Row slides of different rows commute with each other, and so do column slides, so a mix is a few runs of row slides and column slides, alternating; harder levels have more slides and more runs.</p>
+      <p><b>Par is checked.</b> A mix is thrown away if it passes through a Sudoku on the way, or if a search finds a shorter way to any Sudoku at all: every sequence of up to 4 slides on 4×4 and up to 3 on 6×6 and 9×9. So par is the number of slides that mixed it, and you can only beat it with a shortcut longer than that search.</p>
+      <p><b>The slides make every arrangement.</b> A slide moves the cells of one line round a cycle. Together the row and column slides of a 9×9 grid make every even permutation of its 81 cells (the alternating group A<sub>81</sub>), and on 4×4 and 6×6 every permutation (S<sub>16</sub> and S<sub>36</sub>): a group computation (the Schreier–Sims algorithm) confirms it. Since each digit appears N times, swapping two equal digits changes nothing, so from any mixed grid you can reach every arrangement of the digits, including every one of the 6,670,903,752,021,072,936,960 completed 9×9 Sudoku grids.</p>
+      <p><b>Clashes.</b> For every row, column and box, the clash count adds up how many digits are missing from it, so it is zero exactly when the grid is a Sudoku. A red digit repeats in one of its units.</p>
+      <p><b>Hints.</b> A hint knows the way back: undo your own slides, then undo the mix. It tidies that route (slides of the same line in a run add up, and slides that cancel drop out) and plays its first slide. If a search finds a Sudoku within two slides of where you are, it takes that shorter route instead.</p>
+      <p class="install-help"><b>Install.</b> The Install row in the Settings menu (also on the home and New game screens, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then all four games work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
+      <p id="countNote" hidden><b>Anonymous counts.</b> To see how many people play, the app counts page opens, installs, games started and solved, and shares with GoatCounter (goatcounter.com). It sets no cookies and stores no personal data, and your games and best times stay in this browser.</p>
+      <p class="privacy-link"><a href="../privacy.html">Privacy policy</a>: what Sudoku keeps on your device and what it counts.</p>
+      <p class="site-links"><a href="../../">← All apps</a> · Also here: <a href="../">Sudoku</a>, <a href="../mirror/">Mirror Sudoku</a>, <a href="../../sliding-puzzle/">Sliding Puzzle</a>, <a href="../../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
+      </div></div>
+    </div>
+  </section>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// ───────────────────────── Engine ─────────────────────────
+// Cells 0..NN−1 row-major on an N×N grid, digits 1..N. N is 4, 6 or 9, with boxes of BR rows × BC columns (2×2, 2×3, 3×3).
+let N = 9, NN = 81, BR = 3, BC = 3, ALL = 0x1ff;
+let ROW_OF, COL_OF, BOX_OF;
+let UNITS = [];            // 3N units: rows 0..N−1, columns N..2N−1, boxes 2N..3N−1
+function setSize(n) {
+  N = n; NN = n * n; BR = n === 6 ? 2 : Math.round(Math.sqrt(n)); BC = n / BR; ALL = (1 << n) - 1;
+  const per = N / BC;      // boxes side by side in a band
+  ROW_OF = new Uint8Array(NN); COL_OF = new Uint8Array(NN); BOX_OF = new Uint8Array(NN);
+  for (let i = 0; i < NN; i++) {
+    const r = (i / N) | 0, c = i % N;
+    ROW_OF[i] = r; COL_OF[i] = c; BOX_OF[i] = per * ((r / BR) | 0) + ((c / BC) | 0);
+  }
+  UNITS = [];
+  for (let u = 0; u < N; u++) UNITS.push(Array.from({ length: N }, (_, k) => N * u + k));
+  for (let u = 0; u < N; u++) UNITS.push(Array.from({ length: N }, (_, k) => N * k + u));
+  for (let b = 0; b < N; b++) {
+    const r0 = BR * ((b / per) | 0), c0 = BC * (b % per);
+    UNITS.push(Array.from({ length: N }, (_, k) => N * (r0 + ((k / BC) | 0)) + c0 + (k % BC)));
+  }
+}
+setSize(9);
+const POP = new Uint8Array(1024);                   // popcount
+for (let m = 1; m < 1024; m++) POP[m] = POP[m >> 1] + (m & 1);
+
+function shuffle(a, rand) {
+  for (let i = a.length - 1; i > 0; i--) { const j = (rand() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// A random complete grid: depth-first search, branching on the cell with the fewest candidates, digits in random order
+// (the same generator as Classic Sudoku).
+function solve(grid, limit = 2, out = null, rand = null) {
+  const g = Int8Array.from(grid);
+  const rows = new Uint16Array(N), cols = new Uint16Array(N), boxes = new Uint16Array(N);
+  for (let i = 0; i < NN; i++) {
+    const v = g[i]; if (!v) continue;
+    const bit = 1 << (v - 1);
+    if ((rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]) & bit) return 0;
+    rows[ROW_OF[i]] |= bit; cols[COL_OF[i]] |= bit; boxes[BOX_OF[i]] |= bit;
+  }
+  let count = 0;
+  const order = Array.from({ length: N }, (_, k) => k + 1);
+  function rec() {
+    let best = -1, bestMask = 0, bestN = N + 1;
+    for (let i = 0; i < NN; i++) {
+      if (g[i]) continue;
+      const m = ALL & ~(rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]);
+      if (POP[m] < bestN) { best = i; bestMask = m; bestN = POP[m]; if (bestN <= 1) break; }
+    }
+    if (best < 0) { if (count === 0 && out) out.set(g); count++; return count >= limit; }
+    if (bestN === 0) return false;
+    const r = ROW_OF[best], c = COL_OF[best], b = BOX_OF[best];
+    for (const d of rand ? shuffle(order.slice(), rand) : order) {
+      const bit = 1 << (d - 1);
+      if (!(bestMask & bit)) continue;
+      g[best] = d; rows[r] |= bit; cols[c] |= bit; boxes[b] |= bit;
+      const stop = rec();
+      g[best] = 0; rows[r] &= ~bit; cols[c] &= ~bit; boxes[b] &= ~bit;
+      if (stop) return true;
+    }
+    return false;
+  }
+  rec();
+  return count;
+}
+
+// Slides. A slide is [t, i, k]: t = 0 moves row i to the right by k cells, t = 1 moves column i down by k cells, 1 ≤ k < N.
+// A cell that leaves one end comes back at the other, as if the grid were wrapped round a doughnut.
+const LINE = new Int8Array(9);
+function slide(g, t, i, k) {                        // in place, on an array or a typed array
+  k = ((k % N) + N) % N;
+  if (!k) return g;
+  if (t === 0) { for (let c = 0; c < N; c++) LINE[(c + k) % N] = g[N * i + c]; for (let c = 0; c < N; c++) g[N * i + c] = LINE[c]; }
+  else { for (let r = 0; r < N; r++) LINE[(r + k) % N] = g[N * r + i]; for (let r = 0; r < N; r++) g[N * r + i] = LINE[r]; }
+  return g;
+}
+const lineCells = (t, i) => Array.from({ length: N }, (_, k) => t ? N * k + i : N * i + k);
+// Is the grid a Sudoku? Stops at the first row, column or box that repeats a digit.
+function valid(g) {
+  for (let u = 0; u < N; u++) {
+    let a = 0, b = 0;
+    for (let k = 0; k < N; k++) { const x = 1 << g[N * u + k], y = 1 << g[N * k + u]; if (a & x || b & y) return false; a |= x; b |= y; }
+  }
+  for (let u = 2 * N; u < 3 * N; u++) {
+    let m = 0;
+    for (const j of UNITS[u]) { const x = 1 << g[j]; if (m & x) return false; m |= x; }
+  }
+  return true;
+}
+// Clashes: for every row, column and box, the number of digits missing from it. Zero exactly when the grid is a Sudoku.
+function clashCount(g) {
+  let s = 0;
+  for (const u of UNITS) { let m = 0; for (const j of u) m |= 1 << g[j]; s += N - POP[m >> 1]; }
+  return s;
+}
+// The cells whose digit appears twice or more in one of their units.
+function clashCells(g) {
+  const bad = new Uint8Array(NN), seen = new Uint8Array(10);
+  for (const u of UNITS) {
+    seen.fill(0);
+    for (const j of u) seen[g[j]]++;
+    for (const j of u) if (seen[g[j]] > 1) bad[j] = 1;
+  }
+  return bad;
+}
+// The shortest way from g to any Sudoku in at most `depth` slides, or null. Slides of the same kind commute, so the search
+// takes each run of row slides (or of column slides) in increasing line order and never moves one line twice in a row.
+function nearest(g, depth) {
+  const w = Array.from(g), path = [];
+  if (valid(w)) return [];
+  for (let d = 1; d <= depth; d++) if (search(w, d, -1, -1, path)) return path.slice();
+  return null;
+}
+function search(w, left, pt, pi, path) {
+  for (let t = 0; t < 2; t++) for (let i = 0; i < N; i++) {
+    if (t === pt && i <= pi) continue;
+    for (let k = 1; k < N; k++) {
+      slide(w, t, i, k); path.push([t, i, k]);
+      const ok = left === 1 ? valid(w) : search(w, left - 1, t, i, path);
+      slide(w, t, i, N - k);
+      if (ok) return true;
+      path.pop();
+    }
+  }
+  return false;
+}
+// Tidy a list of slides: in a run of slides of one kind, slides of the same line add up, and those that cancel drop out.
+function reduce(moves) {
+  const runs = [];                                   // [{ t, m: Map(line → total shift) }]
+  for (const [t, i, k] of moves) {
+    let run = runs[runs.length - 1];
+    if (!run || run.t !== t) { run = { t, m: new Map() }; runs.push(run); }
+    const s = ((run.m.get(i) || 0) + k) % N;
+    if (s) run.m.set(i, s); else run.m.delete(i);
+    if (!run.m.size) runs.pop();
+  }
+  const out = [];
+  for (const run of runs) for (const [i, k] of [...run.m].sort((x, y) => x[0] - y[0])) out.push([run.t, i, k]);
+  return out;
+}
+const inverse = moves => moves.slice().reverse().map(([t, i, k]) => [t, i, (N - k) % N]);
+
+// Levels: how many slides mix the grid, in how many runs (a run is row slides only or column slides only), and the hints
+// a Challenge game gets. More runs criss-cross more: a column slide after a row slide carries pieces of that row away.
+// Starter is one slide of one line, to learn how sliding works (and the tint shows which line it is).
+const LEVELS = {
+  starter: { name: "Starter", hints: 0, runs: 1, slides: { 4: 1, 6: 1, 9: 1 } },
+  easy:   { name: "Easy",   hints: 0, runs: 1, slides: { 4: 2, 6: 2, 9: 2 } },
+  medium: { name: "Medium", hints: 1, runs: 2, slides: { 4: 3, 6: 3, 9: 3 } },
+  hard:   { name: "Hard",   hints: 2, runs: 2, slides: { 4: 4, 6: 4, 9: 5 } },
+  expert: { name: "Expert", hints: 2, runs: 3, slides: { 4: 4, 6: 5, 9: 6 } },
+};
+const CHECK_DEPTH = { 4: 4, 6: 3, 9: 3 };            // the shortcut search: every sequence of up to this many slides
+function mix(K, runs, rand) {
+  runs = Math.min(runs, K);
+  const sizes = new Array(runs).fill(1);
+  for (let x = runs; x < K; x++) sizes[(rand() * runs) | 0]++;
+  if (sizes.some(s => s > N)) return null;
+  let t = rand() < 0.5 ? 0 : 1;
+  const moves = [];
+  for (const s of sizes) {
+    for (const i of shuffle(Array.from({ length: N }, (_, j) => j), rand).slice(0, s)) moves.push([t, i, 1 + ((rand() * (N - 1)) | 0)]);
+    t ^= 1;
+  }
+  return moves;
+}
+// A puzzle: a random Sudoku mixed by the level's slides. A mix is thrown away if it passes through a Sudoku on the way, or
+// if some shorter sequence of slides (up to CHECK_DEPTH) reaches any Sudoku, so par is the true fewest within that search.
+// With one slide (Starter) there is nothing shorter to look for: the search depth is 0, and the one check that matters is
+// that the slide leaves the Sudoku (it always does: the other lines pin every digit of the slid line to its place).
+function generate(level, rand) {
+  const L = LEVELS[level], K = L.slides[N];
+  for (let tries = 0; ; tries++) {
+    const solution = new Int8Array(NN);
+    solve(new Int8Array(NN), 1, solution, rand);
+    const moves = mix(K, L.runs, rand);
+    if (!moves || reduce(moves).length !== K) continue;
+    const g = Int8Array.from(solution);
+    if (moves.some(([t, i, k]) => valid(slide(g, t, i, k)))) continue;
+    if (tries < 400 && nearest(g, Math.min(K - 1, CHECK_DEPTH[N]))) continue;
+    return { solution, start: g, scramble: moves, par: K };
+  }
+}
+function generateAsync(level, done, seed = null) {
+  setTimeout(() => done(generate(level, seed || Math.random)), 40);   // a moment for the spinner to show
+}
+
+// ───────────────────────── Game state ─────────────────────────
+const KEY = "icerm-slider-sudoku-v1", KEY_SETTINGS = "icerm-slider-sudoku-settings", KEY_BEST = "icerm-slider-sudoku-best";
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+};
+// A first visit (no settings saved yet) opens on 4×4, the gentlest size; after that the last size played is kept.
+const settings = Object.assign({ clashes: true, tint: true, size: 4 }, store.get(KEY_SETTINGS) || {});
+const SIZES = [4, 6, 9];
+const levelName = g => `${g.n}×${g.n} ${LEVELS[g.level].name}`;
+const bestKey = g => `${g.n}-${g.level}`;
+const best = store.get(KEY_BEST) || {};
+
+let G = null;               // the game: level, n, solution, start, values, scramble, par, path (your slides), elapsed, hints, won, coached, daily
+let sel = -1;               // the cursor (keyboard), whose row and column are shaded
+let paused = false, sheetOpen = false, busy = false, winShown = false, settingsOpen = false, homeOpen = false, animating = false;
+let settingsBack = null, dailyBack = null;   // the buttons that opened the Settings and daily panels
+let firstTip = true;
+
+const $ = id => document.getElementById(id);
+const boardEl = $("board"), msgEl = $("msg");
+const cells = [];
+const cellName = i => `row ${ROW_OF[i] + 1}, column ${COL_OF[i] + 1}`;
+const plural = (k, w, ws = w + "s") => `${k} ${k === 1 ? w : ws}`;
+
+function fmtTime(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+
+function newGameState(level, p) {
+  return {
+    level, n: N, par: p.par, solution: Array.from(p.solution), start: Array.from(p.start), values: Array.from(p.start),
+    scramble: p.scramble, path: [], elapsed: 0, hints: 0, won: false, coached: !!settings.coach,
+  };
+}
+function save() { if (G) store.set(KEY, G); }
+function loadGame() {
+  const g = store.get(KEY);
+  const ok = g && LEVELS[g.level] && SIZES.includes(g.n) && [g.solution, g.start, g.values].every(a => Array.isArray(a) && a.length === g.n * g.n)
+    && Array.isArray(g.path) && Array.isArray(g.scramble);
+  return ok ? g : null;
+}
+const ended = () => G.won;
+
+// ───────────────────────── Board ─────────────────────────
+const SIZE_CSS = { 4: 0.16, 6: 0.105, 9: 0.07 };    // digit size, as a fraction of the board
+function useSize(n) {
+  setSize(n);
+  document.documentElement.style.setProperty("--n", n);
+  document.documentElement.style.setProperty("--fs", SIZE_CSS[n]);
+  buildBoard();
+}
+let edgeClass = [];        // box edges and the outer edge, per cell
+function buildBoard() {
+  boardEl.textContent = ""; cells.length = 0;
+  edgeClass = Array.from({ length: NN }, (_, i) => {
+    const r = ROW_OF[i], c = COL_OF[i];
+    return (c === N - 1 ? " cl" : (c + 1) % BC === 0 ? " bx" : "") + (r === N - 1 ? " rl" : (r + 1) % BR === 0 ? " by" : "");
+  });
+  for (let r = 0; r < N; r++) {
+    const row = document.createElement("div");
+    row.className = "row"; row.setAttribute("role", "row");
+    for (let c = 0; c < N; c++) {
+      const i = N * r + c, el = document.createElement("div");
+      el.className = "cell" + edgeClass[i]; el.dataset.i = i; el.setAttribute("role", "gridcell");
+      el.style.setProperty("--d", r + c);
+      const v = document.createElement("span"); v.className = "v";
+      el.appendChild(v); row.appendChild(el);
+      cells.push(el);
+    }
+    boardEl.appendChild(row);
+  }
+}
+
+// Out of place: the digits that are not where they were before the mix (Settings "Tint what is out of place"). A slid line
+// is out of place in every cell, so the tint shows whole rows and columns, and a line loses it when it slides home.
+const offCells = values => settings.tint && G && !G.won ? values.map((v, i) => v !== G.solution[i]) : null;
+const clashSay = g => { const c = clashCount(g); return c ? `${plural(c, "clash", "clashes")} left` : "No clashes"; };
+function afterSlide() { return settings.clashes ? `${clashSay(G.values)}.` : ""; }
+
+// Draw the grid: G.values, or a grid that is only being tried while a line is dragged.
+function render(values = G.values) {
+  const bad = settings.clashes ? clashCells(values) : null, off = offCells(values);
+  const lift = lifted ? new Set(lifted.idx) : null;
+  for (let i = 0; i < NN; i++) {
+    const el = cells[i], line = sel >= 0 && i !== sel && (ROW_OF[i] === ROW_OF[sel] || COL_OF[i] === COL_OF[sel]);
+    el.className = "cell" + edgeClass[i] + (i === sel ? " sel" : "") + (line ? " peer" : "") + (bad && bad[i] ? " bad" : "")
+      + (off && off[i] ? " off" : "") + (lift && lift.has(i) ? " lifted" : "") + (el.dataset.anim ? " " + el.dataset.anim : "");
+    el.firstChild.textContent = values[i];
+    el.setAttribute("aria-label", `${cellName(i)}, ${values[i]}${bad && bad[i] ? ", clashes" : ""}${off && off[i] ? ", out of place" : ""}`);
+    el.setAttribute("aria-selected", i === sel ? "true" : "false");
+  }
+  if (values !== G.values) return;
+  const s = G.path.length;
+  $("slides").innerHTML = `<b>${s}</b> ${s === 1 ? "slide" : "slides"} · par ${G.par}`;
+  $("slides").classList.toggle("over", s > G.par);
+  $("slides").setAttribute("aria-label", `${plural(s, "slide")} so far, par ${G.par}`);
+  $("btnUndo").disabled = !s || ended();
+  $("btnHint").disabled = ended();
+  $("btnHint").classList.toggle("off", !!hintBlocked());
+  const tagText = G.daily ? `${dayText(G.daily)} daily ${LEVELS[G.level].name}` : levelName(G);   // a daily shows the calendar icon
+  if ($("levelTag").dataset.text !== tagText) {
+    $("levelTag").innerHTML = G.daily ? `${CAL_ICON}<span class="sr">Daily puzzle, </span>${LEVELS[G.level].name}` : levelName(G);
+    $("levelTag").dataset.text = tagText; $("levelTag").title = G.daily ? `Daily puzzle for ${dayText(G.daily)}` : "";
+  }
+  const coach = !!settings.coach, hl = Math.max(0, LEVELS[G.level].hints - G.hints);
+  $("btnCoach").classList.toggle("on", coach);
+  $("btnCoach").classList.toggle("locked", !coach);
+  $("btnCoach").setAttribute("aria-label", coach ? "Coach game: unlimited hints" : "Challenge game: Coach is locked");
+  $("hintBadge").textContent = coach ? "∞" : hl;
+  $("hintBadge").classList.toggle("inf", coach);
+  $("btnHint").setAttribute("aria-label", coach ? "Hint, unlimited" : `Hint, ${hl} left`);
+  boardEl.classList.toggle("won", G.won && winShown);
+  updateTimer();
+}
+
+function say(text, kind = "") { msgEl.textContent = text; msgEl.className = "msg" + (kind ? " " + kind : ""); }
+
+function animate(list, name, ms) {
+  for (const i of list) {
+    const el = cells[i];
+    el.dataset.anim = ""; el.classList.remove(name); void el.offsetWidth;
+    el.dataset.anim = name; el.classList.add(name);
+    clearTimeout(el._t); el._t = setTimeout(() => { el.dataset.anim = ""; el.classList.remove(name); }, ms);
+  }
+}
+
+// ───────────────────────── Sliding a line ─────────────────────────
+// A line that is picked up is drawn as a strip over the board: three copies of its digits side by side, so it wraps round
+// with no gap while it moves. The box edges stay put on top of it. Letting go snaps it to the nearest whole step.
+let lifted = null;
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function lift(t, i) {
+  const wrapEl = boardEl.parentElement, wrap = wrapEl.getBoundingClientRect();
+  const idx = lineCells(t, i), a = cells[idx[0]].getBoundingClientRect(), b = cells[idx[N - 1]].getBoundingClientRect();
+  const cs = getComputedStyle(cells[idx[0]]);
+  const x = a.left - wrap.left, y = a.top - wrap.top;
+  const w = t ? a.width - parseFloat(cs.borderRightWidth) : b.right - a.left;
+  const h = t ? b.bottom - a.top : a.height - parseFloat(cs.borderBottomWidth);
+  const cw = (t ? h : w) / N;
+  const el = document.createElement("div");
+  el.className = "lift " + (t ? "lift-col" : "lift-row"); el.setAttribute("aria-hidden", "true");   // not "row": board rows use that class
+  el.style.cssText = `left: ${x}px; top: ${y}px; width: ${w}px; height: ${h}px;`;
+  const track = document.createElement("div"), vals = idx.map(j => G.values[j]), clones = [];
+  track.className = "track";
+  for (let j = 0; j < 3 * N; j++) {
+    const c = document.createElement("div");
+    c.className = "sc"; c.textContent = vals[j % N];
+    c.style.width = (t ? w : cw) + "px"; c.style.height = (t ? cw : h) + "px";
+    track.appendChild(c); clones.push(c);
+  }
+  el.appendChild(track);
+  const per = t ? BR : BC;
+  for (let j = per; j < N; j += per) {
+    const s = document.createElement("div");
+    s.className = "sep"; s.style[t ? "top" : "left"] = (j * cw) + "px";
+    el.appendChild(s);
+  }
+  wrapEl.appendChild(el);
+  const L = { t, i, el, track, cw, idx, clones, off: 0, k: 0 };
+  L.setOffset = off => {
+    const span = N * cw;
+    off -= span * Math.round(off / span);           // only the offset round the loop matters
+    L.off = off;
+    track.style.transform = t ? `translateY(${off - span}px)` : `translateX(${off - span}px)`;
+  };
+  L.setOffset(0);
+  lifted = L;
+  tryOffset(L, 0);
+  return L;
+}
+// While a line is dragged: red digits and the clash count as they would be if it were let go here.
+function tryOffset(L, steps) {
+  const k = ((steps % N) + N) % N, g = slide(G.values.slice(), L.t, L.i, k);
+  L.k = k;
+  render(g);
+  const bad = settings.clashes ? clashCells(g) : null, off = offCells(g);
+  L.clones.forEach((c, j) => {
+    const at = L.idx[(j % N + k) % N];               // where this copy's digit lands if let go here
+    c.classList.toggle("bad", !!bad && !!bad[at]);
+    c.classList.toggle("off", !!off && off[at]);
+  });
+  if (settings.clashes) say(valid(g) ? "No clashes: let go!" : `${clashSay(g)}.`, valid(g) ? "ok" : "");
+}
+function drop(L) { L.el.remove(); if (lifted === L) lifted = null; }
+// Slide a line with an animation (a hint, an undo, a key), then call done.
+function animateSlide(t, i, k, ms, done) {
+  k = ((k % N) + N) % N;
+  if (!k || calm() || !ms) { done(); return; }
+  animating = true;
+  const L = lift(t, i), steps = k > N / 2 ? k - N : k;
+  void L.track.offsetWidth;
+  L.track.style.transition = `transform ${ms}ms cubic-bezier(.35, .1, .25, 1)`;
+  L.track.style.transform = L.t ? `translateY(${steps * L.cw - N * L.cw}px)` : `translateX(${steps * L.cw - N * L.cw}px)`;
+  setTimeout(() => { drop(L); animating = false; done(); }, ms + 30);
+}
+
+// ───────────────────────── Actions ─────────────────────────
+const blocked = () => !G || paused || sheetOpen || busy || animating || !!(drag && drag.L);
+
+// Why a hint can't be used right now ("" if it can).
+function hintBlocked() {
+  const L = LEVELS[G.level];
+  if (settings.coach) return "";
+  if (!L.hints) return `${L.name} games have no hints.`;
+  if (G.hints >= L.hints) return L.hints === 1 ? "You have used the one hint for this puzzle." : "You have used both hints for this puzzle.";
+  return "";
+}
+
+// Coach (unlimited hints) or Challenge is chosen in Settings (Play style) and stays fixed for the whole game.
+function coachInfo() {
+  if (blocked()) return;
+  if (ended()) say("Choose ♥ Challenge or ∞ Coach under Play style in Settings, then tap New for your next game.");
+  else if (G.daily) say("Daily puzzles are always played as Challenge, with the level's hints. Coach is for the other games.");
+  else if (settings.coach) say("This is a Coach game: hints are unlimited. To play for a best time, set Play style to ♥ Challenge in Settings, then start a new game.", "ok");
+  else say("This is a Challenge game, so Coach stays locked until it ends. For unlimited hints, set Play style to ∞ Coach in Settings, then start a new game.");
+}
+
+// Your slides. Sliding the line you just slid again counts as the same slide, and a slide that comes back to where it started drops out.
+function addToPath(t, i, k) {
+  const last = G.path[G.path.length - 1];
+  if (last && last[0] === t && last[1] === i) { const s = (last[2] + k) % N; if (s) last[2] = s; else G.path.pop(); }
+  else G.path.push([t, i, k]);
+}
+function doSlide(t, i, k, text = "") {
+  k = ((k % N) + N) % N;
+  if (k) { slide(G.values, t, i, k); addToPath(t, i, k); tipDone(); }
+  if (!checkWin()) say(text || afterSlide(), text ? "ok" : "");
+  save(); render();
+}
+const STEP_WORDS = ["", "one step", "two steps", "three steps", "four steps"];
+const slideWords = (t, i, k) => {
+  const back = k > N / 2, s = back ? N - k : k;
+  return `slide ${t ? "column" : "row"} ${i + 1} ${STEP_WORDS[s]} ${t ? (back ? "up" : "down") : (back ? "left" : "right")}`;
+};
+
+function select(i) {
+  if (blocked()) return;
+  sel = sel === i ? -1 : i;
+  render();
+}
+
+function undo() {
+  if (blocked() || ended() || !G.path.length) return;
+  const [t, i, k] = G.path[G.path.length - 1];
+  animateSlide(t, i, N - k, 200, () => {
+    slide(G.values, t, i, N - k); G.path.pop();
+    say(afterSlide()); save(); render();
+  });
+}
+
+// A hint plays one slide on a route back to a Sudoku: your own slides undone, then the mix undone, tidied so that
+// slides of the same line merge or cancel. If a search finds a Sudoku within two slides, it takes that route instead.
+function hintMove() {
+  const known = reduce([...inverse(G.path), ...inverse(G.scramble)]);
+  const near = known.length > 1 ? nearest(G.values, Math.min(2, known.length - 1)) : null;
+  return (near && near.length ? near : known)[0];
+}
+function hint() {
+  if (blocked() || ended()) return;
+  const why = hintBlocked();
+  if (why) { say(why, "bad"); return; }
+  const m = hintMove();
+  if (!m) return;
+  const [t, i, k] = m;
+  G.hints++;
+  sel = -1;
+  const text = `Hint: ${slideWords(t, i, k)}.` + (settings.coach ? " (Coach: free hint.)" : "");
+  animateSlide(t, i, k, 520, () => { doSlide(t, i, k, text); animate(lineCells(t, i), "hinted", 1600); });
+}
+
+function checkWin() {
+  if (G.won || !valid(G.values)) return false;
+  G.won = true; sel = -1;
+  const bk = bestKey(G), name = levelName(G), prev = best[bk], record = !G.coached && !G.daily && (!prev || G.elapsed < prev);
+  if (record) { best[bk] = G.elapsed; store.set(KEY_BEST, best); }
+  showBest();
+  const s = G.path.length;
+  const parText = s < G.par ? `${plural(s, "slide")}, under par (${G.par})!` : s === G.par ? `${plural(s, "slide")}, on par` : `${plural(s, "slide")} (par ${G.par})`;
+  const other = G.values.some((x, i) => x !== G.solution[i]) ? " You found a different Sudoku from the one that was mixed, and it counts." : "";
+  $("winText").textContent = G.coached
+    ? `${name} in ${fmtTime(G.elapsed)} with the coach: ${parText}, ${plural(G.hints, "hint")}. Coached games don't set a best time.${other}`
+    : `${name} in ${fmtTime(G.elapsed)}: ${parText}${G.hints ? `, ${plural(G.hints, "hint")}` : ""}.`
+    + (record ? (prev ? ` A new best ${name} time (was ${fmtTime(prev)}).` : "") : prev ? ` Your best is ${fmtTime(prev)}.` : "") + other;
+  winShare = resultText(name, record && !!prev);
+  if (G.daily) $("winText").textContent = dailyWin();
+  countGame("solve");
+  say("Solved!", "ok");
+  winShown = true;
+  celebrate();
+  setTimeout(() => { if (G.won) $("winCover").hidden = false; }, 1500);
+  return true;
+}
+
+// Confetti pops over the board when a puzzle is solved: six bursts, then a light shower from the top. Time-based physics, so it looks the same at any frame rate.
+// When the device asks for reduced motion, the pops stay calm: the same six pops and shower appear and fade in place, with nothing flying, falling or spinning.
+function celebrate() {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+  document.getElementById("confetti")?.remove();
+  const cv = document.createElement("canvas");
+  cv.id = "confetti"; cv.setAttribute("aria-hidden", "true");
+  document.body.appendChild(cv);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const colors = ["#2f6fd0", "#e0393e", "#1a8754", "#f2a93b", "#7a4fd0", "#25a5c4", "#f06292"];
+  const b = boardEl.getBoundingClientRect();
+  const scale = Math.max(0.7, Math.min(1.3, b.width / 420));
+  const parts = [], R = Math.random;
+  const pick = a => a[(R() * a.length) | 0];
+  function particle(x, y, vx, vy, life) {
+    const shape = R() < 0.55 ? "rect" : R() < 0.6 ? "dot" : "strip";
+    parts.push({ x, y, vx, vy, life, age: 0, color: pick(colors), shape,
+      size: (shape === "dot" ? 3 + R() * 2.5 : 6 + R() * 5) * scale,
+      rot: R() * 6.28, spin: (R() - 0.5) * 14, flip: R() * 6.28, flipRate: 6 + R() * 10 });
+  }
+  function burst(fx, fy) {
+    const x = b.left + fx * b.width, y = b.top + fy * b.height;
+    if (calm) {                          // a still ring of confetti around the pop's centre
+      for (let k = 0; k < 44; k++) {
+        const a = R() * 2 * Math.PI, r = (0.15 + 0.85 * Math.sqrt(R())) * 0.26 * b.width;
+        particle(x + Math.cos(a) * r, y + Math.sin(a) * r, 0, 0, 1.9 + R() * 0.6);
+      }
+      return;
+    }
+    for (let k = 0; k < 64; k++) {
+      const a = R() * 2 * Math.PI, sp = (260 + R() * 640) * scale;
+      particle(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 120 * scale, 1.3 + R() * 1.0);
+    }
+  }
+  const plan = [[0.5, 0.45, 0], [0.22, 0.28, 0.18], [0.78, 0.3, 0.36], [0.3, 0.72, 0.56], [0.72, 0.7, 0.74], [0.5, 0.2, 0.95]];
+  let t = 0, last = performance.now(), showered = false;
+  function frame() {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    while (plan.length && plan[0][2] <= t) { const [fx, fy] = plan.shift(); burst(fx, fy); }
+    if (!showered && t > 1.1) {
+      showered = true;
+      if (calm) for (let k = 0; k < 70; k++) particle(R() * W, R() * H, 0, 0, 2.2 + R() * 1.0);
+      else for (let k = 0; k < 110; k++) particle(R() * W, -20 - R() * H * 0.35, (R() - 0.5) * 80, 60 + R() * 120, 3.4 + R() * 1.2);
+    }
+    ctx.clearRect(0, 0, W, H);
+    for (const p of parts) {
+      p.age += dt;
+      if (p.age > p.life) continue;
+      if (calm) {                        // fade in, hold, fade out; no movement
+        ctx.globalAlpha = Math.min(1, p.age / 0.18, (p.life - p.age) / 0.6);
+        ctx.fillStyle = p.color;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        if (p.shape === "dot") { ctx.beginPath(); ctx.arc(0, 0, p.size, 0, 2 * Math.PI); ctx.fill(); }
+        else { const w = p.shape === "strip" ? p.size * 0.35 : p.size, h = p.shape === "strip" ? p.size * 1.6 : p.size * 0.6; ctx.fillRect(-w / 2, -h / 2, w, h); }
+        ctx.restore();
+        continue;
+      }
+      const drag = Math.exp(-(p.shape === "dot" ? 2.2 : p.shape === "strip" ? 3.6 : 3.2) * dt);   // paper flutters down slowly
+      p.vx *= drag; p.vy = p.vy * drag + 900 * scale * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.rot += p.spin * dt; p.flip += p.flipRate * dt;
+      ctx.globalAlpha = Math.min(1, (p.life - p.age) / 0.4);
+      ctx.fillStyle = p.color;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      if (p.shape === "dot") { ctx.beginPath(); ctx.arc(0, 0, p.size, 0, 2 * Math.PI); ctx.fill(); }
+      else {
+        const w = p.shape === "strip" ? p.size * 0.35 : p.size, h = p.shape === "strip" ? p.size * 1.6 : p.size * 0.6;
+        ctx.scale(Math.cos(p.flip), 1);
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    const alive = plan.length || !showered || parts.some(p => p.age < p.life && p.y < H + 40);
+    if (alive && document.body.contains(cv)) requestAnimationFrame(frame); else cv.remove();
+  }
+  requestAnimationFrame(frame);
+}
+
+// Best times: each game keeps its own in this browser, from Challenge games only (Coach games don't set one).
+// Settings shows both games side by side, every size and level, so a player sees where they have a time and where not yet.
+const BEST_BOOKS = [
+  { game: "classic", name: "Classic", key: "icerm-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9], expert: [9] },
+    id: (n, l) => n === 9 ? l : `${n}-${l}` },                       // Classic 9×9 keeps the keys of its first versions
+  { game: "mirror", name: "Mirror", key: "icerm-mirror-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9] },
+    id: (n, l) => `${n}-${l}`, old: (n, l) => n === 6 ? l : "" },    // Mirror version 1 (6×6 only) used "easy"
+  { game: "slider", name: "Slider", key: "icerm-slider-sudoku-best", levels: { starter: [4, 6, 9], easy: [4, 6, 9], medium: [4, 6, 9], hard: [4, 6, 9], expert: [4, 6, 9] },
+    id: (n, l) => `${n}-${l}` },
+  { game: "killer", name: "Killer", key: "icerm-killer-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9], expert: [9] },
+    id: (n, l) => `${n}-${l}` },
+];
+const LEVEL_WORD = { starter: "Starter", easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
+function bestOf(book, n, l) {
+  const times = book.game === GAME ? best : (store.get(book.key) || {});
+  return times[book.id(n, l)] || (book.old && times[book.old(n, l)]) || 0;
+}
+function showBest() {
+  let any = false;
+  const books = BEST_BOOKS.slice().sort((a, b) => (b.game === GAME) - (a.game === GAME));     // this game first
+  $("bestTimes").innerHTML = books.map(book => {
+    const head = `<tr><td></td>${SIZES.map(n => `<th scope="col">${n}×${n}</th>`).join("")}</tr>`;
+    const rows = Object.entries(book.levels).map(([l, sizes]) => `<tr><th scope="row">${LEVEL_WORD[l]}</th>` + SIZES.map(n => {
+      if (!sizes.includes(n)) return `<td class="na" title="No ${LEVEL_WORD[l]} level on ${n}×${n}"><span class="sr">not offered</span></td>`;
+      const t = bestOf(book, n, l);
+      if (!t) return `<td class="none" title="Not solved yet"><span aria-hidden="true">–</span><span class="sr">not solved yet</span></td>`;
+      any = true;
+      return `<td class="got">${fmtTime(t)}</td>`;
+    }).join("") + "</tr>").join("");
+    return `<table class="best"><caption>${book.name}</caption><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+  }).join("");
+  $("bestNote").textContent = any ? "Your fastest Challenge solves in this browser. Coach games don't set a best time."
+    : "Solve a Challenge game and your time shows up here. Coach games don't set a best time.";
+  if (sheetOpen) showSheetSize();
+}
+
+function tipDone() { firstTip = false; }
+
+// ───────────────────────── New game, pause, timer ─────────────────────────
+// The play style for the game about to start: Settings' Play style (coachPref()), read when the New game sheet opens. It takes effect when a game starts.
+let sheetCoach = false;
+// Classic, Mirror, Slider and Killer Sudoku are one app: the New game sheet's "Which Sudoku?" switches page.
+const GAME = "slider", GAME_URL = { classic: "../", mirror: "../mirror/", slider: "./", killer: "../killer/" };   // each game's page, from this one
+let sheetSize = 9;
+function levelInfo(level, n) {
+  const L = LEVELS[level], h = L.hints;
+  return `${plural(L.slides[n], "slide")} · ${sheetCoach ? "∞ hints" : h ? h + " hint" + (h > 1 ? "s" : "") : "no hints"}`;
+}
+// A player who has never started a Slider game sees Starter marked "Start here".
+const newPlayer = () => !statsOf(statsBook(), GAME).started;
+function showSheetSize() {
+  const fresh = newPlayer();
+  document.querySelectorAll("#sizes button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === sheetSize)));
+  document.querySelectorAll("#levels button").forEach(b => {
+    b.querySelector("span").textContent = levelInfo(b.dataset.level, sheetSize);
+    const t = bestOf(BEST_BOOKS.find(k => k.game === GAME), sheetSize, b.dataset.level);
+    b.querySelector(".pb").textContent = t ? `★ Best ${fmtTime(t)}` : "";
+    b.classList.toggle("current", !!G && !G.daily && G.n === sheetSize && b.dataset.level === G.level);
+    const pill = b.querySelector(".new-pill");
+    if (pill) { pill.hidden = !fresh; b.classList.toggle("suggest", fresh); }
+  });
+}
+function applyMode() { if (!!settings.coach !== sheetCoach) { settings.coach = sheetCoach; store.set(KEY_SETTINGS, settings); } }
+// The New game sheet. From an Explore tile on the home screen (oneGame true) it is for this game only: no "Which Sudoku?"
+// row, and the title names the game. Everywhere else (New Game, the New button, the Solved and Game over cards) it asks.
+function openSheet(oneGame) {
+  if (busy) return;
+  sheetOpen = true;
+  const one = oneGame === true;   // click handlers pass an event, which is not a yes
+  $("askGame").hidden = $("games").hidden = one;
+  $("sheetTitle").textContent = one ? `New ${GAMES[GAME][0]} game` : "New game";
+  $("winCover").hidden = true;
+  $("sheet").hidden = false; $("sheetChoose").hidden = false; $("sheetBusy").hidden = true;
+  $("btnRestart").hidden = !G || G.won;
+  $("btnCancel").textContent = homeOpen || !G ? "Back" : ended() ? "Cancel" : "Keep playing";
+  sheetCoach = coachPref();
+  showDailyRow();
+  sheetSize = SIZES.includes(settings.size) ? settings.size : 9;
+  showSheetSize();
+  const first = document.querySelector("#levels button.current, #levels button.suggest") || document.querySelector("#levels button:not(:disabled)");
+  first.focus({ preventScroll: true });
+}
+function closeSheet() { sheetOpen = false; $("sheet").hidden = true; lastTick = performance.now(); }
+function cancelSheet() { closeSheet(); if (!G && !homeOpen) openHome(); }   // with no game to go back to, go home
+
+function startNew(level, n = settings.size, daily = "") {
+  if (!SIZES.includes(n)) n = 9;
+  if (!LEVELS[level]) level = "medium";
+  busy = true; sheetOpen = true; closeHome();
+  if (!daily) { settings.size = n; store.set(KEY_SETTINGS, settings); }
+  $("winCover").hidden = true; $("sheet").hidden = false; $("sheetChoose").hidden = true; $("sheetBusy").hidden = false;
+  $("busyText").textContent = daily ? `Mixing the daily puzzle for ${dayText(daily)}…` : `Mixing a ${n}×${n} Sudoku with ${plural(LEVELS[level].slides[n], "slide")}…`;
+  if (G) save();
+  G = null; sel = -1;                    // the board is rebuilt for the new size while the puzzle is made
+  useSize(n);
+  generateAsync(level, p => {
+    G = newGameState(level, p);
+    if (daily) G.daily = daily;
+    countGame("start");
+    sel = -1; winShown = false; paused = false;
+    busy = false; closeSheet();
+    say(G.level === "starter" ? starterTip() : firstTip ? `Drag a digit sideways to slide its row, or up or down to slide its column, until ${settings.clashes ? "no digit is red" : "the grid is a Sudoku"}.`
+      : `${daily ? `Daily puzzle for ${dayText(daily)}: ` : "New "}${levelName(G)}, mixed by ${plural(G.par, "slide")}. ${afterSlide()}`);
+    save(); render();
+  }, daily ? seededRandom(`${GAME} ${daily}`) : null);
+}
+
+// Starter: one line slid. Say whether it is a row or a column, and how to move it.
+function starterTip() {
+  const col = G.scramble[0][0] === 1, line = col ? "column" : "row", way = col ? "up or down" : "sideways";
+  const goal = settings.clashes ? "no digit is red" : "the grid is a Sudoku";
+  return settings.tint ? `One ${line} has slid out of place: it is tinted. Drag any digit in it ${way} until ${goal}.`
+    : `One ${line} has slid out of place. Find it, then drag any digit in it ${way} until ${goal}.`;
+}
+
+function restart() {
+  G.values = G.start.slice(); G.path = [];
+  G.elapsed = 0; G.hints = 0; G.won = false;
+  if (G.daily && settings.coach) { settings.coach = false; store.set(KEY_SETTINGS, settings); }   // a daily puzzle stays Challenge
+  G.coached = !!settings.coach;
+  recordStat("start");                           // a restart is a new attempt in the statistics
+  sel = -1; winShown = false;
+  closeSheet(); closeHome(); say(`Back to the start: ${plural(G.par, "slide")} to undo. ${afterSlide()}`); save(); render();
+}
+
+function setPaused(p) {
+  if (!G || ended() || busy) return;
+  paused = p;
+  $("pauseCover").hidden = !p;
+  if (p) { $("pauseText").textContent = `${levelName(G)} · ${fmtTime(G.elapsed)}. Your game is saved.`; save(); $("btnResume").focus({ preventScroll: true }); }
+  else lastTick = performance.now();
+  updateTimer();
+}
+
+let lastTick = performance.now(), sinceSave = 0, timerIconPaused = false;
+function running() { return G && !ended() && !paused && !sheetOpen && !settingsOpen && !homeOpen && !busy && document.visibilityState === "visible"; }
+// The Settings panel (gear in the header) holds the settings, statistics, how to play and how it works. The clock stops while it is open.
+// The Intelligent Coach card in Settings shows how many of its 10 lessons are done (coach/ keeps icerm-sudoku-lessons).
+function showCoachVal() {
+  const done = (store.get("icerm-sudoku-lessons") || {}).done;
+  $("coachVal").textContent = `${Array.isArray(done) ? Math.min(done.length, 10) : 0}/10`;
+}
+function openSettings() {
+  settingsBack = document.activeElement; settingsOpen = true; showCoachVal(); showPage(""); showBest(); showStyle(); $("settingsCover").hidden = false; $("settingsCover").scrollTop = 0;
+  $("settingsPanel").focus({ preventScroll: true });   // Tab then reaches the close button and the settings
+}
+function closeSettings() {
+  settingsOpen = false; $("settingsCover").hidden = true; lastTick = performance.now();
+  refocus(settingsBack, $("btnSettings"));
+}
+$("btnSettings").addEventListener("click", openSettings);
+$("btnSettingsClose").addEventListener("click", closeSettings);
+$("settingsCover").addEventListener("click", e => { if (e.target === e.currentTarget) closeSettings(); });
+function tick() {
+  const now = performance.now(), dt = Math.min(now - lastTick, 2000);
+  lastTick = now;
+  if (running()) {
+    G.elapsed += dt; G.played = Date.now(); sinceSave += dt;
+    if (sinceSave > 5000) { sinceSave = 0; save(); }
+  }
+  updateTimer();
+}
+function updateTimer() {
+  if (!G) return;
+  $("timerText").textContent = fmtTime(G.elapsed);
+  if (timerIconPaused === paused) return;
+  timerIconPaused = paused;
+  $("timerIcon").innerHTML = paused
+    ? '<path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5Z" fill="currentColor"/>'
+    : '<rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/>';
+  $("timer").setAttribute("aria-label", paused ? "Resume" : "Pause");
+}
+
+// ───────────────────────── Events ─────────────────────────
+// Drag a digit: sideways moves its row, up or down its column (the first few pixels decide which). A tap without a drag
+// moves the cursor there, for the keyboard.
+let drag = null;
+boardEl.addEventListener("pointerdown", e => {
+  const el = e.target.closest(".cell");
+  if (!el || drag) return;
+  e.preventDefault();               // keep focus handling, text selection and scrolling out of the way
+  boardEl.focus({ preventScroll: true });
+  if (blocked() || ended()) return;
+  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, i: +el.dataset.i, L: null, steps: 0 };
+  try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
+});
+boardEl.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (!drag.L) {
+    if (Math.hypot(dx, dy) < 7) return;
+    const t = Math.abs(dx) >= Math.abs(dy) ? 0 : 1;
+    if (sel >= 0) sel = -1;
+    drag.L = lift(t, t ? COL_OF[drag.i] : ROW_OF[drag.i]);
+  }
+  const L = drag.L;
+  L.setOffset(L.t ? dy : dx);
+  const steps = Math.round(L.off / L.cw);
+  if (steps !== drag.steps) { drag.steps = steps; tryOffset(L, steps); }
+});
+function endDrag(e, cancel) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  drag = null;
+  if (!d.L) { if (!cancel) select(d.i); return; }
+  const L = d.L, steps = cancel ? 0 : Math.round(L.off / L.cw);
+  const finish = () => { drop(L); animating = false; const k = ((steps % N) + N) % N; if (k) doSlide(L.t, L.i, k); else { say(afterSlide()); render(); } };
+  animating = true;
+  if (calm()) { finish(); return; }
+  L.track.style.transition = "transform 130ms ease-out";
+  L.setOffset(steps * L.cw);
+  setTimeout(finish, 140);
+}
+boardEl.addEventListener("pointerup", e => endDrag(e, false));
+boardEl.addEventListener("pointercancel", e => endDrag(e, true));
+$("btnUndo").addEventListener("click", undo);
+$("btnHint").addEventListener("click", hint);
+$("btnCoach").addEventListener("click", coachInfo);
+$("btnNew").addEventListener("click", () => { if (!busy && !animating) openSheet(); });
+$("levels").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { applyMode(); startNew(b.dataset.level, sheetSize); } });
+$("sizes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sheetSize = +b.dataset.n; showSheetSize(); } });
+$("btnRestart").addEventListener("click", () => { applyMode(); restart(); });
+$("games").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || busy || b.dataset.game === GAME) return;
+  if (G) save();
+  location.href = `${GAME_URL[b.dataset.game]}#new`;
+});
+$("btnCancel").addEventListener("click", cancelSheet);
+$("sheet").addEventListener("click", e => { if (e.target === $("sheet") && !busy) cancelSheet(); });
+$("timer").addEventListener("click", () => setPaused(!paused));
+$("btnResume").addEventListener("click", () => setPaused(false));
+$("pauseCover").addEventListener("click", e => { if (e.target === $("pauseCover")) setPaused(false); });
+$("btnWinNew").addEventListener("click", openSheet);
+$("btnWinClose").addEventListener("click", () => { $("winCover").hidden = true; });
+
+// Sharing: the phone's or browser's share sheet where there is one, otherwise the text and link are copied to paste anywhere.
+let winShare = "";
+function resultText(name, newBest) {
+  if (G.coached) return `I solved a ${name} Slider Sudoku in ${fmtTime(G.elapsed)} with the coach. Try one:`;
+  return `I solved a ${name} Slider Sudoku in ${fmtTime(G.elapsed)} with ${plural(G.path.length, "slide")} (par ${G.par})${newBest ? ". A new best time!" : "."} Can you beat it?`;
+}
+async function share(text, url, btn, title = "Slider Sudoku") {
+  const data = { title, text, url };
+  if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+    try { await navigator.share(data); return true; }
+    catch (e) { if (e.name === "AbortError") return false; }      // closed the share sheet: nothing to do
+  }
+  const label = btn.querySelector("span"), was = label.textContent;
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    label.textContent = "Copied ✓"; say("Copied. Paste it into a message or a post to share it.", "ok"); ok = true;
+  } catch (e) {
+    say(`To share, send this link: ${url}`);
+  }
+  setTimeout(() => { label.textContent = was; }, 2200);
+  return ok;
+}
+const pageUrl = () => location.origin + location.pathname;                     // this game, without ?source=app or #…
+const appUrl = () => new URL(APP_ROOT || "./", location.href).href;           // the Sudoku app (Classic side)
+$("btnShareWin").addEventListener("click", e => share(winShare || "I solved a Slider Sudoku. Try one:", pageUrl(), e.currentTarget).then(ok => ok && countHit("sudoku-share-result", "Shared a result")));
+$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic, Mirror, Slider and Killer. Fresh puzzles every time, a daily puzzle, and it works offline.", appUrl(), e.currentTarget, "Sudoku").then(ok => ok && countHit("sudoku-share-app", "Shared the app")));
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { if (G && !ended() && !sheetOpen && !homeOpen && !busy) setPaused(true); save(); }
+  else lastTick = performance.now();
+});
+window.addEventListener("pagehide", save);
+
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input:not([type=checkbox]), select, textarea")) return;
+  const k = e.key;
+  if (k === "Escape") {
+    if (!$("installCover").hidden) { $("installCover").hidden = true; return; }
+    if (dailyOpen) { closeDaily(); e.preventDefault(); return; }
+    if (settingsOpen) { if (settingsPage) showPage("", pageBack); else closeSettings(); e.preventDefault(); return; }
+    if (sheetOpen && !busy) { cancelSheet(); e.preventDefault(); }
+    else if (homeOpen) { if (G && !ended()) continueGame(); }
+    else if (!$("winCover").hidden) $("winCover").hidden = true;
+    else if (paused) setPaused(false);
+    else if (sel >= 0) { sel = -1; render(); }
+    return;
+  }
+  if (settingsOpen || dailyOpen || homeOpen) return;
+  if ((e.metaKey || e.ctrlKey) && (k === "z" || k === "Z")) { e.preventDefault(); undo(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (sheetOpen || busy) return;
+  if (k === "p" || k === "P") { setPaused(!paused); return; }
+  if (paused || !G) return;
+  const arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+  if (arrows[k]) {
+    e.preventDefault();
+    if (animating) return;
+    if (sel < 0) { sel = N * (N >> 1) + (N >> 1); render(); return; }
+    const [dr, dc] = arrows[k], r = ROW_OF[sel], c = COL_OF[sel];
+    if (e.shiftKey && !ended()) {                 // Shift + arrow: slide the cursor's row or column one step, and the cursor goes with it
+      const t = dr ? 1 : 0, line = t ? c : r, step = (dr || dc) > 0 ? 1 : N - 1;
+      sel = t ? N * ((r + dr + N) % N) + c : N * r + (c + dc + N) % N;
+      animateSlide(t, line, step, 150, () => doSlide(t, line, step));
+      return;
+    }
+    sel = N * ((r + dr + N) % N) + (c + dc + N) % N;
+    render(); return;
+  }
+  if (k === "h" || k === "H") return hint();
+  if (k === "c" || k === "C") return coachInfo();
+  if (k === "z" || k === "Z" || k === "u" || k === "U") return undo();
+});
+
+{
+  const box = $("optTint");
+  box.checked = settings.tint;
+  box.addEventListener("change", () => { settings.tint = box.checked; store.set(KEY_SETTINGS, settings); if (G) render(); });
+}
+{
+  const box = $("optClashes");
+  box.checked = settings.clashes;
+  box.addEventListener("change", () => { settings.clashes = box.checked; store.set(KEY_SETTINGS, settings); if (G) { render(); if (!ended()) say(afterSlide()); } });
+}
+
+// ───────────────────────── Daily puzzle and streak ─────────────────────────
+// Every day has one Classic, one Mirror, one Slider and one Killer puzzle, the same for every player and made on the device: the generator's random
+// numbers come from a seed made of the game and the date (the player's own calendar day), so no server is needed. The level
+// follows the weekday. Solving a day's puzzle on that day adds to the streak (any game counts); earlier days still earn
+// their star on the calendar. Daily puzzles are played as Challenge and keep their own times instead of best times.
+const KEY_DAILY = "icerm-sudoku-daily";              // shared by both games: { classic: { "2026-12-15": { t, at } }, mirror: { … } }
+const DAILY_FIRST = "2026-12-01";                    // the calendar starts in December 2026
+const DAILY_N = GAME === "mirror" ? 6 : 9;
+const DAILY_WEEK = ["hard", "easy", "medium", "easy", "medium", "hard", "medium"];   // Sunday first
+const CAL_ICON = '<svg class="cal-tag" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.4 2.6 1.7 4.3 3.1 5.9 1.5 1.7 3 3.4 3 6.1A6.1 6.1 0 0 1 12 20.6a6.1 6.1 0 0 1-6.1-6.1c0-2.4 1.2-4.2 2.6-5.6.2 1.6.9 2.8 2 3.4-.4-3.3.5-6.4 1.5-9.8Z"/></svg>';
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const fromKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d, 12); };
+const todayKey = () => dayKey(new Date());
+const dailyLevel = k => DAILY_WEEK[fromKey(k).getDay()];
+const dayText = (k, long) => fromKey(k).toLocaleDateString("en-US", long ? { weekday: "long", month: "long", day: "numeric" } : { weekday: "short", month: "short", day: "numeric" });
+const shiftMonth = (ym, dm) => { const [y, m] = ym.split("-").map(Number); return dayKey(new Date(y, m - 1 + dm, 1, 12)).slice(0, 7); };
+// Seeded random numbers: xmur3 hashes the text to a 32-bit seed and mulberry32 makes the stream. Integer arithmetic only,
+// so every browser draws the same numbers and builds the same puzzle.
+function seededRandom(text) {
+  let h = 1779033703 ^ text.length;
+  for (let i = 0; i < text.length; i++) { h = Math.imul(h ^ text.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909);
+  let a = (h ^ h >>> 16) >>> 0;
+  return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const dailyBook = () => store.get(KEY_DAILY) || {};
+const dailyOf = k => (dailyBook()[GAME] || {})[k];
+function saveDaily(k, ms) {                          // returns the earlier record, if the day was solved before
+  const b = dailyBook(), g = b[GAME] || (b[GAME] = {}), prev = g[k];
+  g[k] = { t: prev ? Math.min(prev.t, ms) : ms, at: prev ? prev.at : todayKey() };
+  store.set(KEY_DAILY, b);
+  return prev;
+}
+// The streak: days in a row, up to today (or up to yesterday while today's puzzle is still open), with a daily puzzle solved on its own day.
+function streak(book = dailyBook()) {
+  const days = new Set();
+  for (const g of Object.values(book)) for (const k in g) if (g[k] && g[k].at === k) days.add(k);
+  const d = fromKey(todayKey()), done = days.has(dayKey(d));
+  if (!done) d.setDate(d.getDate() - 1);
+  let now = 0;
+  for (; days.has(dayKey(d)); d.setDate(d.getDate() - 1)) now++;
+  let longest = 0;
+  for (const k of days) {
+    const p = fromKey(k); p.setDate(p.getDate() - 1);
+    if (days.has(dayKey(p))) continue;              // only count from the first day of each run
+    let len = 0;
+    for (const q = fromKey(k); days.has(dayKey(q)); q.setDate(q.getDate() + 1)) len++;
+    longest = Math.max(longest, len);
+  }
+  return { now, longest, done };
+}
+const gameWord = () => ({ classic: "Classic", mirror: "Mirror", slider: "Slider" })[GAME];
+// The row at the top of the New game sheet: today's puzzle and the streak.
+function showDailyRow() {
+  const k = todayKey(), r = dailyOf(k), s = streak();
+  $("dailySub").textContent = r ? `Solved today in ${fmtTime(r.t)} ✓` : `${dayText(k)} · ${gameWord()} ${LEVELS[dailyLevel(k)].name}`;
+  $("btnDaily").classList.toggle("done", !!r);
+  $("dailyStreak").className = "streak" + (s.now ? " on" : "");
+  $("dailyStreak").innerHTML = FLAME + s.now;
+  $("btnDaily").setAttribute("aria-label", `Daily puzzle, ${$("dailySub").textContent}. Streak: ${s.now} day${s.now === 1 ? "" : "s"}.`);
+}
+let dailyOpen = false, calMonth = "", calSel = "";
+function openDaily() {
+  dailyBack = document.activeElement; dailyOpen = true; calSel = todayKey(); calMonth = calSel.slice(0, 7);
+  drawDaily(); $("dailyCover").hidden = false; $("dailyCover").scrollTop = 0;
+  $("dailyPanel").focus({ preventScroll: true });
+}
+function closeDaily() { dailyOpen = false; $("dailyCover").hidden = true; showDailyRow(); if (homeOpen) showHome(); refocus(dailyBack, $("btnDaily")); }
+function drawDaily() {
+  const s = streak(), today = todayKey(), book = dailyBook()[GAME] || {};
+  $("streakBox").classList.toggle("on", s.now > 0);
+  $("streakNow").textContent = `${s.now}-day streak`;
+  $("streakTip").textContent = (s.done ? "Today's puzzle is solved: come back tomorrow to keep it going." : s.now ? "Solve today's puzzle to keep it going." : "Solve today's puzzle to start one.")
+    + (s.longest > s.now ? ` Your longest: ${s.longest} days.` : "");
+  const [y, m] = calMonth.split("-").map(Number), first = new Date(y, m - 1, 1, 12), days = new Date(y, m, 0).getDate();
+  $("calMonth").textContent = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  let solved = 0, html = ["S", "M", "T", "W", "T", "F", "S"].map(w => `<span class="wd" aria-hidden="true">${w}</span>`).join("") + "<span></span>".repeat(first.getDay());
+  for (let d = 1; d <= days; d++) {
+    const k = `${calMonth}-${String(d).padStart(2, "0")}`, r = book[k], off = k > today || k < DAILY_FIRST;
+    if (r) solved++;
+    const cls = ["day", r && "solved", k === today && "today", k === calSel && "sel"].filter(Boolean).join(" ");
+    html += `<button class="${cls}" data-k="${k}"${off ? " disabled" : ""} aria-pressed="${k === calSel}" aria-label="${dayText(k, true)}${r ? `, solved in ${fmtTime(r.t)}` : ""}">${d}</button>`;
+  }
+  $("calGrid").innerHTML = html;
+  $("calCount").innerHTML = `<i aria-hidden="true">★</i> ${solved}/${days}`;
+  $("calCount").setAttribute("aria-label", `${solved} of ${days} days solved`);
+  $("calPrev").disabled = calMonth <= DAILY_FIRST.slice(0, 7);
+  $("calNext").disabled = calMonth >= today.slice(0, 7);
+  const r = book[calSel], playing = G && G.daily === calSel && !ended();
+  $("dailyInfo").textContent = `${dayText(calSel, true)} · ${gameWord()} ${DAILY_N}×${DAILY_N} ${LEVELS[dailyLevel(calSel)].name}` + (r ? ` · solved in ${fmtTime(r.t)}` : "");
+  $("btnDailyPlay").textContent = playing ? "Keep playing" : r ? "Play again" : calSel === today ? "Play today's puzzle" : `Play ${dayText(calSel)}`;
+}
+function startDaily(k) {
+  if (settings.coach) { settings.coach = false; store.set(KEY_SETTINGS, settings); }   // daily puzzles are played as Challenge
+  startNew(dailyLevel(k), DAILY_N, k);
+}
+// Solved a daily puzzle: keep its time, and say how the streak stands.
+function dailyWin() {
+  const k = G.daily, prev = saveDaily(k, G.elapsed), s = streak();
+  let text = `Daily puzzle for ${dayText(k)} (${LEVELS[G.level].name}) in ${fmtTime(G.elapsed)}, with ${plural(G.path.length, "slide")} (par ${G.par})${G.hints ? ` and ${plural(G.hints, "hint")}` : ""}.`;
+  if (prev) text += G.elapsed < prev.t ? ` Faster than your earlier ${fmtTime(prev.t)}.` : ` Your time for this day is ${fmtTime(prev.t)}.`;
+  else if (k === todayKey()) text += s.now > 1 ? ` That makes a ${s.now}-day streak 🔥` : " Your streak starts today 🔥";
+  else text += " Its star is on your calendar.";
+  winShare = `I solved the ${dayText(k)} daily Slider Sudoku in ${fmtTime(G.elapsed)} with ${plural(G.path.length, "slide")} (par ${G.par})${s.done && s.now > 1 ? ` 🔥${s.now}` : ""} Can you beat it?`;
+  showDailyRow();
+  return text;
+}
+$("btnDaily").addEventListener("click", () => { if (!busy) openDaily(); });
+$("btnDailyClose").addEventListener("click", closeDaily);
+$("dailyCover").addEventListener("click", e => { if (e.target === e.currentTarget) closeDaily(); });
+$("calGrid").addEventListener("click", e => { const b = e.target.closest(".day"); if (b && !b.disabled) { calSel = b.dataset.k; drawDaily(); } });
+$("calPrev").addEventListener("click", () => { calMonth = shiftMonth(calMonth, -1); drawDaily(); });
+$("calNext").addEventListener("click", () => { calMonth = shiftMonth(calMonth, 1); drawDaily(); });
+$("btnDailyPlay").addEventListener("click", () => {
+  const k = calSel;
+  dailyOpen = false; $("dailyCover").hidden = true;
+  if (G && G.daily === k && !ended()) { closeSheet(); continueGame(); } else startDaily(k);
+});
+
+// ───────────────────────── Statistics and awards ─────────────────────────
+// Games started, solved and lost in this browser, under one key for both games (each page writes its own), and awards
+// worked out from these counts, the best times and the daily puzzles. None of it leaves the device.
+const KEY_STATS = "icerm-sudoku-stats";              // { since: "2026-12-15", classic: { started, solved, lost, flawless }, mirror: { … } }
+const statsBook = () => store.get(KEY_STATS) || {};
+const statsOf = (b, g) => Object.assign({ started: 0, solved: 0, lost: 0, flawless: 0 }, b[g]);
+function recordStat(what) {
+  const b = statsBook(), g = b[GAME] = statsOf(b, GAME);
+  if (!b.since) b.since = todayKey();
+  if (what === "start") g.started++;
+  if (what === "solve") { g.solved++; if (!G.hints && G.path.length <= G.par && G.level !== "starter") g.flawless++; }   // flawless here: no hint, par or better, not a Starter
+  if (what === "lose") g.lost++;
+  store.set(KEY_STATS, b);
+}
+const dailyCount = () => Object.values(dailyBook()).reduce((a, g) => a + Object.keys(g || {}).length, 0);
+function showStats() {
+  const s = streak(), b = statsBook(), games = [["classic", "Classic"], ["mirror", "Mirror"], ["slider", "Slider"], ["killer", "Killer"]].sort((x, y) => (y[0] === GAME) - (x[0] === GAME));
+  $("stStreak").textContent = s.now; $("stLongest").textContent = s.longest; $("stDaily").textContent = dailyCount();
+  const row = (label, f) => `<tr><th scope="row">${label}</th>${games.map(([g]) => `<td>${f(statsOf(b, g), g)}</td>`).join("")}</tr>`;
+  $("statTable").innerHTML = `<thead><tr><td></td>${games.map(([, n]) => `<th scope="col">${n}</th>`).join("")}</tr></thead><tbody>`
+    + row("Games started", g => g.started) + row("Solved", g => g.solved)
+    + row("Win rate", g => g.started ? `${Math.round(100 * Math.min(1, g.solved / g.started))}%` : "–")
+    + row("Flawless", g => g.flawless) + row("Lost", (g, k) => k === "slider" ? "–" : g.lost) + "</tbody>";
+  $("statNote").textContent = `Counted in this browser ${b.since ? "since " + fromKey(b.since).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "from now on"}, daily and Coach games included. Flawless means solved with no wrong digit and no hint; in Slider, with no hint and in par or fewer slides (Starter puzzles don't count).`;
+  showBest();
+}
+// Each award: name, how to earn it, badge, and [what you have, what it needs].
+const AWARDS = [
+  ["Daily puzzle", "daily", [
+    ["First daily", "Solve a daily puzzle", "cal", d => [d.daily, 1]],
+    ["3-day streak", "Solve the daily puzzle 3 days in a row", "flame", d => [d.longest, 3]],
+    ["7-day streak", "Solve the daily puzzle 7 days in a row", "flame", d => [d.longest, 7]],
+    ["30-day streak", "Solve the daily puzzle 30 days in a row", "flame", d => [d.longest, 30]]]],
+  ["Classic", "classic", [
+    ["Easy", "Solve an Easy Classic", "stars1", d => [+!!d.classic.easy, 1]],
+    ["Medium", "Solve a Medium Classic", "stars2", d => [+!!d.classic.medium, 1]],
+    ["Hard", "Solve a Hard Classic", "stars3", d => [+!!d.classic.hard, 1]],
+    ["Expert", "Solve an Expert Classic", "stars4", d => [+!!d.classic.expert, 1]],
+    ["Every size", "Solve a Classic 4×4, 6×6 and 9×9", "sizes", d => [d.classic.sizes.size, 3]],
+    ["Quick Easy", "Solve a 9×9 Easy Classic in under 5 minutes", "bolt", d => [+(d.classic.time("easy", 9) < 300000), 1]],
+    ["Quick Medium", "Solve a 9×9 Medium Classic in under 10 minutes", "bolt", d => [+(d.classic.time("medium", 9) < 600000), 1]]]],
+  ["Mirror", "mirror", [
+    ["Easy", "Solve an Easy Mirror", "stars1", d => [+!!d.mirror.easy, 1]],
+    ["Medium", "Solve a Medium Mirror", "stars2", d => [+!!d.mirror.medium, 1]],
+    ["Hard", "Solve a Hard Mirror", "stars3", d => [+!!d.mirror.hard, 1]],
+    ["Every size", "Solve a Mirror 4×4, 6×6 and 9×9", "sizes", d => [d.mirror.sizes.size, 3]],
+    ["Quick Medium", "Solve a 6×6 Medium Mirror in under 5 minutes", "bolt", d => [+(d.mirror.time("medium", 6) < 300000), 1]]]],
+  ["Slider", "slider", [
+    ["Easy", "Solve an Easy Slider", "stars1", d => [+!!d.slider.easy, 1]],
+    ["Medium", "Solve a Medium Slider", "stars2", d => [+!!d.slider.medium, 1]],
+    ["Hard", "Solve a Hard Slider", "stars3", d => [+!!d.slider.hard, 1]],
+    ["Expert", "Solve an Expert Slider", "stars4", d => [+!!d.slider.expert, 1]],
+    ["Every size", "Solve a Slider 4×4, 6×6 and 9×9", "sizes", d => [d.slider.sizes.size, 3]],
+    ["Quick Medium", "Solve a 9×9 Medium Slider in under 3 minutes", "bolt", d => [+(d.slider.time("medium", 9) < 180000), 1]]]],
+  ["Killer", "killer", [
+    ["Easy", "Solve an Easy Killer", "stars1", d => [+!!d.killer.easy, 1]],
+    ["Medium", "Solve a Medium Killer", "stars2", d => [+!!d.killer.medium, 1]],
+    ["Hard", "Solve a Hard Killer", "stars3", d => [+!!d.killer.hard, 1]],
+    ["Expert", "Solve an Expert Killer", "stars4", d => [+!!d.killer.expert, 1]],
+    ["Every size", "Solve a Killer 4×4, 6×6 and 9×9", "sizes", d => [d.killer.sizes.size, 3]],
+    ["Quick Medium", "Solve a 9×9 Medium Killer in under 15 minutes", "bolt", d => [+(d.killer.time("medium", 9) < 900000), 1]]]],
+  ["Skill", "skill", [
+    ["Flawless", "Solve a puzzle with no wrong digit and no hint", "heart", d => [d.flawless, 1]],
+    ["10 flawless", "Solve 10 puzzles with no wrong digit and no hint", "heart", d => [d.flawless, 10]],
+    ["Both games", "Solve a Classic and a Mirror puzzle", "both", d => [+d.classic.any + +d.mirror.any, 2]],
+    ["All three", "Solve a Classic, a Mirror and a Slider puzzle", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any, 3]],
+    ["All four", "Solve a Classic, a Mirror, a Slider and a Killer puzzle", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any + +d.killer.any, 4]],
+    ["25 solved", "Solve 25 puzzles, any game or level", "n25", d => [d.solved, 25]]]],
+];
+// Levels and sizes count Challenge solves (the best times) and daily puzzles, so awards reach back to earlier games.
+function awardData() {
+  const days = dailyBook(), st = statsBook(), d = { longest: streak().longest, daily: dailyCount(), solved: 0, flawless: 0 };
+  for (const book of BEST_BOOKS) {
+    const g = { sizes: new Set() }, c = statsOf(st, book.game);
+    for (const [l, ns] of Object.entries(book.levels)) if (l !== "starter") for (const n of ns) if (bestOf(book, n, l)) { g[l] = true; g.sizes.add(n); }
+    for (const k in days[book.game] || {}) { g[dailyLevel(k)] = true; g.sizes.add(book.game === "mirror" ? 6 : 9); }
+    g.any = g.sizes.size > 0 || c.solved > 0;
+    g.time = (l, n) => bestOf(book, n, l) || Infinity;
+    d[book.game] = g; d.solved += c.solved; d.flawless += c.flawless;
+  }
+  return d;
+}
+function starPath(cx, cy, r) {
+  let p = "";
+  for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; p += `${i ? "L" : "M"}${(cx + q * Math.cos(a)).toFixed(2)} ${(cy + q * Math.sin(a)).toFixed(2)}`; }
+  return `<path d="${p}Z" fill="currentColor" stroke="none"/>`;
+}
+const STAR_SPOTS = { 1: [[12, 12.5, 9]], 2: [[7, 12.5, 5.6], [17, 12.5, 5.6]], 3: [[12, 7, 5], [6.6, 16.5, 5], [17.4, 16.5, 5]], 4: [[7, 7.2, 4.8], [17, 7.2, 4.8], [7, 17.2, 4.8], [17, 17.2, 4.8]] };
+function badgeSvg(icon) {
+  const art = {
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m12 11.6 1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3Z" fill="currentColor" stroke="none"/>',
+    flame: FLAME.replace(/^<svg[^>]*>|<\/svg>$/g, "").replace("<path", '<path fill="currentColor" stroke="none"'),
+    bolt: '<path d="M13.5 2.5 5 13.5h6l-1.5 8 8.5-11h-6Z" fill="currentColor" stroke="none"/>',
+    heart: '<path d="M12 20.5s-7.6-4.6-7.6-10.3A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 7.6 2.7c0 5.7-7.6 10.3-7.6 10.3Z" fill="currentColor" stroke="none"/>',
+    sizes: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><rect x="6.8" y="6.8" width="10.4" height="10.4" rx="1.6"/><rect x="10.3" y="10.3" width="3.4" height="3.4" rx=".8" fill="currentColor"/>',
+    both: '<rect x="3" y="4.5" width="11" height="11" rx="2"/><path d="M3 8.2h11M3 11.8h11M6.7 4.5v11M10.3 4.5v11" stroke-width="1.2"/><path d="M10 8.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2"/>',
+    n25: '<text x="12" y="16.6" font-size="12.5" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui, sans-serif">25</text>',
+  }[icon] || (STAR_SPOTS[icon.slice(5)] || []).map(([x, y, r]) => starPath(x, y, r)).join("");
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg>`;
+}
+function awardCount() {
+  const d = awardData(); let got = 0, all = 0;
+  for (const [, , list] of AWARDS) for (const a of list) { const [have, need] = a[3](d); all++; if (have >= need) got++; }
+  return [got, all];
+}
+function showAwards() {
+  const d = awardData(); let got = 0, all = 0;
+  $("awGroups").innerHTML = AWARDS.map(([group, c, list]) => `<h2>${group}</h2><div class="aw-grid">` + list.map(([name, how, icon, f]) => {
+    const [have, need] = f(d), ok = have >= need;
+    all++; if (ok) got++;
+    const prog = !ok && need > 1 && have > 0 ? `<span class="aw-prog">${have} of ${need}</span>` : "";
+    return `<div class="aw${ok ? " got " + c : ""}"><span class="aw-badge">${badgeSvg(icon)}</span><b>${name}</b><span class="sr">${ok ? "Earned." : "Not yet."}</span><span class="aw-how">${how}</span>${prog}</div>`;
+  }).join("") + "</div>").join("");
+  $("awSum").textContent = got ? `${got} of ${all} awards earned in this browser. Levels and sizes count Challenge games and daily puzzles.`
+    : `Solve puzzles to earn these ${all} awards. Levels and sizes count Challenge games and daily puzzles.`;
+  // A medal for each month of daily puzzles: its ring fills with the days solved, in either game, and turns gold when every day is.
+  const days = dailyBook(), months = [], today = todayKey();
+  for (let m = DAILY_FIRST.slice(0, 7); m <= today.slice(0, 7); m = shiftMonth(m, 1)) months.unshift(m);
+  $("awMonths").innerHTML = months.map(m => {
+    const [y, mo] = m.split("-").map(Number), len = new Date(y, mo, 0).getDate(), first = new Date(y, mo - 1, 1, 12);
+    let n = 0;
+    for (let i = 1; i <= len; i++) { const k = `${m}-${String(i).padStart(2, "0")}`; if (Object.values(days).some(g => g && g[k])) n++; }
+    const full = n === len, r = 25, C = 2 * Math.PI * r;
+    return `<div class="aw medal${full ? " got" : ""}"><span class="aw-badge"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="ring-bg" cx="30" cy="30" r="${r}"/>`
+      + (n && !full ? `<circle class="ring" cx="30" cy="30" r="${r}" stroke-dasharray="${(C * n / len).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 30 30)"/>` : "")
+      + `<text x="30" y="28">${first.toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</text><text class="sm" x="30" y="41">${n}/${len}</text></svg></span>`
+      + `<b>${first.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</b><span class="aw-how">${full ? "Every day solved" : m === today.slice(0, 7) ? `${n} day${n === 1 ? "" : "s"} so far` : `${n} of ${len} days`}</span></div>`;
+  }).join("");
+}
+
+// ───────────────────────── Settings menu ─────────────────────────
+// The gear opens a menu of grouped rows; each row opens its own page in the same panel, with a back arrow to the menu.
+const PAGE_TITLES = { awards: "Awards", stats: "Statistics", options: "Game settings", howto: "How to play", rules: "Rules", about: "About Slider Sudoku" };
+let settingsPage = "", pageBack = null;
+function showMenu() {
+  const [got, all] = awardCount(), b = statsBook(), solved = ["classic", "mirror", "slider", "killer"].reduce((a, g) => a + statsOf(b, g).solved, 0);
+  $("awVal").textContent = `${got}/${all}`;
+  $("stVal").textContent = solved ? `${solved} solved` : "";
+}
+function showPage(name, back) {
+  settingsPage = name;
+  document.querySelectorAll("#settingsPanel .pg").forEach(pg => { pg.hidden = pg.dataset.page !== (name || "menu"); });
+  $("settingsTitle").textContent = name ? PAGE_TITLES[name] : "Settings";
+  $("btnSettingsBack").hidden = !name;
+  if (name === "stats") showStats();
+  else if (name === "backup") showBackup();
+  else if (name === "awards") showAwards();
+  else if (!name) showMenu();
+  $("settingsCover").scrollTop = 0;
+  if (name) { pageBack = back || null; $("btnSettingsBack").focus({ preventScroll: true }); }
+  else if (back) refocus(back, $("settingsPanel"));
+}
+$("settingsPanel").addEventListener("click", e => { const r = e.target.closest("[data-go]"); if (r) showPage(r.dataset.go, r); });
+$("btnSettingsBack").addEventListener("click", () => showPage("", pageBack));
+
+// ───────────────────────── Appearance ─────────────────────────
+// The row at the top of the Settings menu's game group: Auto follows the device, Light or Dark pins it for every Sudoku page.
+// applyTheme() is in the head, so the page draws in the right colours from the start.
+function showAppearance(mode) { document.querySelectorAll("#appearance button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === mode))); }
+$("appearance").addEventListener("click", e => {
+  const b = e.target.closest("button[data-theme]");
+  if (!b) return;
+  try { if (b.dataset.theme === "auto") localStorage.removeItem("icerm-sudoku-theme"); else localStorage.setItem("icerm-sudoku-theme", b.dataset.theme); } catch (err) {}
+  showAppearance(applyTheme(b.dataset.theme));
+});
+window.addEventListener("storage", e => { if (e.key === "icerm-sudoku-theme" || e.key === null) showAppearance(applyTheme()); });   // another open tab
+showAppearance(applyTheme());
+
+// ───────────────────────── Play style ─────────────────────────
+// Challenge or Coach is chosen in Settings (Play style), no longer on the New game sheet, and kept for every Sudoku page in
+// localStorage icerm-sudoku-style ("challenge" or "coach"; Challenge for a new player). A new game takes it when it starts and
+// keeps it (G.coached; settings.coach is the style of the game on the board). Daily puzzles are always Challenge.
+const KEY_STYLE = "icerm-sudoku-style";
+function coachPref() { try { return localStorage.getItem(KEY_STYLE) === "coach"; } catch (e) { return false; } }
+function setCoachPref(on) { try { localStorage.setItem(KEY_STYLE, on ? "coach" : "challenge"); } catch (e) {} }
+try { if (localStorage.getItem(KEY_STYLE) === null) setCoachPref(!!settings.coach); } catch (e) {}   // a player who last chose Coach on the sheet keeps it
+function showStyle() {
+  const coach = coachPref();
+  document.querySelectorAll("#playStyle button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.style === "coach") === coach)));
+  $("styleNote").textContent = coach ? "Unlimited hints. No best time. Starts with your next new game." : "Each level's hints. Best times count. Starts with your next new game.";
+}
+$("playStyle").addEventListener("click", e => {
+  const b = e.target.closest("button[data-style]");
+  if (b) { setCoachPref(b.dataset.style === "coach"); showStyle(); }
+});
+window.addEventListener("storage", e => { if (e.key === KEY_STYLE || e.key === null) showStyle(); });   // another open tab
+showStyle();
+
+// ───────────────────────── Back up and restore ─────────────────────────
+// Progress lives only in this browser's local storage, so Settings has a page to carry it to another device or browser. A backup
+// holds every Sudoku key of all four games (saved games, settings, best times, daily puzzles and statistics; the streak and the
+// awards are worked out from these) as JSON in base64: one line of text that survives being pasted into a chat or a note. It is
+// saved as a .txt file or copied. Restoring replaces this browser's progress and reloads the page. Nothing is sent anywhere.
+PAGE_TITLES.backup = "Back up progress";
+const BK_HEAD = "SUDOKU-BACKUP-1", BK_KEYS = /^icerm-([a-z]+-)?sudoku-/;   // every game's keys: icerm-sudoku-…, icerm-mirror-sudoku-…, icerm-slider-sudoku-…, icerm-killer-sudoku-…
+const BK_SKIP = ["icerm-sudoku-installed", "icerm-sudoku-backed-up"];   // flags about this device, not progress
+let bkPending = null;
+function bkData() {
+  save();
+  const data = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (BK_KEYS.test(k) && !BK_SKIP.includes(k)) data[k] = localStorage.getItem(k);
+    }
+  } catch (e) { /* storage blocked */ }
+  return data;
+}
+function bkEncode(s) {
+  const u = new TextEncoder().encode(s);
+  let t = "";
+  for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(t);
+}
+const bkDecode = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+function bkMake() {
+  const at = new Date();
+  return { at, code: `${BK_HEAD} ${bkEncode(JSON.stringify({ app: "icerm-sudoku", v: 1, at: at.toISOString(), data: bkData() }))}` };
+}
+// Reads a backup from a file or pasted text (any text around the code is fine). Only Sudoku keys with plain values are kept,
+// so a damaged or doctored backup can't put markup into the pages.
+function bkRead(text) {
+  const m = new RegExp(BK_HEAD + "\\s+([A-Za-z0-9+/=\\s]+)").exec(text || "");
+  if (!m) return null;
+  const plain = v => typeof v === "string" ? !/[<>"'`&]/.test(v) : Array.isArray(v) ? v.every(plain)
+    : v && typeof v === "object" ? Object.entries(v).every(([k, x]) => plain(k) && plain(x)) : true;
+  // The code may be wrapped over lines, with words after it (also letters): use the longest run of pieces that decodes.
+  const parts = m[1].trim().split(/\s+/);
+  let b = null;
+  for (let k = parts.length; k > 0 && !b; k--) try { b = JSON.parse(bkDecode(parts.slice(0, k).join(""))); } catch (e) { /* try fewer */ }
+  try {
+    if (!b || b.app !== "icerm-sudoku" || !b.data || typeof b.data !== "object") return null;
+    const data = {};
+    for (const [k, v] of Object.entries(b.data)) {
+      if (!BK_KEYS.test(k) || BK_SKIP.includes(k) || typeof v !== "string") continue;
+      let x = v;
+      try { x = JSON.parse(v); } catch (e) { /* a plain string, like the last game played */ }
+      if (!plain(x)) return null;
+      data[k] = v;
+    }
+    return Object.keys(data).length ? { at: b.at, data } : null;
+  } catch (e) { return null; }
+}
+// One line about a set of progress: the streak it gives today, daily puzzles, games solved, best times and games in progress.
+function bkSummary(data) {
+  const get = k => { try { return JSON.parse(data[k]) || {}; } catch (e) { return {}; } };
+  const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`, daily = get(KEY_DAILY), stats = get(KEY_STATS), parts = [];
+  const s = streak(daily).now;
+  if (s) parts.push(`${s}-day streak`);
+  const d = Object.values(daily).reduce((a, g) => a + Object.keys(g || {}).length, 0);
+  if (d) parts.push(n(d, "daily puzzle"));
+  const solved = ["classic", "mirror", "slider", "killer"].reduce((a, g) => a + (+statsOf(stats, g).solved || 0), 0);
+  if (solved) parts.push(`${n(solved, "game")} solved`);
+  const times = ["icerm-sudoku-best", "icerm-mirror-sudoku-best", "icerm-slider-sudoku-best", "icerm-killer-sudoku-best"].reduce((a, k) => a + Object.values(get(k)).filter(t => t > 0).length, 0);
+  if (times) parts.push(n(times, "best time"));
+  const playing = [["icerm-sudoku-v1", "Classic"], ["icerm-mirror-sudoku-v1", "Mirror"], ["icerm-slider-sudoku-v1", "Slider"], ["icerm-killer-sudoku-v1", "Killer"]]
+    .filter(([k]) => { const g = get(k); return Array.isArray(g.values) && !g.won && !g.lost; }).map(([, w]) => w);
+  if (playing.length) parts.push(playing.length === 1 ? `a ${playing[0]} game in progress` : `${playing.join(" and ").replace(/ and (?=.* and )/, ", ")} games in progress`);
+  return parts.join(" · ");
+}
+const bkWhen = at => { const d = new Date(at); return isNaN(d) ? "" : d.toLocaleString("en-US", { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); };
+function bkSay(id, text, kind = "") { $(id).textContent = text; $(id).className = "bk-msg" + (kind ? " " + kind : ""); }
+function bkLast() {
+  let k = null;
+  try { k = localStorage.getItem("icerm-sudoku-backed-up"); } catch (e) {}
+  $("bkVal").textContent = k ? "Last " + fromKey(k).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+  return k;
+}
+function showBackup() {
+  $("bkNow").textContent = bkSummary(bkData()) || "Nothing yet: play a game and it shows here.";
+  const k = bkLast();
+  bkSay("bkSaveMsg", k ? `Last backup from this browser: ${fromKey(k).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.` : "");
+  $("bkOut").hidden = true; $("bkConfirm").hidden = true; bkPending = null; bkSay("bkMsg", ""); bkSay("bkTopMsg", "");
+}
+function bkSaved(text) {
+  try { localStorage.setItem("icerm-sudoku-backed-up", todayKey()); } catch (e) {}
+  bkLast(); bkSay("bkSaveMsg", text, "ok");
+}
+// A file: shared on iPhones and iPads (Save to Files, AirDrop, Mail), where a download can strand an installed app; downloaded elsewhere.
+async function bkSaveFile() {
+  const { at, code } = bkMake(), name = `sudoku-backup-${todayKey()}.txt`;
+  const body = `Sudoku backup from ${bkWhen(at)}.\nTo restore it, open Sudoku, then Settings, Back up progress, Open a backup file. Or paste this whole text there.\n\n${code}\n`;
+  const file = new File([body], name, { type: "text/plain" });
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); bkSaved("Backup saved. Keep the file somewhere safe, such as Files or iCloud Drive."); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  bkSaved(`Saved ${name} to your downloads. Keep it somewhere safe, or send it to your other device.`);
+}
+async function bkCopy() {
+  const { code } = bkMake(), out = $("bkOut");
+  out.value = code; out.hidden = false;
+  let ok = false;
+  try { await navigator.clipboard.writeText(code); ok = true; } catch (e) { /* no clipboard access */ }
+  if (!ok) { out.focus(); out.select(); try { ok = document.execCommand("copy"); } catch (e) {} }
+  if (ok) bkSaved("Copied ✓ Paste it into a note or a message to yourself, then paste it here on the other device.");
+  else bkSay("bkSaveMsg", "Select all of the text below and copy it.");
+}
+function bkCheck(text) {
+  const b = bkRead(text);
+  bkPending = b;
+  $("bkConfirm").hidden = !b;
+  if (!b) {
+    bkSay("bkMsg", text.trim() ? "That isn't a Sudoku backup, or part of it is missing. Copy all of it, from SUDOKU-BACKUP-1 to the end." : "Paste a backup above first, or open a backup file.", "bad");
+    return;
+  }
+  const when = bkWhen(b.at), now = bkSummary(bkData());
+  $("bkWhat").textContent = `Backup${when ? " from " + when : ""}: ${bkSummary(b.data) || "no games yet"}.`;
+  $("bkWarn").textContent = now ? `It replaces the progress in this browser now: ${now}.` : "This browser has no progress yet, so nothing is lost.";
+  bkSay("bkMsg", "");
+  $("bkConfirm").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  $("btnBkRestore").focus({ preventScroll: true });
+}
+function bkRestore() {
+  const b = bkPending;
+  if (!b) return;
+  const old = bkData();
+  try {
+    for (const k of Object.keys(old)) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(b.data)) localStorage.setItem(k, v);
+  } catch (e) {
+    try { for (const k of Object.keys(b.data)) localStorage.removeItem(k); for (const [k, v] of Object.entries(old)) localStorage.setItem(k, v); } catch (e2) {}
+    bkSay("bkMsg", "This browser wouldn't store the backup (it may be full, or in private mode). Nothing was changed.", "bad");
+    return;
+  }
+  G = null;                                   // so leaving the page can't save the old game over the restored one
+  try { sessionStorage.setItem("icerm-sudoku-restored", JSON.stringify({ at: b.at || "" })); } catch (e) {}
+  location.reload();
+}
+$("btnBkFile").addEventListener("click", bkSaveFile);
+$("btnBkCopy").addEventListener("click", bkCopy);
+$("bkFile").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (f) bkCheck(f.size < 4e6 ? await f.text().catch(() => "") : "");
+});
+$("btnBkPaste").addEventListener("click", () => bkCheck($("bkIn").value));
+$("btnBkCancel").addEventListener("click", () => { bkPending = null; $("bkConfirm").hidden = true; });
+$("btnBkRestore").addEventListener("click", bkRestore);
+bkLast();
+
+// ───────────────────────── Home screen ─────────────────────────
+// Sudoku opens on a home screen, the hub for all four games: today's daily puzzle with the streak, Continue for the game
+// played last (in any of the four, with a small picture of its board), New Game, the four games to explore, and tabs
+// along the bottom for the daily calendar, statistics, awards and settings. The house button in the header comes back to
+// it, and the clock stops while it is open.
+const GAMES = { classic: ["Classic", "icerm-sudoku-v1", 9], mirror: ["Mirror", "icerm-mirror-sudoku-v1", 6], slider: ["Slider", "icerm-slider-sudoku-v1", 9], killer: ["Killer", "icerm-killer-sudoku-v1", 9] };
+const LEVEL_WORDS = { starter: "Starter", easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
+// The game to continue: the one played last that is not over, in any of the four games (this page's game wins a tie;
+// games saved before the home hub have no time of play).
+function lastGame() {
+  let pick = null;
+  for (const game in GAMES) {
+    const s = game === GAME ? G : store.get(GAMES[game][1]), n = s && (s.n || GAMES[game][2]);
+    if (!s || s.won || s.lost || !Array.isArray(s.values) || s.values.length !== n * n) continue;
+    const at = +s.played || 0;
+    if (!pick || at > pick.at || (at === pick.at && game === GAME)) pick = { game, s, n, at };
+  }
+  return pick;
+}
+// A small picture of a board: its digits (the player's own in blue) and the boxes, or Mirror's regions, in thick lines.
+function miniBoard(s, n) {
+  const c = 100 / n, br = n === 9 ? 3 : 2, bc = n / br, f = x => +x.toFixed(2);
+  const reg = Array.isArray(s.region) && s.region.length === n * n ? s.region : null;
+  const unit = i => reg ? reg[i] : Math.floor(Math.floor(i / n) / br) * (n / bc) + Math.floor(i % n / bc);
+  let thin = "", thick = "", digits = "";
+  for (let r = 0; r < n; r++) for (let k = 1; k < n; k++) {
+    const v = `M${f(k * c)} ${f(r * c)}v${f(c)}`, h = `M${f(r * c)} ${f(k * c)}h${f(c)}`;
+    if (unit(r * n + k - 1) !== unit(r * n + k)) thick += v; else thin += v;
+    if (unit((k - 1) * n + r) !== unit(k * n + r)) thick += h; else thin += h;
+  }
+  for (let i = 0; i < n * n; i++) {
+    const d = s.values[i];
+    if (d) digits += `<text x="${f((i % n + .5) * c)}" y="${f((Math.floor(i / n) + .5) * c + c * .22)}"${Array.isArray(s.puzzle) && !s.puzzle[i] ? ' class="mb-you"' : ""}>${d}</text>`;
+  }
+  return `<svg viewBox="0 0 100 100"><rect class="mb-bg" width="100" height="100" rx="5"/><path class="mb-thin" d="${thin}"/><path class="mb-thick" d="${thick}"/>`
+    + `<rect class="mb-frame" width="100" height="100" rx="5"/><g class="mb-d" font-size="${f(c * .62)}">${digits}</g></svg>`;
+}
+function showHome() {
+  const k = todayKey(), r = dailyOf(k), s = streak(), playing = !!G && !ended(), onDaily = playing && G.daily === k, word = gameWord();
+  $("homeDailySub").textContent = r ? `Today's ${word} completed in ${fmtTime(r.t)} ✓` : onDaily ? `Today's ${word} puzzle, in progress · ${fmtTime(G.elapsed)}`
+    : `Today: ${word} ${DAILY_N}×${DAILY_N} · ${LEVELS[dailyLevel(k)].name}`;
+  $("btnHomeDaily").textContent = r ? "View daily challenges" : onDaily ? "Continue today's puzzle" : "Play today's puzzle";
+  const st = $("homeStreak");
+  st.hidden = !s.now;
+  st.innerHTML = FLAME + `${s.now} day${s.now === 1 ? "" : "s"}`;
+  st.setAttribute("aria-label", `Streak: ${s.now} day${s.now === 1 ? "" : "s"}. Open the daily calendar`);
+  st.title = `${s.now}-day streak: open the calendar`;
+  const last = lastGame(), btn = $("btnContinue");
+  btn.hidden = !last;
+  if (last) {
+    const { game, s: g, n } = last, what = `${GAMES[game][0]} · ${n}×${n} · ${LEVEL_WORDS[g.level] || ""}${g.daily ? " · Daily" : ""}`;
+    $("contBoard").innerHTML = miniBoard(g, n);
+    $("continueSub").textContent = what;
+    $("continueNote").textContent = g.daily ? (g.daily === k ? "Today's daily puzzle" : `Daily puzzle, ${dayText(g.daily)}`) : "Your progress is saved";
+    btn.dataset.game = game;
+    btn.setAttribute("aria-label", `Continue playing: ${what}, ${fmtTime(g.elapsed || 0)}`);
+  }
+}
+function openHome(focus = true) {
+  if (busy) return;
+  homeOpen = true; showHome();
+  $("home").hidden = false; $("home").scrollTop = 0;
+  if (focus) ($("btnContinue").hidden ? $("btnHomeNew") : $("btnContinue")).focus({ preventScroll: true });
+}
+function closeHome() { if (!homeOpen) return; homeOpen = false; $("home").hidden = true; lastTick = performance.now(); }
+function continueGame() { closeHome(); if (paused) setPaused(false); }
+// Back from a panel: focus the button that opened it, if it is still on screen.
+function refocus(el, fallback) { (el && el.isConnected && el.getClientRects().length ? el : fallback).focus({ preventScroll: true }); }
+// Another game's page: it opens on its New game sheet (#new) or straight into its game (#continue).
+function goGame(game, hash) { if (G) save(); location.href = GAME_URL[game] + hash; }
+$("btnHome").addEventListener("click", () => { if (!busy) openHome(); });
+$("btnContinue").addEventListener("click", () => {
+  const game = $("btnContinue").dataset.game;
+  if (game === GAME) continueGame(); else goGame(game, "#continue");
+});
+$("btnHomeNew").addEventListener("click", openSheet);
+$("btnHomeSettings").addEventListener("click", openSettings);
+$("homeStreak").addEventListener("click", () => { if (!busy) openDaily(); });
+$("btnHomeDaily").addEventListener("click", () => {
+  const k = todayKey();
+  if (busy) return;
+  if (dailyOf(k)) openDaily();
+  else if (G && G.daily === k && !ended()) continueGame();
+  else startDaily(k);
+});
+$("homeGames").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || busy) return;
+  if (b.dataset.game === GAME) openSheet(true); else goGame(b.dataset.game, "#new&only");
+});
+// The tabs show while the home screen is (not under the New game sheet) and stay on top of the panels they open.
+function syncTabs() {
+  const on = homeOpen && !sheetOpen && !busy;
+  $("tabbar").hidden = !on;
+  document.body.classList.toggle("hub", on);
+  const tab = dailyOpen ? "daily" : settingsOpen ? (settingsPage === "stats" || settingsPage === "awards" ? settingsPage : "settings") : "home";
+  document.querySelectorAll("#tabbar button").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+}
+const tabWatch = new MutationObserver(syncTabs);
+for (const id of ["home", "sheet", "settingsCover", "dailyCover", "settingsPanel"]) tabWatch.observe($(id), { attributes: true, attributeFilter: ["hidden"], subtree: id === "settingsPanel" });
+$("tabbar").addEventListener("click", e => {
+  const b = e.target.closest("button"), tab = b && b.dataset.tab;
+  if (!tab || busy) return;
+  if (tab !== "daily" && dailyOpen) closeDaily();
+  if (tab === "home") { if (settingsOpen) closeSettings(); return; }
+  if (tab === "daily") { if (settingsOpen) closeSettings(); if (!dailyOpen) openDaily(); return; }
+  if (!settingsOpen) openSettings();
+  showPage(tab === "settings" ? "" : tab, b);
+});
+
+// ───────────────────────── Start ─────────────────────────
+G = loadGame();
+if (G && !G.won && !!settings.coach !== !!G.coached) { settings.coach = !!G.coached; store.set(KEY_SETTINGS, settings); }   // the saved game keeps its play style
+useSize(G ? G.n : SIZES.includes(settings.size) ? settings.size : 9);
+showBest();
+if (G) {
+  firstTip = false;
+  winShown = G.won;
+  say(G.won ? "Solved! Tap New for another puzzle." : `Welcome back: your ${levelName(G)} puzzle is where you left it. ${afterSlide()}`);
+  render();
+}
+// ───────────────────────── Install as an app ─────────────────────────
+// Sudoku is an installable web app: a manifest, icons and a service worker that keeps all three pages for offline play.
+const APP_ROOT = "../";
+if ("serviceWorker" in navigator) navigator.serviceWorker.register(APP_ROOT + "sw.js").catch(() => {});
+let installPrompt = null;
+const standalone = () => inPlayApp() || matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function showInstall() { const on = !standalone(); for (const id of ["btnInstall", "installRow", "btnInstall3", "btnInstallHome"]) $(id).hidden = !on; }
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; showInstall(); });
+window.addEventListener("appinstalled", () => {
+  installPrompt = null; for (const id of ["btnInstall", "installRow", "btnInstall3", "btnInstallHome"]) $(id).hidden = true;
+  say("Installed: Sudoku now has its own icon and works offline.", "ok");
+});
+function installHelp() {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (ios) return "Tap the Share button, then “Add to Home Screen”. Sudoku then opens from its own icon, full screen, and works offline.";
+  if (/Android/.test(ua)) return "Open the browser menu (⋮) and tap “Install app” or “Add to Home screen”. Sudoku then opens from its own icon and works offline.";
+  if (/Firefox/.test(ua)) return "Firefox on a computer can't install web apps. Open this page in Chrome, Edge or Safari to install it; it keeps working here in the browser.";
+  if (/Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) return "In Safari, choose File › Add to Dock. Sudoku then opens in its own window and works offline.";
+  return "Click the install icon at the right end of the address bar, or choose Install in the browser menu. Sudoku then opens in its own window and works offline.";
+}
+async function install() {
+  if (installPrompt) { const p = installPrompt; installPrompt = null; p.prompt(); try { await p.userChoice; } catch (e) {} return; }
+  $("installText").textContent = installHelp();
+  $("installCover").hidden = false; $("btnInstallOk").focus({ preventScroll: true });
+}
+$("btnInstall").addEventListener("click", install);
+$("btnInstall2").addEventListener("click", install);
+$("btnInstall3").addEventListener("click", install);
+$("btnInstallHome").addEventListener("click", install);
+$("btnInstallOk").addEventListener("click", () => { $("installCover").hidden = true; });
+$("installCover").addEventListener("click", e => { if (e.target === $("installCover")) $("installCover").hidden = true; });
+showInstall();
+
+// ───────────────────────── Anonymous counts ─────────────────────────
+// How many people open, install and play Sudoku, counted with GoatCounter (goatcounter.com): no cookies and no personal
+// data stored, and no third-party script; each count is one small request to the site's GoatCounter endpoint. Games and
+// best times stay in this browser. Nothing is sent from localhost or automated browsers, and opening the page with
+// #toggle-goatcounter at the end of its address stops counting this browser (or starts it again).
+const GC_CODE = "pervezali";                         // the GoatCounter site code (CODE.goatcounter.com); empty sends nothing
+function countHit(path, title, event = true) {
+  try {
+    if (!GC_CODE || navigator.webdriver || location.protocol === "file:" || /^(localhost|127\.|\[::1\])/.test(location.hostname)
+        || localStorage.getItem("skipgc") === "t") return false;
+    const q = { p: path, t: title, e: event ? "true" : "", r: event ? "" : document.referrer, q: event ? "" : location.search,
+                s: screen.width, rnd: Math.random().toString(36).slice(2, 7) };
+    const url = `https://${GC_CODE}.goatcounter.com/count?` + Object.keys(q).filter(k => q[k] !== "").map(k => `${k}=${encodeURIComponent(q[k])}`).join("&");
+    if (!navigator.sendBeacon || !navigator.sendBeacon(url)) new Image().src = url;
+    return true;
+  } catch (e) { return false; }               // counting never gets in the way of playing
+}
+// One app with three games: event names say which game, size, level and play style.
+function countGame(what) {
+  recordStat(what);                              // this browser's statistics (kept on the device)
+  const verb = { start: "Started", solve: "Solved", lose: "Lost" }[what];
+  countHit(`sudoku-${what}-${GAME}-${G.daily ? "daily-" : ""}${G.n}x${G.n}-${G.level}${G.coached ? "-coach" : ""}`,
+    `${verb} Slider${G.daily ? " daily" : ""} ${levelName(G)}${G.coached ? " (Coach)" : ""}`);
+}
+// An install counts once per device: when the browser reports it, or the first time Sudoku opens as an installed app
+// (iPhones and iPads report nothing, and an installed app there has its own storage).
+function countInstall() {
+  try { if (localStorage.getItem("icerm-sudoku-installed")) return; } catch (e) { return; }
+  if (countHit("sudoku-install", "Installed the app")) try { localStorage.setItem("icerm-sudoku-installed", new Date().toISOString().slice(0, 10)); } catch (e) {}
+}
+window.addEventListener("appinstalled", countInstall);
+function toggleCounting() {
+  if (location.hash !== "#toggle-goatcounter") return;
+  try {
+    const off = localStorage.getItem("skipgc") === "t";
+    if (off) localStorage.removeItem("skipgc"); else localStorage.setItem("skipgc", "t");
+    say(off ? "This browser is counted again." : "This browser is no longer counted.", "ok");
+  } catch (e) {}
+  window.history.replaceState(null, "", location.pathname + location.search);   // "history" is the undo stack here
+}
+toggleCounting();
+window.addEventListener("hashchange", toggleCounting);                          // also when typed onto an open page
+$("countNote").hidden = !GC_CODE;
+if (!window.__leaving) {
+  countHit(location.pathname, document.title, false);
+  if (standalone()) {
+    countInstall();
+    try { if (!sessionStorage.getItem("icerm-sudoku-open")) { sessionStorage.setItem("icerm-sudoku-open", "1"); countHit("sudoku-app-open", "Opened the installed app"); } } catch (e) {}
+  }
+}
+
+// Sudoku opens on its home screen. Arriving from another game: #new ("Which Sudoku?") opens the New game sheet over the
+// home screen, and #new&only (its Explore tile) opens it for this game only; #continue (Continue on its home) goes straight into the game.
+if (!window.__leaving) try { localStorage.setItem("icerm-sudoku-game", GAME); } catch (e) {}
+const arrive = location.hash;
+if (arrive.startsWith("#new") || arrive === "#continue") window.history.replaceState(null, "", location.pathname + location.search);   // "history" is the undo stack here
+if (!window.__leaving && !(arrive === "#continue" && G && !ended())) {
+  openHome(false);
+  if (arrive.startsWith("#new") && !sheetOpen) {
+    openSheet(/&only\b/.test(arrive));
+  }
+}
+// Back from restoring a backup: open the Back up page, which now shows the restored progress, with a note on where it came from.
+try {
+  const r = !window.__leaving && sessionStorage.getItem("icerm-sudoku-restored");
+  if (r) {
+    sessionStorage.removeItem("icerm-sudoku-restored");
+    const when = bkWhen(JSON.parse(r).at || NaN);
+    openSettings(); showPage("backup"); $("settingsPanel").focus({ preventScroll: true });
+    bkSay("bkTopMsg", `Restored ✓ Your progress is back${when ? ", from the backup of " + when : ""}.`, "ok");
+  }
+} catch (e) {}
+setInterval(tick, 250);
+</script>
+</body>
+</html>

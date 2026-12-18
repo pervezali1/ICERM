@@ -1,0 +1,17 @@
+{
+  "name": "Sliding Puzzle",
+  "short_name": "Slide Puzzle",
+  "description": "The 15-puzzle in 3×3, 4×4 and 5×5, with numbers, famous paintings or your own photos. It shows live whether a position can be solved, and its hints follow a shortest solution. Works offline.",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f6f8",
+  "theme_color": "#f5f6f8",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Bridge Master",
+  "short_name": "Bridge",
+  "description": "Bridge Master: contract bridge for one player. You sit South with a computer partner against two computer opponents. Bidding with hints that explain every call, card play, duplicate and rubber scoring, practice hands, replays and short lessons. Works offline.",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#103c30",
+  "theme_color": "#103c30",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

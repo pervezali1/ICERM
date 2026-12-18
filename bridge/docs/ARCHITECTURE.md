@@ -1,0 +1,78 @@
+# Bridge Master: architecture
+
+Bridge Master is a contract bridge game for one player (you sit South; the computer plays North, East and West).
+It lives at `bridge/` in this repository and is served by GitHub Pages at
+<https://pervezali1.github.io/ICERM/bridge/>.
+
+## Platform decision (December 17, 2026)
+
+The master prompt preferred Flutter. Pervez chose to **grow the existing web app** instead:
+
+- The rules engine, bidding, double-dummy solver and card play were already written and tested in plain JavaScript, and the app was live.
+- The web app already installs on iPhone and Android from the browser (a Progressive Web App, PWA) and works offline.
+- Google Play: the same route as the Sudoku app, a Trusted Web Activity built with PWABuilder from the live URL (see `RELEASE_CHECKLIST.md`).
+- App Store: a native wrapper (Capacitor, or PWABuilder's iOS package) built in Xcode on a Mac. Not possible from the cloud sandbox where this code is written.
+- What the web can't do as well: vibration on iPhone (Safari has no `navigator.vibrate`), and some store reviewers dislike thin web wrappers. The app has a lot of its own functionality, which is what App Store guideline 4.2 asks for.
+
+If a native rewrite is wanted later, `engine.js`, `bidding.js`, `solver.js`, `play.js` and `game.js` have no page code in them and port function by function; the tests in `tests/` say what the port must do.
+
+## No build step
+
+Every file is served as it is. There is no bundler, framework or package to install. `package.json` exists only to name the test command (`npm test`). Each script attaches one object to `globalThis` (for the page) and to `module.exports` (for Node tests).
+
+## Files
+
+| File | What it does | Depends on |
+| --- | --- | --- |
+| `config.js` | App name, short name, version, source link. Rename the app here (plus `manifest.webmanifest` and the `<title>`). | – |
+| `engine.js` | The rules: cards, seeded shuffle, boards (dealer, vulnerability), the auction, declarer, legal plays, trick winner, duplicate scoring, rubber scoring and honours, IMPs, matchpoints, suit-split odds. | – |
+| `bidding.js` | The computer's bidding and `meaning()` of any call in any auction (used for Hints, the tap-a-bid explanations and alerts), with the conventions of the convention card (`CONVENTIONS`; each function takes the card as its last argument), and the losing trick count. | engine |
+| `solver.js` | Exact double-dummy search (alpha-beta with a transposition table), and the makeable-contracts table. | engine |
+| `play.js` | The computer's card play at four levels (`LEVELS`), defensive signals, and the coach's counting (`coachInfo`) and every-card analysis (`analyse`). Works only on a **masked view** of the deal (see `AI_DESIGN.md`). | engine, solver |
+| `game.js` | One deal as a state machine: create, `applyCall`, `applyCard`, `collectTrick`, scoring, save/restore, records for Analyze, replays, practice deals. No page code. | engine, bidding, play |
+| `analysis.js` | After a deal: which cards gave away tricks against perfect play, and what each side could make (all four hands known). | engine, solver |
+| `worker.js` | Web Worker: runs computer cards, hints, the coach's expert analysis and the after-deal analysis off the page's main thread. | engine, bidding, solver, play, game, analysis |
+| `academy.js` | The Bridge Academy (Learn tab): seven modules of lessons, the exercise generators (built on the engine, the bidding system and the scoring), mastery checks, the finesse-or-drop odds, and progress per skill. No page code. | engine, bidding |
+| `puzzles.js` | Double-dummy puzzles (Learn tab): the 36 puzzles as PBN-style deals, playing one (whose turn, legal cards, the defenders' best card from the solver), the hints and the step-by-step solution, and puzzle progress. No page code. | engine, solver |
+| `maths.js` | The mathematics lab (Learn tab): exact suit breaks with vacant places, restricted choice, points distributions, partner's length, the value of a sacrifice, and the simulations that check them. No page code. | engine |
+| `app.js` | The page: table, bidding box, sheets, tabs (Play, Learn, Practice, Analyze, Profile), settings, sounds, drag to play. | all of the above |
+| `index.html` | Markup and all styles (themes, dark pages, card sizes, landscape). | – |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Installable app and offline cache. | – |
+| `tests/*.test.js` | Automated tests (`npm test` in `bridge/`). | Node 22 |
+| `docs/` | This documentation. | – |
+
+## Data flow
+
+```
+tap ─▶ app.js ─▶ game.js (applyCall / applyCard) ─▶ engine.js checks legality
+                      │
+                      ├─ computer's bid ──▶ bidding.js (own hand + auction + the deal's convention card)
+                      ├─ computer's card ─▶ worker.js ─▶ play.js (masked view: own hand, dummy after the lead, cards played)
+                      │                     (answer used only if the game hasn't moved on; same code on the page without a worker)
+                      ▼
+                 G (plain object) ─▶ localStorage "icerm-bridge-game" after every change
+```
+
+The game object `G` is plain JSON. It carries the convention card the deal was dealt with (`G.conv`, `null` for deals from versions 1 to 3), which goes into its record, saves and replays, so a deal is always bid and explained with the same card. `Game.restore()` rebuilds it from the seed and the calls and cards in the save, so a damaged save is refused rather than half-loaded, and saves from version 1 still load.
+
+## Stored data (all on the device, nothing is sent anywhere)
+
+| localStorage key | Holds |
+| --- | --- |
+| `icerm-bridge-game` | The current deal. |
+| `icerm-bridge-parked` | An unfinished duplicate or rubber deal put aside while you practise or replay. |
+| `icerm-bridge-settings` | Settings, including the coach level and the convention card for new deals. |
+| `icerm-bridge-stats` | Totals for the Profile tab, and the Adaptive level with your last results. |
+| `icerm-bridge-history` | The last 30 finished deals, for Analyze (seed + calls + cards, about 1–2 KB each), with the level played and, once you ask for them, the check of the play and the makeable-contracts table. |
+| `icerm-bridge-rubber` | The rubber in progress. |
+| `icerm-bridge-progress` | Board counter, lessons opened before version 5, and `academy`: per module the lessons read, exercises answered and right, mastery check tries and best score, mastered and the date. `puzzles` (version 6): per puzzle the tries, the date first solved, solved cleanly (no hint, no wrong card), fewest hints in a solve, and whether the solution was shown. |
+
+Profile → *Save a copy* downloads all of these as one JSON file; *Delete all my data* removes them.
+
+## Modes of play
+
+`duplicate` (default), `rubber`, `bidding`, `declarer` and `defence` practice, and `analysis` (replays, which never change stats). Only duplicate and rubber deals go into the running score; every finished deal goes into Analyze.
+
+## Look
+
+Four table themes (green felt from Pervez's mockup, midnight blue, burgundy, minimal light), light or dark pages (Auto follows the phone), three card sizes (extra large uses two rows when needed), four-colour or two-colour suits, a left-handed layout, landscape layout for phones on their side, and a *Less* motion setting (Auto follows the phone's reduced-motion setting).

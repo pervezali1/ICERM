@@ -1,0 +1,77 @@
+# Bridge Master: changelog
+
+## Version 6 (December 17, 2026): Phase 3, part 2: puzzles and the mathematics lab
+
+- **Double-dummy puzzles** (Learn › Puzzles): 36 endings, 12 easy (four or five cards each), 12 medium (six) and 12 hard (seven or eight). All four hands are on view; you play North and South, and the computer defends perfectly with the double-dummy solver. In every puzzle exactly one first card (or cards of equal value) works, and cashing a top winner first fails. A wrong card is flagged at once with how many tricks the defence can now hold you to; Undo takes it back. Hints come in three steps for the position in front of you (the count of tricks needed and top winners, the suit or high/low, the card), then the full solution, one North-South card at a time with a note on each ("the only card that works", "any of these works"). The puzzles were picked by `bench/make-puzzles.js` from 30,000 random endings, and the tests check every one again with the solver.
+- **Mathematics lab** (Learn › Maths lab): how a suit breaks, with vacant places; finesse or drop; restricted choice; what partner holds given your hand (exact chance of each point count, game and slam values together, an eight-card fit); the value of a sacrifice in points and IMPs, with the break-even chance. Each tool gives the exact figure by counting deals and checks it by dealing random hands on request, with the size of the expected wobble.
+- **Progress**: puzzles solved (and solved cleanly, with no hint and no wrong card) per tier, on the puzzle list and on Profile.
+- Learn now has three sections: Modules, Puzzles, Maths lab.
+- 79 automated tests (new: `puzzles.test.js`, `maths.test.js`).
+- Offline cache `icerm-bridge-v6`.
+
+## Version 5 (December 17, 2026): Phase 3, part 1: the Bridge Academy
+
+- **Bridge Academy** on the Learn tab, replacing the seven single lessons: seven modules (Tricks and trumps; Valuing your hand; Opening and responding; Competitive bidding; Declarer play; Defence; Slams and scoring) with 21 short lessons. The old lessons are folded in, and lessons you had opened count as read.
+- **Interactive demonstrations**: deal tricks card by card and see who wins; deal hands and see points, shape, length points, the rule of 20, losing trick count and what the system opens; worked examples of openings, responses, bids over 1NT, overcalls, answers to a takeout double, opening leads, second and third hand play and signals; a finesse-or-drop lab with the exact chances and 1,000 random layouts at a tap; a score calculator; a table of how suits break, computed by the app.
+- **Exercises**: 24 kinds, generated fresh each time from the game's own engine, bidding system (with your convention card) and scoring, so they never run out and always agree with the Hint. Every answer is explained.
+- **Mastery checks**: five new questions per module covering each kind of exercise; four right masters the module.
+- **Skills on Profile**: each module's progress (lessons read, exercise accuracy, best check, mastered), from your own answers only; tap one to work on it. "Lessons opened" becomes "Academy modules mastered".
+- 67 automated tests (new: `academy.test.js`, which also checks bidding answers against the system and defence answers against the computer defenders).
+- `lessons.js` became `academy.js`. Offline cache `icerm-bridge-v5`.
+
+## Version 4 (December 17, 2026): Phase 2, part 2: conventions, signals, coach
+
+- **Convention card** (Settings › Bidding): Jacoby 2NT, splinter raises, Texas transfers, Gerber, Roman Key Card Blackwood (1430, with the king ask), Michaels cue-bid and Unusual 2NT. All on by default; each can be switched off, or "Basic system only". Every player uses the same card, the computer players and the Hint included. A deal keeps the card it was dealt with, so Analyze explains it the same way later; deals from earlier versions keep their old meanings. Tapping a conventional call in the auction names the convention.
+- **Defensive signals**: computer defenders give attitude signals on partner's lead (a high spot card to ask for the suit, the lowest to say no) and count signals when declarer leads a suit (high then low with an even number), and read partner's attitude signals and discards when choosing what to lead. The Hint explains each signal. Measured on the same 40 deals with signals on and off: no measurable change in how well the computer defends (7.2 % against 7.1 % of defenders' cards cost a trick), so they are there for you and North to read, not as a strength claim.
+- **Coach** (Settings › Game › Coach): Quick (the suggested call or card and why, as before), Detailed (adds points, shape, losing trick count, what partner has shown, combined range and fit; sure tricks and tricks still needed for declarer; tricks needed to beat the contract, partner's signals and what declarer showed for defenders) and Expert analysis (adds what every player has shown and, in the play, every card you could play tried against layouts of the hidden cards, in the background).
+- **Losing trick count** in the hand features (shown by the coach).
+- 60 automated tests (new: `conventions.test.js`, signals, the coach's analysis, the card kept with a deal).
+- Offline cache `icerm-bridge-v4`.
+
+## Version 3 (December 17, 2026): Phase 2, part 1: smarter play
+
+- **Difficulty levels** in Settings › Computer players: Beginner, Intermediate, Advanced (the default, same as version 2), Expert and Adaptive. They set how well East and West play; your partner never plays below Advanced. The opponents' level shows under their names. Adaptive starts at Intermediate and moves up or down with your results. Each level is benchmarked against perfect play (`docs/AI_DESIGN.md`).
+- **Thinking in the background**: computer cards and hints are worked out in a Web Worker, so the screen never freezes, even at Expert.
+- **Check with all four hands** in Analyze: which cards gave away tricks (either side) against perfect play, with a better card for each, and what declarer would make after the opening lead; marked in the play table. **What each side could make**: the double-dummy table of tricks for each declarer and strain, and each side's highest makeable contract. Both run on request and are saved with the deal.
+- **Faster solver**: about 3.5 times faster than version 2, with the same answers.
+- Hints now use the Expert level.
+- 46 automated tests (new: levels, slips, the play check and the makeable table against brute force, a full-deal solver value, the Adaptive rule).
+- Offline cache `icerm-bridge-v3`.
+
+## Version 2 (December 17, 2026): Bridge Master, Phase 1
+
+From Pervez's "Bridge Master" brief and table mockup. The web app grows into the mobile app (decision recorded in `ARCHITECTURE.md`).
+
+**Table and look**
+- New table after the mockup: green felt with a gold rim, North at the top with dummy laid out by suit, West and East with avatars marked "Computer", contract pill, the trick in the middle with a "Your turn" slot, a tricks pill (each side's tricks, what declarer needs, tricks left), bidding history, action bar Hint, Auction, Score, Settings, Undo.
+- Themes: green felt, midnight blue, burgundy, minimal. Light or dark pages (or follow the phone). Card sizes normal, large, extra large. Four-colour or two-colour suits. Left-handed layout. Two-column layout on phones held sideways; wider table on computers.
+- Play a card by tapping it or dragging it up; optional "tap twice to play". Legal cards outlined in gold, others dimmed, the hinted card in blue.
+- Card sorting: suit order, high-to-low or low-to-high, trumps on the left.
+- Dealing animation and card animations (Settings › Animation: Less, or follows the phone's Reduce motion), optional sounds made in the browser, vibration on Android.
+- New icon (cards on felt) and home-page card.
+
+**Rules**
+- Rubber bridge: scores below and above the line, games and vulnerability from games won, 700 / 500 rubber bonus, honours, the unfinished-rubber rule, a We / They score sheet.
+- IMPs (WBF table) and matchpoints in the engine, ready for duplicate comparison.
+- Passed-out boards score zero and are recorded.
+
+**Computer players**
+- They see only what a human in their seat would see: hidden hands are replaced by stand-ins that fail if read, and a test plays 40 whole deals to prove it.
+- Benchmark script `bench/play-bench.js` grades their cards against perfect play (results in `AI_DESIGN.md`).
+
+**New tabs**
+- Practice: bidding practice (feedback after each of your calls, then play the hand or move on), declarer practice (your side declares a game), defence practice.
+- Analyze: your last 30 deals with all four hands, the auction with meanings, every trick and the score; replay from any trick without touching your stats.
+- Profile: stats, what to practise next (worked out from your own results), recent deals, export your data as a file, delete all data.
+- Learn: the seven lessons, now tracked in your progress.
+- An unfinished game is kept aside while you practise or replay ("Back to your game").
+
+**Engineering**
+- The deal logic moved out of the page into `game.js` (no page code), lessons into `lessons.js`, the app name into `config.js`.
+- 39 automated tests (`npm test`), run by GitHub Actions on every pull request.
+- Documentation in `docs/`: architecture, roadmap (the project checklist), rules, bidding system, AI design, testing, release checklist, this changelog.
+- Saved games from version 1 still load. Offline cache `icerm-bridge-v2`.
+
+## Version 1 (December 17, 2026): first release
+
+Contract bridge for one player at `bridge/`: you sit South with a computer partner and opponents; random deals with board-number dealer and vulnerability; bidding box with a simple standard system (5-card majors, 1NT 15–17, strong 2♣, weak twos, Stayman, transfers) and hints that explain each bid; card play by rules plus a Monte Carlo double-dummy search near the end; duplicate scoring line by line with a running total; a maths card after each deal (suit-split odds, points); seven lessons; stats and settings; installable and offline.
