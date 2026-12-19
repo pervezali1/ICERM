@@ -6,8 +6,9 @@
   const { suitOf, rankOf, partner, sideOf, SUIT_SYM, SUIT_NAME, RANKS, SEAT_NAME } = E;
   const $ = id => document.getElementById(id);
   const KEY = "icerm-bridge-game", KEY_SET = "icerm-bridge-settings", KEY_STATS = "icerm-bridge-stats",
-    KEY_HIST = "icerm-bridge-history", KEY_RUBBER = "icerm-bridge-rubber", KEY_PROG = "icerm-bridge-progress", KEY_PARK = "icerm-bridge-parked";
-  const ALL_KEYS = [KEY, KEY_SET, KEY_STATS, KEY_HIST, KEY_RUBBER, KEY_PROG, KEY_PARK];
+    KEY_HIST = "icerm-bridge-history", KEY_RUBBER = "icerm-bridge-rubber", KEY_PROG = "icerm-bridge-progress", KEY_PARK = "icerm-bridge-parked",
+    KEY_RUBBERS = "icerm-bridge-rubbers", KEY_FIELD = "icerm-bridge-field";
+  const ALL_KEYS = [KEY, KEY_SET, KEY_STATS, KEY_HIST, KEY_RUBBER, KEY_PROG, KEY_PARK, KEY_RUBBERS, KEY_FIELD];
   const PRACTICE = ["bidding", "declarer", "defence"];
 
   // ---------- Stored data ----------
@@ -20,13 +21,16 @@
     level: "advanced", coach: "quick", conv: Object.assign({}, B.ALL_CONV)
   };
   const STATS0 = { deals: 0, total: 0, declared: 0, made: 0, defended: 0, beaten: 0, best: null, history: [],
-    dupDeals: 0, bidAsked: 0, bidMatched: 0, rubbers: 0, rubbersWon: 0, practiceDeals: 0,
+    dupDeals: 0, bidAsked: 0, bidMatched: 0, rubbers: 0, rubbersWon: 0, practiceDeals: 0, fieldDeals: 0, fieldPct: 0, fieldImps: 0,
     adaptive: { level: "intermediate", recent: [] } };
   const settings = Object.assign({}, DEFAULTS, read(KEY_SET) || {});
   const stats = Object.assign({}, STATS0, read(KEY_STATS) || {});
   let hist = read(KEY_HIST); if (!Array.isArray(hist)) hist = [];
   let rubber = read(KEY_RUBBER); if (!rubber || !Array.isArray(rubber.games) || !Array.isArray(rubber.deals)) rubber = E.newRubber();
   const prog = Object.assign({ lessons: [], board: 0 }, read(KEY_PROG) || {});
+  let rubbers = read(KEY_RUBBERS); if (!Array.isArray(rubbers)) rubbers = [];      // finished rubbers, newest first (version 8)
+  let fields = read(KEY_FIELD); if (!fields || typeof fields !== "object" || Array.isArray(fields)) fields = {};   // computer fields by deal
+  const DA = window.BridgeDaily, FI = window.BridgeField;
   const saveSettings = () => write(KEY_SET, settings);
   const saveStats = () => write(KEY_STATS, stats);
   const saveAll = () => { write(KEY, G); write(KEY_STATS, stats); write(KEY_HIST, hist); write(KEY_RUBBER, rubber); write(KEY_PROG, prog); };
@@ -84,18 +88,20 @@
     saveAll();
     showTab("Play");
     step();
+    startField(G);
   }
-  const newDeal = () => G && (G.mode === "analysis" || G.mode === "shared") ? resumeOrNew() : startDeal(G && PRACTICE.includes(G.mode) ? G.mode : normalMode());
+  const newDeal = () => G && (G.mode === "analysis" || G.mode === "shared" || G.mode === "daily") ? resumeOrNew() : startDeal(G && PRACTICE.includes(G.mode) ? G.mode : normalMode());
   function restartDeal() {
     // the same cards from the start; a finished deal that already counted is replayed for analysis
     const mode = G.phase === "done" && G.counted ? "analysis" : G.mode;
     const keepAuction = G.mode === "declarer" || G.mode === "defence" || (G.mode === "analysis" && G.source && (G.source === "declarer" || G.source === "defence"));
     const src = G.mode === "analysis" ? G.source : G.mode;
-    const recId = G.recordId || G.sourceRecord, shared = G.shared;
+    const recId = G.recordId || G.sourceRecord, shared = G.shared, daily = G.daily;
     resetUi();
     G = Game.create({ mode, dealNo: G.dealNo, seed: G.seed, dealer: G.dealer, vul: G.vul, calls: keepAuction ? G.calls : undefined, conv: G.conv });
     if (mode === "analysis") { G.source = src; G.sourceRecord = recId; }
     if (shared) G.shared = shared;
+    if (daily && mode === "daily") G.daily = daily;
     ui.dealing = true;
     save(); showTab("Play"); step();
   }
@@ -118,7 +124,59 @@
     leaveBiddingSummary(); park(); resetUi();
     G = Game.create({ mode: "shared", dealNo: sh.dealNo, seed: sh.seed, dealer: sh.dealer, vul: sh.vul, conv: settings.conv });
     G.shared = { friend: sh.friend || null };
-    ui.dealing = true; saveAll(); showTab("Play"); step();
+    ui.dealing = true; saveAll(); showTab("Play"); step(); startField(G);
+  }
+
+  // ---------- The daily challenge (version 8, daily.js) ----------
+  // The deal of the day: the same cards for everyone on a date, with the same computer field. Like a shared deal it
+  // is not in your running total, and an unfinished game is kept aside while you play it.
+  function startDaily() {
+    const k = DA.dateKey(), d = DA.deal(k);
+    if (G && G.mode === "daily" && G.daily === k && G.phase !== "done") { closeSheet(); showTab("Play"); return; }   // carry on
+    leaveBiddingSummary(); park(); resetUi();
+    G = Game.create({ mode: "daily", dealNo: d.dealNo, seed: d.seed, dealer: d.dealer, vul: d.vul, conv: settings.conv });
+    G.daily = k;
+    ui.dealing = true; saveAll(); closeSheet(); showTab("Play"); step(); startField(G);
+  }
+  // Today's deal once you have finished it: its record in Analyze, or a replay if the record has gone.
+  function openDailyDeal() {
+    const k = DA.dateKey(), e = prog.daily && prog.daily[k];
+    if (!e || !e.deal) return startDaily();
+    const rec = hist.find(h => h.mode === "daily" && h.daily === k);
+    closeSheet();
+    if (rec) { ui.analyzeId = rec.id; ui.sheetCall = -1; ui.replayFrom = 1; return showTab("Analyze"); }
+    const d = DA.deal(k);
+    park(); leaveBiddingSummary(); resetUi();
+    G = Game.create({ mode: "analysis", dealNo: d.dealNo, seed: d.seed, dealer: d.dealer, vul: d.vul, conv: settings.conv });
+    G.source = "daily";
+    ui.dealing = true; save(); showTab("Play"); step();
+  }
+  function dailyDealLine(k) {
+    const e = prog.daily && prog.daily[k] && prog.daily[k].deal;
+    if (!e) return G && G.mode === "daily" && G.daily === k && G.phase !== "done" ? "Started: tap to carry on." : "Not played yet.";
+    return "Done: " + (e.by >= 0 ? suitsHtml(e.k) + " by " + SEAT_NAME[e.by] + ", " + e.tricks + " tricks, " : "passed out, ") + signed(e.ns) +
+      (e.pct !== undefined ? " · " + e.pct + "% against the computer tables" : "") + ". Tap to see it.";
+  }
+  function dailyPuzzleLine(k) {
+    const e = prog.daily && prog.daily[k] && prog.daily[k].puzzle;
+    return e && e.solved ? "Solved" + (e.clean ? " with no hint and no wrong card ★" : "") + ". Tap to play it again." : "Not solved yet.";
+  }
+  const TIER_WORD = ["Easy (Monday and Tuesday): four or five cards each", "Medium (Wednesday to Friday): six cards each", "Hard (the weekend): seven cards each"];
+  function streakHtml(k) {
+    const st = DA.streak(prog, k);
+    let week = "";
+    for (let i = 6; i >= 0; i--) {
+      const d = DA.addDays(k, -i), e = (prog.daily || {})[d] || {};
+      const marks = (e.deal ? '<i title="Deal of the day">♠</i>' : "") + (e.puzzle && e.puzzle.solved ? '<i title="Puzzle of the day">★</i>' : "");
+      week += '<span class="wd' + (d === k ? " now" : "") + (marks ? " on" : "") + '"><b>' + DA.DAY_NAME[DA.weekday(d)].slice(0, 2) + "</b>" + (marks || "·") + "</span>";
+    }
+    return '<div class="streak"><p>Daily streak: <b>' + st.current + " day" + (st.current === 1 ? "" : "s") + "</b> · best " + st.best + '</p><div class="week" aria-label="The last seven days">' + week + '</div><p class="sm">A day counts when you finish its deal or solve its puzzle on that day. ♠ deal finished, ★ puzzle solved.</p></div>';
+  }
+  function todayHtml() {
+    const k = DA.dateKey(), tier = DA.tierOf(k);
+    return '<div class="panel today"><h3>Today · ' + esc(DA.longDate(k)) + '</h3><div class="practice">' +
+      '<button class="pcard" data-act="daily-deal"><span class="ic">♠</span><div><b>Deal of the day</b><span>The same cards for everyone today, scored against the same eight computer tables. ' + dailyDealLine(k) + "</span></div></button>" +
+      '<button class="pcard" data-act="daily-puzzle"><span class="ic">★</span><div><b>Puzzle of the day</b><span>' + TIER_WORD[tier] + ". " + dailyPuzzleLine(k) + "</span></div></button></div>" + streakHtml(k) + "</div>";
   }
 
   // ---------- Sharing (version 7) ----------
@@ -126,7 +184,7 @@
   const appUrl = () => location.origin + location.pathname;
   function dealUrl(g) { const p = Game.shareParams(g); return appUrl() + "?" + Object.keys(p).map(k => k + "=" + encodeURIComponent(p[k])).join("&"); }
   function dealShareText(g) {
-    const R = g.phase === "done" ? g.result : null, k = g.contract, head = "Board " + g.dealNo + " on " + CFG.name;
+    const R = g.phase === "done" ? g.result : null, k = g.contract, head = g.mode === "daily" && g.daily ? "The " + CFG.name + " deal of the day for " + DA.shortDate(g.daily) : "Board " + g.dealNo + " on " + CFG.name;
     if (!R) return head + ". Play it and see how you do:";
     if (R.passedOut) return head + " was passed out. Can you find a contract? Play the same cards:";
     return head + ": " + E.contractText(k) + " by " + SEAT_NAME[k.declarer] + ", " + R.declTricks + " tricks, " + signed(Game.friendScore({ contract: k, tricks: R.declTricks }, g.vul)) + " for North-South. Play the same cards and compare:";
@@ -199,6 +257,7 @@
     if (g.mode === "rubber") return "Rubber bridge · Deal " + g.dealNo;
     if (g.mode === "analysis") return "Replay of board " + pad2(g.dealNo) + " · not scored";
     if (g.mode === "shared") return "Shared board " + pad2(g.dealNo) + " · not in your totals";
+    if (g.mode === "daily") return "Deal of the day · " + DA.shortDate(g.daily || DA.dateKey());
     return Game.MODES[g.mode].label;
   }
   function announce(text) { const el = $("live"); if (el) el.textContent = text; }
@@ -288,7 +347,7 @@
       const ns = entry.lines.reduce((a, l) => a + (l.side === 0 ? l.pts : -l.pts), 0);
       R.rubber = { lines: entry.lines, ns, gameWon: entry.gameWon, games: rubber.games.slice(), done: rubber.done, winner: rubber.winner, bonus: rubber.bonus, deal: rubber.deals.length, wasVul: E.rubberVul(before) };
       R.nsScore = ns;
-      if (rubber.done) { stats.rubbers++; if (rubber.winner === 0) stats.rubbersWon++; }
+      if (rubber.done) { stats.rubbers++; if (rubber.winner === 0) stats.rubbersWon++; archiveRubber(); }
     }
     if (G.mode !== "analysis") {
       if (Game.MODES[G.mode].counts) stats.deals++; else stats.practiceDeals++;
@@ -310,6 +369,8 @@
       hist.unshift(Object.assign(Game.record(G), { level: effectiveLevel() }));
       hist = hist.slice(0, 30);
       G.recordId = hist[0].id;
+      if (G.mode === "daily" && G.daily) DA.recordDeal(prog, G.daily, { ns: R.nsScore, k: G.contract ? E.contractText(G.contract) : "Passed out", by: G.contract ? G.contract.declarer : -1, tricks: R.passedOut ? null : R.declTricks });
+      if (FIELD_MODES.includes(G.mode)) applyField(fieldKey(G));
     }
     if (!R.passedOut) sound(R.nsScore >= 0 ? "made" : "set");
     saveAll();
@@ -324,7 +385,7 @@
   function adaptAfter(R) { stats.adaptive = Game.adapt(stats.adaptive, weDeclare() ? !!R.made : !R.made); }
 
   // ---------- The computer's thinking (a Web Worker; on the page itself if workers are unavailable) ----------
-  const brain = (() => {
+  function makeBrain() {
     let worker = null, seq = 0;
     const waiting = new Map();
     function local(job, onProgress) {
@@ -332,6 +393,8 @@
       if (job.type === "analyse") return Game.coachAnalyse(job.G, job.seat, job.opts);
       if (job.type === "check") return window.BridgeAnalysis.checkPlay(Game.fromRecord(job.rec), { onProgress });
       if (job.type === "table") return window.BridgeAnalysis.makeable(job.hands0, { onProgress });
+      if (job.type === "field") return FI.run(job.deal, onProgress);
+      if (job.type === "daily-puzzle") return DA.puzzle(job.key);
       throw new Error("Unknown job");
     }
     function failAll() { const all = Array.from(waiting.values()); waiting.clear(); worker = null; all.forEach(w => w.retry()); }
@@ -359,9 +422,95 @@
       });
     }
     return { ask, get inWorker() { return !!worker; } };
-  })();
+  }
+  // Two workers: one for the computer players and the coach, one for the computer field, so the field never
+  // slows down the players at your table.
+  const brain = makeBrain(), fieldBrain = makeBrain();
   // A plain copy of the game for the worker (no extra fields the page keeps on it).
   const gameData = g => JSON.parse(JSON.stringify(g));
+
+  // ---------- The computer field (version 8, field.js) ----------
+  // Eight computer tables play the same deal in the second worker while you play it, so the comparison is usually
+  // ready when you finish. Kept per deal (the last 12) and on the deal's record in Analyze. Not started on a device
+  // without workers (it would freeze the page); there the result screen offers a button instead.
+  const FIELD_MODES = ["duplicate", "daily", "shared"];
+  const dealOf = g => ({ seed: g.seed, dealNo: g.dealNo, dealer: g.dealer, vul: g.vul });
+  const fieldKey = g => FI.key(dealOf(g));
+  const fieldJob = { key: null, done: 0, total: FI.TABLES.length, next: null, error: null };
+  function startField(g, force) {
+    if (!g || !FIELD_MODES.includes(g.mode) || (!force && !fieldBrain.inWorker)) return;
+    const k = fieldKey(g);
+    if (fields[k]) return applyField(k);
+    if (fieldJob.key === k) return;
+    if (fieldJob.key) { fieldJob.next = dealOf(g); return; }
+    runField(dealOf(g));
+  }
+  function runField(deal) {
+    const k = FI.key(deal);
+    Object.assign(fieldJob, { key: k, done: 0, total: FI.TABLES.length, error: null });
+    refreshField();
+    fieldBrain.ask({ type: "field", deal }, (done, total) => {
+      fieldJob.done = done; fieldJob.total = total;
+      const bar = $("fieldBar"), txt = $("fieldTxt");
+      if (bar) bar.style.width = Math.round(100 * done / total) + "%";
+      if (txt) txt.textContent = fieldProgressText();
+    }).then(res => {
+      fields[k] = { t: Date.now(), res };
+      Object.keys(fields).sort((a, b) => fields[b].t - fields[a].t).slice(12).forEach(old => { delete fields[old]; });
+      write(KEY_FIELD, fields);
+      applyField(k);
+    }).catch(() => { fieldJob.error = k; }).then(() => {
+      fieldJob.key = null;
+      const nx = fieldJob.next; fieldJob.next = null;
+      if (nx && !fields[FI.key(nx)]) runField(nx);
+      refreshField();
+    });
+  }
+  const fieldProgressText = () => "Computer tables finished: " + fieldJob.done + " of " + fieldJob.total + "…";
+  function refreshField() {
+    if (ui.tab === "Play" && G && showingResult()) render();
+    else if (ui.tab === "Analyze") renderAnalyze();
+  }
+  // Puts a finished field on the records of that deal and counts it once in your stats (duplicate and daily deals).
+  function applyField(k) {
+    const f = fields[k];
+    if (!f) return;
+    let changed = false;
+    for (const rec of hist) {
+      if (!FIELD_MODES.includes(rec.mode) || !rec.result || rec.result.biddingOnly || fieldKey(rec) !== k) continue;
+      if (!rec.field) { rec.field = f.res; changed = true; }
+      if (!rec.fieldCounted && (rec.mode === "duplicate" || rec.mode === "daily")) {
+        const c = FI.compare(rec.result.nsScore, rec.field);
+        rec.fieldCounted = true; changed = true;
+        stats.fieldDeals++; stats.fieldPct += c.pct; stats.fieldImps += c.imps;
+        const d = rec.daily && prog.daily && prog.daily[rec.daily] && prog.daily[rec.daily].deal;
+        if (d && d.pct === undefined) { d.pct = Math.round(c.pct); d.imps = c.imps; }
+      }
+    }
+    if (changed) { write(KEY_HIST, hist); saveStats(); write(KEY_PROG, prog); }
+  }
+  const tricksWord = n => n + (n === 1 ? " trick" : " tricks");
+  const resultWords = (k, tricks) => k ? contractHtml(k) + " by " + seatShort(k.declarer) + ", " + tricksWord(tricks) : "Passed out";
+  // The comparison panel. g: a game or a record (seed, deal, dealer, vulnerability); ns: your North-South score.
+  function fieldHtml(g, ns, mine) {
+    const k = fieldKey(g), f = g.field || (fields[k] && fields[k].res), n = FI.TABLES.length;
+    let html = '<div class="panel"><h3>Against ' + n + " computer tables</h3>";
+    if (!f) {
+      if (fieldJob.key === k) html += "<p>The computer is playing these cards at " + n + " tables of its own, in all four seats, to compare with your result.</p>" +
+        '<div class="jobp"><div class="bar"><i id="fieldBar" style="width:' + Math.round(100 * fieldJob.done / fieldJob.total) + '%"></i></div><p id="fieldTxt">' + fieldProgressText() + "</p></div>";
+      else html += "<p>See how " + n + " computer tables did with these cards: the computer bids and plays the deal in all four seats at each table." + (fieldJob.error === k ? " The last try could not finish on this device." : "") + "</p>" +
+        '<button class="btn" data-act="field"' + (g.id ? ' data-rec="' + esc(g.id) + '"' : "") + (fieldJob.key ? " disabled" : "") + ">Compare with " + n + " computer tables</button>" + (fieldJob.key ? '<p class="sm">Another deal\'s tables are playing; this one can start when they finish.</p>' : "");
+      return html + "</div>";
+    }
+    const c = FI.compare(ns, f), im = Math.abs(c.imps);
+    html += "<p>Your " + signed(ns) + " beat " + c.beat + " of the " + c.tables + " tables" + (c.tied ? " and tied with " + c.tied : "") + ": <b>" + Math.round(c.pct) + "%</b> in matchpoints. Against their average (" + signed(c.datum) + "): <b>" + signed(c.imps) + " IMP" + (im === 1 ? "" : "s") + "</b>.</p>";
+    const rows = f.map(x => { const T = FI.TABLES[x.t]; return { me: false, label: "Computer table " + (x.t + 1), res: FI.LABEL[T.level] + ", conventions " + (T.conv ? "on" : "off") + " · " + resultWords(x.contract, x.tricks), ns: x.ns }; });
+    rows.push({ me: true, label: "You", res: mine || "", ns });
+    rows.sort((a, b) => b.ns - a.ns || (b.me ? 1 : 0) - (a.me ? 1 : 0));
+    html += '<table class="sum fld">' + rows.map(r => '<tr class="' + (r.me ? "me" : "") + '"><td>' + esc(r.label) + '<span class="sm">' + r.res + "</span></td><td>" + signed(r.ns) + "</td></tr>").join("") + "</table>";
+    html += '<p class="sm">These are computer tables, not other people. At each one the computer bid and played these cards in all four seats, at the level shown, with the conventions on or off. They all bid the same system, so most reach the same contract; the differences come mostly from the card play. Matchpoints: 2 for each table you beat and 1 for each tie, out of ' + c.top + ". IMPs: against the average of the " + n + " scores, rounded to 10." + (g.mode === "daily" ? " Everyone gets this same field today." : "") + "</p>";
+    return html + "</div>";
+  }
 
   // ---------- Your actions ----------
   function snapshot() { ui.undo.push(JSON.stringify(G)); if (ui.undo.length > 80) ui.undo.shift(); }
@@ -753,11 +902,13 @@
     const R = G.result;
     let html = "";
     const practice = PRACTICE.includes(G.mode);
-    const nextLbl = practice ? "Next practice hand" : G.mode === "shared" ? (parked() ? "Back to your game" : "Next deal") : "Next deal";
-    const canShare = G.mode === "duplicate" || G.mode === "rubber" || G.mode === "shared";
+    const nextLbl = practice ? "Next practice hand" : G.mode === "shared" || G.mode === "daily" ? (parked() ? "Back to your game" : "Next deal") : "Next deal";
+    const canShare = G.mode === "duplicate" || G.mode === "rubber" || G.mode === "shared" || G.mode === "daily";
+    const fieldPanel = () => FIELD_MODES.includes(G.mode) ? fieldHtml(G, R.passedOut ? 0 : R.nsScore, R.passedOut ? "Passed out" : resultWords(G.contract, R.declTricks)) : "";
+    const dailyNote = G.mode === "daily" && G.daily ? '<p class="sm">Deal of the day for ' + esc(DA.longDate(G.daily)) + ". Daily streak: " + DA.streak(prog, DA.dateKey()).current + " day" + (DA.streak(prog, DA.dateKey()).current === 1 ? "" : "s") + ". Tomorrow brings new cards and a new puzzle.</p>" : "";
     if (R.passedOut) {
       html += '<div class="panel"><h2>Passed out</h2><p>Nobody opened the bidding, so the cards are thrown in and nobody scores.</p><div class="btns"><button class="btn" data-act="analyze-last">See all 4 hands</button><button class="btn main" data-act="next">' + nextLbl + "</button>" +
-        (canShare ? '<button class="btn wide" data-act="share-deal">Share this deal</button>' : "") + "</div></div>" + sharedHtml();
+        (canShare ? '<button class="btn wide" data-act="share-deal">Share this deal</button>' : "") + "</div>" + dailyNote + "</div>" + sharedHtml() + fieldPanel();
     } else {
       const k = G.contract, side = declSide();
       const need = k.level + 6, got = R.declTricks, ours = side === 0;
@@ -772,12 +923,12 @@
           '<tr class="t"><td>This deal, for ' + (ours ? "your side" : "East-West") + "</td><td>" + R.score + "</td></tr>";
         if (G.mode === "duplicate") html += '<tr class="t"><td>Your running total, ' + stats.dupDeals + " deal" + (stats.dupDeals === 1 ? "" : "s") + "</td><td>" + signed(stats.total) + "</td></tr>";
         html += "</table>";
-        if (G.mode !== "duplicate") html += "<p>" + (G.mode === "analysis" ? "A replay: it doesn't change your stats or the original result." : G.mode === "shared" ? "A shared deal: it doesn't change your running total." : "Practice hands don't change your running total.") + "</p>";
+        if (G.mode !== "duplicate") html += "<p>" + (G.mode === "analysis" ? "A replay: it doesn't change your stats or the original result." : G.mode === "shared" ? "A shared deal: it doesn't change your running total." : G.mode === "daily" ? "The deal of the day: it doesn't change your running total." : "Practice hands don't change your running total.") + "</p>";
       }
       html += '<div class="btns"><button class="btn" data-act="analyze-last">Analyze this deal</button><button class="btn" data-act="replay">Play it again</button>' +
         (canShare ? '<button class="btn wide" data-act="share-deal">Share this deal</button>' : "") + '<button class="btn main wide" data-act="next">' + nextLbl + "</button>" +
-        (practice || G.mode === "analysis" ? '<button class="btn wide" data-act="leave-practice">' + (parked() ? "Back to your game" : practice ? "Stop practising" : "Back to normal play") + "</button>" : "") + "</div></div>";
-      html += sharedHtml();
+        (practice || G.mode === "analysis" ? '<button class="btn wide" data-act="leave-practice">' + (parked() ? "Back to your game" : practice ? "Stop practising" : "Back to normal play") + "</button>" : "") + "</div>" + dailyNote + "</div>";
+      html += sharedHtml() + fieldPanel();
       html += mathHtml(G);
     }
     html += '<p class="foot">' + (G.mode === "rubber" ? "Rubber bridge: deals add up until one side wins two games." : G.mode === "duplicate" ? "Duplicate scoring: each deal counts on its own." : "") + "</p>";
@@ -855,6 +1006,7 @@
         '<button class="btn" data-act="restart">Restart this deal</button>' +
         '<div class="row-set"><div><div class="t">Scoring</div><div class="d">' + (settings.scoring === "rubber" ? "Rubber bridge: deals add up to games and a rubber." : "Duplicate: each deal is scored on its own.") + ' Changes from the next deal.</div></div><div class="seg"><button data-seg="scoring:duplicate" class="' + (settings.scoring === "duplicate" ? "on" : "") + '">Duplicate</button><button data-seg="scoring:rubber" class="' + (settings.scoring === "rubber" ? "on" : "") + '">Rubber</button></div></div>' +
         (parked() && G.mode !== "duplicate" && G.mode !== "rubber" ? '<button class="btn" data-act="leave-practice">Back to your game (' + esc(modeTitle(parked()).split(" · ")[0]) + ")</button>" : "") +
+        '<button class="btn" data-act="daily-deal">Deal of the day</button>' +
         '<button class="btn" data-act="go-practice">Practice hands</button>' +
         '<button class="btn" data-act="settings">Settings</button>' +
         '<button class="btn" data-act="share-app">Share ' + esc(CFG.name) + "</button>" +
@@ -874,14 +1026,33 @@
         const side = declSide(), need = G.contract.level + 6;
         html += "<p>Contract <b>" + contractWords(G.contract) + "</b> by " + seatWho(G.contract.declarer) + ". Declarer needs " + need + " tricks; " + (side === 0 ? "your side" : "East-West") + " has " + G.won[side] + ". Tricks so far: NS " + G.won[0] + ", EW " + G.won[1] + ".</p>";
       } else html += "<p>No contract yet.</p>";
-      if (G.mode === "rubber" || settings.scoring === "rubber") html += rubberSheetHtml();
+      if (G.mode === "rubber" || settings.scoring === "rubber") html += rubberSheetHtml(rubber) + (rubbers.length ? "<h3>Past rubbers</h3>" + rubberListHtml(5) : "");
       else html += "<p>Duplicate running total: <b>" + signed(stats.total) + "</b> over " + stats.dupDeals + " deal" + (stats.dupDeals === 1 ? "" : "s") + (stats.dupDeals ? " (" + signed(Math.round(stats.total / stats.dupDeals)) + " a deal)" : "") + ". " + (G.mode === "duplicate" ? "" : "This hand is not part of it.") + "</p>";
       html += '<button class="btn" data-act="close">Close</button>';
+    } else if (ui.sheet === "rubber-old") {
+      const x = rubbers[ui.sheetRub];
+      html += "<h3>Rubber of " + (x ? esc(new Date(x.t).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })) : "") + "</h3>" + (x ? rubberSheetHtml(x.r, true) : "<p>This rubber is no longer in the list.</p>") +
+        '<button class="btn" data-act="close">Close</button>';
     }
     el.innerHTML = html;
   }
-  function rubberSheetHtml() {
-    const r = rubber;
+  // ---------- Rubber history (version 8) ----------
+  // A finished rubber goes into the list (the last 20) with its whole score sheet.
+  function archiveRubber() {
+    if (!rubber.done || rubber.archived) return;
+    rubber.archived = true;
+    rubbers.unshift({ t: Date.now(), r: JSON.parse(JSON.stringify(rubber)) });
+    rubbers = rubbers.slice(0, 20);
+    write(KEY_RUBBERS, rubbers); write(KEY_RUBBER, rubber);
+  }
+  function rubberListHtml(max) {
+    if (!rubbers.length) return '<p class="sm">No finished rubbers yet. From version 8 on, every rubber you finish is listed here with its score sheet.</p>';
+    return '<table class="list">' + rubbers.slice(0, max || 20).map((x, i) => {
+      const s = E.rubberSummary(x.r), d = new Date(x.t);
+      return '<tr class="go" data-rub="' + i + '"><td>' + (s.winner === 0 ? "Won " : "Lost ") + s.games[0] + "–" + s.games[1] + '<span class="sm">' + s.deals + " deal" + (s.deals === 1 ? "" : "s") + " · we " + s.ns + ", they " + s.ew + " · " + d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + "</span></td><td>" + signed(s.net) + " ›</td></tr>";
+    }).join("") + "</table>";
+  }
+  function rubberSheetHtml(r, past) {
     const above = [[], []], below = [];   // below: rows of [ns, ew] per game
     let game = [[], []];
     for (const d of r.deals) {
@@ -903,7 +1074,7 @@
     const t = E.rubberTotals(r);
     html += '<tr class="tot"><td>' + t.ns + "</td><td>" + t.ew + "</td></tr></table>";
     html += "<p>Games: we " + r.games[0] + ", they " + r.games[1] + ". " + (r.done ? (r.winner === 0 ? "We" : "They") + " won the rubber (bonus " + r.bonus + ")." : "First side to two games wins the rubber: 700 for two games to none, 500 for two to one. Below the line: trick points that count towards game (100). Above: everything else.") + "</p>";
-    html += "<p>Rubbers played: " + stats.rubbers + ", won " + stats.rubbersWon + ".</p>";
+    if (!past) html += "<p>Rubbers played: " + stats.rubbers + ", won " + stats.rubbersWon + ".</p>";
     return html;
   }
 
@@ -1099,14 +1270,19 @@
 
   // ---------- Learn: double-dummy puzzles (puzzles.js) ----------
   const PZ = window.BridgePuzzles;
-  const pz = { id: null, st: null, hist: [], hints: 0, shown: 0, hintText: "", mistakes: 0, wrong: null, sol: false, note: "", busy: false, done: false, first: false, token: 0 };
+  const pz = { id: null, st: null, hist: [], hints: 0, shown: 0, hintText: "", mistakes: 0, wrong: null, sol: false, note: "", busy: false, done: false, first: false, token: 0, loading: null };
+  const pzExtra = {};                                            // puzzles of the day by id ("D" + date), made by daily.js
+  const pzGet = id => PZ.byId(id) || pzExtra[id] || null;
+  const isDailyPz = p => !!(p && p.date);
   let pzSolverObj = null;
   const pzSolver = () => pzSolverObj || (pzSolverObj = PZ.makeSolver());
   const today = () => new Date().toISOString().slice(0, 10);
   function puzzleListHtml() {
-    const P = prog.puzzles || {}, sm = PZ.summary(prog);
-    let html = "<h2>Bridge Academy</h2>" + secChips() + '<p class="lead">Double-dummy puzzles: all four hands are on view, you play North and South, and the computer defends perfectly (it sees every card too). In each one only one first card works. Hints come in three steps: the count, the suit, the card; then the full solution.</p>' +
-      '<p class="acsum">Solved ' + sm.solved + " of " + sm.total + (sm.solved ? " · " + sm.clean + " with no hint and no wrong card ★" : "") + "</p>";
+    const P = prog.puzzles || {}, sm = PZ.summary(prog), dk = DA.dateKey(), de = (prog.daily || {})[dk] || {};
+    let html = "<h2>Bridge Academy</h2>" + secChips() + '<p class="lead">Double-dummy puzzles: all four hands are on view, you play North and South, and the computer defends perfectly (it sees every card too). In each one only one first card works. Hints come in three steps: the count, the suit, the card; then the full solution.</p>';
+    html += '<div class="panel pzday"><h3>Puzzle of the day <small class="pzcount">' + esc(DA.longDate(dk)) + '</small></h3><p class="sm">' + TIER_WORD[DA.tierOf(dk)] + ". A new one every day, the same for everyone. " + dailyPuzzleLine(dk).replace(" Tap to play it again.", "") + "</p>" +
+      (pz.loading ? '<p class="sm" role="status">Setting up the puzzle of the day…</p>' : '<button class="btn main" data-act="daily-puzzle">' + (de.puzzle && de.puzzle.solved ? "Play it again" : "Play today's puzzle") + "</button>") + "</div>";
+    html += '<p class="acsum">Solved ' + sm.solved + " of " + sm.total + (sm.solved ? " · " + sm.clean + " with no hint and no wrong card ★" : "") + "</p>";
     PZ.TIERS.forEach((T, i) => {
       html += '<div class="panel"><h3>' + esc(T.t) + ' <small class="pzcount">' + sm.tiers[i].solved + " of " + sm.tiers[i].total + " solved</small></h3><p class=\"sm\">" + esc(T.blurb) + '</p><div class="pzgrid">' +
         PZ.LIST.filter(p => p.tier === i).map(p => {
@@ -1117,10 +1293,10 @@
     return html + '<p class="foot">Each puzzle was found by searching 30,000 random endings for positions with exactly one winning first card, and is checked again by the double-dummy solver in the app\'s tests. "Against any defence" means even defenders who can see all the cards.</p>';
   }
   function openPuzzle(id) {
-    const p = PZ.byId(id); if (!p) return;
+    const p = pzGet(id); if (!p) return;
     pz.token++;
-    Object.assign(pz, { id, st: PZ.start(p), hist: [], hints: 0, shown: 0, hintText: "", mistakes: 0, wrong: null, sol: false, note: "", busy: false, done: false, first: false });
-    PZ.recordStart(prog, id); saveProg();
+    Object.assign(pz, { id, st: PZ.start(p), hist: [], hints: 0, shown: 0, hintText: "", mistakes: 0, wrong: null, sol: false, note: "", busy: false, done: false, first: false, loading: null });
+    if (!isDailyPz(p)) { PZ.recordStart(prog, id); saveProg(); }
     renderLearn(); window.scrollTo(0, 0);
   }
   function pzHandHtml(seat) {
@@ -1139,9 +1315,10 @@
     return '<div class="pzm' + (old ? " old" : "") + '" aria-label="Cards on the table">' + cur.map(p => '<span class="pzt pzt' + "nesw"[p.seat] + '">' + cardHtml(p.card, "", ' tabindex="-1" aria-hidden="true"') + "</span>").join("") + "</div>";
   }
   function puzzleHtml() {
-    const p = PZ.byId(pz.id), st = pz.st, left = PZ.tricksLeft(st), ew = st.tricks.length - st.ns, need = Math.max(0, p.target - st.ns);
-    const sk = (prog.puzzles || {})[p.id] || {};
-    let html = '<button class="chip back" data-pz="list">← Puzzles</button><h2>Puzzle ' + p.id + "</h2>";
+    const p = pzGet(pz.id), st = pz.st, left = PZ.tricksLeft(st), ew = st.tricks.length - st.ns, need = Math.max(0, p.target - st.ns);
+    const daily = isDailyPz(p), sk = daily ? ((prog.daily || {})[p.date] || {}).puzzle || {} : (prog.puzzles || {})[p.id] || {};
+    let html = '<button class="chip back" data-pz="list">← Puzzles</button><h2>' + (daily ? "Puzzle of the day · " + esc(DA.shortDate(p.date)) : "Puzzle " + p.id) + "</h2>";
+    if (daily) html += '<p class="acsum">' + esc(DA.longDate(p.date)) + " · " + PZ.TIERS[p.tier].t + (p.date !== DA.dateKey() ? " · not today's, so it doesn't count for your streak" : "") + "</p>";
     html += '<p class="acsum">' + suitsHtml(PZ.strainText(p.trump)) + ". " + SEAT_NAME[p.leader] + " is on lead. Take <b>" + p.target + "</b> of the " + st.k + " tricks against any defence." + (sk.solved ? " You have solved this one" + (sk.clean ? " cleanly ★" : "") + "." : "") + "</p>";
     html += '<div class="panel pzpanel"><div class="pzb">' + [0, 3, 1, 2].map(pzHandHtml).join("") + pzTrickHtml() + "</div>";
     html += '<div class="pzscore">North-South <b>' + st.ns + "</b> · East-West <b>" + ew + "</b>" + (pz.done ? "" : " · " + left + " left, you need " + need + " more") +
@@ -1165,6 +1342,7 @@
   }
   function pzNext() {
     const P = prog.puzzles || {}, i = PZ.LIST.findIndex(p => p.id === pz.id);
+    if (i < 0) return null;
     const after = PZ.LIST.slice(i + 1).concat(PZ.LIST.slice(0, i)).find(p => !(P[p.id] && P[p.id].solved));
     return after ? after.id : null;
   }
@@ -1196,17 +1374,23 @@
   }
   function pzFinish() {
     pz.busy = false; pz.done = true;
-    if (!pz.sol && !pz.wrong && pz.st.ns >= pz.st.target) { pz.first = PZ.recordSolve(prog, pz.id, pz.hints, pz.mistakes, today()).first; saveProg(); }
+    if (!pz.sol && !pz.wrong && pz.st.ns >= pz.st.target) {
+      const p = pzGet(pz.id);
+      if (!isDailyPz(p)) pz.first = PZ.recordSolve(prog, pz.id, pz.hints, pz.mistakes, today()).first;
+      else if (p.date === DA.dateKey()) pz.first = DA.recordPuzzle(prog, p.date, { solved: true, clean: !pz.hints && !pz.mistakes, hints: pz.hints }).first;
+      saveProg();
+    }
     renderLearn();
   }
   function pzAction(a) {
     const [k, v] = a.split(":");
     switch (k) {
-      case "list": pz.token++; pz.st = null; pz.id = null; renderLearn(); window.scrollTo(0, 0); return;
+      case "list": pz.token++; pz.st = null; pz.id = null; pz.loading = null; renderLearn(); window.scrollTo(0, 0); return;
       case "open": return openPuzzle(v);
       case "share": {
-        const p = PZ.byId(pz.id), how = !pz.hints && !pz.mistakes ? " with no hints ★" : pz.hints ? " with " + pz.hints + " hint" + (pz.hints > 1 ? "s" : "") : "";
-        return shareOut(CFG.name, "I solved double-dummy puzzle " + p.id + " (" + PZ.TIERS[p.tier].t.toLowerCase() + ") in " + CFG.name + how + ". Only one first card works: can you find it?", appUrl() + "#puzzle=" + p.id, document.querySelector('[data-pz="share"]'));
+        const p = pzGet(pz.id), how = !pz.hints && !pz.mistakes ? " with no hints ★" : pz.hints ? " with " + pz.hints + " hint" + (pz.hints > 1 ? "s" : "") : "";
+        const what = isDailyPz(p) ? "the " + CFG.name + " puzzle of the day for " + DA.shortDate(p.date) + " (" + PZ.TIERS[p.tier].t.toLowerCase() + ")" + how : "double-dummy puzzle " + p.id + " (" + PZ.TIERS[p.tier].t.toLowerCase() + ") in " + CFG.name + how;
+        return shareOut(CFG.name, "I solved " + what + ". Only one first card works: can you find it?", appUrl() + "#puzzle=" + p.id, document.querySelector('[data-pz="share"]'));
       }
       case "restart": return openPuzzle(pz.id);
       case "undo": {
@@ -1222,9 +1406,9 @@
       }
       case "solution": {
         pz.token++;
-        const p = PZ.byId(pz.id);
+        const p = pzGet(pz.id);
         Object.assign(pz, { st: PZ.start(p), hist: [], wrong: null, sol: true, done: false, busy: false, shown: 0, hintText: "", note: "Each tap plays North-South's next card and then the defence's best reply." });
-        PZ.recordSeen(prog, pz.id); saveProg();
+        if (!isDailyPz(p)) { PZ.recordSeen(prog, pz.id); saveProg(); }
         return renderLearn();
       }
       case "step": {
@@ -1239,6 +1423,27 @@
         return renderLearn();
       }
     }
+  }
+
+  // The puzzle of the day for date k (default today): made from the date in the worker (well under a second), then
+  // kept, so it opens at once the next time. If the search ever came up empty, a puzzle from the list stands in.
+  function openDailyPuzzle(k) {
+    k = k || DA.dateKey();
+    const id = "D" + k;
+    closeSheet();
+    ac.sec = "puzzles"; ac.mod = -1;
+    if (!pzExtra[id] && prog.dailyPz && prog.dailyPz.id === id) pzExtra[id] = prog.dailyPz;
+    if (pzExtra[id]) { if (ui.tab !== "Learn") showTab("Learn"); openPuzzle(id); return; }
+    pz.token++; pz.id = null; pz.st = null; pz.loading = k;
+    showTab("Learn");
+    brain.ask({ type: "daily-puzzle", key: k }).catch(() => null).then(p => {
+      if (!p) { const n = PZ.LIST.length, L = PZ.LIST[((DA.dayIndex(k) % n) + n) % n]; p = Object.assign({}, L, { id, date: k }); }
+      pzExtra[id] = p;
+      if (k === DA.dateKey()) { prog.dailyPz = p; saveProg(); }
+      if (pz.loading !== k) return;
+      pz.loading = null;
+      if (ui.tab === "Learn" && ac.sec === "puzzles") { openPuzzle(id); window.scrollTo(0, 0); }
+    });
   }
 
   // ---------- Learn: the mathematics laboratory (maths.js) ----------
@@ -1364,7 +1569,7 @@
   // ---------- Practice ----------
   function renderPractice() {
     const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
-    $("viewPractice").innerHTML = '<h2>Practice</h2><p class="lead">Hands picked for one skill. They don\'t change your running total, and every one is saved in Analyze.</p><div class="practice">' +
+    $("viewPractice").innerHTML = '<h2>Practice</h2>' + todayHtml() + '<p class="lead">Hands picked for one skill. They don\'t change your running total, and every one is saved in Analyze.</p><div class="practice">' +
       '<button class="pcard" data-practice="bidding"><span class="ic">♠</span><div><b>Bidding practice</b><span>You bid South\'s hand. After each call you see what the system would bid, and why. ' + (stats.bidAsked ? "You matched it on " + pct(stats.bidMatched, stats.bidAsked) + " of " + stats.bidAsked + " calls so far." : "") + "</span></div></button>" +
       '<button class="pcard" data-practice="declarer"><span class="ic">♥</span><div><b>Declarer practice</b><span>The computer bids a game for your side; you play both hands. Plan with the Hint and the trick counter.</span></div></button>' +
       '<button class="pcard" data-practice="defence"><span class="ic">♦</span><div><b>Defence practice</b><span>East or West plays the contract. Find the opening lead and the defence that beats it.</span></div></button>' +
@@ -1445,7 +1650,7 @@
         const k = h.contract;
         const res = !k ? "Passed out" : contractWords(k) + " by " + seatShort(k.declarer) + (h.result.biddingOnly ? ", not played" : ", " + h.result.declTricks + " tricks");
         const d = new Date(h.t);
-        return '<tr class="go" data-rec="' + esc(h.id) + '"><td>' + (h.mode === "rubber" ? "Rubber deal " + h.dealNo : h.mode === "duplicate" ? "Board " + h.dealNo : Game.MODES[h.mode].label) + '<span class="sm">' + res + " · " + d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) + "</span></td><td>" + (h.mode === "bidding" && h.feedback ? h.feedback.filter(f => f.match).length + "/" + h.feedback.length + " calls" : signed(h.result.nsScore)) + " ›</td></tr>";
+        return '<tr class="go" data-rec="' + esc(h.id) + '"><td>' + (h.mode === "rubber" ? "Rubber deal " + h.dealNo : h.mode === "duplicate" ? "Board " + h.dealNo : h.mode === "daily" && h.daily ? "Deal of the day · " + DA.shortDate(h.daily) : Game.MODES[h.mode].label) + '<span class="sm">' + res + " · " + d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) + "</span></td><td>" + (h.mode === "bidding" && h.feedback ? h.feedback.filter(f => f.match).length + "/" + h.feedback.length + " calls" : signed(h.result.nsScore)) + " ›</td></tr>";
       }).join("") + "</table></div>";
       el.innerHTML = html;
       return;
@@ -1465,12 +1670,14 @@
       html += checkHtml(rec, g);
       if (rec.result.lines && rec.result.lines.length && rec.mode !== "rubber") html += '<div class="panel"><h3>The score</h3><table class="sum">' + rec.result.lines.map(([l, v]) => "<tr><td>" + esc(l) + "</td><td>" + v + "</td></tr>").join("") + "</table></div>";
       if (rec.mode === "rubber" && rec.result.rubber) html += '<div class="panel"><h3>The score</h3><table class="sum">' + rec.result.rubber.lines.map(l => "<tr><td>" + esc(l.label) + ' <span class="who">· ' + (l.side === 0 ? "you" : "them") + "</span></td><td>" + l.pts + "</td></tr>").join("") + "</table></div>";
+      if (FIELD_MODES.includes(rec.mode)) html += fieldHtml(rec, rec.result.nsScore || 0, resultWords(k, rec.result.declTricks));
       html += mathHtml(g);
       const opts = Array.from({ length: g.tricks.length }, (_, i) => '<option value="' + (i + 1) + '"' + (ui.replayFrom === i + 1 ? " selected" : "") + ">Trick " + (i + 1) + "</option>").join("");
       html += '<div class="panel"><h3>Replay</h3><p>Try other cards from any point. Replays never change your stats or this result.</p>' +
         '<div class="btns"><select id="replaySel" class="btn" aria-label="Replay from trick">' + opts + '</select><button class="btn main" data-act="replay-from" data-rec="' + esc(rec.id) + '">Replay from there</button>' +
         '<button class="btn wide" data-act="replay-all" data-rec="' + esc(rec.id) + '">Play the whole deal again, bidding included</button></div></div>';
     } else {
+      if (FIELD_MODES.includes(rec.mode) && !k) html += fieldHtml(rec, 0, "Passed out");
       html += '<div class="panel"><button class="btn main" data-act="replay-all" data-rec="' + esc(rec.id) + '" style="width:100%">Play this deal again</button></div>';
     }
     el.innerHTML = html;
@@ -1489,7 +1696,9 @@
       tile(stats.rubbersWon + " / " + stats.rubbers, "Rubbers won / played") +
       tile(stats.best === null ? "–" : signed(stats.best), "Best duplicate deal") +
       tile(AC.MODULES.filter(m => AC.status(prog, m.key).mastered).length + " / " + AC.MODULES.length, "Academy modules mastered") +
-      tile(PZ.summary(prog).solved + " / " + PZ.LIST.length, "Double-dummy puzzles solved (" + PZ.summary(prog).clean + " with no hint)") + "</div>";
+      tile(PZ.summary(prog).solved + " / " + PZ.LIST.length, "Double-dummy puzzles solved (" + PZ.summary(prog).clean + " with no hint)") +
+      (() => { const st = DA.streak(prog, DA.dateKey()); return tile(st.current, "Daily streak, days in a row (best " + st.best + ")"); })() +
+      tile(stats.fieldDeals ? Math.round(stats.fieldPct / stats.fieldDeals) + "%" : "–", "Against the computer tables: average matchpoints" + (stats.fieldDeals ? ", " + signed(Math.round(10 * stats.fieldImps / stats.fieldDeals) / 10) + " IMPs a deal, " + stats.fieldDeals + " deal" + (stats.fieldDeals === 1 ? "" : "s") : "")) + "</div>";
     html += '<div class="panel"><h3>Skills</h3><p class="sm">From your Academy lessons, exercises and mastery checks. Tap a skill to work on it.</p>' + AC.MODULES.map((m, i) => { const st = AC.status(prog, m.key); return '<button class="skillrow" data-mod="' + i + '"><span><b>' + esc(m.skill) + "</b>" + (st.mastered ? ' <span class="badge">Mastered</span>' : "") + '<span class="acst">' + esc(stLine(st)) + '</span></span><span class="acbar" aria-hidden="true"><i style="width:' + st.bar + '%"></i></span></button>'; }).join("") +
       (() => { const sm = PZ.summary(prog); return '<button class="skillrow" data-ac="sec:puzzles"><span><b>Card-play puzzles</b><span class="acst">' + PZ.TIERS.map((T, i) => T.t + " " + sm.tiers[i].solved + "/" + sm.tiers[i].total).join(" · ") + (sm.solved ? " · " + sm.clean + " clean" : "") + '</span></span><span class="acbar" aria-hidden="true"><i style="width:' + Math.round(100 * sm.solved / sm.total) + '%"></i></span></button>'; })() + "</div>";
     html += '<div class="panel"><h3>What to practise next</h3>' + adviceHtml() + "</div>";
@@ -1497,6 +1706,7 @@
     if (!hist.length) html += "<p>No deals finished yet.</p>";
     else html += '<table class="list">' + hist.slice(0, 5).map(h => '<tr class="go" data-rec="' + esc(h.id) + '"><td>' + (h.contract ? contractWords(h.contract) + " by " + seatShort(h.contract.declarer) : "Passed out") + '<span class="sm">' + (h.mode === "duplicate" ? "Board " + h.dealNo : Game.MODES[h.mode].label) + "</span></td><td>" + (h.result.biddingOnly ? "bidding" : signed(h.result.nsScore)) + " ›</td></tr>").join("") + "</table>";
     html += "</div>";
+    if (rubbers.length || stats.rubbers) html += '<div class="panel"><h3>Rubber history</h3>' + rubberListHtml() + "</div>";
     html += '<div class="panel"><h3>Your data</h3><p>Everything stays on this device: no account, no tracking. You can save a copy or delete it all.</p><div class="btns"><button class="btn" data-act="export">Save a copy</button><button class="btn danger" data-act="wipe">Delete all my data</button></div></div>';
     html += '<button class="btn" data-act="settings" style="width:100%">Settings</button>';
     html += '<p class="foot">' + esc(CFG.name) + " · Version " + CFG.version + ' · <a href="../">All apps</a> · <a href="' + CFG.sourceUrl + '">Source code</a></p>';
@@ -1666,7 +1876,7 @@
   let suppressClick = 0;
   document.addEventListener("click", e => {
     if (Date.now() - suppressClick < 350) return;
-    const t = e.target.closest("button, [data-act], tr[data-rec]");
+    const t = e.target.closest("button, [data-act], tr[data-rec], tr[data-rub]");
     if (!t) { if (e.target.id === "cover") closeSheet(); return; }
     if (t.dataset.tab) { closeSheet(); return showTab(t.dataset.tab); }
     if (t.dataset.practice) { closeSheet(); return startDeal(t.dataset.practice); }
@@ -1677,6 +1887,7 @@
     if (t.dataset.pzc !== undefined) return pzUserCard(+t.dataset.pzc);
     if (t.dataset.labAct) return labAction(t.dataset.labAct);
     if (t.dataset.opt !== undefined) return acAnswer(+t.dataset.opt);
+    if (t.dataset.rub !== undefined && t.tagName === "TR") { ui.sheetRub = +t.dataset.rub; return openSheet("rubber-old"); }
     if (t.dataset.rec && t.tagName === "TR") { ui.analyzeId = t.dataset.rec; ui.sheetCall = -1; ui.replayFrom = 1; showTab("Analyze"); return; }
     if (t.classList.contains("card") || t.classList.contains("r")) {
       if (t.dataset.card !== undefined && !t.closest(".trick") && !t.closest(".demo")) return userPlay(+t.dataset.card);
@@ -1731,6 +1942,9 @@
       case "wipe": return wipe(t);
       case "install": return doInstall();
       case "share-deal": return shareOut(CFG.name, dealShareText(G), dealUrl(G), t);
+      case "daily-deal": closeSheet(); return openDailyDeal();
+      case "daily-puzzle": return openDailyPuzzle();
+      case "field": { const rec = t.dataset.rec && hist.find(h => h.id === t.dataset.rec); fieldJob.error = null; startField(rec || G, true); return refreshField(); }
       case "share-app": return shareOut(CFG.name, CFG.name + ": contract bridge against the computer, with lessons, double-dummy puzzles and a maths lab. Free, no ads, works offline.", appUrl(), t);
     }
   });
@@ -1786,19 +2000,22 @@
   const qs = new URLSearchParams(location.search);
   const sharedDeal = qs.get("seed") ? Game.parseShare(k => qs.get(k)) : null;
   if (qs.get("seed")) history.replaceState(null, "", location.pathname + location.hash);   // a reload must not reopen it
+  if (rubber.done && !rubber.archived) archiveRubber();   // a rubber finished before version 8 kept the history
   if (sharedDeal) openSharedDeal(sharedDeal);   // ?seed=…&deal=…&dealer=…&vul=…&r=… : a deal someone shared (see Game.shareParams)
   else if (!G) startDeal(normalMode());
-  else step();
+  else { step(); startField(G); }
   const TABS = { learn: "Learn", practice: "Practice", analyze: "Analyze", profile: "Profile", settings: "Settings", stats: "Profile" };
   // #puzzle=H3 opens a puzzle (from a shared link), also when only the hash changes in an open page
   function openFromHash() {
-    const m = /^#puzzle=([EMH]\d{1,2})$/.exec(location.hash);
-    if (!m || !PZ.byId(m[1])) return false;
+    const m = /^#puzzle=([EMH]\d{1,2}|D\d{4}-\d{2}-\d{2})$/.exec(location.hash);
+    if (!m) return false;
+    if (m[1][0] === "D") { if (!DA.validKey(m[1].slice(1))) return false; openDailyPuzzle(m[1].slice(1)); return true; }   // a puzzle of the day (version 8)
+    if (!PZ.byId(m[1])) return false;
     closeSheet(); ac.sec = "puzzles"; ac.mod = -1; showTab("Learn"); openPuzzle(m[1]);
     return true;
   }
   window.addEventListener("hashchange", openFromHash);
   if (!openFromHash() && TABS[startTab]) showTab(TABS[startTab]);
   window.BridgeApp = { get state() { return G; }, newDeal, startDeal, step, settings, get rubber() { return rubber; }, get inWorker() { return brain.inWorker; }, get level() { return effectiveLevel(); }, get stats() { return stats; }, get academy() { return ac; },
-    get puzzle() { return pz; }, puzzleAnswer() { const o = pz.st && PZ.options(pz.st, pzSolver()); return o && o.goodGroups.length ? o.goodGroups[0][0] : null; } };
+    get puzzle() { return pz; }, get fieldJob() { return fieldJob; }, get fields() { return fields; }, get rubbers() { return rubbers; }, get prog() { return prog; }, startDaily, openDailyPuzzle, puzzleAnswer() { const o = pz.st && PZ.options(pz.st, pzSolver()); return o && o.goodGroups.length ? o.goodGroups[0][0] : null; } };
 })();

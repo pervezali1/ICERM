@@ -1,5 +1,16 @@
 # Bridge Master: changelog
 
+## Version 8 (December 19, 2026): Phase 4, part 1: daily challenge, computer field, rubber history
+
+- **Deal of the day** (Practice › Today, and the menu): the same 52 cards for everyone on a date, made from the date alone, so no server is needed. Board numbers go round day by day, so the dealer and vulnerability change too. It is not in your running total; a game you had not finished is kept aside and comes back with "Back to your game". Once finished, tapping it again opens the deal in Analyze.
+- **Puzzle of the day** (Practice › Today, and Learn › Puzzles): a new double-dummy ending every day, the same for everyone, made from the date by the same rules as the 36 puzzles (exactly one winning first card, at least two turns with only one winning card, and cashing a top winner first fails). Easy on Monday and Tuesday (four or five cards each), medium Wednesday to Friday (six), hard at the weekend (seven). It takes well under a second to make on a computer, and it is kept once made. Share sends a link to that day's puzzle (`#puzzle=D2026-12-19`); a past day's puzzle opens from a link but does not count for the streak.
+- **Daily streak**: days in a row on which you finished the deal of the day or solved the puzzle of the day, with your best run and the last seven days. On Practice and Profile.
+- **Comparison against a field of computer tables**: after a duplicate deal, the deal of the day or a shared deal, the result screen shows how eight computer tables did with the same cards, with your matchpoints (2 for each table beaten, 1 for each tie) and IMPs against their average. At each table the computer bids and plays all four seats; tables differ in level (Beginner, Intermediate, Advanced, Expert) and in whether the conventions are on. Every row says "Computer table", and the panel says they are not other people. They all bid the same system, so most reach the same contract; the differences come mostly from the card play. The tables play in a second Web Worker while you play the deal, so the comparison is usually ready when you finish. Profile shows your average against the computer tables.
+- **Repeatable computer play** for the field: the computer's random choices come from a generator seeded by the deal and the table, and the clock is not used, so a deal gets the same field on every device (checked: the field made in the browser for the deal of the day was identical to the one made by Node). Normal play at your table is unchanged.
+- **Rubber history**: every rubber you finish is listed (the last 20) on Profile and under the score sheet, with the result, games, totals and number of deals; tap one for its whole score sheet. A rubber finished just before this version is added to the list when the app opens.
+- 88 automated tests (new: `field.test.js`, `daily.test.js`, the rubber summary).
+- Offline cache `icerm-bridge-v8`.
+
 ## Version 7 (December 18, 2026): share buttons
 
 - **Share this deal** on the result screen (duplicate, rubber and shared deals): sends a link that opens the same 52 cards, with the same dealer and vulnerability, and your result (contract, declarer, tricks). On a phone it opens the share sheet; on a computer the text and link are copied.

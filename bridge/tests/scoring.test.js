@@ -67,6 +67,8 @@ test("rubber: games, vulnerability and a 2-1 rubber bonus", () => {
   const t = E.rubberTotals(r);
   assert.equal(t.ns, 60 + 120 + 120 + 50 + 500);
   assert.equal(t.ew, 100 + 40);
+  // the line in the rubber history (version 8)
+  assert.deepEqual(E.rubberSummary(r), { done: true, winner: 0, games: [2, 1], ns: 850, ew: 140, net: 710, deals: 5, bonus: 500 });
   assert.throws(() => E.addRubberDeal(r, k(1, C, 0, 2), 7, null));
 });
 
