@@ -19,24 +19,29 @@
     defence: { label: "Defence practice", counts: false },
     analysis: { label: "Analysis", counts: false },
     shared: { label: "Shared deal", counts: false },     // a deal opened from a link someone sent (version 7)
-    daily: { label: "Deal of the day", counts: false }   // the same cards for everyone on a date (version 8, daily.js)
+    daily: { label: "Deal of the day", counts: false },  // the same cards for everyone on a date (version 8, daily.js)
+    custom: { label: "Your deal", counts: false }        // a deal from the deal editor or a PBN file (version 9)
   };
 
   // ---------- Creating a deal ----------
   // opts: { mode, dealNo, seed, dealer?, vul?, calls? (a finished auction to start straight in the play),
-  //         conv? (the convention card: { key: true } for each convention in use; none = the version 3 system) }
+  //         conv? (the convention card: { key: true } for each convention in use; none = the version 3 system),
+  //         deal? (the cards as text, "N:AKQ2.J4.T987.32 ...", instead of a seed: a deal you made or imported, version 9) }
   function create(opts) {
     const dealNo = opts.dealNo || 1;
     const info = E.boardInfo(dealNo);
-    const hands0 = E.dealCards(opts.seed >>> 0);
+    const given = opts.deal ? E.dealFromText(opts.deal) : null;
+    if (opts.deal && !given) throw new Error("Not a valid deal");
+    const hands0 = given || E.dealCards(opts.seed >>> 0);
     const G = {
-      v: VERSION, mode: opts.mode || "duplicate", dealNo, seed: opts.seed >>> 0,
+      v: VERSION, mode: opts.mode || "duplicate", dealNo, seed: given ? 0 : opts.seed >>> 0,
       dealer: opts.dealer !== undefined ? opts.dealer : info.dealer,
       vul: opts.vul ? opts.vul.slice() : info.vul.slice(),
       hands0, hands: hands0.map(h => h.slice()), calls: [], phase: "bid", contract: null,
       tricks: [], trick: [], leader: 0, won: [0, 0], result: null, counted: false, feedback: [],
       conv: cardOf(opts.conv)
     };
+    if (given) G.deal = E.dealText(hands0);
     if (opts.calls) {
       for (const c of opts.calls) applyCall(G, c);
       if (G.phase === "bid") throw new Error("The auction given is not finished");
@@ -175,7 +180,7 @@
   // ---------- Replaying and analysis ----------
   // A copy of a finished (or running) deal, rewound to the start of trick number t (1..13), in analysis mode.
   function replayFrom(G, t) {
-    const R = create({ mode: "analysis", dealNo: G.dealNo, seed: G.seed, dealer: G.dealer, vul: G.vul, calls: G.calls, conv: G.conv });
+    const R = create({ mode: "analysis", dealNo: G.dealNo, seed: G.seed, deal: G.deal, dealer: G.dealer, vul: G.vul, calls: G.calls, conv: G.conv });
     R.source = G.mode;
     if (R.phase !== "play") return R;
     const upto = Math.max(0, Math.min((t || 1) - 1, G.tricks.length));
@@ -193,12 +198,12 @@
       dealer: G.dealer, vul: G.vul, calls: G.calls, contract: G.contract,
       tricks: G.tricks.map(t => ({ leader: t.leader, winner: t.winner, cards: t.cards.map(p => [p.seat, p.card]) })),
       result: G.result, feedback: G.feedback && G.feedback.length ? G.feedback : undefined, conv: G.conv || undefined,
-      shared: G.shared || undefined, daily: G.daily || undefined
+      shared: G.shared || undefined, daily: G.daily || undefined, deal: G.deal || undefined, title: G.title || undefined
     };
   }
   // Rebuilds a finished game object from a record (the cards come back from the seed).
   function fromRecord(r) {
-    const G = create({ mode: r.mode, dealNo: r.dealNo, seed: r.seed, dealer: r.dealer, vul: r.vul, conv: r.conv });
+    const G = create({ mode: r.mode, dealNo: r.dealNo, seed: r.seed, deal: r.deal, dealer: r.dealer, vul: r.vul, conv: r.conv });
     for (const c of r.calls) applyCall(G, c);
     for (const t of r.tricks || []) {
       for (const [seat, card] of t.cards) applyCard(G, seat, card);
@@ -208,6 +213,7 @@
     if (r.feedback) G.feedback = r.feedback;
     if (r.shared) G.shared = r.shared;
     if (r.daily) G.daily = r.daily;
+    if (r.title) G.title = r.title;
     return G;
   }
 
@@ -217,7 +223,8 @@
   // Nothing else: no names, no hands (they come back from the seed).
   const VUL_CODE = ["none", "ns", "ew", "both"], STRAIN_CH = "CDHSN", SEAT_CH = "NESW";
   function shareParams(G) {
-    const p = { seed: G.seed >>> 0, deal: G.dealNo, dealer: G.dealer, vul: VUL_CODE[(G.vul[0] ? 1 : 0) + (G.vul[1] ? 2 : 0)] };
+    const p = G.deal ? { h: G.deal.slice(2).replace(/ /g, "_"), deal: G.dealNo } : { seed: G.seed >>> 0, deal: G.dealNo };   // h: the cards themselves (version 9)
+    p.dealer = G.dealer; p.vul = VUL_CODE[(G.vul[0] ? 1 : 0) + (G.vul[1] ? 2 : 0)];
     if (G.phase === "done" && G.result) {
       const k = G.contract;
       p.r = k ? k.level + STRAIN_CH[k.strain] + (k.doubled === 2 ? "XX" : k.doubled ? "X" : "") + "-" + SEAT_CH[k.declarer] + "-" + G.result.declTricks : "P";
@@ -226,8 +233,10 @@
   }
   // get(name) returns the link's value or null. Returns null for a link that does not name a valid deal.
   function parseShare(get) {
-    const sv = String(get("seed") || "");
-    if (!/^\d{1,10}$/.test(sv) || +sv > 4294967295) return null;
+    const sv = String(get("seed") || ""), hv = get("h");
+    const given = hv ? E.dealFromText("N:" + String(hv).replace(/_/g, " ")) : null;
+    if (hv && !given) return null;
+    if (!given && (!/^\d{1,10}$/.test(sv) || +sv > 4294967295)) return null;
     const dv = parseInt(get("deal"), 10), dealNo = dv >= 1 && dv <= 9999 ? dv : 1;
     const info = E.boardInfo(dealNo);
     const dl = get("dealer"), dealer = /^[0-3]$/.test(String(dl)) ? +dl : info.dealer;
@@ -237,7 +246,7 @@
     const m = /^([1-7])([CDHSN])(X{0,2})-([NESW])-(\d{1,2})$/.exec(r);
     if (r === "P") friend = { passedOut: true };
     else if (m && +m[5] <= 13) friend = { contract: { level: +m[1], strain: STRAIN_CH.indexOf(m[2]), doubled: m[3].length, declarer: SEAT_CH.indexOf(m[4]) }, tricks: +m[5] };
-    return { seed: +sv, dealNo, dealer, vul, friend };
+    return { seed: given ? 0 : +sv, deal: given ? E.dealText(given) : undefined, dealNo, dealer, vul, friend };
   }
   // North-South's duplicate score for a shared result on this deal's vulnerability.
   function friendScore(f, vul) {
@@ -253,7 +262,7 @@
     if (obj.v !== 1 && obj.v !== VERSION) return null;
     try {
       // replay everything from the seed: this both checks the save and repairs any damage
-      const G = create({ mode: obj.mode || "duplicate", dealNo: obj.dealNo, seed: obj.seed, dealer: obj.dealer, vul: obj.vul, conv: obj.conv });
+      const G = create({ mode: obj.mode || "duplicate", dealNo: obj.dealNo, seed: obj.seed, deal: obj.deal, dealer: obj.dealer, vul: obj.vul, conv: obj.conv });
       for (const c of obj.calls || []) { if (G.phase !== "bid") break; applyCall(G, c); }
       for (const t of obj.tricks || []) {
         for (const p of t.cards) applyCard(G, p.seat, p.card);
@@ -262,7 +271,7 @@
       for (const p of obj.trick || []) applyCard(G, p.seat, p.card);
       G.counted = !!obj.counted;
       G.feedback = Array.isArray(obj.feedback) ? obj.feedback : [];
-      for (const k of ["source", "sourceRecord", "recordId", "biddingDone", "bidCounted", "shared", "daily"]) if (obj[k] !== undefined) G[k] = obj[k];
+      for (const k of ["source", "sourceRecord", "recordId", "biddingDone", "bidCounted", "shared", "daily", "title"]) if (obj[k] !== undefined) G[k] = obj[k];
       if (G.phase === "done" && obj.result && G.result) G.result = Object.assign({}, G.result, obj.result);
       return G;
     } catch (e) { return null; }

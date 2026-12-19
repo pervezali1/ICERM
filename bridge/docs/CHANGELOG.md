@@ -1,5 +1,15 @@
 # Bridge Master: changelog
 
+## Version 9 (December 19, 2026): Phase 4, part 2: deal editor, PBN files, opening leads, turning points
+
+- **Deal editor** (Practice › Deal editor): choose a hand and tap cards to give them to it (tap again to take one back; a fourteenth card is refused), deal the rest at random, choose the dealer and vulnerability, or paste a deal in PBN style (`N:AKQ2.J4.T987.32 …`). Then play it with you as South ("Your deal": not in your running total, saved in Analyze, compared with the computer tables), copy it as PBN, save it as a .pbn file, or share a link that carries the cards themselves (`?h=…`).
+- **PBN files** (Portable Bridge Notation, the format bridge programs and clubs use): *Save as PBN file* and *Copy as PBN* for any deal in Analyze, *Save all as PBN* for the whole list, written with the deal, dealer, vulnerability, contract, result, the bidding and every trick. *Open a PBN file* (Practice and Analyze) reads one or more deals from a file or pasted text, on the device (nothing is uploaded), checking every card, call and played card against the rules and saying where a file goes wrong. Each deal found can be played, played from its bidding, opened in the editor, or, with its bidding and play, analyzed.
+- **Every opening lead** (Analyze): declarer's tricks after each card the opening leader could lead, with perfect play after it; the lead made is outlined and the best leads for the defence are marked. Cards of equal value are searched once. Runs in the worker with progress.
+- **Turning points** (Analyze, after *Check the play*): a chart of declarer's tricks with perfect play before the opening lead and after every card, with a dot on each card that gave away a trick (green your side, red East-West), a line saying how each changed the outcome, and *Replay* from that trick.
+- Deals given as cards (`deal` on the game and its record) work everywhere a seeded deal does: saves, replays, records, share links and the computer field.
+- 95 automated tests (new: `pbn.test.js`; opening leads and turning points against brute force; a field for a deal you made).
+- Offline cache `icerm-bridge-v9`.
+
 ## Version 8 (December 19, 2026): Phase 4, part 1: daily challenge, computer field, rubber history
 
 - **Deal of the day** (Practice › Today, and the menu): the same 52 cards for everyone on a date, made from the date alone, so no server is needed. Board numbers go round day by day, so the dealer and vulnerability change too. It is not in your running total; a game you had not finished is kept aside and comes back with "Back to your game". Once finished, tapping it again opens the deal in Analyze.

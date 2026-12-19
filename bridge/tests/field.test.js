@@ -78,3 +78,14 @@ test("matchpoints and IMPs against the field", () => {
   // the datum is rounded to the nearest 10
   assert.equal(F.compare(0, [{ ns: 425 }, { ns: 430 }]).datum, 430);
 });
+
+test("a deal you made gets its own field (version 9)", () => {
+  const text = E.dealText(E.dealCards(23760));
+  const mine = { seed: 0, deal: text, dealNo: 3, dealer: 2, vul: [false, true] };
+  const same = dealFor(23760, 3);
+  assert.notEqual(F.key(mine), F.key(Object.assign({}, mine, { deal: E.dealText(E.dealCards(5)) })));
+  // the same cards, dealer and vulnerability as a seeded deal: the same contract at a table
+  const a = F.playTable(mine, 2), b = F.playTable(same, 2);
+  assert.deepEqual(a.contract, b.contract);
+  assert.deepEqual(F.playTable(mine, 2), a);
+});

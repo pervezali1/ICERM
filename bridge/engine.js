@@ -48,6 +48,36 @@
     return [0, 1, 2, 3].map(s => sortHand(deck.slice(s * 13, s * 13 + 13)));
   }
 
+  // A deal as text in the PBN style (version 9): "N:AKQ2.J4.T987.32 ..." — the first letter names the seat whose hand
+  // comes first, then the others clockwise; each hand is spades.hearts.diamonds.clubs with T for the ten (10 is
+  // accepted too). dealText always starts with North. dealFromText returns hands in seat order (N, E, S, W), or null
+  // unless all four hands have 13 cards and the 52 cards are all different.
+  const RANK_CH = "23456789TJQKA";
+  function dealText(hands) {
+    return "N:" + hands.map(h => [3, 2, 1, 0].map(s => h.filter(c => suitOf(c) === s).sort((a, b) => b - a).map(c => RANK_CH[rankOf(c)]).join("")).join(".")).join(" ");
+  }
+  function handFromText(t) {
+    const parts = t.split(".");
+    if (parts.length !== 4) return null;
+    const out = [];
+    for (let i = 0; i < 4; i++) {
+      const ranks = parts[i].toUpperCase().replace(/10/g, "T");
+      if (ranks === "-") continue;
+      for (const ch of ranks) { const r = RANK_CH.indexOf(ch); if (r < 0) return null; out.push((3 - i) * 13 + r); }
+    }
+    return out;
+  }
+  function dealFromText(str) {
+    const m = /^\s*([NESWnesw])\s*:\s*(.+?)\s*$/.exec(String(str || ""));
+    if (!m) return null;
+    const parts = m[2].split(/\s+/);
+    if (parts.length !== 4) return null;
+    const first = "NESW".indexOf(m[1].toUpperCase()), hands = [null, null, null, null];
+    for (let i = 0; i < 4; i++) { const h = handFromText(parts[i]); if (!h || h.length !== 13) return null; hands[(first + i) % 4] = sortHand(h); }
+    const all = [].concat(...hands);
+    return new Set(all).size === 52 ? hands : null;
+  }
+
   // Board number n (1, 2, 3, ...) sets the dealer and vulnerability, as on a duplicate board.
   const VUL_CYCLE = ["none", "ns", "ew", "both", "ns", "ew", "both", "none", "ew", "both", "none", "ns", "both", "none", "ns", "ew"];
   function boardInfo(n) {
@@ -319,7 +349,7 @@
 
   const api = {
     SUITS, SUIT_SYM, SUIT_NAME, SUIT_ONE, STRAIN_SYM, RANKS, SEAT_NAME, NS, EW, HCP_OF,
-    suitOf, rankOf, cardOf, partner, nextSeat, sideOf, cardName, rng, sortHand, dealCards, boardInfo,
+    suitOf, rankOf, cardOf, partner, nextSeat, sideOf, cardName, rng, sortHand, dealCards, dealText, dealFromText, handFromText, boardInfo,
     hcp, suitLengths, suitHcp, isBalanced,
     bidIndex, callText, callShort, sameCall, auctionState, legalCalls, isLegal, contractOf, contractText,
     legalPlays, trickWinner, scoreDeal, splitOdds, choose,

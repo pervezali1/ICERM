@@ -29,6 +29,9 @@
     let afterLead = null;
     const sides = [{ cards: 0, errs: 0, cost: 0 }, { cards: 0, errs: 0, cost: 0 }];
     let done = 0, unchecked = 0;
+    // turning points (version 9): declarer's tricks with perfect play from here on, before the lead and after each
+    // card (counting the tricks declarer has already won); null where the solver ran out of steps
+    let declWon = 0, path = null;
     for (let ti = 0; ti < deal.tricks.length; ti++) {
       const trick = [];
       const left = Math.max(...hands.map(h => h.length));   // tricks left, this one included
@@ -47,6 +50,7 @@
             const bestCard = from.length ? from.reduce((a, b) => rankOf(b) < rankOf(a) ? b : a) : p.card;
             const got = forSide(p.card);
             Object.assign(entry, { checked: true, best, got, cost: best - got, bestCard });
+            path = declWon + (sideOf(p.seat) === declSide ? got : left - got);
             const sd = sides[sideOf(p.seat)];
             sd.cards++;
             if (best > got) { sd.errs++; sd.cost += best - got; }
@@ -57,15 +61,36 @@
             }
           } else unchecked++;
         }
+        entry.declAfter = entry.checked ? path : null;
         cards.push(entry);
         hands[p.seat] = hands[p.seat].filter(c => c !== p.card);
         trick.push({ seat: p.seat, card: p.card });
         done++;
         if (opts.onProgress) opts.onProgress(done, total);
       }
+      const t = deal.tricks[ti], w = t.winner !== undefined ? t.winner : trickWinner(t.cards, trump);
+      if (sideOf(w) === declSide) declWon++;
     }
     const declTricks = deal.tricks.filter(t => sideOf(t.winner !== undefined ? t.winner : trickWinner(t.cards, trump)) === declSide).length;
     return { cards, sides, afterLead, declTricks, unchecked };
+  }
+
+  // Every opening lead the leader could make, each with declarer's tricks after it with perfect play by everyone
+  // (version 9). Cards of one suit with no card of that suit in another hand between them are worth the same, so one
+  // of them is searched and the answer copied. opts: { nodeLimit, onProgress(done, total) }.
+  // Returns [{ card, tricks }] in the leader's hand order; tricks null where the solver ran out of steps.
+  function leadTable(hands0, trump, declarer, opts) {
+    opts = opts || {};
+    const solver = S.makeSolver(opts.nodeLimit || 1e7);
+    const leader = (declarer + 1) % 4, hand = E.sortHand(hands0[leader]), all = [].concat(...hands0);
+    const rep = new Map(), reps = [];
+    for (const c of hand) {
+      const r = reps.find(x => suitOf(x) === suitOf(c) && !all.some(y => suitOf(y) === suitOf(c) && rankOf(y) > Math.min(rankOf(x), rankOf(c)) && rankOf(y) < Math.max(rankOf(x), rankOf(c)) && hands0[leader].indexOf(y) < 0));
+      if (r !== undefined) rep.set(c, r); else { reps.push(c); rep.set(c, c); }
+    }
+    const ev = solver.leadValues(hands0.map(h => h.slice()), trump, leader, reps, opts.onProgress);
+    const n = hand.length;
+    return hand.map(c => { const ns = ev.get(rep.get(c)); return { card: c, tricks: ns === null ? null : sideOf(declarer) === 0 ? ns : n - ns }; });
   }
 
   // table[strain][declarer]: tricks declarer takes with best play, strain 0..3 = ♣♦♥♠, 4 = NT.
@@ -90,7 +115,7 @@
     return out;
   }
 
-  const api = { checkPlay, makeable, bestContracts };
+  const api = { checkPlay, makeable, bestContracts, leadTable };
   root.BridgeAnalysis = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

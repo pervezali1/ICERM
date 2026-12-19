@@ -295,7 +295,26 @@
       return table;
     }
 
-    return { solve, evalMoves, makeableTable, get nodes() { return nodes; } };
+    // Opening leads (version 9): North-South tricks after each card in `cards` is led by `leader` from the full
+    // position. One search per card with its own step limit, sharing what the searches learn. Null where a search
+    // ran out of steps. onProgress(done, total) after each card.
+    function leadValues(hands, tr, leader, cards, onProgress) {
+      const res = new Map();
+      TT = null;
+      let guess = null;
+      cards.forEach((c, i) => {
+        nodes = 0;
+        const hs = hands.map(h => h.slice());
+        hs[leader] = hs[leader].filter(x => x !== c);
+        const v = solve(hs, tr, [{ seat: leader, card: c }], leader, true, guess);
+        res.set(c, v);
+        if (v !== null) guess = v;
+        if (onProgress) onProgress(i + 1, cards.length);
+      });
+      return res;
+    }
+
+    return { solve, evalMoves, makeableTable, leadValues, get nodes() { return nodes; } };
   }
 
   function winnerOfStatic(trick, trump) {
