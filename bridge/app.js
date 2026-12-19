@@ -18,7 +18,8 @@
     skipBidding: false, hints: true, fourColour: true, fast: false, showPoints: true, confirmPlay: false,
     scoring: "duplicate", theme: "green", appearance: "auto", cardSize: "normal", leftHanded: false,
     suitOrder: "alternate", rankOrder: "high", trumpsLeft: true, sounds: false, vibrate: false, motion: "auto",
-    level: "advanced", coach: "quick", conv: Object.assign({}, B.ALL_CONV)
+    level: "advanced", coach: "quick", conv: Object.assign({}, B.ALL_CONV),
+    textSize: "normal", contrast: "auto", speak: false
   };
   const STATS0 = { deals: 0, total: 0, declared: 0, made: 0, defended: 0, beaten: 0, best: null, history: [],
     dupDeals: 0, bidAsked: 0, bidMatched: 0, rubbers: 0, rubbersWon: 0, practiceDeals: 0, fieldDeals: 0, fieldPct: 0, fieldImps: 0,
@@ -43,6 +44,7 @@
   const rand32 = () => (Math.random() * 4294967296) >>> 0;
   function resetUi() {
     clearTimeout(ui.timer); ui.timer = null;
+    try { if (settings.speak && window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* ignore */ }
     Object.assign(ui, { undo: [], hint: null, info: null, selLevel: 0, justPlayed: null, collecting: false, sel: null });
   }
 
@@ -246,6 +248,14 @@
   const contractWords = k => k.level + strainHtml(k.strain) + (k.doubled === 1 ? " doubled" : k.doubled === 2 ? " redoubled" : "");
   const RANK_WORD = ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "jack", "queen", "king", "ace"];
   const cardWords = c => RANK_WORD[rankOf(c)] + " of " + SUIT_NAME[suitOf(c)];
+  // Calls and contracts in words, for screen readers and Read aloud ("1♥" would be read out as "1 black heart suit").
+  const SUIT_ONE = ["club", "diamond", "heart", "spade"];
+  const strainWords = (s, level) => s === 4 ? "no trump" : level === 1 ? SUIT_ONE[s] : SUIT_NAME[s];
+  const callWords = c => c.t === "pass" ? "pass" : c.t === "x" ? "double" : c.t === "xx" ? "redouble" : c.level + " " + strainWords(c.strain, c.level);
+  const contractSaid = k => k.level + " " + strainWords(k.strain, k.level) + (k.doubled === 1 ? " doubled" : k.doubled === 2 ? " redoubled" : "");
+  // Hidden words for assistive technology, and visible symbols hidden from it
+  const srText = t => '<span class="sr">' + esc(t) + "</span>";
+  const shown = h => '<span aria-hidden="true">' + h + "</span>";
   const suitsHtml = s => esc(s).replace(/([AKQJ]|10|[2-9])?([♣♦♥♠])/g, (m, r, su) => (r || "") + '<span class="s' + SUIT_SYM.indexOf(su) + '">' + su + "</span>");
   const signed = n => (n > 0 ? "+" : "") + n;
   function vulText(vul) {
@@ -262,7 +272,21 @@
     if (g.mode === "custom") return (g.title ? g.title.slice(0, 32) : "Your deal") + " · board " + pad2(g.dealNo) + " · not in your totals";
     return Game.MODES[g.mode].label;
   }
-  function announce(text) { const el = $("live"); if (el) el.textContent = text; }
+  // The live region is read by screen readers; Read aloud speaks the same words with the device's own voice.
+  function announce(text) { const el = $("live"); if (el) el.textContent = text; speak(text); }
+  function callSaid(seat, call) {
+    let t = seatWho(seat) + ": " + callWords(call) + ".";
+    if (G.phase !== "bid") t += G.contract ? " The contract is " + contractSaid(G.contract) + " by " + seatWho(G.contract.declarer) + "." : " All four passed.";
+    return t;
+  }
+  function resultSaid(g) {
+    const R = g.result;
+    if (!R || R.passedOut || !g.contract) return "The deal is over. All four passed, so there is no score.";
+    if (R.biddingOnly) return "The bidding is over. The contract is " + contractSaid(g.contract) + " by " + seatWho(g.contract.declarer) + ".";
+    const need = g.contract.level + 6, d = R.declTricks - need;
+    return contractSaid(g.contract) + " by " + seatWho(g.contract.declarer) + ": " + R.declTricks + " tricks, " +
+      (d >= 0 ? "made" + (d ? " with " + d + " over" : "") : "down " + -d) + ". Your side " + (R.nsScore >= 0 ? "scores " + R.nsScore : "loses " + -R.nsScore) + ".";
+  }
 
   // ---------- Card order ----------
   function suitOrder() {
@@ -287,15 +311,15 @@
     if (G.phase === "bid") {
       const seat = Game.turnSeat(G);
       if (userControls(seat)) return;
-      ui.timer = setTimeout(() => {
+      later(() => {
         const r = Game.computerCall(G, seat);
         Game.applyCall(G, r.call);
-        announce(SEAT_NAME[seat] + ": " + E.callText(r.call));
+        announce(callSaid(seat, r.call));
         save(); step();
       }, delay(settings.skipBidding && G.mode !== "bidding" ? 450 : 750));
       return;
     }
-    if (G.trick.length === 4) { ui.timer = setTimeout(collect, delay(1100)); return; }
+    if (G.trick.length === 4) { later(collect, delay(1100)); return; }
     const seat = Game.turnSeat(G);
     if (userControls(seat)) return;
     // ask now, play once both the answer is in and the usual pause has passed
@@ -303,7 +327,7 @@
     const gNow = G;
     brain.ask({ type: "card", G: gameData(G), seat, level: Game.seatLevel(effectiveLevel(), seat) }).then(r => {
       if (token !== ui.token || G !== gNow || Game.turnSeat(G) !== seat) return;   // the game moved on (undo, new deal)
-      ui.timer = setTimeout(() => { if (token === ui.token && G === gNow) doPlay(seat, r.card); }, Math.max(0, wait - (Date.now() - t0)));
+      later(() => { if (token === ui.token && G === gNow) doPlay(seat, r.card); }, Math.max(0, wait - (Date.now() - t0)));
     }).catch(() => {
       if (token === ui.token && G === gNow) doPlay(seat, E.legalPlays(G.hands[seat], G.trick).reduce((a, b) => rankOf(b) < rankOf(a) ? b : a));
     });
@@ -375,6 +399,7 @@
       if (FIELD_MODES.includes(G.mode)) applyField(fieldKey(G));
     }
     if (!R.passedOut) sound(R.nsScore >= 0 ? "made" : "set");
+    announce(resultSaid(G));
     saveAll();
   }
 
@@ -536,6 +561,7 @@
       G.feedback.push(fb);
     }
     Game.applyCall(G, call);
+    announce(callSaid(seat, call));
     ui.selLevel = 0; ui.hint = null;
     ui.info = fb ? { cls: fb.match ? "good" : "", html: fb.match ? "<b>✓ Same as the system.</b> " + suitsHtml(fb.why) : "<b>The system would bid " + callHtml(fb.sys) + " here.</b> " + suitsHtml(fb.why) + " <i>Undo (↶) to try again.</i>" } : null;
     sound("card");
@@ -645,7 +671,7 @@
   // ---------- Drawing pieces ----------
   function cardHtml(c, cls, attrs) {
     const s = suitOf(c);
-    return '<button class="card s' + s + (cls ? " " + cls : "") + '" data-card="' + c + '" aria-label="' + cardWords(c) + '"' + (attrs || "") + '><span class="ix">' + RANKS[rankOf(c)] + "<i>" + SUIT_SYM[s] + '</i></span><span class="pip">' + SUIT_SYM[s] + "</span></button>";
+    return '<button class="card s' + s + (cls ? " " + cls : "") + '" data-card="' + c + '"' + (attrs || "") + '><span class="ix" aria-hidden="true">' + RANKS[rankOf(c)] + "<i>" + SUIT_SYM[s] + '</i></span><span class="pip" aria-hidden="true">' + SUIT_SYM[s] + "</span>" + srText(cardWords(c)) + "</button>";
   }
   const AVATAR = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="16" r="7" fill="var(--avatar-ink)"/><path d="M8 38 Q22 15 36 38" fill="var(--avatar-ink)"/></svg>';
   function lastCallOf(seat) {
@@ -667,21 +693,23 @@
   function tilesHtml(seat) {
     const { myTurn, legal } = legalFor(seat);
     const cards = sortCards(G.hands[seat]);
-    return '<div class="tiles" aria-label="' + SEAT_NAME[seat] + "'s cards\">" + suitOrder().map(s => {
+    return '<div class="tiles" role="group" aria-label="' + SEAT_NAME[seat] + "'s cards\">" + suitOrder().map(s => {
       const cs = cards.filter(c => suitOf(c) === s);
       const body = cs.length ? cs.map(c => {
         let cls = "r";
         if (myTurn) cls += legal.includes(c) ? " legal" : " dim";
         if (ui.hint && ui.hint.type === "card" && ui.hint.card === c) cls += " hint";
         if (ui.sel === c) cls += " legal hint";
-        return '<button class="' + cls + '" data-card="' + c + '" aria-label="' + cardWords(c) + '"' + (myTurn && legal.includes(c) ? "" : ' tabindex="-1"') + ">" + RANKS[rankOf(c)] + "</button>";
+        // only cards you can play right now are buttons; the rest are plain text (no dead buttons for a screen reader or a finger)
+        if (!(myTurn && legal.includes(c))) return '<span class="' + cls + '" data-card="' + c + '">' + shown(RANKS[rankOf(c)]) + srText(cardWords(c)) + "</span>";
+        return '<button class="' + cls + '" data-card="' + c + '">' + shown(RANKS[rankOf(c)]) + srText(cardWords(c)) + "</button>";
       }).join("") : '<span class="none">—</span>';
       return '<div class="tile s' + s + (myTurn && !cs.some(c => legal.includes(c)) ? " dead" : "") + '"><span class="sym">' + SUIT_SYM[s] + "</span>" + body + "</div>";
     }).join("") + "</div>";
   }
   function backsHtml(n, max) {
     const k = Math.min(n, max);
-    return '<div class="backs" aria-label="' + n + ' cards, face down">' + Array.from({ length: k }, () => '<div class="cback"></div>').join("") + "</div>";
+    return '<div class="backs" role="img" aria-label="' + n + ' cards, face down">' + Array.from({ length: k }, () => '<div class="cback"></div>').join("") + "</div>";
   }
   function seatHtml(seat) {
     const turn = (G.phase === "bid" || G.phase === "play") && Game.turnSeat(G) === seat;
@@ -711,7 +739,7 @@
     g.calls.forEach((c, i) => {
       const art = c.t === "bid" && !!B.meaning(g.dealer, g.calls.slice(0, i), c, g.conv).art;
       cells.push(opts.plain ? "<div>" + callHtml(c) + "</div>" :
-        '<div><button class="call' + (opts.sel === i ? " sel" : "") + (art ? " alert" : "") + '" data-i="' + i + '" aria-label="' + SEAT_NAME[(g.dealer + i) % 4] + ": " + E.callText(c) + (art ? ", artificial" : "") + '">' + callHtml(c) + "</button></div>");
+        '<div><button class="call' + (opts.sel === i ? " sel" : "") + (art ? " alert" : "") + '" data-i="' + i + '">' + shown(callHtml(c)) + srText(SEAT_NAME[(g.dealer + i) % 4] + ": " + callWords(c) + (art ? ", artificial" : "")) + "</button></div>");
     });
     const st = E.auctionState(g.dealer, g.calls);
     if (!st.over && opts.ask) cells.push('<div class="q">?</div>');
@@ -794,7 +822,7 @@
     let note = side === 0 ? "Your side needs " + need : "You need " + target + " to beat it";
     if (side === 0 && ours >= need) note = "Contract made";
     if (side === 1 && ours >= target) note = "Contract beaten";
-    el.innerHTML = '<button class="tpill" data-act="last" aria-label="Show the last trick">Tricks · NS <b>' + G.won[0] + "</b> — EW <b>" + G.won[1] + "</b><small>" + note + " · " + left + " left</small></button>";
+    el.innerHTML = '<button class="tpill" data-act="last">Tricks · NS <b>' + G.won[0] + "</b> — EW <b>" + G.won[1] + "</b><small>" + note + " · " + left + " left</small>" + srText("Shows the last trick.") + "</button>";
   }
   function renderSouth() {
     const seat = 2;
@@ -871,7 +899,7 @@
     let stn = "";
     for (let s = 0; s < 5; s++) {
       const ok = mine && ui.selLevel && legalBid(ui.selLevel, s);
-      stn += '<button class="bb' + (s < 4 ? " s" + s : "") + (hc && hc.t === "bid" && hc.level === ui.selLevel && hc.strain === s ? " hinted" : "") + '" data-strain="' + s + '"' + (ok ? "" : " disabled") + ' aria-label="' + (ui.selLevel ? ui.selLevel + " " : "") + (s === 4 ? "no trumps" : SUIT_NAME[s]) + '">' + (s === 4 ? "NT" : SUIT_SYM[s]) + "</button>";
+      stn += '<button class="bb' + (s < 4 ? " s" + s : "") + (hc && hc.t === "bid" && hc.level === ui.selLevel && hc.strain === s ? " hinted" : "") + '" data-strain="' + s + '"' + (ok ? "" : " disabled") + ">" + (s === 4 ? "NT" + srText(ui.selLevel ? " " + ui.selLevel + " no trump" : " no trump") : shown(SUIT_SYM[s]) + srText((ui.selLevel ? ui.selLevel + " " : "") + strainWords(s, ui.selLevel || 2))) + "</button>";
     }
     const dbl = legal.find(c => c.t === "x"), rdbl = legal.find(c => c.t === "xx");
     el.innerHTML = '<div class="bidbox" aria-label="Bidding box"><div class="lv">' + lv + '</div><div class="st">' + stn + '</div><div class="act">' +
@@ -998,8 +1026,28 @@
   }
 
   // ---------- Sheets ----------
-  function openSheet(kind) { ui.sheet = kind; ui.sheetCall = -1; renderSheet(); $("cover").hidden = false; }
-  function closeSheet() { ui.sheet = null; $("cover").hidden = true; $("sheet").innerHTML = ""; }
+  // A sheet is a dialog: focus moves into it, the page behind can't be reached, and focus goes back where it was on close.
+  function openSheet(kind) {
+    const fresh = !ui.sheet;
+    if (fresh) ui.sheetReturn = document.activeElement;
+    ui.sheet = kind; ui.sheetCall = -1; renderSheet(); $("cover").hidden = false;
+    for (const el of [document.querySelector(".app"), $("tabs")]) if (el) el.inert = true;
+    const sh = $("sheet"), h = sh.querySelector("h2, h3");
+    sh.setAttribute("aria-label", h ? h.textContent : "Menu");
+    sh.tabIndex = -1;
+    const first = h || sh;
+    if (h) h.tabIndex = -1;
+    try { first.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+  function closeSheet() {
+    const was = ui.sheet;
+    ui.sheet = null; $("cover").hidden = true; $("sheet").innerHTML = "";
+    for (const el of [document.querySelector(".app"), $("tabs")]) if (el) el.inert = false;
+    if (!was) return;
+    const back = ui.sheetReturn && ui.sheetReturn.isConnected && ui.sheetReturn !== document.body ? ui.sheetReturn : null;
+    ui.sheetReturn = null;
+    if (back && keyboardUser) { try { back.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
   function renderSheet() {
     const el = $("sheet");
     let html = '<div class="grab"></div>';
@@ -1600,7 +1648,7 @@
     html += '<div class="panel"><div class="edseats">' + [0, 1, 2, 3].map(s => '<button class="chip' + (ed.seat === s ? " on" : "") + '" data-ed="seat:' + s + '">' + (s === 2 ? "South (you)" : SEAT_NAME[s]) + " " + ed.hands[s].length + "/13 · " + E.hcp(ed.hands[s]) + " pts</button>").join("") + "</div>";
     html += '<div class="edgrid" role="group" aria-label="All 52 cards">' + [3, 2, 1, 0].map(su => '<div class="edrow">' + sym(su) + Array.from({ length: 13 }, (_, i) => {
       const c = su * 13 + 12 - i, o = edOwner(c);
-      return '<button class="edc' + (o >= 0 ? " o" + o : "") + (o === ed.seat ? " mine" : "") + '" data-edc="' + c + '" aria-label="' + esc(cardWords(c)) + (o >= 0 ? ", " + SEAT_NAME[o] : "") + '"><span class="s' + su + '">' + RANKS[rankOf(c)] + "</span><i>" + (o >= 0 ? "NESW"[o] : "") + "</i></button>";
+      return '<button class="edc' + (o >= 0 ? " o" + o : "") + (o === ed.seat ? " mine" : "") + '" data-edc="' + c + '"><span class="s' + su + '" aria-hidden="true">' + RANKS[rankOf(c)] + '</span><i aria-hidden="true">' + (o >= 0 ? "NESW"[o] : "") + "</i>" + srText(cardWords(c) + (o >= 0 ? ", " + SEAT_NAME[o] : "")) + "</button>";
     }).join("") + "</div>").join("") + "</div>";
     html += (ed.msg ? '<p class="sm" role="status">' + esc(ed.msg) + "</p>" : "") + '<div class="btns"><button class="btn" data-ed="random">Deal the rest at random</button><button class="btn" data-ed="clear-hand">Clear ' + (ed.seat === 2 ? "South" : SEAT_NAME[ed.seat]) + '</button><button class="btn wide" data-ed="clear">Clear all</button></div></div>';
     const opt = (v, l, on) => '<option value="' + v + '"' + (on ? " selected" : "") + ">" + l + "</option>";
@@ -2018,13 +2066,20 @@
       seg("suitOrder", "Suit order", "", [["alternate", "♠ ♥ ♣ ♦"], ["bridge", "♠ ♥ ♦ ♣"]]) +
       seg("rankOrder", "Card order", "", [["high", "High to low"], ["low", "Low to high"]]) +
       sw("trumpsLeft", "Trumps on the left", "During the play, the trump suit comes first in your hand.") + "</div>";
+    const speakRow = !canSpeak ? "" : pickVoice()
+      ? sw("speak", "Read bids and cards aloud", "Says each bid, card, trick and result with your device's own voice. The computer waits until it has finished speaking.")
+      : '<div class="row-set"><div><div class="t">Read bids and cards aloud</div><div class="d">This device has no speech voice that works offline, so this stays off. A screen reader (VoiceOver, TalkBack) reads the same words.</div></div><label class="switch"><input type="checkbox" disabled aria-label="Read bids and cards aloud"><span></span></label></div>';
+    html += '<div class="panel"><h3>Accessibility</h3>' +
+      seg("textSize", "Text size", "Bigger text on the lessons, menus, results, tips and the bidding box. Card size is under Table and cards.", [["normal", "Normal"], ["large", "Large"], ["xl", "Extra large"]]) +
+      seg("contrast", "Contrast", "High makes text and borders stronger. Auto follows your phone's Increase contrast setting.", [["auto", "Auto"], ["normal", "Normal"], ["high", "High"]]) +
+      speakRow + "</div>";
     html += '<div class="panel"><h3>Sound and motion</h3>' +
       sw("sounds", "Sounds", "A soft click for each card and a chime for each trick.") +
       ("vibrate" in navigator ? sw("vibrate", "Vibration", "A short buzz when a card is played (Android).") : "") +
       seg("motion", "Animation", "Less turns off the dealing and card movements.", [["auto", "Auto"], ["less", "Less"]]) + "</div>";
     html += '<div class="panel"><h3>The app</h3>' + (installEvt ? '<button class="btn main" data-act="install" style="width:100%;margin-bottom:8px">Install the app</button>' : "") +
       "<p>On a phone you can add this page to your home screen from the browser's Share or menu button. It then opens like an app and works offline.</p>" +
-      '<p>Part of the apps from the ICERM workshop "AI-assisted coding for Mathematical Exploration". <a href="../">All apps</a> · <a href="' + CFG.sourceUrl + '">Source code</a></p></div>';
+      '<p>Part of the apps from the ICERM workshop "AI-assisted coding for Mathematical Exploration". <a href="../">All apps</a> · <a href="privacy.html">Privacy policy</a> · <a href="' + CFG.sourceUrl + '">Source code</a></p></div>';
     html += '<p class="foot">' + esc(CFG.name) + " · Version " + CFG.version + "</p>";
     $("viewSettings").innerHTML = html;
   }
@@ -2034,12 +2089,14 @@
     applyLook();
     if (key === "level" || key === "coach") { renderSettings(); render(); }
     if (key === "hints") renderSettings();
+    if (key === "speak") { if (value) speak("Read aloud is on."); else if (canSpeak) speechSynthesis.cancel(); }
     if (key === "skipBidding" && G.phase === "bid") step();
   }
 
   // ---------- Look: theme, dark pages, card size, hand, motion ----------
   const mqDark = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
   const mqCalm = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+  const mqMore = window.matchMedia ? matchMedia("(prefers-contrast: more)") : null;
   function applyLook() {
     const b = document.body.classList;
     for (const t of ["green", "blue", "burgundy", "light"]) b.toggle("theme-" + t, settings.theme === t);
@@ -2049,6 +2106,9 @@
     b.toggle("size-xl", settings.cardSize === "xl");
     b.toggle("lefty", settings.leftHanded);
     b.toggle("calm", settings.motion === "less" || (settings.motion === "auto" && !!mqCalm && mqCalm.matches));
+    b.toggle("text-large", settings.textSize === "large");
+    b.toggle("text-xl", settings.textSize === "xl");
+    b.toggle("contrast", settings.contrast === "high" || (settings.contrast === "auto" && !!mqMore && mqMore.matches));
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = getComputedStyle(document.body).getPropertyValue("--chrome").trim() || "#103c30";
     if (ui.tab === "Settings") renderSettings();
@@ -2056,6 +2116,67 @@
   }
   if (mqDark && mqDark.addEventListener) mqDark.addEventListener("change", applyLook);
   if (mqCalm && mqCalm.addEventListener) mqCalm.addEventListener("change", applyLook);
+  if (mqMore && mqMore.addEventListener) mqMore.addEventListener("change", applyLook);
+
+  // ---------- Read aloud: the device's own speech voices ----------
+  // Only voices that run on the device (localService), so no words are sent to an online speech service.
+  const canSpeak = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance === "function";
+  let voice = null;
+  function pickVoice() {
+    if (!canSpeak) return null;
+    let vs = [];
+    try { vs = speechSynthesis.getVoices().filter(v => v.localService); } catch (e) { vs = []; }
+    const lang = (navigator.language || "en").toLowerCase(), same = v => v.lang.toLowerCase() === lang, en = v => /^en/i.test(v.lang);
+    voice = vs.find(v => same(v) && v.default) || vs.find(same) || vs.find(v => en(v) && v.default) || vs.find(en) || null;
+    return voice;
+  }
+  if (canSpeak && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", () => { const had = !!voice; pickVoice(); if (had !== !!voice && ui.tab === "Settings") renderSettings(); });
+  function speak(text) {
+    if (!settings.speak || !canSpeak || !text || (!voice && !pickVoice())) return;
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = voice; u.lang = voice.lang; u.rate = 1.05;
+      speechSynthesis.speak(u);
+    } catch (e) { /* no speech available */ }
+  }
+  const speaking = () => settings.speak && canSpeak && (speechSynthesis.speaking || speechSynthesis.pending);
+  // Runs fn after ms, and with Read aloud on, not before the voice has finished (so the table never runs ahead of it).
+  function later(fn, ms) {
+    const go = () => { if (speaking()) { ui.timer = setTimeout(go, 150); return; } fn(); };
+    ui.timer = setTimeout(go, ms);
+  }
+
+  // ---------- Keyboard: focus kept across redraws ----------
+  // Most taps redraw part of the page. For someone using a keyboard or switch, focus goes back to the same control.
+  let keyboardUser = false, lastFocus = null, lastAnchor = null;
+  document.addEventListener("keydown", e => { if (e.key === "Tab" || e.key === "Enter" || e.key === " " || /^Arrow/.test(e.key)) keyboardUser = true; }, true);
+  document.addEventListener("pointerdown", () => { keyboardUser = false; }, true);
+  function focusKey(el) {
+    if (!el || el === document.body || !el.getAttribute) return null;
+    if (el.id) return "#" + CSS.escape(el.id);
+    const attrs = Array.from(el.attributes).filter(a => a.name.startsWith("data-")).map(a => "[" + a.name + '="' + CSS.escape(a.value) + '"]').join("");
+    return attrs ? el.tagName.toLowerCase() + attrs : null;
+  }
+  // The anchor is the nearest container with an id (the bidding box area, your hand, the page): focus waits there when the
+  // control itself is gone or disabled (say the bidding box while the others bid), and the next Tab carries on from it.
+  document.addEventListener("focusin", e => {
+    lastFocus = focusKey(e.target);
+    const a = e.target.parentElement && e.target.parentElement.closest("[id]");
+    lastAnchor = a ? a.id : null;
+  });
+  if (window.MutationObserver && window.CSS && CSS.escape) new MutationObserver(() => {
+    if (!keyboardUser || !lastFocus) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && a.isConnected) return;
+    let el = (ui.sheet ? $("sheet") : document).querySelector(lastFocus);
+    const gone = x => !x || x.closest("[inert]") || !x.getClientRects().length;
+    if (gone(el) || el.disabled) {
+      el = lastAnchor && $(lastAnchor);
+      if (gone(el)) return;
+      if (!el.hasAttribute("tabindex")) { el.tabIndex = -1; el.dataset.anchor = "1"; }
+    }
+    try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }).observe(document.body, { childList: true, subtree: true });
 
   // ---------- Sound and vibration (made in the browser, no sound files) ----------
   let actx = null;

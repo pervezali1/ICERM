@@ -69,8 +69,11 @@ Acceptance criteria: a new player can open the page on a phone, play a complete 
 
 ## Phase 6: production release
 
-- [ ] Accessibility pass: screen reader walkthrough (cards and calls already have labels and a live region), high-contrast mode, text size setting, spoken bids and cards
+- [x] Accessibility settings (version 10): text size, high-contrast mode (Auto follows the phone), bids and cards read aloud with the device's own voice, words for every card and call, sheets that hold keyboard focus, visible focus; automated WCAG 2.1 AA check clean on every screen; a whole deal by keyboard only
+- [ ] Screen reader walkthrough on real phones (VoiceOver, TalkBack)
 - [ ] Device testing on real iPhone and Android phones
 - [x] Performance: the computer's thinking runs in a Web Worker (version 3)
-- [ ] Privacy policy page (the app collects nothing; say so)
-- [ ] Store packages and listings (see `RELEASE_CHECKLIST.md`); needs Pervez's accounts and approval
+- [x] Privacy policy page (version 10, `privacy.html`; the app collects nothing)
+- [x] Store listing kit (version 10): listing text, content rating and data safety answers, screenshots and feature graphic (`STORE_LISTING.md`)
+- [ ] A store name that no other app uses ("Bridge Master" is taken on the App Store); Pervez picks it
+- [ ] Store packages and submission (see `RELEASE_CHECKLIST.md`); needs Pervez's accounts and approval

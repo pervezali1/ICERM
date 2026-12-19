@@ -39,7 +39,8 @@ Every file is served as it is. There is no bundler, framework or package to inst
 | `daily.js` | The daily challenge (version 8): local dates, the deal of the day and the puzzle of the day made from the date (the puzzle search uses the puzzles.js rules), the daily record and the streak. No page code. | engine, solver, puzzles |
 | `maths.js` | The mathematics lab (Learn tab): exact suit breaks with vacant places, restricted choice, points distributions, partner's length, the value of a sacrifice, and the simulations that check them. No page code. | engine |
 | `app.js` | The page: table, bidding box, sheets, tabs (Play, Learn, Practice, Analyze, Profile), settings, sounds, drag to play. | all of the above |
-| `index.html` | Markup and all styles (themes, dark pages, card sizes, landscape). | – |
+| `index.html` | Markup and all styles (themes, dark pages, card sizes, landscape, text size, high contrast). | – |
+| `privacy.html` | The privacy policy (version 10): a page of its own, linked from Settings, that follows the app's dark mode, contrast and text size. `tests/release.test.js` checks the code against what it says. | – |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installable app and offline cache. | – |
 | `tests/*.test.js` | Automated tests (`npm test` in `bridge/`). | Node 22 |
 | `docs/` | This documentation. | – |
@@ -91,3 +92,12 @@ Profile → *Save a copy* downloads all of these as one JSON file; *Delete all m
 ## Look
 
 Four table themes (green felt from Pervez's mockup, midnight blue, burgundy, minimal light), light or dark pages (Auto follows the phone), three card sizes (extra large uses two rows when needed), four-colour or two-colour suits, a left-handed layout, landscape layout for phones on their side, and a *Less* motion setting (Auto follows the phone's reduced-motion setting).
+
+## Accessibility (version 10)
+
+- **Text size** (`body.text-large`, `body.text-xl`): CSS `zoom` (1.15 or 1.3) on the pages, the result screen, the contents of sheets, the tip, the bidding box and the action buttons. The table itself keeps its layout, which Card size controls. The deal editor's card grid goes to two rows per suit so its buttons stay at least 24 px wide.
+- **High contrast** (`body.contrast`): full-strength text colours, `--text-2` equal to `--text`, darker lines, 2 px borders on controls, no faded labels, and a visible pattern on disabled bidding-box buttons. Auto follows `prefers-contrast: more`.
+- **Words for symbols**: cards, calls and bidding-box buttons hold their name in a visually hidden span (`srText`, the `.sr` class) and hide the symbols from assistive technology (`aria-hidden`), so the accessible name is "queen of hearts" or "East: 2 no trump". Face-down hands are `role="img"` with a label; dummy's tiles are a labelled group.
+- **Live region** (`#live`, `announce()`): every call (yours too), every card, every trick, the final contract when the bidding ends, and the result in words.
+- **Read aloud**: `announce()` also speaks, through `speechSynthesis`, using only a voice with `localService` (on the device). While it speaks, `later()` holds back the computer's next call, card or trick collection, so the table never runs ahead of the voice.
+- **Keyboard**: sheets are dialogs (focus moves to their heading, `.app` and the tab bar are `inert`, Escape closes, focus returns to where it was). Because most taps redraw part of the page, a `MutationObserver` puts focus back on the same control (found by its id or `data-` attributes) after a redraw; when that control is gone or disabled, focus waits on its nearest container with an id (for example `#bidArea` while the others bid), so the next Tab carries on from there. This only happens after keyboard use, never after a tap. `:focus-visible` outlines are drawn inside segmented buttons and auction calls (whose containers clip), and a focused card in your hand rises above its neighbours.
