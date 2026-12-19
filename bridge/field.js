@@ -22,14 +22,17 @@
   const LABEL = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", expert: "Expert" };
   const tableLabel = i => "Computer table " + (i + 1) + " · " + LABEL[TABLES[i].level] + " · conventions " + (TABLES[i].conv ? "on" : "off");
 
-  // deal: { seed, dealNo, dealer, vul }. The key a finished field is kept under.
-  const key = deal => (deal.seed >>> 0) + "-" + deal.dealNo + "-" + deal.dealer + "-" + (deal.vul[0] ? 1 : 0) + (deal.vul[1] ? 1 : 0);
+  // deal: { seed, dealNo, dealer, vul, deal? (the cards as text, for a deal you made or imported) }.
+  // The key a finished field is kept under.
+  const key = deal => (deal.deal ? deal.deal.slice(2).replace(/[ .]/g, "") : deal.seed >>> 0) + "-" + deal.dealNo + "-" + deal.dealer + "-" + (deal.vul[0] ? 1 : 0) + (deal.vul[1] ? 1 : 0);
+  function hash32(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; }
 
   // One table: the computer in all four seats at the table's level. Returns { t, contract, tricks, ns }.
   function playTable(deal, t) {
     const T = TABLES[t];
-    const G = Game.create({ mode: "duplicate", dealNo: deal.dealNo, seed: deal.seed, dealer: deal.dealer, vul: deal.vul, conv: T.conv ? B.ALL_CONV : {} });
-    const rnd = E.rng(((deal.seed >>> 0) ^ Math.imul(t + 1, 0x9E3779B1)) >>> 0);
+    const G = Game.create({ mode: "duplicate", dealNo: deal.dealNo, seed: deal.seed, deal: deal.deal, dealer: deal.dealer, vul: deal.vul, conv: T.conv ? B.ALL_CONV : {} });
+    const base = deal.deal ? hash32(deal.deal) : deal.seed >>> 0;
+    const rnd = E.rng((base ^ Math.imul(t + 1, 0x9E3779B1)) >>> 0);
     let guard = 0;
     while (G.phase !== "done" && guard++ < 400) {
       if (G.phase === "bid") Game.applyCall(G, Game.computerCall(G, Game.turnSeat(G)).call);

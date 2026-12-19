@@ -90,15 +90,16 @@
     step();
     startField(G);
   }
-  const newDeal = () => G && (G.mode === "analysis" || G.mode === "shared" || G.mode === "daily") ? resumeOrNew() : startDeal(G && PRACTICE.includes(G.mode) ? G.mode : normalMode());
+  const newDeal = () => G && (G.mode === "analysis" || G.mode === "shared" || G.mode === "daily" || G.mode === "custom") ? resumeOrNew() : startDeal(G && PRACTICE.includes(G.mode) ? G.mode : normalMode());
   function restartDeal() {
     // the same cards from the start; a finished deal that already counted is replayed for analysis
     const mode = G.phase === "done" && G.counted ? "analysis" : G.mode;
     const keepAuction = G.mode === "declarer" || G.mode === "defence" || (G.mode === "analysis" && G.source && (G.source === "declarer" || G.source === "defence"));
     const src = G.mode === "analysis" ? G.source : G.mode;
-    const recId = G.recordId || G.sourceRecord, shared = G.shared, daily = G.daily;
+    const recId = G.recordId || G.sourceRecord, shared = G.shared, daily = G.daily, title = G.title;
     resetUi();
-    G = Game.create({ mode, dealNo: G.dealNo, seed: G.seed, dealer: G.dealer, vul: G.vul, calls: keepAuction ? G.calls : undefined, conv: G.conv });
+    G = Game.create({ mode, dealNo: G.dealNo, seed: G.seed, deal: G.deal, dealer: G.dealer, vul: G.vul, calls: keepAuction ? G.calls : undefined, conv: G.conv });
+    if (title) G.title = title;
     if (mode === "analysis") { G.source = src; G.sourceRecord = recId; }
     if (shared) G.shared = shared;
     if (daily && mode === "daily") G.daily = daily;
@@ -114,7 +115,7 @@
   function replayWhole(rec) {
     park(); leaveBiddingSummary(); resetUi();
     const keep = rec.mode === "declarer" || rec.mode === "defence";
-    G = Game.create({ mode: "analysis", dealNo: rec.dealNo, seed: rec.seed, dealer: rec.dealer, vul: rec.vul, calls: keep ? rec.calls : undefined, conv: rec.conv });
+    G = Game.create({ mode: "analysis", dealNo: rec.dealNo, seed: rec.seed, deal: rec.deal, dealer: rec.dealer, vul: rec.vul, calls: keep ? rec.calls : undefined, conv: rec.conv });
     G.source = rec.mode; G.sourceRecord = rec.id;
     ui.dealing = true; save(); showTab("Play"); step();
   }
@@ -122,7 +123,7 @@
   // A deal from a link someone shared: played like a practice hand (not in your totals); an unfinished game is kept aside.
   function openSharedDeal(sh) {
     leaveBiddingSummary(); park(); resetUi();
-    G = Game.create({ mode: "shared", dealNo: sh.dealNo, seed: sh.seed, dealer: sh.dealer, vul: sh.vul, conv: settings.conv });
+    G = Game.create({ mode: "shared", dealNo: sh.dealNo, seed: sh.seed, deal: sh.deal, dealer: sh.dealer, vul: sh.vul, conv: settings.conv });
     G.shared = { friend: sh.friend || null };
     ui.dealing = true; saveAll(); showTab("Play"); step(); startField(G);
   }
@@ -258,6 +259,7 @@
     if (g.mode === "analysis") return "Replay of board " + pad2(g.dealNo) + " · not scored";
     if (g.mode === "shared") return "Shared board " + pad2(g.dealNo) + " · not in your totals";
     if (g.mode === "daily") return "Deal of the day · " + DA.shortDate(g.daily || DA.dateKey());
+    if (g.mode === "custom") return (g.title ? g.title.slice(0, 32) : "Your deal") + " · board " + pad2(g.dealNo) + " · not in your totals";
     return Game.MODES[g.mode].label;
   }
   function announce(text) { const el = $("live"); if (el) el.textContent = text; }
@@ -395,6 +397,7 @@
       if (job.type === "table") return window.BridgeAnalysis.makeable(job.hands0, { onProgress });
       if (job.type === "field") return FI.run(job.deal, onProgress);
       if (job.type === "daily-puzzle") return DA.puzzle(job.key);
+      if (job.type === "leads") return window.BridgeAnalysis.leadTable(job.hands0, job.trump, job.declarer, { onProgress });
       throw new Error("Unknown job");
     }
     function failAll() { const all = Array.from(waiting.values()); waiting.clear(); worker = null; all.forEach(w => w.retry()); }
@@ -433,8 +436,8 @@
   // Eight computer tables play the same deal in the second worker while you play it, so the comparison is usually
   // ready when you finish. Kept per deal (the last 12) and on the deal's record in Analyze. Not started on a device
   // without workers (it would freeze the page); there the result screen offers a button instead.
-  const FIELD_MODES = ["duplicate", "daily", "shared"];
-  const dealOf = g => ({ seed: g.seed, dealNo: g.dealNo, dealer: g.dealer, vul: g.vul });
+  const FIELD_MODES = ["duplicate", "daily", "shared", "custom"];
+  const dealOf = g => ({ seed: g.seed, deal: g.deal, dealNo: g.dealNo, dealer: g.dealer, vul: g.vul });
   const fieldKey = g => FI.key(dealOf(g));
   const fieldJob = { key: null, done: 0, total: FI.TABLES.length, next: null, error: null };
   function startField(g, force) {
@@ -902,8 +905,8 @@
     const R = G.result;
     let html = "";
     const practice = PRACTICE.includes(G.mode);
-    const nextLbl = practice ? "Next practice hand" : G.mode === "shared" || G.mode === "daily" ? (parked() ? "Back to your game" : "Next deal") : "Next deal";
-    const canShare = G.mode === "duplicate" || G.mode === "rubber" || G.mode === "shared" || G.mode === "daily";
+    const nextLbl = practice ? "Next practice hand" : G.mode === "shared" || G.mode === "daily" || G.mode === "custom" ? (parked() ? "Back to your game" : "Next deal") : "Next deal";
+    const canShare = G.mode === "duplicate" || G.mode === "rubber" || G.mode === "shared" || G.mode === "daily" || G.mode === "custom";
     const fieldPanel = () => FIELD_MODES.includes(G.mode) ? fieldHtml(G, R.passedOut ? 0 : R.nsScore, R.passedOut ? "Passed out" : resultWords(G.contract, R.declTricks)) : "";
     const dailyNote = G.mode === "daily" && G.daily ? '<p class="sm">Deal of the day for ' + esc(DA.longDate(G.daily)) + ". Daily streak: " + DA.streak(prog, DA.dateKey()).current + " day" + (DA.streak(prog, DA.dateKey()).current === 1 ? "" : "s") + ". Tomorrow brings new cards and a new puzzle.</p>" : "";
     if (R.passedOut) {
@@ -923,7 +926,7 @@
           '<tr class="t"><td>This deal, for ' + (ours ? "your side" : "East-West") + "</td><td>" + R.score + "</td></tr>";
         if (G.mode === "duplicate") html += '<tr class="t"><td>Your running total, ' + stats.dupDeals + " deal" + (stats.dupDeals === 1 ? "" : "s") + "</td><td>" + signed(stats.total) + "</td></tr>";
         html += "</table>";
-        if (G.mode !== "duplicate") html += "<p>" + (G.mode === "analysis" ? "A replay: it doesn't change your stats or the original result." : G.mode === "shared" ? "A shared deal: it doesn't change your running total." : G.mode === "daily" ? "The deal of the day: it doesn't change your running total." : "Practice hands don't change your running total.") + "</p>";
+        if (G.mode !== "duplicate") html += "<p>" + (G.mode === "analysis" ? "A replay: it doesn't change your stats or the original result." : G.mode === "shared" ? "A shared deal: it doesn't change your running total." : G.mode === "daily" ? "The deal of the day: it doesn't change your running total." : G.mode === "custom" ? "Your own deal: it doesn't change your running total." : "Practice hands don't change your running total.") + "</p>";
       }
       html += '<div class="btns"><button class="btn" data-act="analyze-last">Analyze this deal</button><button class="btn" data-act="replay">Play it again</button>' +
         (canShare ? '<button class="btn wide" data-act="share-deal">Share this deal</button>' : "") + '<button class="btn main wide" data-act="next">' + nextLbl + "</button>" +
@@ -1029,6 +1032,8 @@
       if (G.mode === "rubber" || settings.scoring === "rubber") html += rubberSheetHtml(rubber) + (rubbers.length ? "<h3>Past rubbers</h3>" + rubberListHtml(5) : "");
       else html += "<p>Duplicate running total: <b>" + signed(stats.total) + "</b> over " + stats.dupDeals + " deal" + (stats.dupDeals === 1 ? "" : "s") + (stats.dupDeals ? " (" + signed(Math.round(stats.total / stats.dupDeals)) + " a deal)" : "") + ". " + (G.mode === "duplicate" ? "" : "This hand is not part of it.") + "</p>";
       html += '<button class="btn" data-act="close">Close</button>';
+    } else if (ui.sheet === "pbn") {
+      html += pbnSheetHtml();
     } else if (ui.sheet === "rubber-old") {
       const x = rubbers[ui.sheetRub];
       html += "<h3>Rubber of " + (x ? esc(new Date(x.t).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })) : "") + "</h3>" + (x ? rubberSheetHtml(x.r, true) : "<p>This rubber is no longer in the list.</p>") +
@@ -1568,12 +1573,205 @@
 
   // ---------- Practice ----------
   function renderPractice() {
+    if (ui.practicePage === "editor") { $("viewPractice").innerHTML = editorHtml(); return; }
     const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
     $("viewPractice").innerHTML = '<h2>Practice</h2>' + todayHtml() + '<p class="lead">Hands picked for one skill. They don\'t change your running total, and every one is saved in Analyze.</p><div class="practice">' +
       '<button class="pcard" data-practice="bidding"><span class="ic">♠</span><div><b>Bidding practice</b><span>You bid South\'s hand. After each call you see what the system would bid, and why. ' + (stats.bidAsked ? "You matched it on " + pct(stats.bidMatched, stats.bidAsked) + " of " + stats.bidAsked + " calls so far." : "") + "</span></div></button>" +
       '<button class="pcard" data-practice="declarer"><span class="ic">♥</span><div><b>Declarer practice</b><span>The computer bids a game for your side; you play both hands. Plan with the Hint and the trick counter.</span></div></button>' +
       '<button class="pcard" data-practice="defence"><span class="ic">♦</span><div><b>Defence practice</b><span>East or West plays the contract. Find the opening lead and the defence that beats it.</span></div></button>' +
+      '<button class="pcard" data-act="editor"><span class="ic">✎</span><div><b>Deal editor</b><span>Set up any deal: give cards to each hand, deal the rest at random, choose the dealer and vulnerability, then play it, share it or save it as a PBN file.</span></div></button>' +
+      '<button class="pcard" data-act="pbn-import"><span class="ic">⇩</span><div><b>Open a PBN file</b><span>Deals from your club or another bridge program (PBN, Portable Bridge Notation): play them, edit them, or analyze them if the bidding and play are included.</span></div></button>' +
       "</div>" + (G && PRACTICE.includes(G.mode) && G.phase !== "done" ? '<button class="btn" data-tab="Play" style="width:100%;margin-top:12px">Back to your ' + Game.MODES[G.mode].label.toLowerCase() + " hand</button>" : "");
+  }
+
+  // ---------- Deal editor (version 9) ----------
+  // Give cards to the four hands by tapping, deal the rest at random, or paste a deal; then play it as "Your deal"
+  // (you sit South), share a link that carries the cards, or save it as PBN.
+  const PBN = window.BridgePBN;
+  const ed = { hands: [[], [], [], []], seat: 2, board: 1, dealer: 0, vul: [false, false], msg: "" };
+  const edOwner = c => ed.hands.findIndex(h => h.includes(c));
+  const edFull = () => ed.hands.every(h => h.length === 13);
+  function edLoad(hands0, dealer, vul, board, msg) {
+    Object.assign(ed, { hands: hands0.map(h => E.sortHand(h)), dealer, vul: vul.slice(), board: board || 1, msg: msg || "" });
+  }
+  function editorHtml() {
+    const sym = s => '<b class="s' + s + '">' + SUIT_SYM[s] + "</b>";
+    let html = '<button class="chip back" data-ed="back">← Practice</button><h2>Deal editor</h2><p class="lead">Choose a hand, then tap cards to give them to it (tap again to take one back). Fill what matters and deal the rest at random, or paste a deal.</p>';
+    html += '<div class="panel"><div class="edseats">' + [0, 1, 2, 3].map(s => '<button class="chip' + (ed.seat === s ? " on" : "") + '" data-ed="seat:' + s + '">' + (s === 2 ? "South (you)" : SEAT_NAME[s]) + " " + ed.hands[s].length + "/13 · " + E.hcp(ed.hands[s]) + " pts</button>").join("") + "</div>";
+    html += '<div class="edgrid" role="group" aria-label="All 52 cards">' + [3, 2, 1, 0].map(su => '<div class="edrow">' + sym(su) + Array.from({ length: 13 }, (_, i) => {
+      const c = su * 13 + 12 - i, o = edOwner(c);
+      return '<button class="edc' + (o >= 0 ? " o" + o : "") + (o === ed.seat ? " mine" : "") + '" data-edc="' + c + '" aria-label="' + esc(cardWords(c)) + (o >= 0 ? ", " + SEAT_NAME[o] : "") + '"><span class="s' + su + '">' + RANKS[rankOf(c)] + "</span><i>" + (o >= 0 ? "NESW"[o] : "") + "</i></button>";
+    }).join("") + "</div>").join("") + "</div>";
+    html += (ed.msg ? '<p class="sm" role="status">' + esc(ed.msg) + "</p>" : "") + '<div class="btns"><button class="btn" data-ed="random">Deal the rest at random</button><button class="btn" data-ed="clear-hand">Clear ' + (ed.seat === 2 ? "South" : SEAT_NAME[ed.seat]) + '</button><button class="btn wide" data-ed="clear">Clear all</button></div></div>';
+    const opt = (v, l, on) => '<option value="' + v + '"' + (on ? " selected" : "") + ">" + l + "</option>";
+    const vi = (ed.vul[0] ? 1 : 0) + (ed.vul[1] ? 2 : 0);
+    html += '<div class="panel"><div class="edopts"><label><span>Dealer</span><select data-edin="dealer">' + [0, 1, 2, 3].map(s => opt(s, SEAT_NAME[s], ed.dealer === s)).join("") + '</select></label><label><span>Vulnerable</span><select data-edin="vul">' + ["Nobody", "North-South", "East-West", "Both"].map((l, i) => opt(i, l, vi === i)).join("") + "</select></label></div>";
+    html += '<label class="edpaste"><span>Or paste a deal (PBN style, such as N:AKQ2.J4.T987.32 …)</span><input data-edin="text" type="text" autocomplete="off" spellcheck="false" placeholder="N:… … … …"></label>';
+    if (edFull()) html += compassHtml({ hands0: ed.hands, dealer: ed.dealer, vul: ed.vul });
+    html += '<div class="btns"><button class="btn main wide" data-ed="play"' + (edFull() ? "" : " disabled") + ">Play this deal (you sit South)</button>" +
+      '<button class="btn" data-ed="copy"' + (edFull() ? "" : " disabled") + '>Copy as PBN</button><button class="btn" data-ed="save"' + (edFull() ? "" : " disabled") + ">Save as PBN file</button>" +
+      '<button class="btn wide" data-ed="share"' + (edFull() ? "" : " disabled") + ">Share a link to this deal</button></div>" +
+      '<p class="sm">Your deals are played like a shared deal: not in your running total, saved in Analyze, and compared with the computer tables.</p></div>';
+    return html;
+  }
+  function edAction(a, btn) {
+    const [k, v] = a.split(":");
+    ed.msg = "";
+    if (k === "back") { ui.practicePage = ""; renderPractice(); window.scrollTo(0, 0); return; }
+    if (k === "seat") ed.seat = +v;
+    else if (k === "clear") ed.hands = [[], [], [], []];
+    else if (k === "clear-hand") ed.hands[ed.seat] = [];
+    else if (k === "random") {
+      const free = Array.from({ length: 52 }, (_, i) => i).filter(c => edOwner(c) < 0);
+      for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; }
+      for (let s = 0; s < 4; s++) while (ed.hands[s].length < 13) ed.hands[s].push(free.pop());
+      ed.hands = ed.hands.map(h => E.sortHand(h));
+    } else if (!edFull()) return;
+    else if (k === "play") return playCustom({ hands0: ed.hands, dealer: ed.dealer, vul: ed.vul, dealNo: ed.board });
+    else if (k === "copy") return copyText(PBN.format({ hands0: ed.hands, dealer: ed.dealer, vul: ed.vul, dealNo: ed.board }), btn);
+    else if (k === "save") return download("bridge-master-deal.pbn", PBN.format({ hands0: ed.hands, dealer: ed.dealer, vul: ed.vul, dealNo: ed.board }));
+    else if (k === "share") { const g = Game.create({ mode: "custom", deal: E.dealText(ed.hands), dealNo: ed.board, dealer: ed.dealer, vul: ed.vul }); return shareOut(CFG.name, "A bridge deal for you on " + CFG.name + ". Play it and see how you do:", dealUrl(g), btn); }
+    renderPractice();
+  }
+  function edCard(c) {
+    const o = edOwner(c);
+    ed.msg = "";
+    if (o === ed.seat) ed.hands[o] = ed.hands[o].filter(x => x !== c);
+    else if (ed.hands[ed.seat].length >= 13) ed.msg = (ed.seat === 2 ? "South" : SEAT_NAME[ed.seat]) + " already has 13 cards. Take one back first, or choose another hand.";
+    else { if (o >= 0) ed.hands[o] = ed.hands[o].filter(x => x !== c); ed.hands[ed.seat] = E.sortHand(ed.hands[ed.seat].concat([c])); }
+    renderPractice();
+  }
+  function edInput(key, val) {
+    if (key === "dealer") ed.dealer = +val;
+    else if (key === "vul") ed.vul = [!!(+val & 1), !!(+val & 2)];
+    else if (key === "text") {
+      const h = E.dealFromText(val);
+      if (h) edLoad(h, ed.dealer, ed.vul, ed.board, "Deal read: all four hands filled.");
+      else ed.msg = "That is not a full deal: it needs a seat letter and four hands of 13 different cards, such as N:AKQ2.J4.T987.32 followed by East, South and West.";
+    }
+    renderPractice();
+  }
+  function openEditor() { closeSheet(); ui.practicePage = "editor"; showTab("Practice"); }
+  // Plays a deal you made or imported: g = { hands0, dealer, vul, dealNo, calls?, title? }.
+  function playCustom(g) {
+    leaveBiddingSummary(); park(); resetUi(); closeSheet();
+    G = Game.create({ mode: "custom", deal: E.dealText(g.hands0), dealNo: g.dealNo || 1, dealer: g.dealer, vul: g.vul, calls: g.calls && g.calls.length ? g.calls : undefined, conv: settings.conv });
+    if (g.title) G.title = g.title;
+    ui.dealing = true; saveAll(); showTab("Play"); step(); startField(G);
+  }
+  function download(name, text) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  async function copyText(text, btn) {
+    const was = btn ? btn.textContent : "";
+    try { await navigator.clipboard.writeText(text); if (btn) { btn.textContent = "Copied ✓"; setTimeout(() => { btn.textContent = was; }, 2200); } announce("Copied."); }
+    catch (e) { if (btn && !(btn.nextElementSibling && btn.nextElementSibling.classList.contains("sharelink"))) btn.insertAdjacentHTML("afterend", '<pre class="sharelink">' + esc(text) + "</pre>"); }
+  }
+
+  // ---------- PBN files (version 9, pbn.js) ----------
+  const pbnUi = { games: null, text: "" };
+  function recGame(rec) {
+    const g = Game.fromRecord(rec);
+    return { hands0: g.hands0, dealer: g.dealer, vul: g.vul, dealNo: g.dealNo, calls: g.calls, tricks: g.tricks, date: rec.t,
+      title: CFG.name + " · " + (rec.mode === "custom" && rec.title ? rec.title : rec.mode === "daily" && rec.daily ? "Deal of the day " + rec.daily : Game.MODES[rec.mode].label), scoring: rec.mode === "rubber" ? "Rubber" : undefined };
+  }
+  function pbnSheetHtml() {
+    let html = "<h3>Open a PBN file</h3><p>Choose a .pbn file from your club or another bridge program, or paste its text. Nothing is uploaded: the file is read on this device.</p>" +
+      '<input type="file" id="pbnFile" accept=".pbn,.txt,text/plain" aria-label="Choose a PBN file"><textarea id="pbnText" rows="5" spellcheck="false" aria-label="PBN text" placeholder="[Board &quot;1&quot;]&#10;[Dealer &quot;N&quot;]&#10;[Vulnerable &quot;None&quot;]&#10;[Deal &quot;N:… … … …&quot;]">' + esc(pbnUi.text) + '</textarea><button class="btn main" data-act="pbn-read">Read it</button>';
+    if (pbnUi.games) {
+      const ok = pbnUi.games.filter(x => x.ok);
+      html += '<p class="sm" role="status">' + (pbnUi.games.length ? ok.length + " deal" + (ok.length === 1 ? "" : "s") + " found" + (ok.length < pbnUi.games.length ? ", " + (pbnUi.games.length - ok.length) + " not readable" : "") + "." : "No deals found: a PBN deal needs at least a [Deal \"N:…\"] line.") + "</p>";
+      html += pbnUi.games.map((x, i) => {
+        if (!x.ok) return '<div class="pbng"><b>Game ' + (i + 1) + "</b><p class=\"sm\">" + esc(x.error) + "</p></div>";
+        const st = x.calls.length ? E.auctionState(x.dealer, x.calls) : null, k = st && st.over ? E.contractOf(x.dealer, x.calls) : null;
+        const complete = st && st.over && (!k || x.tricks.length === 13);
+        return '<div class="pbng"><b>' + esc(x.title ? x.title + " · " : "") + "Board " + x.dealNo + "</b><p class=\"sm\">Dealer " + SEAT_NAME[x.dealer] + " · " + vulText(x.vul) +
+          (st ? " · " + (st.over ? (k ? contractWords(k) + " by " + SEAT_NAME[k.declarer] + (x.tricks.length ? ", " + x.tricks.length + " trick" + (x.tricks.length === 1 ? "" : "s") + " of play" : "") : "passed out") : x.calls.length + " calls of bidding") : "") +
+          (x.notes.length ? "<br>" + x.notes.map(esc).join("<br>") : "") + '</p><div class="btns"><button class="btn" data-pbn="play:' + i + '">Play it</button>' +
+          (k ? '<button class="btn" data-pbn="from-auction:' + i + '">Play from the bidding</button>' : "") +
+          (complete ? '<button class="btn" data-pbn="analyze:' + i + '">Analyze it</button>' : "") + '<button class="btn" data-pbn="edit:' + i + '">Edit</button></div></div>';
+      }).join("");
+    }
+    return html + '<button class="btn" data-act="close">Close</button>';
+  }
+  function pbnRead(text) {
+    pbnUi.text = text;
+    try { pbnUi.games = PBN.parse(text); } catch (e) { pbnUi.games = []; }
+    renderSheet();
+  }
+  function pbnAction(a) {
+    const [k, v] = a.split(":"), x = pbnUi.games && pbnUi.games[+v];
+    if (!x || !x.ok) return;
+    if (k === "play") return playCustom({ hands0: x.hands0, dealer: x.dealer, vul: x.vul, dealNo: x.dealNo, title: x.title });
+    if (k === "from-auction") return playCustom({ hands0: x.hands0, dealer: x.dealer, vul: x.vul, dealNo: x.dealNo, calls: x.calls, title: x.title });
+    if (k === "edit") { edLoad(x.hands0, x.dealer, x.vul, x.dealNo, "Deal loaded from the PBN file."); return openEditor(); }
+    if (k === "analyze") {
+      // into Analyze as one of your deals, with the bidding and play from the file
+      const g = Game.create({ mode: "custom", deal: E.dealText(x.hands0), dealNo: x.dealNo, dealer: x.dealer, vul: x.vul, conv: settings.conv });
+      for (const c of x.calls) Game.applyCall(g, c);
+      for (const t of x.tricks) { for (const p of t.cards) Game.applyCard(g, p.seat, p.card); Game.collectTrick(g); }
+      if (g.phase !== "done") return;
+      if (x.title) g.title = x.title;
+      const rec = Object.assign(Game.record(g), { imported: true });
+      hist.unshift(rec); hist = hist.slice(0, 30); write(KEY_HIST, hist);
+      closeSheet(); ui.analyzeId = rec.id; ui.sheetCall = -1; ui.replayFrom = 1; showTab("Analyze");
+    }
+  }
+
+  // ---------- Opening leads and turning points in Analyze (version 9) ----------
+  function leadsHtml(rec, g) {
+    const k = g.contract, busy = ui.job && ui.job.id === rec.id && ui.job.kind === "leads";
+    const leader = (k.declarer + 1) % 4, need = k.level + 6;
+    let html = '<div class="panel"><h3>Every opening lead</h3>';
+    if (!rec.leads) {
+      if (busy) return html + jobProgressHtml() + "</div>";
+      return html + "<p>How many tricks declarer takes after each card " + seatWho(leader) + " could lead, with perfect play by everyone after it. A few seconds to a minute on a computer, longer on a phone; you can keep using the app.</p><button class=\"btn\" data-act=\"leads\" data-rec=\"" + esc(rec.id) + '"' + (ui.job ? " disabled" : "") + ">Try every opening lead</button></div>";
+    }
+    const L = rec.leads, known = L.filter(x => x.tricks !== null), lead = g.tricks.length ? g.tricks[0].cards[0].card : null;
+    const best = known.length ? Math.min(...known.map(x => x.tricks)) : null, worst = known.length ? Math.max(...known.map(x => x.tricks)) : null;
+    const actual = L.find(x => x.card === lead);
+    html += '<div class="leads">' + [3, 2, 1, 0].map(su => { const cs = L.filter(x => suitOf(x.card) === su); return cs.length ? '<div class="ldrow"><b class="s' + su + '">' + SUIT_SYM[su] + "</b>" + cs.map(x => '<span class="ld' + (x.card === lead ? " was" : "") + (x.tricks !== null && x.tricks === best && best < worst ? " best" : "") + '">' + RANKS[rankOf(x.card)] + "<i>" + (x.tricks === null ? "?" : x.tricks) + "</i></span>").join("") + "</div>" : ""; }).join("") + "</div>";
+    const names = xs => xs.map(x => cardTxt(x.card)).join(", ");
+    html += "<p>The number under each card: declarer's tricks after that lead (" + need + " needed). " +
+      (actual && actual.tricks !== null ? seatWho(leader) + " led " + cardTxt(lead) + ": declarer could take " + actual.tricks + ". " : "") +
+      (best === null ? "" : best === worst ? "Every lead gives declarer " + best + ": the lead did not matter here." : "Best for the defence: " + names(known.filter(x => x.tricks === best)) + " (declarer takes " + best + "). Worst: " + names(known.filter(x => x.tricks === worst)) + " (" + worst + ").") + "</p>";
+    if (L.some(x => x.tricks === null)) html += '<p class="sm">"?": the search ran out of time on that lead.</p>';
+    return html + '<p class="sm">Worked out after the deal with every card visible (double dummy), so a lead that works only because of where the cards lie shows up as best. No player sees this during play.</p></div>';
+  }
+  // A chart of declarer's tricks with perfect play through the deal, and the cards that changed it.
+  function turningHtml(rec, g) {
+    const c = rec.check;
+    if (!c) return "";
+    let html = '<div class="panel"><h3>Turning points</h3>';
+    if (!c.path) return html + '<p>Check the play again to see how the outcome moved card by card.</p><button class="btn" data-act="check-play" data-rec="' + esc(rec.id) + '"' + (ui.job ? " disabled" : "") + ">Check again</button></div>";
+    const k = g.contract, need = k.level + 6, decl = seatWho(k.declarer);
+    const lead0 = rec.leads ? Math.min(...rec.leads.filter(x => x.tricks !== null).map(x => x.tricks)) : rec.table ? rec.table[k.strain][k.declarer] : null;
+    const pts = [lead0 !== null && isFinite(lead0) ? lead0 : null].concat(c.path);
+    const vals = pts.filter(v => v !== null);
+    if (!vals.length) return html + "<p>The solver could not work out enough of this deal.</p></div>";
+    const lo = Math.max(0, Math.min(need, ...vals) - 1), hi = Math.min(13, Math.max(need, ...vals) + 1);
+    const W = 320, H = 130, X = i => 22 + (i / Math.max(1, pts.length - 1)) * (W - 30), Y = v => 10 + (hi - v) / Math.max(1, hi - lo) * (H - 30);
+    let d = "", prev = null;
+    pts.forEach((v, i) => { if (v === null) return; d += prev === null ? "M" + X(i).toFixed(1) + " " + Y(v).toFixed(1) : " H" + X(i).toFixed(1) + " V" + Y(v).toFixed(1); prev = v; });
+    const costly = (c.costly || []).map(x => Object.assign({ i: x.i !== undefined ? x.i : g.tricks.flatMap(t => t.cards).findIndex(p => p.card === x.card) }, x));
+    let svg = '<svg class="tp" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Declarer\'s tricks with perfect play through the deal">';
+    for (let v = lo; v <= hi; v++) svg += '<text x="14" y="' + (Y(v) + 3.5).toFixed(1) + '" class="ax" text-anchor="end">' + v + "</text>";
+    svg += '<line x1="20" x2="' + (W - 6) + '" y1="' + Y(need).toFixed(1) + '" y2="' + Y(need).toFixed(1) + '" class="need"/><text x="' + (W - 8) + '" y="' + (Y(need) - 3).toFixed(1) + '" class="ax" text-anchor="end">needed</text>';
+    for (let t = 1; t <= 13; t++) { const i = Math.min(pts.length - 1, (t - 1) * 4 + 1); if (t % 2 || t === 13) svg += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 4) + '" class="ax" text-anchor="middle">' + t + "</text>"; }
+    svg += '<path d="' + d + '" class="ln"/>';
+    costly.forEach(x => { const v = pts[x.i + 1]; if (v !== null && v !== undefined) svg += '<circle cx="' + X(x.i + 1).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="4" class="' + (sideOf(x.seat) === 0 ? "us" : "them") + '"/>'; });
+    svg += "</svg>";
+    html += "<p>Declarer's (" + decl + ") tricks with perfect play from each point on, before the opening lead and after every card. Dots: a card that gave away a trick (green your side, red East-West). Along the bottom: trick numbers.</p>" + svg;
+    if (!costly.length) html += "<p>No card changed the outcome: the deal went the way perfect play says.</p>";
+    else html += '<table class="list">' + costly.map(x => {
+      const before = (() => { for (let j = x.i; j >= 0; j--) if (pts[j] !== null) return pts[j]; return null; })(), after = pts[x.i + 1];
+      return "<tr><td>Trick " + x.trick + " · " + seatWho(x.seat) + " played " + cardTxt(x.card) + '<span class="sm">' + (before !== null && after !== null ? "Declarer's tricks went from " + before + " to " + after + ". " : "") + cardTxt(x.bestCard) + " would have kept " + x.cost + " more for " + (sideOf(x.seat) === 0 ? "your side" : "East-West") + '.</span></td><td><button class="btn sm" data-act="replay-at" data-rec="' + esc(rec.id) + '" data-t="' + x.trick + '">Replay</button></td></tr>';
+    }).join("") + "</table>";
+    return html + "</div>";
   }
 
   // ---------- Checking a finished deal with all four hands (runs in the worker) ----------
@@ -1581,7 +1779,7 @@
   function startJob(rec, kind) {
     if (ui.job) return;
     const g = Game.fromRecord(rec);
-    ui.job = { id: rec.id, kind, done: 0, total: kind === "check" ? 52 : 20 };
+    ui.job = { id: rec.id, kind, done: 0, total: kind === "check" ? 52 : kind === "leads" ? 13 : 20 };
     renderAnalyze();
     const onProgress = (done, total) => {
       if (!ui.job) return;
@@ -1590,9 +1788,12 @@
       if (bar) bar.style.width = Math.round(100 * done / total) + "%";
       if (txt) txt.textContent = jobText();
     };
-    const job = kind === "check" ? { type: "check", rec: { mode: rec.mode, dealNo: rec.dealNo, seed: rec.seed, dealer: rec.dealer, vul: rec.vul, calls: rec.calls, tricks: rec.tricks } } : { type: "table", hands0: g.hands0 };
+    const job = kind === "check" ? { type: "check", rec: { mode: rec.mode, dealNo: rec.dealNo, seed: rec.seed, deal: rec.deal, dealer: rec.dealer, vul: rec.vul, calls: rec.calls, tricks: rec.tricks } } :
+      kind === "leads" ? { type: "leads", hands0: g.hands0, trump: g.contract.strain, declarer: g.contract.declarer } : { type: "table", hands0: g.hands0 };
     brain.ask(job, onProgress).then(res => {
-      if (kind === "check") rec.check = { sides: res.sides, afterLead: res.afterLead, declTricks: res.declTricks, unchecked: res.unchecked, costly: res.cards.filter(c => c.cost > 0).map(c => ({ trick: c.trick, seat: c.seat, card: c.card, cost: c.cost, bestCard: c.bestCard })) };
+      if (kind === "check") rec.check = { sides: res.sides, afterLead: res.afterLead, declTricks: res.declTricks, unchecked: res.unchecked, path: res.cards.map(c => c.declAfter === undefined ? null : c.declAfter),
+        costly: res.cards.map((c, i) => Object.assign({ i }, c)).filter(c => c.cost > 0).map(c => ({ i: c.i, trick: c.trick, seat: c.seat, card: c.card, cost: c.cost, bestCard: c.bestCard })) };
+      else if (kind === "leads") rec.leads = res;
       else rec.table = res;
       write(KEY_HIST, hist);
     }).catch(() => { ui.jobError = "The check could not finish on this device."; }).then(() => {
@@ -1602,7 +1803,7 @@
   }
   function jobText() {
     const j = ui.job;
-    return j.kind === "check" ? "Checking card " + Math.min(j.done + 1, j.total) + " of " + j.total + "…" : "Working out contract " + Math.min(j.done + 1, j.total) + " of " + j.total + "…";
+    return j.kind === "check" ? "Checking card " + Math.min(j.done + 1, j.total) + " of " + j.total + "…" : j.kind === "leads" ? "Trying lead " + Math.min(j.done + 1, j.total) + " of " + j.total + " (cards of equal value are tried once)…" : "Working out contract " + Math.min(j.done + 1, j.total) + " of " + j.total + "…";
   }
   function jobProgressHtml() {
     return '<div class="jobp"><div class="bar"><i id="jobBar" style="width:' + Math.round(100 * ui.job.done / ui.job.total) + '%"></i></div><p id="jobTxt">' + jobText() + "</p></div>";
@@ -1638,6 +1839,10 @@
     return html + note + "</div>";
   }
 
+  function pbnButtonsHtml(rec) {
+    return '<div class="panel"><h3>This deal elsewhere</h3><p>Save it in PBN, the format other bridge programs read, or set it up again in the deal editor.</p><div class="btns"><button class="btn" data-act="pbn-save" data-rec="' + esc(rec.id) + '">Save as PBN file</button><button class="btn" data-act="pbn-copy" data-rec="' + esc(rec.id) + '">Copy as PBN</button><button class="btn wide" data-act="edit-rec" data-rec="' + esc(rec.id) + '">Open in the deal editor</button></div></div>';
+  }
+
   // ---------- Analyze ----------
   function renderAnalyze() {
     const el = $("viewAnalyze");
@@ -1645,12 +1850,13 @@
     if (!rec) {
       ui.analyzeId = null;
       let html = '<h2>Analyze</h2><p class="lead">Your last ' + (hist.length || "") + " finished deals. Open one to see all four hands, the bidding and every trick, or to replay it from any trick.</p>";
+      html += '<div class="btns anbtns"><button class="btn" data-act="pbn-import">Open a PBN file</button>' + (hist.length ? '<button class="btn" data-act="pbn-save-all">Save all as PBN</button>' : "") + "</div>";
       if (!hist.length) html += '<div class="panel"><p>No finished deals yet. Play one and it shows up here.</p><button class="btn main" data-tab="Play">Go to the table</button></div>';
       else html += '<div class="panel"><table class="list">' + hist.map(h => {
         const k = h.contract;
         const res = !k ? "Passed out" : contractWords(k) + " by " + seatShort(k.declarer) + (h.result.biddingOnly ? ", not played" : ", " + h.result.declTricks + " tricks");
         const d = new Date(h.t);
-        return '<tr class="go" data-rec="' + esc(h.id) + '"><td>' + (h.mode === "rubber" ? "Rubber deal " + h.dealNo : h.mode === "duplicate" ? "Board " + h.dealNo : h.mode === "daily" && h.daily ? "Deal of the day · " + DA.shortDate(h.daily) : Game.MODES[h.mode].label) + '<span class="sm">' + res + " · " + d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) + "</span></td><td>" + (h.mode === "bidding" && h.feedback ? h.feedback.filter(f => f.match).length + "/" + h.feedback.length + " calls" : signed(h.result.nsScore)) + " ›</td></tr>";
+        return '<tr class="go" data-rec="' + esc(h.id) + '"><td>' + (h.mode === "rubber" ? "Rubber deal " + h.dealNo : h.mode === "duplicate" ? "Board " + h.dealNo : h.mode === "daily" && h.daily ? "Deal of the day · " + DA.shortDate(h.daily) : h.mode === "custom" ? esc(h.title || "Your deal") + " · board " + h.dealNo : Game.MODES[h.mode].label) + '<span class="sm">' + res + " · " + d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) + "</span></td><td>" + (h.mode === "bidding" && h.feedback ? h.feedback.filter(f => f.match).length + "/" + h.feedback.length + " calls" : signed(h.result.nsScore)) + " ›</td></tr>";
       }).join("") + "</table></div>";
       el.innerHTML = html;
       return;
@@ -1658,7 +1864,7 @@
     let g;
     try { g = Game.fromRecord(rec); } catch (e) { ui.analyzeId = null; return renderAnalyze(); }
     const k = g.contract;
-    let html = '<div class="backbar"><button data-act="analyze-list">← All deals</button></div><h2>' + modeTitle(Object.assign({}, g, { mode: rec.mode })).replace(" · not scored", "") + "</h2>";
+    let html = '<div class="backbar"><button data-act="analyze-list">← All deals</button></div><h2>' + esc(modeTitle(Object.assign({}, g, { mode: rec.mode })).replace(" · not scored", "").replace(" · not in your totals", "")) + "</h2>";
     const played = k && !rec.result.biddingOnly;
     html += '<div class="panel"><h3>' + (!k ? "Passed out" : contractWords(k) + " by " + seatWho(k.declarer) + ": " + (!played ? "not played" : rec.result.made ? "made" + (rec.result.declTricks > k.level + 6 ? " +" + (rec.result.declTricks - k.level - 6) : "") : "down " + (k.level + 6 - rec.result.declTricks))) + "</h3>" +
       (played ? "<p>Score for your side: <b>" + signed(rec.result.nsScore) + "</b>" + (rec.mode === "rubber" ? " (rubber points)" : rec.mode === "duplicate" ? "" : " (practice, not in your total)") + ".</p>" : "") + compassHtml(g) + "</div>";
@@ -1668,16 +1874,21 @@
     if (g.tricks.length) {
       html += '<div class="panel"><h3>The play</h3>' + playTableHtml(g, rec.check) + "</div>";
       html += checkHtml(rec, g);
+      html += turningHtml(rec, g);
+      html += leadsHtml(rec, g);
       if (rec.result.lines && rec.result.lines.length && rec.mode !== "rubber") html += '<div class="panel"><h3>The score</h3><table class="sum">' + rec.result.lines.map(([l, v]) => "<tr><td>" + esc(l) + "</td><td>" + v + "</td></tr>").join("") + "</table></div>";
       if (rec.mode === "rubber" && rec.result.rubber) html += '<div class="panel"><h3>The score</h3><table class="sum">' + rec.result.rubber.lines.map(l => "<tr><td>" + esc(l.label) + ' <span class="who">· ' + (l.side === 0 ? "you" : "them") + "</span></td><td>" + l.pts + "</td></tr>").join("") + "</table></div>";
       if (FIELD_MODES.includes(rec.mode)) html += fieldHtml(rec, rec.result.nsScore || 0, resultWords(k, rec.result.declTricks));
       html += mathHtml(g);
       const opts = Array.from({ length: g.tricks.length }, (_, i) => '<option value="' + (i + 1) + '"' + (ui.replayFrom === i + 1 ? " selected" : "") + ">Trick " + (i + 1) + "</option>").join("");
+      html += pbnButtonsHtml(rec);
       html += '<div class="panel"><h3>Replay</h3><p>Try other cards from any point. Replays never change your stats or this result.</p>' +
         '<div class="btns"><select id="replaySel" class="btn" aria-label="Replay from trick">' + opts + '</select><button class="btn main" data-act="replay-from" data-rec="' + esc(rec.id) + '">Replay from there</button>' +
         '<button class="btn wide" data-act="replay-all" data-rec="' + esc(rec.id) + '">Play the whole deal again, bidding included</button></div></div>';
     } else {
       if (FIELD_MODES.includes(rec.mode) && !k) html += fieldHtml(rec, 0, "Passed out");
+      if (k && !played) html += leadsHtml(rec, g);
+      html += pbnButtonsHtml(rec);
       html += '<div class="panel"><button class="btn main" data-act="replay-all" data-rec="' + esc(rec.id) + '" style="width:100%">Play this deal again</button></div>';
     }
     el.innerHTML = html;
@@ -1878,7 +2089,7 @@
     if (Date.now() - suppressClick < 350) return;
     const t = e.target.closest("button, [data-act], tr[data-rec], tr[data-rub]");
     if (!t) { if (e.target.id === "cover") closeSheet(); return; }
-    if (t.dataset.tab) { closeSheet(); return showTab(t.dataset.tab); }
+    if (t.dataset.tab) { closeSheet(); if (t.dataset.tab === "Practice" && ui.tab === "Practice") ui.practicePage = ""; return showTab(t.dataset.tab); }
     if (t.dataset.practice) { closeSheet(); return startDeal(t.dataset.practice); }
     if (t.dataset.seg) { const [k, v] = t.dataset.seg.split(":"); setSetting(k, v); if (ui.sheet) renderSheet(); return; }
     if (t.dataset.mod !== undefined) { closeSheet(); return openModule(+t.dataset.mod); }
@@ -1886,6 +2097,9 @@
     if (t.dataset.pz) return pzAction(t.dataset.pz);
     if (t.dataset.pzc !== undefined) return pzUserCard(+t.dataset.pzc);
     if (t.dataset.labAct) return labAction(t.dataset.labAct);
+    if (t.dataset.ed) return edAction(t.dataset.ed, t);
+    if (t.dataset.edc !== undefined) return edCard(+t.dataset.edc);
+    if (t.dataset.pbn) return pbnAction(t.dataset.pbn);
     if (t.dataset.opt !== undefined) return acAnswer(+t.dataset.opt);
     if (t.dataset.rub !== undefined && t.tagName === "TR") { ui.sheetRub = +t.dataset.rub; return openSheet("rubber-old"); }
     if (t.dataset.rec && t.tagName === "TR") { ui.analyzeId = t.dataset.rec; ui.sheetCall = -1; ui.replayFrom = 1; showTab("Analyze"); return; }
@@ -1927,7 +2141,7 @@
       case "next": return newDeal();
       case "restart": closeSheet(); return restartDeal();
       case "replay": return restartDeal();
-      case "go-practice": closeSheet(); return showTab("Practice");
+      case "go-practice": closeSheet(); ui.practicePage = ""; return showTab("Practice");
       case "leave-practice": leaveBiddingSummary(); return resumeOrNew();
       case "play-practice": G.biddingDone = true; save(); return step();
       case "analyze-last": ui.analyzeId = G.recordId || G.sourceRecord || (hist[0] && hist[0].id); ui.sheetCall = -1; return showTab("Analyze");
@@ -1943,12 +2157,35 @@
       case "install": return doInstall();
       case "share-deal": return shareOut(CFG.name, dealShareText(G), dealUrl(G), t);
       case "daily-deal": closeSheet(); return openDailyDeal();
+      case "editor": return openEditor();
+      case "pbn-import": pbnUi.games = null; return openSheet("pbn");
+      case "pbn-read": return pbnRead(($("pbnText") || {}).value || "");
+      case "pbn-save-all": return download("bridge-master-deals.pbn", PBN.formatAll(hist.map(recGame)));
+      case "pbn-save": case "pbn-copy": case "edit-rec": case "leads": case "replay-at": {
+        const rec = hist.find(h => h.id === t.dataset.rec); if (!rec) return;
+        if (act === "leads") { ui.jobError = null; return startJob(rec, "leads"); }
+        if (act === "replay-at") { ui.replayFrom = +t.dataset.t; return replayFrom(rec, +t.dataset.t); }
+        const gm = recGame(rec);
+        if (act === "pbn-save") return download("bridge-master-board-" + rec.dealNo + ".pbn", PBN.format(gm));
+        if (act === "pbn-copy") return copyText(PBN.format(gm), t);
+        edLoad(gm.hands0, gm.dealer, gm.vul, gm.dealNo, "Deal loaded from Analyze."); return openEditor();
+      }
       case "daily-puzzle": return openDailyPuzzle();
       case "field": { const rec = t.dataset.rec && hist.find(h => h.id === t.dataset.rec); fieldJob.error = null; startField(rec || G, true); return refreshField(); }
       case "share-app": return shareOut(CFG.name, CFG.name + ": contract bridge against the computer, with lessons, double-dummy puzzles and a maths lab. Free, no ads, works offline.", appUrl(), t);
     }
   });
   document.addEventListener("change", e => {
+    if (e.target.id === "pbnFile" && e.target.files && e.target.files[0]) {
+      const f = e.target.files[0];
+      if (f.size > 2e6) { pbnUi.games = []; pbnUi.text = ""; renderSheet(); return; }
+      const r = new FileReader();
+      r.onload = () => pbnRead(String(r.result || ""));
+      r.readAsText(f);
+      return;
+    }
+    const ei = e.target.dataset && e.target.dataset.edin;
+    if (ei) return edInput(ei, e.target.value);
     const lk = e.target.dataset && e.target.dataset.live;
     if (lk && ac.live) { ac.live[lk] = +e.target.value; if (lk === "vul") ac.live.vul = e.target.value === "1"; renderLearn(); return; }
     const lb = e.target.dataset && e.target.dataset.lab;
@@ -1998,8 +2235,9 @@
   applyLook();
   const startTab = (location.hash || "").slice(1);
   const qs = new URLSearchParams(location.search);
-  const sharedDeal = qs.get("seed") ? Game.parseShare(k => qs.get(k)) : null;
-  if (qs.get("seed")) history.replaceState(null, "", location.pathname + location.hash);   // a reload must not reopen it
+  const linked = qs.get("seed") || qs.get("h");     // h: a deal carried as cards (one you made, version 9)
+  const sharedDeal = linked ? Game.parseShare(k => qs.get(k)) : null;
+  if (linked) history.replaceState(null, "", location.pathname + location.hash);   // a reload must not reopen it
   if (rubber.done && !rubber.archived) archiveRubber();   // a rubber finished before version 8 kept the history
   if (sharedDeal) openSharedDeal(sharedDeal);   // ?seed=…&deal=…&dealer=…&vul=…&r=… : a deal someone shared (see Game.shareParams)
   else if (!G) startDeal(normalMode());
@@ -2017,5 +2255,5 @@
   window.addEventListener("hashchange", openFromHash);
   if (!openFromHash() && TABS[startTab]) showTab(TABS[startTab]);
   window.BridgeApp = { get state() { return G; }, newDeal, startDeal, step, settings, get rubber() { return rubber; }, get inWorker() { return brain.inWorker; }, get level() { return effectiveLevel(); }, get stats() { return stats; }, get academy() { return ac; },
-    get puzzle() { return pz; }, get fieldJob() { return fieldJob; }, get fields() { return fields; }, get rubbers() { return rubbers; }, get prog() { return prog; }, startDaily, openDailyPuzzle, puzzleAnswer() { const o = pz.st && PZ.options(pz.st, pzSolver()); return o && o.goodGroups.length ? o.goodGroups[0][0] : null; } };
+    get puzzle() { return pz; }, get fieldJob() { return fieldJob; }, get fields() { return fields; }, get rubbers() { return rubbers; }, get prog() { return prog; }, startDaily, openDailyPuzzle, get editor() { return ed; }, playCustom, puzzleAnswer() { const o = pz.st && PZ.options(pz.st, pzSolver()); return o && o.goodGroups.length ? o.goodGroups[0][0] : null; } };
 })();

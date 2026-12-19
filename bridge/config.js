@@ -5,7 +5,7 @@
   const config = {
     name: "Bridge Master",          // shown in the header and the about box
     shortName: "Bridge",            // under the icon on a phone
-    version: 8,                     // bump on every release, together with CACHE in sw.js
+    version: 9,                     // bump on every release, together with CACHE in sw.js
     sourceUrl: "https://github.com/pervezali1/ICERM/tree/HEAD/bridge"
   };
   root.BridgeConfig = config;
