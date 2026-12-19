@@ -71,7 +71,9 @@ Profile → *Save a copy* downloads all of these as one JSON file; *Delete all m
 
 ## Modes of play
 
-`duplicate` (default), `rubber`, `bidding`, `declarer` and `defence` practice, and `analysis` (replays, which never change stats). Only duplicate and rubber deals go into the running score; every finished deal goes into Analyze.
+`duplicate` (default), `rubber`, `bidding`, `declarer` and `defence` practice, `analysis` (replays, which never change stats) and `shared` (a deal opened from a link, version 7). Only duplicate and rubber deals go into the running score; every finished deal goes into Analyze.
+
+**Share links** (version 7): `bridge/?seed=…&deal=…&dealer=…&vul=…&r=…` opens a deal someone shared (`Game.shareParams` writes it, `Game.parseShare` reads and checks it; `r` is the sharer's result such as `4SX-S-10`, or `P` for passed out). The query is removed from the address straight away so a reload does not reopen it. `#puzzle=H3` opens a puzzle. Sharing uses the phone's share sheet (`navigator.share`) where there is one, otherwise the clipboard, otherwise the link is shown to copy by hand.
 
 ## Look
 

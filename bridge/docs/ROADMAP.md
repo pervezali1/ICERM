@@ -58,6 +58,7 @@ Acceptance criteria: a new player can open the page on a phone, play a complete 
 
 - [ ] Duplicate comparison against a field (IMPs / matchpoints already in the engine); label simulated fields clearly
 - [~] Rubber bridge (playable now; missing: a rubber history list)
+- [x] Share a deal by link (same cards, dealer and vulnerability), with the sharer's result compared in points and IMPs; share a solved puzzle; share the app (version 7)
 - [ ] Daily challenge board (same seed for everyone each day) and puzzle of the day
 - [ ] Custom deal editor; PBN import and export
 - [ ] Turning points and alternative leads in Analyze

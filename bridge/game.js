@@ -17,7 +17,8 @@
     bidding: { label: "Bidding practice", counts: false },
     declarer: { label: "Declarer practice", counts: false },
     defence: { label: "Defence practice", counts: false },
-    analysis: { label: "Analysis", counts: false }
+    analysis: { label: "Analysis", counts: false },
+    shared: { label: "Shared deal", counts: false }      // a deal opened from a link someone sent (version 7)
   };
 
   // ---------- Creating a deal ----------
@@ -189,7 +190,8 @@
       id: G.seed + "-" + G.dealNo + "-" + Date.now(), t: Date.now(), mode: G.mode, dealNo: G.dealNo, seed: G.seed,
       dealer: G.dealer, vul: G.vul, calls: G.calls, contract: G.contract,
       tricks: G.tricks.map(t => ({ leader: t.leader, winner: t.winner, cards: t.cards.map(p => [p.seat, p.card]) })),
-      result: G.result, feedback: G.feedback && G.feedback.length ? G.feedback : undefined, conv: G.conv || undefined
+      result: G.result, feedback: G.feedback && G.feedback.length ? G.feedback : undefined, conv: G.conv || undefined,
+      shared: G.shared || undefined
     };
   }
   // Rebuilds a finished game object from a record (the cards come back from the seed).
@@ -202,7 +204,43 @@
     }
     if (r.result && G.result) G.result = Object.assign({}, G.result, r.result);   // keeps extras such as rubber lines
     if (r.feedback) G.feedback = r.feedback;
+    if (r.shared) G.shared = r.shared;
     return G;
+  }
+
+  // ---------- Sharing a deal (version 7) ----------
+  // A link carries the deal (seed, board number, dealer, vulnerability) and, once it is finished, the sharer's result:
+  // r = contract-declarer-tricks, e.g. "4SX-S-10" (4♠ doubled by South, 10 tricks), or "P" if passed out.
+  // Nothing else: no names, no hands (they come back from the seed).
+  const VUL_CODE = ["none", "ns", "ew", "both"], STRAIN_CH = "CDHSN", SEAT_CH = "NESW";
+  function shareParams(G) {
+    const p = { seed: G.seed >>> 0, deal: G.dealNo, dealer: G.dealer, vul: VUL_CODE[(G.vul[0] ? 1 : 0) + (G.vul[1] ? 2 : 0)] };
+    if (G.phase === "done" && G.result) {
+      const k = G.contract;
+      p.r = k ? k.level + STRAIN_CH[k.strain] + (k.doubled === 2 ? "XX" : k.doubled ? "X" : "") + "-" + SEAT_CH[k.declarer] + "-" + G.result.declTricks : "P";
+    }
+    return p;
+  }
+  // get(name) returns the link's value or null. Returns null for a link that does not name a valid deal.
+  function parseShare(get) {
+    const sv = String(get("seed") || "");
+    if (!/^\d{1,10}$/.test(sv) || +sv > 4294967295) return null;
+    const dv = parseInt(get("deal"), 10), dealNo = dv >= 1 && dv <= 9999 ? dv : 1;
+    const info = E.boardInfo(dealNo);
+    const dl = get("dealer"), dealer = /^[0-3]$/.test(String(dl)) ? +dl : info.dealer;
+    const vi = VUL_CODE.indexOf(String(get("vul"))), vul = vi >= 0 ? [!!(vi & 1), !!(vi & 2)] : info.vul.slice();
+    let friend = null;
+    const r = String(get("r") || "");
+    const m = /^([1-7])([CDHSN])(X{0,2})-([NESW])-(\d{1,2})$/.exec(r);
+    if (r === "P") friend = { passedOut: true };
+    else if (m && +m[5] <= 13) friend = { contract: { level: +m[1], strain: STRAIN_CH.indexOf(m[2]), doubled: m[3].length, declarer: SEAT_CH.indexOf(m[4]) }, tricks: +m[5] };
+    return { seed: +sv, dealNo, dealer, vul, friend };
+  }
+  // North-South's duplicate score for a shared result on this deal's vulnerability.
+  function friendScore(f, vul) {
+    if (!f || f.passedOut) return 0;
+    const side = f.contract.declarer % 2, s = E.scoreDeal(f.contract, f.tricks, vul[side]).score;
+    return side === 0 ? s : -s;
   }
 
   // ---------- Saving and restoring ----------
@@ -221,7 +259,7 @@
       for (const p of obj.trick || []) applyCard(G, p.seat, p.card);
       G.counted = !!obj.counted;
       G.feedback = Array.isArray(obj.feedback) ? obj.feedback : [];
-      for (const k of ["source", "sourceRecord", "recordId", "biddingDone", "bidCounted"]) if (obj[k] !== undefined) G[k] = obj[k];
+      for (const k of ["source", "sourceRecord", "recordId", "biddingDone", "bidCounted", "shared"]) if (obj[k] !== undefined) G[k] = obj[k];
       if (G.phase === "done" && obj.result && G.result) G.result = Object.assign({}, G.result, obj.result);
       return G;
     } catch (e) { return null; }
@@ -264,7 +302,7 @@
   const api = {
     VERSION, MODES, create, auction, turnSeat, declSide, dummySeat, leadMade,
     applyCall, applyCard, collectTrick, playView, computerCall, computerCard, seatLevel, adapt, LEVEL_ORDER, playOut, cardOf, coachAnalyse, coachInfo,
-    replayFrom, record, fromRecord, restore, practiceDeal, shapeOf
+    replayFrom, record, fromRecord, restore, practiceDeal, shapeOf, shareParams, parseShare, friendScore
   };
   root.BridgeGame = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
