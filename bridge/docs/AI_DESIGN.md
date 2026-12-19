@@ -134,6 +134,10 @@ On a finished deal, you can ask for two things. Both run in the worker and are s
 
 These are labelled as worked out with every card visible: some "mistakes" were the right percentage play with the information a player had.
 
+## The computer field (`field.js`, version 8)
+
+For the comparison after a duplicate deal, the computer plays the same deal at eight tables of its own, all four seats at each, at Beginner, Intermediate, Advanced and Expert with the conventions on and off. The same rule 1 applies: every player gets only its masked view. To make the field the same on every device, these tables pass `{ rnd }` to `BridgePlay.choose`: the random layouts of the Monte Carlo play and a weaker level's slips come from a generator seeded by the deal and the table, and the clock is not used, so every planned sample is solved. At your own table the clock still stops the Monte Carlo search after the level's time (`ms`), so on a slow phone an Expert table in the field may finish more samples than an Expert opponent at your table. The tables are labelled "Computer table" wherever they appear, and nothing about them is presented as other people's results. They all bid the same system, so the field shows differences in card play much more than in bidding.
+
 ## Strength: what has been measured
 
 `bench/play-bench.js` lets the computer bid and play deals in all four seats, through exactly the code the app uses (so with the masked views). Before each card after the opening lead it asks the solver, which sees all four hands, what every legal card would lead to with perfect play, and counts a card as a mistake when a better one was available.

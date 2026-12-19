@@ -1,7 +1,7 @@
 // Bridge Master: the computer's thinking, off the page's main thread so the screen never freezes.
 // The page sends a job and gets the answer back; the same code runs on the page if workers are unavailable.
-/* global importScripts, BridgeGame, BridgeAnalysis */
-importScripts("engine.js", "bidding.js", "solver.js", "play.js", "game.js", "analysis.js");
+/* global importScripts */
+importScripts("engine.js", "bidding.js", "solver.js", "play.js", "game.js", "analysis.js", "puzzles.js", "field.js", "daily.js");
 
 self.onmessage = e => {
   const job = e.data;
@@ -21,6 +21,8 @@ function run(job, onProgress) {
     case "analyse": return Game.coachAnalyse(job.G, job.seat, job.opts);
     case "check": return A.checkPlay(Game.fromRecord(job.rec), { onProgress });
     case "table": return A.makeable(job.hands0, { onProgress });
+    case "field": return self.BridgeField.run(job.deal, onProgress);          // eight computer tables (version 8)
+    case "daily-puzzle": return self.BridgeDaily.puzzle(job.key);             // the puzzle of the day for a date
     default: throw new Error("Unknown job " + job.type);
   }
 }

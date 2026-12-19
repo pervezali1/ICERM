@@ -81,16 +81,21 @@
   }
 
   // ---------- Main entry ----------
-  function choose(gFull, seat, level) {
+  // opts.rnd (optional): a seeded random function. With it the choice is repeatable: the random layouts and a
+  // weaker player's slips come from it, and the clock is not looked at (every sample is solved). The computer
+  // field (field.js) uses this so the same deal gives the same field results on every device.
+  let det = null;
+  function choose(gFull, seat, level, opts) {
     const g = maskedView(gFull, seat);
     const legalAll = legalPlays(gFull.hands[seat], gFull.trick);
     const L = LEVELS[level] || LEVELS.advanced;
+    det = opts && typeof opts.rnd === "function" ? opts : null;
     try {
       return decide(g, seat, L);
     } catch (e) {
       if (api.debug) throw e;
       return { card: legalAll.reduce((a, b) => rankOf(b) < rankOf(a) ? b : a), why: "Play a low card." };
-    }
+    } finally { det = null; }
   }
   function decide(g, seat, L) {
     L = L || LEVELS.advanced;
@@ -114,11 +119,12 @@
 
   // A weaker player sometimes plays another card than the rules say: one of the same suit if it has one.
   function slip(r, legal, L) {
-    if (!L.slip || legal.length < 2 || api.random() >= L.slip) return r;
+    const rand = det ? det.rnd : api.random;
+    if (!L.slip || legal.length < 2 || rand() >= L.slip) return r;
     const others = legal.filter(c => c !== r.card);
     const same = others.filter(c => suitOf(c) === suitOf(r.card));
     const pool = same.length ? same : others;
-    return { card: pool[Math.floor(api.random() * pool.length)], why: "A " + L.label.toLowerCase() + "'s slip: not the card the rules suggest.", slip: true };
+    return { card: pool[Math.floor(rand() * pool.length)], why: "A " + L.label.toLowerCase() + "'s slip: not the card the rules suggest.", slip: true };
   }
 
   // ---------- Sampling the hidden cards ----------
@@ -168,7 +174,7 @@
   function monteCarlo(g, seat, I, legal, n, L) {
     L = L || LEVELS.advanced;
     const solver = solverFor(L.nodes);
-    const rnd = E.rng((Date.now() ^ (g.tricks.length * 7919) ^ (legal[0] * 31)) >>> 0);
+    const rnd = det ? E.rng((det.rnd() * 4294967296) >>> 0) : E.rng((Date.now() ^ (g.tricks.length * 7919) ^ (legal[0] * 31)) >>> 0);
     // group equivalent legal cards (touching once played and unseen are considered)
     const cands = legal.slice();
     const sums = new Map(cands.map(c => [c, 0]));
@@ -181,7 +187,7 @@
       if (!res) break;
       for (const c of cands) sums.set(c, sums.get(c) + res.get(c));
       used++;
-      if (Date.now() - t0 > L.ms && used >= (L.min || 8)) break;
+      if (!det && Date.now() - t0 > L.ms && used >= (L.min || 8)) break;
     }
     if (!used) return null;
     const ns = seat % 2 === 0;

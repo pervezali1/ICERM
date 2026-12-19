@@ -8,6 +8,8 @@ Contract bridge for one player, in the browser and installable on a phone. You s
 - Bidding box with a standard system (5-card majors, 1NT 15–17) and an explanation for every call; a convention card (Jacoby 2NT, splinters, Texas, Gerber, Roman Key Card Blackwood, Michaels, Unusual 2NT) used by every player
 - Computer partner and opponents that see only what a human in their seat would see, at five levels (Beginner to Expert, or Adaptive); defenders give and read attitude and count signals
 - A coach with three levels (Quick, Detailed, Expert analysis)
+- Deal of the day and puzzle of the day (the same for everyone on a date), with a daily streak
+- Each duplicate deal compared with eight computer tables (clearly labelled as computer, not people): matchpoints and IMPs; rubber history with every score sheet
 - Practice (bidding, declarer, defence), Analyze (replay your last 30 deals, check the play with all four hands, makeable contracts), Share (a deal by link with your result to compare, a solved puzzle, the app), Learn (the Bridge Academy: 7 modules with lessons, demonstrations, exercises and mastery checks; 36 double-dummy puzzles with step-by-step hints; a mathematics lab), Profile (stats, export, delete)
 - Four table themes, dark pages, card sizes, left-handed layout; works offline
 

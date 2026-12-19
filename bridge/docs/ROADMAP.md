@@ -56,10 +56,10 @@ Acceptance criteria: a new player can open the page on a phone, play a complete 
 
 ## Phase 4: advanced gameplay
 
-- [ ] Duplicate comparison against a field (IMPs / matchpoints already in the engine); label simulated fields clearly
-- [~] Rubber bridge (playable now; missing: a rubber history list)
+- [x] Duplicate comparison against a field: eight computer tables (four levels, conventions on and off) play the same deal; matchpoints and IMPs against their average; every row labelled "Computer table" and the panel says they are not people; the same field on every device (version 8)
+- [x] Rubber bridge, with a rubber history list and each rubber's score sheet (version 8)
 - [x] Share a deal by link (same cards, dealer and vulnerability), with the sharer's result compared in points and IMPs; share a solved puzzle; share the app (version 7)
-- [ ] Daily challenge board (same seed for everyone each day) and puzzle of the day
+- [x] Deal of the day (same cards for everyone on a date) and puzzle of the day (a new double-dummy ending made from the date, easy early in the week, hard at the weekend), with a daily streak (version 8). No server, so no leaderboard of real players: the comparison is against the computer field
 - [ ] Custom deal editor; PBN import and export
 - [ ] Turning points and alternative leads in Analyze
 

@@ -281,6 +281,12 @@
     return { ns: t[0] + extra[0], ew: t[1] + extra[1], extra };
   }
 
+  // One line about a finished rubber for the history list (version 8): who won, games, totals and deals played.
+  function rubberSummary(r) {
+    const t = rubberTotals(r);
+    return { done: !!r.done, winner: r.winner, games: r.games.slice(), ns: t.ns, ew: t.ew, net: t.ns - t.ew, deals: r.deals.length, bonus: r.bonus };
+  }
+
   // ---------- Comparing scores (duplicate) ----------
   // International Match Points for a score difference (WBF scale).
   const IMP_BOUNDS = [10, 40, 80, 120, 160, 210, 260, 310, 360, 420, 490, 590, 740, 890, 1090, 1290, 1490, 1740, 1990, 2240, 2490, 2990, 3490, 3990];
@@ -317,7 +323,7 @@
     hcp, suitLengths, suitHcp, isBalanced,
     bidIndex, callText, callShort, sameCall, auctionState, legalCalls, isLegal, contractOf, contractText,
     legalPlays, trickWinner, scoreDeal, splitOdds, choose,
-    honours, scoreRubberDeal, newRubber, rubberVul, addRubberDeal, rubberTotals, IMP_BOUNDS, imps, matchpoints
+    honours, scoreRubberDeal, newRubber, rubberVul, addRubberDeal, rubberTotals, rubberSummary, IMP_BOUNDS, imps, matchpoints
   };
   root.BridgeEngine = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

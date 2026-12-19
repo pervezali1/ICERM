@@ -264,6 +264,18 @@
   .pcard .ic { width: 48px; height: 48px; border-radius: 12px; background: var(--felt-b); display: grid; place-items: center; font-size: 22px; color: var(--gold); border: 1px solid var(--rim); }
   .pcard b { font-size: 16px; display: block; }
   .pcard span { font-size: 13px; color: var(--text-2); }
+  .today h3 { margin-bottom: 10px; }
+  .today .pcard { background: var(--surface-2); }
+  .streak p { margin: 10px 0 0; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+  .wd { display: grid; justify-items: center; gap: 2px; padding: 5px 0; border-radius: 10px; background: var(--surface-2); color: var(--text-2); font-size: 13px; min-height: 44px; }
+  .wd b { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
+  .wd.on { background: var(--hl); color: #202526; }
+  .wd.now { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .wd i { font-style: normal; font-size: 14px; line-height: 1; }
+  .fld tr.me td { font-weight: 800; color: var(--accent); }
+  .fld td .sm { display: block; font-size: 12px; font-weight: 400; color: var(--text-2); }
+  .pzday .btn { margin-top: 8px; width: 100%; }
   .compass { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: center; }
   .compass .hn { grid-column: 2; grid-row: 1; } .compass .hw { grid-column: 1; grid-row: 2; } .compass .he { grid-column: 3; grid-row: 2; } .compass .hs { grid-column: 2; grid-row: 3; }
   .compass .ctr { grid-column: 2; grid-row: 2; text-align: center; font-size: 12px; color: var(--ink); background: radial-gradient(var(--felt-a), var(--felt-b)); border: 1px solid var(--rim); border-radius: 12px; padding: 10px 4px; }
@@ -543,6 +555,8 @@
 <script src="academy.js"></script>
 <script src="puzzles.js"></script>
 <script src="maths.js"></script>
+<script src="field.js"></script>
+<script src="daily.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

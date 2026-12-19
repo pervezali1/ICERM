@@ -18,7 +18,8 @@
     declarer: { label: "Declarer practice", counts: false },
     defence: { label: "Defence practice", counts: false },
     analysis: { label: "Analysis", counts: false },
-    shared: { label: "Shared deal", counts: false }      // a deal opened from a link someone sent (version 7)
+    shared: { label: "Shared deal", counts: false },     // a deal opened from a link someone sent (version 7)
+    daily: { label: "Deal of the day", counts: false }   // the same cards for everyone on a date (version 8, daily.js)
   };
 
   // ---------- Creating a deal ----------
@@ -129,7 +130,8 @@
   // The bidding module only ever gets the bidder's own hand and the auction.
   const computerCall = (G, seat) => B.choose(G.dealer, G.calls, G.hands0[seat], G.vul, G.conv);
   // The play module gets a view in which the hands the player may not see are hidden (see play.js).
-  const computerCard = (G, seat, level) => P.choose(playView(G), seat, level);
+  // opts.rnd: a seeded random function for a repeatable choice (the computer field, field.js).
+  const computerCard = (G, seat, level, opts) => P.choose(playView(G), seat, level, opts);
   // The coach: the same masked view, so its advice never uses cards the player cannot see.
   const coachAnalyse = (G, seat, opts) => P.analyse(playView(G), seat, opts);
   const coachInfo = (G, seat) => P.coachInfo(playView(G), seat);
@@ -191,7 +193,7 @@
       dealer: G.dealer, vul: G.vul, calls: G.calls, contract: G.contract,
       tricks: G.tricks.map(t => ({ leader: t.leader, winner: t.winner, cards: t.cards.map(p => [p.seat, p.card]) })),
       result: G.result, feedback: G.feedback && G.feedback.length ? G.feedback : undefined, conv: G.conv || undefined,
-      shared: G.shared || undefined
+      shared: G.shared || undefined, daily: G.daily || undefined
     };
   }
   // Rebuilds a finished game object from a record (the cards come back from the seed).
@@ -205,6 +207,7 @@
     if (r.result && G.result) G.result = Object.assign({}, G.result, r.result);   // keeps extras such as rubber lines
     if (r.feedback) G.feedback = r.feedback;
     if (r.shared) G.shared = r.shared;
+    if (r.daily) G.daily = r.daily;
     return G;
   }
 
@@ -259,7 +262,7 @@
       for (const p of obj.trick || []) applyCard(G, p.seat, p.card);
       G.counted = !!obj.counted;
       G.feedback = Array.isArray(obj.feedback) ? obj.feedback : [];
-      for (const k of ["source", "sourceRecord", "recordId", "biddingDone", "bidCounted", "shared"]) if (obj[k] !== undefined) G[k] = obj[k];
+      for (const k of ["source", "sourceRecord", "recordId", "biddingDone", "bidCounted", "shared", "daily"]) if (obj[k] !== undefined) G[k] = obj[k];
       if (G.phase === "done" && obj.result && G.result) G.result = Object.assign({}, G.result, obj.result);
       return G;
     } catch (e) { return null; }
