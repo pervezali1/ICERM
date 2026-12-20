@@ -60,8 +60,8 @@ Acceptance criteria: a new player can open the page on a phone, play a complete 
 - [x] Rubber bridge, with a rubber history list and each rubber's score sheet (version 8)
 - [x] Share a deal by link (same cards, dealer and vulnerability), with the sharer's result compared in points and IMPs; share a solved puzzle; share the app (version 7)
 - [x] Deal of the day (same cards for everyone on a date) and puzzle of the day (a new double-dummy ending made from the date, easy early in the week, hard at the weekend), with a daily streak (version 8). No server, so no leaderboard of real players: the comparison is against the computer field
-- [ ] Custom deal editor; PBN import and export
-- [ ] Turning points and alternative leads in Analyze
+- [x] Deal editor (tap cards to hands, deal the rest at random, paste a deal; play, share by link, save); PBN export (one deal or all) and import (one or more deals, checked against the rules) (version 9)
+- [x] Turning points (declarer's double-dummy tricks after every card, with the cards that changed it and a replay from there) and every opening lead with its double-dummy result in Analyze (version 9)
 
 ## Phase 5: online multiplayer
 

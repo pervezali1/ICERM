@@ -102,3 +102,44 @@ test("a full deal: the faster solver's table matches the reference values", () =
   const ns = solver.solve(hands, 2, [], 1);   // hearts, East leads (North or South declares)
   assert.equal(ns, 9);
 });
+
+test("turning points: declarer's tricks after each card agree with brute force (version 9)", () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const deal = smallDeal(seed * 211);
+    const res = A.checkPlay(deal), trump = deal.contract.strain, dSide = deal.contract.declarer % 2;
+    const hands = deal.hands0.map(h => h.slice());
+    let k = 0, won = 0, last = null;
+    for (const t of deal.tricks) {
+      const trick = [];
+      for (const p of t.cards) {
+        hands[p.seat] = hands[p.seat].filter(x => x !== p.card);
+        trick.push({ seat: p.seat, card: p.card });
+        const entry = res.cards[k++];
+        if (entry.declAfter === null) continue;
+        // perfect play from the position after this card: North-South tricks from here, turned to declarer's
+        let ns;
+        if (trick.length === 4) { const w = E.trickWinner(trick, trump); ns = (w % 2 === 0 ? 1 : 0) + brute(hands, trump, w, []); }
+        else ns = brute(hands, trump, trick[0].seat, trick);
+        const left = trick.length === 4 ? hands[0].length + 1 : Math.max(...hands.map(h => h.length));   // this trick and the ones after it
+        const rest = dSide === 0 ? ns : left - ns;
+        assert.equal(entry.declAfter, won + rest, "seed " + seed + " card " + k);
+        last = entry.declAfter;
+      }
+      if (t.winner % 2 === dSide) won++;
+    }
+    assert.equal(last, res.declTricks, "seed " + seed + ": after the last choice the outcome is settled");
+  }
+});
+
+test("every opening lead: declarer's tricks agree with brute force (version 9)", () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const deal = smallDeal(seed * 307), k = deal.contract, leader = (k.declarer + 1) % 4, n = deal.hands0[0].length;
+    const L = A.leadTable(deal.hands0, k.strain, k.declarer);
+    assert.equal(L.length, n);
+    for (const x of L) {
+      const hs = deal.hands0.map(h => h.slice()); hs[leader] = hs[leader].filter(c => c !== x.card);
+      const ns = brute(hs, k.strain, leader, [{ seat: leader, card: x.card }]);
+      assert.equal(x.tricks, k.declarer % 2 === 0 ? ns : n - ns, "seed " + seed + " lead " + E.cardName(x.card));
+    }
+  }
+});
