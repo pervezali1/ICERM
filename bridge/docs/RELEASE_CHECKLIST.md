@@ -13,11 +13,13 @@ Steps marked **(Pervez)** need his accounts, payment or approval. They are never
 - [x] No API keys or secrets in the code
 - [x] Your data stays on the device (`localStorage`); Profile can export it as a file and delete all of it
 - [x] Automated tests pass in CI
-- [ ] Privacy policy page (`bridge/privacy.html`): says the app collects nothing, stores progress on the device only, and how to delete it. Required by both stores even for apps that collect nothing.
-- [ ] Accessibility pass (screen reader walkthrough, text size, high contrast)
+- [x] Privacy policy page (`bridge/privacy.html`, version 10): the app collects nothing, progress stays on the device, how to save or delete it, GitHub Pages hosting, read aloud uses on-device voices only. Linked from Settings. Required by both stores even for apps that collect nothing. `tests/release.test.js` checks the code still matches what it says.
+- [x] Accessibility, automated part (version 10): text size, high contrast (also from the phone's setting), read bids and cards aloud, words for every card and call, sheets that hold keyboard focus, visible focus everywhere. axe-core finds no WCAG 2.1/2.2 A/AA problems on 14 screens in 9 looks; a whole deal bid and played with the keyboard only.
+- [ ] Accessibility on real phones: a VoiceOver walkthrough (iPhone) and a TalkBack walkthrough (Android) of a whole deal, a lesson and the settings. **(Pervez, or a tester with the phone)**
 - [ ] Tested on real phones: an iPhone (Safari and installed) and an Android phone (Chrome and installed)
-- [ ] Store listing text, screenshots (phone 1080 × 1920 or larger) and a 1024 × 500 feature graphic for Play
-- [ ] App name settled. "Bridge Master" is a working title: search both stores for apps with the same or a confusingly similar name before submitting. The name lives in `config.js`, `manifest.webmanifest` and the `<title>` of `index.html`.
+- [x] Store listing text, screenshots (1080 × 2160 for Play, 1290 × 2796 for the App Store) and the 1024 × 500 feature graphic (version 10): `docs/STORE_LISTING.md`; pictures in the project files `bridge-master/store/`
+- [ ] App name settled. **"Bridge Master" is already the name of an App Store app** (id 1357415191), and "Master's Bridge" exists too, so a new store name is needed before submitting. Search both stores for the new name. The name lives in `config.js`, `manifest.webmanifest`, the `<title>` of `index.html` and `privacy.html`; then re-run the screenshot script. **(Pervez picks the name)**
+- [ ] Contact email for the store listing **(Pervez)**
 
 ## Google Play (same route as the Sudoku app)
 

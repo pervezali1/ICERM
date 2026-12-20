@@ -1,5 +1,20 @@
 # Bridge Master: changelog
 
+## Version 10 (December 19, 2026): Phase 6: accessibility, privacy page, store kit
+
+- **Accessibility settings** (Settings › Accessibility):
+  - **Text size**: Normal, Large or Extra large for the lessons, menus, results, tips and the bidding box. The table keeps its layout; Card size stays a separate setting.
+  - **Contrast**: High gives full-strength text, stronger borders and outlines, and no faded labels, on every table theme and in dark mode. Auto (the default) follows the phone's Increase contrast setting.
+  - **Read bids and cards aloud**: says each bid, card, trick, the contract and the result with the device's own voice, and the computer waits until it has finished speaking. Only voices that run on the device are used, so no words go to an online speech service; with no such voice the setting says so and stays off.
+- **Screen readers**: cards, calls and bidding-box buttons are read as words ("queen of hearts", "East: 2 no trump") instead of symbols; your own calls, the final contract and the result are announced, not only the computer's moves.
+- **Keyboard and switch use**: menus and sheets act as dialogs (focus moves in, the page behind can't be reached, Escape closes and focus goes back); focus stays on the same control when the screen redraws, and waits by the bidding box while the others bid; a clear focus outline everywhere, including the overlapping cards in your hand.
+- **Dummy's cards**: only the cards you can play right now are buttons, at least 24 × 24 pixels; the others are plain text, so a screen reader doesn't offer dead buttons and a finger can't miss.
+- **Colour contrast** fixed where an automated WCAG check found it short: diamonds are a deeper orange (#b05000), and the "You" column, Pass and Double in the bidding, the selected tab on the Minimal theme and your row in the computer field are darker or lighter as needed.
+- **Privacy policy** (`privacy.html`, linked from Settings): no account, no ads, no tracking, no cookies; what stays on the device and how to save or delete it; hosting; sharing; read aloud. It follows the app's dark mode, contrast and text size.
+- **Store listing kit** (`docs/STORE_LISTING.md`): Google Play and App Store text, content rating and data safety answers, and screenshots and a feature graphic (in the project files). It notes that "Bridge Master" is already an App Store app's name, so a new store name is needed. Nothing was submitted.
+- 98 automated tests (new: `release.test.js`: the offline cache holds every file and follows the version; no network calls, outside scripts or cookies in the code; the storage keys and the privacy page agree).
+- Offline cache `icerm-bridge-v10`.
+
 ## Version 9 (December 19, 2026): Phase 4, part 2: deal editor, PBN files, opening leads, turning points
 
 - **Deal editor** (Practice › Deal editor): choose a hand and tap cards to give them to it (tap again to take one back; a fourteenth card is refused), deal the rest at random, choose the dealer and vulnerability, or paste a deal in PBN style (`N:AKQ2.J4.T987.32 …`). Then play it with you as South ("Your deal": not in your running total, saved in Analyze, compared with the computer tables), copy it as PBN, save it as a .pbn file, or share a link that carries the cards themselves (`?h=…`).
