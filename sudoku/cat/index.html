@@ -16,10 +16,10 @@ try { if (new URLSearchParams(location.search).get("via") === "play") sessionSto
 function inPlayApp() { try { return sessionStorage.getItem("icerm-sudoku-play") === "1"; } catch (e) { return false; } }
 if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true) document.documentElement.classList.add("installed");
 </script>
-<title>Cat Naps · ICERM showcase</title>
+<title>Cat-doku · ICERM showcase</title>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<meta name="description" content="Cat Naps: put one cat in every row, column and coloured region, with no two cats touching. For phone and desktop, 5×5, 7×7 and 9×9, every puzzle with exactly one solution, graded Easy to Expert. Hints that explain the next step, three hearts and a daily puzzle.">
+<meta name="description" content="Cat-doku: put one cat in every row, column and coloured region, with no two cats touching. For phone and desktop, 5×5, 7×7 and 9×9, every puzzle with exactly one solution, graded Easy to Expert. Hints that explain the next step, three hearts and a daily puzzle.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='5' fill='%23c9defa'/%3E%3Cpath d='M5.5 16 7 5.5 14 10ZM26.5 16 25 5.5 18 10Z' fill='%23f28a26' stroke='%232b2522' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cellipse cx='16' cy='18.5' rx='11.5' ry='10' fill='%23f28a26' stroke='%232b2522' stroke-width='1.5'/%3E%3Cpath d='M9.5 18q2-2.2 4 0M18.5 18q2-2.2 4 0' fill='none' stroke='%232b2522' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M14.6 21.4h2.8L16 23Z' fill='%23f08d9c'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -445,7 +445,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .gi-cat { stroke: #2b2522; stroke-width: .9; stroke-linejoin: round; }
   .gi-nap { fill: none; stroke: #2f3640; stroke-width: 1.9; stroke-linecap: square; }
   .gi-nap-thin { fill: none; stroke: rgba(40, 46, 56, .18); stroke-width: .8; }
-  :root { --nap0: #f8cfdc; --nap1: #f8eba0; --nap2: #c9defa; --nap3: #c2e9cf; --nap4: #ddd1f7; --nap5: #fdd3b0; --nap6: #bfe6e6; --nap7: #dff0ae; --nap8: #e6dccb; }   /* Cat Naps' region colours */
+  :root { --nap0: #f8cfdc; --nap1: #f8eba0; --nap2: #c9defa; --nap3: #c2e9cf; --nap4: #ddd1f7; --nap5: #fdd3b0; --nap6: #bfe6e6; --nap7: #dff0ae; --nap8: #e6dccb; }   /* Cat-doku's region colours */
   .cont-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .cont-text b { font-size: clamp(16px, 5.2vw, 21px); font-weight: 720; line-height: 1.2; letter-spacing: -.01em; }
   .cont-text span { font-size: 14.5px; line-height: 1.3; color: var(--text-secondary); }
@@ -457,7 +457,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   }
   .home-new svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
   .home .home-h { margin: 8px 0 -4px; font-size: 19px; font-weight: 700; color: var(--text-primary); }
-  .explore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* four games two by two, icon beside the name, and Cat Naps across */
+  .explore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* four games two by two, icon beside the name, and Cat-doku across */
   .explore button[data-game="cat"] { grid-column: 1 / -1; }
   .explore button {
     display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 12px; row-gap: 1px; align-items: center; text-align: left;
@@ -588,7 +588,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .tile.fire b { color: #d2600f; }
   table.best.stat-table { width: 100%; }
   table.stat-table td { font-weight: 600; color: var(--text-primary); }
-  table.stat-table thead th { white-space: nowrap; padding-left: 2px; padding-right: 2px; }   /* five games: Cat Naps on one line */
+  table.stat-table thead th { white-space: nowrap; padding-left: 2px; padding-right: 2px; }   /* five games: Cat-doku on one line */
   .aw-sum { margin: 14px 0 0; font-size: 14px; color: var(--text-secondary); }
   .aw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 8px; margin: 4px 0 4px; }
   .aw { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
@@ -723,7 +723,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     .ic-btns { margin-top: 8px; }
     .ic-btns .btn { min-height: 42px; font-size: 15px; }
   }
-  /* Cat Naps: the board is split into coloured regions with thick borders between them. A tap crosses a square out (a small
+  /* The cat puzzle: the board is split into coloured regions with thick borders between them. A tap crosses a square out (a small
      ×), a double tap puts the region's cat there. Squares a cat rules out show a lighter × when "Cross out around each cat"
      is on. The region colours --nap0 … --nap8 are shared with the home screen. The strip under the tools has one cushion per region, with its cat once it is placed. */
   :root {
@@ -855,7 +855,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .ic-circle { background: #1d3a2b; }
   :root { --ic-band: #4a3d17; --ic-band2: #2a2618; --ic-key: #b592ff; --ic-key-bg: #352a52; --ic-key-text: #d2bcff; --ic-ok-bg: #173a2a; --ic-ok-text: #7fe0ad; }
   .ic-card { box-shadow: 0 2px 10px rgba(0, 0, 0, .4), 0 0 0 1px var(--border); }
-  /* Cat Naps in the dark: deeper region colours, light edges and crosses, and a pale halo round each cat */
+  /* The cat puzzle in the dark: deeper region colours, light edges and crosses, and a pale halo round each cat */
   :root { --nap-line: rgba(0, 0, 0, .38); --nap-edge: #c3cbd6; --nap-x: #d5dbe3; --reveal: #b592ff; --cat-halo: #5d6573; }
   .cell.ic-band2::before { background: rgba(255, 196, 0, .16); }
   .app.ic-on .cell:not(.ic-band):not(.ic-band2):not(.ic-target) { filter: saturate(.35) brightness(.8); }
@@ -879,7 +879,7 @@ applyTheme();
 <div class="app">
   <header class="bar">
     <button class="hbtn home-btn" id="btnHome" aria-label="Home" title="Home: daily puzzle, the five games, new game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg><span>Home</span></button>
-    <h1>Cat Naps</h1>
+    <h1>Cat-doku</h1>
     <div class="bar-end">
       <button class="install" id="btnInstall" hidden aria-label="Install Sudoku as an app" title="Install Sudoku as an app (works offline)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Install</span></button>
@@ -912,7 +912,7 @@ applyTheme();
   </svg>
 
   <div class="board-wrap">
-    <div class="board" id="board" role="grid" aria-label="Cat Naps board: one cat in every row, column and region, no two touching" tabindex="0"></div>
+    <div class="board" id="board" role="grid" aria-label="Cat-doku board: one cat in every row, column and region, no two touching" tabindex="0"></div>
 
     <div class="cover opaque" id="pauseCover" hidden>
       <div class="sheet">
@@ -989,7 +989,7 @@ applyTheme();
           <button data-game="mirror" aria-pressed="false"><b>Mirror</b><span>twin regions</span></button>
           <button data-game="slider" aria-pressed="false"><b>Slider</b><span>slide lines</span></button>
           <button data-game="killer" aria-pressed="false"><b>Killer</b><span>cage sums</span></button>
-          <button data-game="cat" aria-pressed="true"><b>Cat Naps</b><span>cats</span></button>
+          <button data-game="cat" aria-pressed="true"><b>Cat-doku</b><span>cats</span></button>
         </div>
         <div class="sizes" id="sizes" role="group" aria-label="Size">
           <button data-n="5" aria-pressed="false"><b>5 cats</b><span>5×5</span></button>
@@ -1039,7 +1039,7 @@ applyTheme();
       <button class="home-new" id="btnHomeNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New Game</button>
       <h3 class="home-h">Explore Sudoku</h3>
       <div class="explore" id="homeGames" role="group" aria-label="Explore Sudoku: start a new game of">
-        <button data-game="classic"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 32h9.33M41.33 4v9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 32h9.33M41.33 32v9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M4 22.67h9.33M32 4v9.33M4 41.33h9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 41.33h9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 41.33h9.33M32 22.67h9.33M32 32v9.33M32 41.33h9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 41.33h9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 41.33h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Classic</b><span>Traditional</span></button><button data-game="mirror"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="22.67" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="22.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="32" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="32" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="50.67" width="9.33" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M32 4v9.33M4 32h9.33M22.67 13.33v9.33M13.33 22.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M50.67 32v9.33M32 50.67h9.33M41.33 41.33v9.33M41.33 41.33h9.33M32 50.67v9.33M50.67 32h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Mirror</b><span>Twin regions</span></button><button data-game="slider"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="22.67" width="56" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M32 4v9.33M4 32h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M41.33 41.33h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-arrow" d="M12 27.33h40M17 22.83l-5 4.5 5 4.5M47 22.83l5 4.5-5 4.5"/></svg><b>Slider</b><span>Sliding lines</span></button><button data-game="killer"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M18 4v56M46 4v56M4 18h56M4 46h56"/><path class="gi-thick" d="M32 4v56M4 32h56"/><path class="gi-cage" d="M7 7h22v11.5h-11.5v10.5h-10.5ZM35 7h22v22h-11v-11h-11ZM7 35h22v22h-22ZM35 35h22v22h-22Z"/><text class="gi-sum" x="9" y="14">7</text><text class="gi-sum" x="37" y="14">8</text><text class="gi-sum" x="9" y="42">13</text><text class="gi-sum" x="37" y="42">6</text><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Killer</b><span>Cage sums</span></button><button data-game="cat"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="giNapClip"><rect x="4" y="4" width="56" height="56" rx="4"/></clipPath><g clip-path="url(#giNapClip)"><rect x="4" y="4" width="14" height="14" fill="var(--nap0)"/><rect x="18" y="4" width="14" height="14" fill="var(--nap0)"/><rect x="32" y="4" width="14" height="14" fill="var(--nap0)"/><rect x="46" y="4" width="14" height="14" fill="var(--nap1)"/><rect x="4" y="18" width="14" height="14" fill="var(--nap0)"/><rect x="18" y="18" width="14" height="14" fill="var(--nap0)"/><rect x="32" y="18" width="14" height="14" fill="var(--nap1)"/><rect x="46" y="18" width="14" height="14" fill="var(--nap1)"/><rect x="4" y="32" width="14" height="14" fill="var(--nap2)"/><rect x="18" y="32" width="14" height="14" fill="var(--nap2)"/><rect x="32" y="32" width="14" height="14" fill="var(--nap3)"/><rect x="46" y="32" width="14" height="14" fill="var(--nap1)"/><rect x="4" y="46" width="14" height="14" fill="var(--nap2)"/><rect x="18" y="46" width="14" height="14" fill="var(--nap2)"/><rect x="32" y="46" width="14" height="14" fill="var(--nap3)"/><rect x="46" y="46" width="14" height="14" fill="var(--nap3)"/></g><path class="gi-nap-thin" d="M18 4v14M4 18h14M32 4v14M4 46h14M18 18v14M18 18h14M46 18v14M18 46h14M18 32v14M32 46h14M18 46v14M46 18h14M46 32h14M46 46v14"/><path class="gi-nap" d="M4 32h14M46 4v14M32 18v14M18 32h14M32 18h14M32 32v14M32 32h14M46 32v14M32 46v14M46 46h14"/><path class="gi-cat" d="M20.34 11.56L21.08 6.66L24.02 8.76ZM29.66 11.56L28.92 6.66L25.98 8.76Z" fill="#f28a26"/><ellipse class="gi-cat" cx="25" cy="11.8" rx="4.9" ry="4.21" fill="#f28a26"/><circle cx="22.94" cy="11.9" r="0.73" fill="#1d1a18"/><circle cx="27.06" cy="11.9" r="0.73" fill="#1d1a18"/><path d="M24.36 13.27h1.27l-0.64 0.73Z" fill="#f08d9c"/><path class="gi-cat" d="M48.34 25.55L49.08 20.66L52.02 22.76ZM57.66 25.55L56.92 20.66L53.98 22.76Z" fill="#2f2d38"/><ellipse class="gi-cat" cx="53" cy="25.8" rx="4.9" ry="4.21" fill="#2f2d38"/><circle cx="50.94" cy="25.9" r="0.73" fill="#ffd23f"/><circle cx="55.06" cy="25.9" r="0.73" fill="#ffd23f"/><path d="M52.36 27.27h1.27l-0.64 0.73Z" fill="#f08d9c"/><path class="gi-cat" d="M6.34 39.55L7.08 34.65L10.02 36.76ZM15.66 39.55L14.92 34.65L11.98 36.76Z" fill="#ffffff"/><ellipse class="gi-cat" cx="11" cy="39.8" rx="4.9" ry="4.21" fill="#ffffff"/><circle cx="8.94" cy="39.9" r="0.73" fill="#1d1a18"/><circle cx="13.06" cy="39.9" r="0.73" fill="#1d1a18"/><path d="M10.36 41.27h1.27l-0.64 0.73Z" fill="#f08d9c"/><path class="gi-cat" d="M34.34 53.55L35.08 48.65L38.02 50.76ZM43.66 53.55L42.92 48.65L39.98 50.76Z" fill="#8a9bb3"/><ellipse class="gi-cat" cx="39" cy="53.8" rx="4.9" ry="4.21" fill="#8a9bb3"/><circle cx="36.94" cy="53.9" r="0.73" fill="#1d1a18"/><circle cx="41.06" cy="53.9" r="0.73" fill="#1d1a18"/><path d="M38.36 55.27h1.27l-0.64 0.73Z" fill="#f08d9c"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Cat Naps</b><span>One cat per region</span></button>
+        <button data-game="classic"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 32h9.33M41.33 4v9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 32h9.33M41.33 32v9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M4 22.67h9.33M32 4v9.33M4 41.33h9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 41.33h9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 41.33h9.33M32 22.67h9.33M32 32v9.33M32 41.33h9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 41.33h9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 41.33h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Classic</b><span>Traditional</span></button><button data-game="mirror"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="22.67" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="22.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="32" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="32" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="50.67" width="9.33" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M32 4v9.33M4 32h9.33M22.67 13.33v9.33M13.33 22.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M50.67 32v9.33M32 50.67h9.33M41.33 41.33v9.33M41.33 41.33h9.33M32 50.67v9.33M50.67 32h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Mirror</b><span>Twin regions</span></button><button data-game="slider"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="22.67" width="56" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M32 4v9.33M4 32h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M41.33 41.33h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-arrow" d="M12 27.33h40M17 22.83l-5 4.5 5 4.5M47 22.83l5 4.5-5 4.5"/></svg><b>Slider</b><span>Sliding lines</span></button><button data-game="killer"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M18 4v56M46 4v56M4 18h56M4 46h56"/><path class="gi-thick" d="M32 4v56M4 32h56"/><path class="gi-cage" d="M7 7h22v11.5h-11.5v10.5h-10.5ZM35 7h22v22h-11v-11h-11ZM7 35h22v22h-22ZM35 35h22v22h-22Z"/><text class="gi-sum" x="9" y="14">7</text><text class="gi-sum" x="37" y="14">8</text><text class="gi-sum" x="9" y="42">13</text><text class="gi-sum" x="37" y="42">6</text><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Killer</b><span>Cage sums</span></button><button data-game="cat"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="giNapClip"><rect x="4" y="4" width="56" height="56" rx="4"/></clipPath><g clip-path="url(#giNapClip)"><rect x="4" y="4" width="14" height="14" fill="var(--nap0)"/><rect x="18" y="4" width="14" height="14" fill="var(--nap0)"/><rect x="32" y="4" width="14" height="14" fill="var(--nap0)"/><rect x="46" y="4" width="14" height="14" fill="var(--nap1)"/><rect x="4" y="18" width="14" height="14" fill="var(--nap0)"/><rect x="18" y="18" width="14" height="14" fill="var(--nap0)"/><rect x="32" y="18" width="14" height="14" fill="var(--nap1)"/><rect x="46" y="18" width="14" height="14" fill="var(--nap1)"/><rect x="4" y="32" width="14" height="14" fill="var(--nap2)"/><rect x="18" y="32" width="14" height="14" fill="var(--nap2)"/><rect x="32" y="32" width="14" height="14" fill="var(--nap3)"/><rect x="46" y="32" width="14" height="14" fill="var(--nap1)"/><rect x="4" y="46" width="14" height="14" fill="var(--nap2)"/><rect x="18" y="46" width="14" height="14" fill="var(--nap2)"/><rect x="32" y="46" width="14" height="14" fill="var(--nap3)"/><rect x="46" y="46" width="14" height="14" fill="var(--nap3)"/></g><path class="gi-nap-thin" d="M18 4v14M4 18h14M32 4v14M4 46h14M18 18v14M18 18h14M46 18v14M18 46h14M18 32v14M32 46h14M18 46v14M46 18h14M46 32h14M46 46v14"/><path class="gi-nap" d="M4 32h14M46 4v14M32 18v14M18 32h14M32 18h14M32 32v14M32 32h14M46 32v14M32 46v14M46 46h14"/><path class="gi-cat" d="M20.34 11.56L21.08 6.66L24.02 8.76ZM29.66 11.56L28.92 6.66L25.98 8.76Z" fill="#f28a26"/><ellipse class="gi-cat" cx="25" cy="11.8" rx="4.9" ry="4.21" fill="#f28a26"/><circle cx="22.94" cy="11.9" r="0.73" fill="#1d1a18"/><circle cx="27.06" cy="11.9" r="0.73" fill="#1d1a18"/><path d="M24.36 13.27h1.27l-0.64 0.73Z" fill="#f08d9c"/><path class="gi-cat" d="M48.34 25.55L49.08 20.66L52.02 22.76ZM57.66 25.55L56.92 20.66L53.98 22.76Z" fill="#2f2d38"/><ellipse class="gi-cat" cx="53" cy="25.8" rx="4.9" ry="4.21" fill="#2f2d38"/><circle cx="50.94" cy="25.9" r="0.73" fill="#ffd23f"/><circle cx="55.06" cy="25.9" r="0.73" fill="#ffd23f"/><path d="M52.36 27.27h1.27l-0.64 0.73Z" fill="#f08d9c"/><path class="gi-cat" d="M6.34 39.55L7.08 34.65L10.02 36.76ZM15.66 39.55L14.92 34.65L11.98 36.76Z" fill="#ffffff"/><ellipse class="gi-cat" cx="11" cy="39.8" rx="4.9" ry="4.21" fill="#ffffff"/><circle cx="8.94" cy="39.9" r="0.73" fill="#1d1a18"/><circle cx="13.06" cy="39.9" r="0.73" fill="#1d1a18"/><path d="M10.36 41.27h1.27l-0.64 0.73Z" fill="#f08d9c"/><path class="gi-cat" d="M34.34 53.55L35.08 48.65L38.02 50.76ZM43.66 53.55L42.92 48.65L39.98 50.76Z" fill="#8a9bb3"/><ellipse class="gi-cat" cx="39" cy="53.8" rx="4.9" ry="4.21" fill="#8a9bb3"/><circle cx="36.94" cy="53.9" r="0.73" fill="#1d1a18"/><circle cx="41.06" cy="53.9" r="0.73" fill="#1d1a18"/><path d="M38.36 55.27h1.27l-0.64 0.73Z" fill="#f08d9c"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Cat-doku</b><span>One cat per region</span></button>
       </div>
       </div>
       <p class="home-links"><a class="site-links" href="../../">← All apps</a><button class="install" id="btnInstallHome" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install app</button></p>
@@ -1062,7 +1062,7 @@ applyTheme();
     <div class="cal" id="calGrid"></div>
     <p class="daily-info" id="dailyInfo"></p>
     <button class="btn primary daily-play" id="btnDailyPlay">Play</button>
-    <p class="about daily-about">One Classic (9×9), one Mirror (6×6), one Slider (9×9), one Killer (9×9) and one Cat Naps (7×7) puzzle a day, the same for every player and played as Challenge. Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Solve the day's puzzle on that day, in any of the five games, to grow your streak; earlier days still earn their star.</p>
+    <p class="about daily-about">One Classic (9×9), one Mirror (6×6), one Slider (9×9), one Killer (9×9) and one Cat-doku (7×7) puzzle a day, the same for every player and played as Challenge. Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Solve the day's puzzle on that day, in any of the five games, to grow your streak; earlier days still earn their star.</p>
   </section>
   </div>
   <div class="cover" id="settingsCover" hidden>
@@ -1090,13 +1090,13 @@ applyTheme();
       </div>
       <div class="mgroup">
       <a class="mrow" href="../lab/?from=cat"><i class="mi" style="--c: #d6455d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6.2L5.3 18.4a1.8 1.8 0 0 0 1.6 2.6h10.2a1.8 1.8 0 0 0 1.6-2.6l-5.2-8.7V3.5"/><path d="M7.6 15.2h8.8"/></svg></i><span class="mlabel">Mathematics Lab</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-      <button class="mrow" data-go="about"><i class="mi" style="--c: #5a5fd6"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.7v.1"/></svg></i><span class="mlabel">About Cat Naps</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="mrow" data-go="about"><i class="mi" style="--c: #5a5fd6"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.7v.1"/></svg></i><span class="mlabel">About Cat-doku</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <a class="mrow" href="../privacy.html"><i class="mi" style="--c: #8a56c9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.2v5.3c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6.2Z"/><path d="m9 12 2.2 2.2L15.3 10"/></svg></i><span class="mlabel">Privacy policy</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
       <div class="mgroup site-links">
         <a class="mrow" href="../../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
-      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Cat Naps version 1 (Dec 21, 2026).</span></footer>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Cat-doku version 2 (Dec 21, 2026).</span></footer>
     </div>
     <div class="pg" data-page="awards" hidden>
       <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
@@ -1136,13 +1136,13 @@ applyTheme();
       <p><b>The cats.</b> Each region has its own cat, and it shows up when you place it. The cushions under the board show which regions still need their cat: tap one to light up its region.</p>
       <ul class="cat-list"><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat1"/></svg><b>Ginger</b><span>orange</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat2"/></svg><b>Shadow</b><span>black</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat3"/></svg><b>Cloud</b><span>white</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat4"/></svg><b>Pebble</b><span>blue-grey</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat5"/></svg><b>Callie</b><span>calico</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat6"/></svg><b>Mocha</b><span>brown mask</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat7"/></svg><b>Domino</b><span>black and white</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat8"/></svg><b>Tiger</b><span>brown tabby</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat9"/></svg><b>Lilac</b><span>lavender</span></li></ul>
       <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. Tap Hint and a card finds the simplest step you can take next. It lights up the squares the step is about and says why, and its button does the step: it places a cat or crosses squares out. The × closes the card without doing it. The hint counts as used when the card opens. Hints are not offered on your last heart, since that would end the game.</p>
-      <p><b>Hint bank.</b> When you solve a Challenge game without using all of its hints, the hints you didn't use go to your hint bank, up to five, shared by Classic, Mirror, Killer and Cat Naps. Once a game's own hints are used up, the Hint button takes one from the bank, at any level, daily puzzles included; it still costs a heart. The gold number on the Hint button shows how many are saved. Coach games and lost games add nothing to the bank.</p>
-      <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9), one Mirror puzzle (6×6), one Slider puzzle (9×9), one Killer puzzle (9×9) and one Cat Naps puzzle (7×7), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in any of the five games, adds a day to your streak; earlier days still earn their star.</p>
-      <p><b>Classic, Mirror, Slider, Killer and Cat Naps.</b> Sudoku, Mirror Sudoku, Slider Sudoku, Killer Sudoku and Cat Naps are one app. It opens on a home screen with today's daily puzzle, your streak and a tile for each game; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again. In Killer, dashed cages show the sum of their digits, and no digit repeats inside a cage. Cat Naps is a different kind of logic puzzle: put one cat in every row, column and coloured region, with no two cats touching, not even at a corner.</p>
+      <p><b>Hint bank.</b> When you solve a Challenge game without using all of its hints, the hints you didn't use go to your hint bank, up to five, shared by Classic, Mirror, Killer and Cat-doku. Once a game's own hints are used up, the Hint button takes one from the bank, at any level, daily puzzles included; it still costs a heart. The gold number on the Hint button shows how many are saved. Coach games and lost games add nothing to the bank.</p>
+      <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9), one Mirror puzzle (6×6), one Slider puzzle (9×9), one Killer puzzle (9×9) and one Cat-doku puzzle (7×7), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in any of the five games, adds a day to your streak; earlier days still earn their star.</p>
+      <p><b>Classic, Mirror, Slider, Killer and Cat-doku.</b> Sudoku, Mirror Sudoku, Slider Sudoku, Killer Sudoku and Cat-doku are one app. It opens on a home screen with today's daily puzzle, your streak and a tile for each game; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again. In Killer, dashed cages show the sum of their digits, and no digit repeats inside a cage. Cat-doku is a different kind of logic puzzle: put one cat in every row, column and coloured region, with no two cats touching, not even at a corner.</p>
       <p><b>Challenge or Coach.</b> Choose how you want to play in Settings, under Play style. Challenge, the default, gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. A new game takes the style set when it starts and keeps it: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Daily puzzles are always Challenge. Wrong cats still break hearts, and a game played with the coach doesn't set a best time.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><b>Moving to another device.</b> Your progress stays in this browser. To take it to a new phone or another browser, open Settings, then Back up progress: save a backup there, and restore it on the other device.</p>
-      <p><b>Light or dark.</b> Cat Naps follows your phone's or computer's light or dark setting. To keep it light or dark whatever the device is set to, choose Light or Dark next to Appearance in Settings.</p>
+      <p><b>Light or dark.</b> Cat-doku follows your phone's or computer's light or dark setting. To keep it light or dark whatever the device is set to, choose Light or Dark next to Appearance in Settings.</p>
       </div></div>
       <div class="pg-card keys-help">
         <h2>Keyboard</h2>
@@ -1190,7 +1190,7 @@ applyTheme();
     </div>
     <div class="pg" data-page="about" hidden>
       <div class="pg-card"><div class="about">
-      <p><b>Cat Naps is a Star Battle puzzle</b> with one star in every row, column and region, no two stars touching. Here the stars are cats.</p>
+      <p><b>Cat-doku is a Star Battle puzzle</b> with one star in every row, column and region, no two stars touching. Here the stars are cats.</p>
       <p><b>Every puzzle has exactly one solution.</b> The generator places the cats first, at random: one in each row and each column, none touching. Then it grows a region around each cat, one square at a time. An exact search looks for any other solution, and while it finds one, a square of that solution moves to a neighbouring region, which rules that solution out.</p>
       <p><b>Difficulty is graded by technique.</b> A second solver works the way a person does and always takes the simplest step there is. First come last spots, squares that touch every square left in a row, column or region, and a region inside one row or column (or a row or column inside one region). Next comes looking ahead: a square whose cat would leave some row, column or region with no square. Last come two regions confined to two rows or columns, then three or four. The hardest step it needs sets the level, so you never need to guess. Hints use the same solver.</p>
       <p><b>Three sizes.</b> The New game screen offers 5×5, 7×7 and 9×9. A 5×5 never needs three regions at once, so it has no Expert level. Each size keeps its own best times.</p>
@@ -2156,7 +2156,7 @@ const BEST_BOOKS = [
     id: (n, l) => `${n}-${l}` },
   { game: "killer", name: "Killer", key: "icerm-killer-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9], expert: [9] },
     id: (n, l) => `${n}-${l}` },
-  { game: "cat", name: "Cat Naps", key: "icerm-cats-sudoku-best", sizes: [5, 7, 9], levels: { easy: [5, 7, 9], medium: [5, 7, 9], hard: [5, 7, 9], expert: [7, 9] },
+  { game: "cat", name: "Cat-doku", key: "icerm-cats-sudoku-best", sizes: [5, 7, 9], levels: { easy: [5, 7, 9], medium: [5, 7, 9], hard: [5, 7, 9], expert: [7, 9] },
     id: (n, l) => `${n}-${l}` },
 ];
 const LEVEL_WORD = { easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
@@ -2168,7 +2168,7 @@ function showBest() {
   let any = false;
   const books = BEST_BOOKS.slice().sort((a, b) => (b.game === GAME) - (a.game === GAME));     // this game first
   $("bestTimes").innerHTML = books.map(book => {
-    const sz = book.sizes || [4, 6, 9];                                                       // Sudoku 4×4, 6×6, 9×9; Cat Naps 5×5, 7×7, 9×9
+    const sz = book.sizes || [4, 6, 9];                                                       // Sudoku 4×4, 6×6, 9×9; the cat puzzle 5×5, 7×7, 9×9
     const head = `<tr><td></td>${sz.map(n => `<th scope="col">${n}×${n}</th>`).join("")}</tr>`;
     const rows = Object.entries(book.levels).map(([l, sizes]) => `<tr><th scope="row">${LEVEL_WORD[l]}</th>` + sz.map(n => {
       if (!sizes.includes(n)) return `<td class="na" title="No ${LEVEL_WORD[l]} level on ${n}×${n}"><span class="sr">not offered</span></td>`;
@@ -2189,7 +2189,7 @@ function tipDone() { firstTip = false; }
 // ───────────────────────── New game, pause, timer ─────────────────────────
 // The play style for the game about to start: Settings' Play style (coachPref()), read when the New game sheet opens. It takes effect when a game starts.
 let sheetCoach = false;
-// Classic, Mirror, Slider and Killer Sudoku and Cat Naps are one app: the New game sheet's "Which Sudoku?" switches page.
+// Classic, Mirror, Slider and Killer Sudoku and Cat-doku are one app: the New game sheet's "Which Sudoku?" switches page.
 const GAME = "cat", GAME_URL = { classic: "../", mirror: "../mirror/", slider: "../slider/", killer: "../killer/", cat: "./" };   // each game's page, from this one
 let sheetSize = 9;
 function levelInfo(level, n) {
@@ -2382,12 +2382,12 @@ $("btnWinClose").addEventListener("click", () => { $("winCover").hidden = true; 
 // Sharing: the phone's or browser's share sheet where there is one, otherwise the text and link are copied to paste anywhere.
 let winShare = "";
 function resultText(name, newBest) {
-  const game = "Cat Naps puzzle";
+  const game = "Cat-doku puzzle";
   if (G.coached) return `I solved a ${name} ${game} in ${fmtTime(G.elapsed)} with the coach. Try one:`;
   const hearts = "❤️".repeat(HEARTS - G.broken) + "🤍".repeat(G.broken);
   return `I solved a ${name} ${game} in ${fmtTime(G.elapsed)} ${hearts}${newBest ? " A new best time!" : ""} Can you beat it?`;
 }
-async function share(text, url, btn, title = "Cat Naps") {
+async function share(text, url, btn, title = "Cat-doku") {
   const data = { title, text, url };
   if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
     try { await navigator.share(data); return true; }
@@ -2406,8 +2406,8 @@ async function share(text, url, btn, title = "Cat Naps") {
 }
 const pageUrl = () => location.origin + location.pathname;                     // this game, without ?source=app or #…
 const appUrl = () => new URL(APP_ROOT || "./", location.href).href;           // the Sudoku app (Classic side)
-$("btnShareWin").addEventListener("click", e => share(winShare || "I solved a Cat Naps puzzle. Try one:", pageUrl(), e.currentTarget).then(ok => ok && countHit("sudoku-share-result", "Shared a result")));
-$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic, Mirror, Slider, Killer and Cat Naps. Fresh puzzles every time, a daily puzzle, and it works offline.", appUrl(), e.currentTarget, "Sudoku").then(ok => ok && countHit("sudoku-share-app", "Shared the app")));
+$("btnShareWin").addEventListener("click", e => share(winShare || "I solved a Cat-doku puzzle. Try one:", pageUrl(), e.currentTarget).then(ok => ok && countHit("sudoku-share-result", "Shared a result")));
+$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic, Mirror, Slider, Killer and Cat-doku. Fresh puzzles every time, a daily puzzle, and it works offline.", appUrl(), e.currentTarget, "Sudoku").then(ok => ok && countHit("sudoku-share-app", "Shared the app")));
 $("btnLostRetry").addEventListener("click", restart);
 $("btnLostNew").addEventListener("click", openSheet);
 $("btnSolution").addEventListener("click", showSolution);
@@ -2473,7 +2473,7 @@ autoBox.checked = !!settings.autoX;
 autoBox.addEventListener("change", () => { settings.autoX = autoBox.checked; store.set(KEY_SETTINGS, settings); if (G) render(); });
 
 // ───────────────────────── Daily puzzle and streak ─────────────────────────
-// Every day has one Classic, one Mirror, one Slider, one Killer and one Cat Naps puzzle, the same for every player and made on the device: the generator's random
+// Every day has one Classic, one Mirror, one Slider, one Killer and one Cat-doku puzzle, the same for every player and made on the device: the generator's random
 // numbers come from a seed made of the game and the date (the player's own calendar day), so no server is needed. The level
 // follows the weekday. Solving a day's puzzle on that day adds to the streak (any game counts); earlier days still earn
 // their star on the calendar. Daily puzzles are played as Challenge and keep their own times instead of best times.
@@ -2524,7 +2524,7 @@ function streak(book = dailyBook()) {
   }
   return { now, longest, done };
 }
-const gameWord = () => "Cat Naps";
+const gameWord = () => "Cat-doku";
 // The row at the top of the New game sheet: today's puzzle and the streak.
 function showDailyRow() {
   const k = todayKey(), r = dailyOf(k), s = streak();
@@ -2577,7 +2577,7 @@ function dailyWin() {
   else if (k === todayKey()) text += s.now > 1 ? ` That makes a ${s.now}-day streak 🔥` : " Your streak starts today 🔥";
   else text += " Its star is on your calendar.";
   const hearts = "❤️".repeat(HEARTS - G.broken) + "🤍".repeat(G.broken);
-  winShare = `I solved the ${dayText(k)} daily Cat Naps in ${fmtTime(G.elapsed)} ${hearts}${s.done && s.now > 1 ? ` 🔥${s.now}` : ""} Can you beat it?`;
+  winShare = `I solved the ${dayText(k)} daily Cat-doku in ${fmtTime(G.elapsed)} ${hearts}${s.done && s.now > 1 ? ` 🔥${s.now}` : ""} Can you beat it?`;
   showDailyRow();
   return text;
 }
@@ -2599,8 +2599,9 @@ $("btnDailyPlay").addEventListener("click", () => {
 const KEY_STATS = "icerm-sudoku-stats";              // { since: "2026-12-15", classic: { started, solved, lost, flawless }, mirror: { … } }
 const statsBook = () => store.get(KEY_STATS) || {};
 const statsOf = (b, g) => Object.assign({ started: 0, solved: 0, lost: 0, flawless: 0 }, b[g]);
-// Cat Naps took the fifth game's place from Cat-doku on Dec 21, 2026, under the same name "cat". Once, in each browser,
-// Cat-doku's daily puzzles and counts move aside (to "catdoku"), so they don't show up as Cat Naps', and its daily puzzles
+// Cat-doku became a cat placement puzzle on Dec 21, 2026 (the first Cat-doku was Sudoku with cats), still named "cat".
+// Once, in each browser, the first Cat-doku's daily puzzles and counts move aside (to "catdoku"), so they don't show up
+// as the new game's, and its daily puzzles
 // still count toward the streak and the monthly medals.
 try {
   if (!localStorage.getItem("icerm-sudoku-moved-catdoku")) {
@@ -2618,7 +2619,7 @@ function recordStat(what) {
 }
 const dailyCount = () => Object.values(dailyBook()).reduce((a, g) => a + Object.keys(g || {}).length, 0);
 function showStats() {
-  const s = streak(), b = statsBook(), games = [["classic", "Classic"], ["mirror", "Mirror"], ["slider", "Slider"], ["killer", "Killer"], ["cat", "Cat Naps"]].sort((x, y) => (y[0] === GAME) - (x[0] === GAME));
+  const s = streak(), b = statsBook(), games = [["classic", "Classic"], ["mirror", "Mirror"], ["slider", "Slider"], ["killer", "Killer"], ["cat", "Cat-doku"]].sort((x, y) => (y[0] === GAME) - (x[0] === GAME));
   $("stStreak").textContent = s.now; $("stLongest").textContent = s.longest; $("stDaily").textContent = dailyCount();
   const row = (label, f) => `<tr><th scope="row">${label}</th>${games.map(([g]) => `<td>${f(statsOf(b, g), g)}</td>`).join("")}</tr>`;
   $("statTable").innerHTML = `<thead><tr><td></td>${games.map(([, n]) => `<th scope="col">${n}</th>`).join("")}</tr></thead><tbody>`
@@ -2628,7 +2629,7 @@ function showStats() {
   const bank = bankHints();
   $("bankBulbs").innerHTML = Array.from({ length: BANK_MAX }, (_, k) => BULB_SVG.replace("<svg", k < bank ? '<svg class="on"' : "<svg")).join("");
   $("bankText").textContent = `${bank} of ${BANK_MAX} hints saved. When you solve a Challenge game without using all of its hints, the ones you didn't use are saved here, up to ${BANK_MAX}. `
-    + "They are spent in any Challenge game, daily puzzles included, after its own hints run out, and each still costs a heart. Classic, Mirror, Killer and Cat Naps share the bank.";
+    + "They are spent in any Challenge game, daily puzzles included, after its own hints run out, and each still costs a heart. Classic, Mirror, Killer and Cat-doku share the bank.";
   $("statNote").textContent = `Counted in this browser ${b.since ? "since " + fromKey(b.since).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "from now on"}, daily and Coach games included. Flawless means solved with no wrong digit and no hint; in Slider, with no hint and in par or fewer slides.`;
   showBest();
 }
@@ -2667,20 +2668,20 @@ const AWARDS = [
     ["Expert", "Solve an Expert Killer", "stars4", d => [+!!d.killer.expert, 1]],
     ["Every size", "Solve a Killer 4×4, 6×6 and 9×9", "sizes", d => [d.killer.sizes.size, 3]],
     ["Quick Medium", "Solve a 9×9 Medium Killer in under 15 minutes", "bolt", d => [+(d.killer.time("medium", 9) < 900000), 1]]]],
-  ["Cat Naps", "cat", [
-    ["Easy", "Solve an Easy Cat Naps puzzle", "stars1", d => [+!!d.cat.easy, 1]],
-    ["Medium", "Solve a Medium Cat Naps puzzle", "stars2", d => [+!!d.cat.medium, 1]],
-    ["Hard", "Solve a Hard Cat Naps puzzle", "stars3", d => [+!!d.cat.hard, 1]],
-    ["Expert", "Solve an Expert Cat Naps puzzle", "stars4", d => [+!!d.cat.expert, 1]],
-    ["Every size", "Solve a Cat Naps 5×5, 7×7 and 9×9", "sizes", d => [d.cat.sizes.size, 3]],
-    ["Quick Medium", "Solve a 7×7 Medium Cat Naps puzzle in under 3 minutes", "bolt", d => [+(d.cat.time("medium", 7) < 180000), 1]]]],
+  ["Cat-doku", "cat", [
+    ["Easy", "Solve an Easy Cat-doku puzzle", "stars1", d => [+!!d.cat.easy, 1]],
+    ["Medium", "Solve a Medium Cat-doku puzzle", "stars2", d => [+!!d.cat.medium, 1]],
+    ["Hard", "Solve a Hard Cat-doku puzzle", "stars3", d => [+!!d.cat.hard, 1]],
+    ["Expert", "Solve an Expert Cat-doku puzzle", "stars4", d => [+!!d.cat.expert, 1]],
+    ["Every size", "Solve a Cat-doku 5×5, 7×7 and 9×9", "sizes", d => [d.cat.sizes.size, 3]],
+    ["Quick Medium", "Solve a 7×7 Medium Cat-doku puzzle in under 3 minutes", "bolt", d => [+(d.cat.time("medium", 7) < 180000), 1]]]],
   ["Skill", "skill", [
     ["Flawless", "Solve a puzzle with no wrong digit and no hint", "heart", d => [d.flawless, 1]],
     ["10 flawless", "Solve 10 puzzles with no wrong digit and no hint", "heart", d => [d.flawless, 10]],
     ["Both games", "Solve a Classic and a Mirror puzzle", "both", d => [+d.classic.any + +d.mirror.any, 2]],
     ["All three", "Solve a Classic, a Mirror and a Slider puzzle", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any, 3]],
     ["All four", "Solve a Classic, a Mirror, a Slider and a Killer puzzle", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any + +d.killer.any, 4]],
-    ["All five", "Solve a Classic, a Mirror, a Slider, a Killer and a Cat Naps puzzle", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any + +d.killer.any + +d.cat.any, 5]],
+    ["All five", "Solve a Classic, a Mirror, a Slider, a Killer and a Cat-doku puzzle", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any + +d.killer.any + +d.cat.any, 5]],
     ["25 solved", "Solve 25 puzzles, any game or level", "n25", d => [d.solved, 25]]]],
 ];
 // Levels and sizes count Challenge solves (the best times) and daily puzzles, so awards reach back to earlier games.
@@ -2746,7 +2747,7 @@ function showAwards() {
 
 // ───────────────────────── Settings menu ─────────────────────────
 // The gear opens a menu of grouped rows; each row opens its own page in the same panel, with a back arrow to the menu.
-const PAGE_TITLES = { awards: "Awards", stats: "Statistics", options: "Game settings", howto: "How to play", rules: "Rules", about: "About Cat Naps" };
+const PAGE_TITLES = { awards: "Awards", stats: "Statistics", options: "Game settings", howto: "How to play", rules: "Rules", about: "About Cat-doku" };
 let settingsPage = "", pageBack = null;
 function showMenu() {
   const [got, all] = awardCount(), b = statsBook(), solved = ["classic", "mirror", "slider", "killer", "cat"].reduce((a, g) => a + statsOf(b, g).solved, 0);
@@ -2869,7 +2870,7 @@ function bkSummary(data) {
   if (solved) parts.push(`${n(solved, "game")} solved`);
   const times = ["icerm-sudoku-best", "icerm-mirror-sudoku-best", "icerm-slider-sudoku-best", "icerm-killer-sudoku-best", "icerm-cats-sudoku-best"].reduce((a, k) => a + Object.values(get(k)).filter(t => t > 0).length, 0);
   if (times) parts.push(n(times, "best time"));
-  const playing = [["icerm-sudoku-v1", "Classic"], ["icerm-mirror-sudoku-v1", "Mirror"], ["icerm-slider-sudoku-v1", "Slider"], ["icerm-killer-sudoku-v1", "Killer"], ["icerm-cats-sudoku-v1", "Cat Naps"]]
+  const playing = [["icerm-sudoku-v1", "Classic"], ["icerm-mirror-sudoku-v1", "Mirror"], ["icerm-slider-sudoku-v1", "Slider"], ["icerm-killer-sudoku-v1", "Killer"], ["icerm-cats-sudoku-v1", "Cat-doku"]]
     .filter(([k]) => { const g = get(k); return Array.isArray(g.values) && !g.won && !g.lost; }).map(([, w]) => w);
   if (playing.length) parts.push(playing.length === 1 ? `a ${playing[0]} game in progress` : `${playing.join(" and ").replace(/ and (?=.* and )/, ", ")} games in progress`);
   return parts.join(" · ");
@@ -2965,7 +2966,7 @@ bkLast();
 // played last (in any of the five, with a small picture of its board), New Game, the five games to explore, and tabs
 // along the bottom for the daily calendar, statistics, awards and settings. The house button in the header comes back to
 // it, and the clock stops while it is open.
-const GAMES = { classic: ["Classic", "icerm-sudoku-v1", 9], mirror: ["Mirror", "icerm-mirror-sudoku-v1", 6], slider: ["Slider", "icerm-slider-sudoku-v1", 9], killer: ["Killer", "icerm-killer-sudoku-v1", 9], cat: ["Cat Naps", "icerm-cats-sudoku-v1", 7] };
+const GAMES = { classic: ["Classic", "icerm-sudoku-v1", 9], mirror: ["Mirror", "icerm-mirror-sudoku-v1", 6], slider: ["Slider", "icerm-slider-sudoku-v1", 9], killer: ["Killer", "icerm-killer-sudoku-v1", 9], cat: ["Cat-doku", "icerm-cats-sudoku-v1", 7] };
 const LEVEL_WORDS = { starter: "Starter", easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
 // The game to continue: the one played last that is not over, in any of the five games (this page's game wins a tie;
 // games saved before the home hub have no time of play).
@@ -2979,7 +2980,7 @@ function lastGame() {
   }
   return pick;
 }
-// Cat Naps on the small board: each region in its colour, and a cat head with two ears, in the cat's main colour, where one naps.
+// Cat-doku on the small board: each region in its colour, and a cat head with two ears, in the cat's main colour, where one naps.
 const MINI_FUR = ["", "#f28a26", "#2f2d38", "#ffffff", "#8a9bb3", "#f6c48f", "#e9d3b0", "#2a2932", "#b07a43", "#b9a3df"];
 function miniCat(x, y, r, fur) {
   const f = v => +v.toFixed(2);
@@ -2987,8 +2988,8 @@ function miniCat(x, y, r, fur) {
     + `M${f(x + r * .95)} ${f(y - r * .1)}L${f(x + r * .8)} ${f(y - r * 1.1)}L${f(x + r * .15)} ${f(y - r * .65)}Z"/>`
     + `<ellipse class="mb-cat" fill="${fur}" cx="${f(x)}" cy="${f(y)}" rx="${f(r)}" ry="${f(r * .86)}"/>`;
 }
-// A small picture of a board: its digits (the player's own in blue), or Cat Naps' coloured regions and cats, and the boxes,
-// or Mirror's or Cat Naps' regions, in thick lines.
+// A small picture of a board: its digits (the player's own in blue), or Cat-doku's coloured regions and cats, and the boxes,
+// or Mirror's or Cat-doku's regions, in thick lines.
 function miniBoard(s, n, game) {
   const c = 100 / n, br = n === 9 ? 3 : 2, bc = n / br, f = x => +x.toFixed(2);
   const reg = Array.isArray(s.region) && s.region.length === n * n ? s.region : null;
@@ -3154,7 +3155,7 @@ function countGame(what) {
   recordStat(what);                              // this browser's statistics (kept on the device)
   const verb = { start: "Started", solve: "Solved", lose: "Lost" }[what];
   countHit(`sudoku-${what}-${GAME}-${G.daily ? "daily-" : ""}${G.n}x${G.n}-${G.level}${G.coached ? "-coach" : ""}`,
-    `${verb} Cat Naps${G.daily ? " daily" : ""} ${levelName(G)}${G.coached ? " (Coach)" : ""}`);
+    `${verb} Cat-doku${G.daily ? " daily" : ""} ${levelName(G)}${G.coached ? " (Coach)" : ""}`);
 }
 // An install counts once per device: when the browser reports it, or the first time Sudoku opens as an installed app
 // (iPhones and iPads report nothing, and an installed app there has its own storage).

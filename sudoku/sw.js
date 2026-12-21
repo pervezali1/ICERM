@@ -1,4 +1,4 @@
-// Service worker for the Sudoku app (Classic at ./, Mirror at mirror/, Slider at slider/, Killer at killer/, Cat Naps at cat/,
+// Service worker for the Sudoku app (Classic at ./, Mirror at mirror/, Slider at slider/, Killer at killer/, Cat-doku at cat/,
 // the Mathematics Lab at lab/ and the Intelligent Coach lessons at coach/): it lets all seven pages open with no
 // connection once they have been visited or the app installed. Network first, so a new version shows as soon
 // as there is a connection; the cache is only the fallback. Bump CACHE when the list of files changes.
