@@ -1,0 +1,1 @@
+var e=(e,t)=>Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t[e]?{...n,...t[e]}:n]));export{e as t};
