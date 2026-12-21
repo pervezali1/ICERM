@@ -1,7 +1,7 @@
 {
   "name": "Sudoku: Classic and Mirror",
   "short_name": "Sudoku",
-  "description": "Classic Sudoku graded Easy to Expert; Mirror Sudoku, where same-colored regions are twins; Slider Sudoku, where you slide rows and columns back into a Sudoku; Killer Sudoku, where dashed cages show the sum of their digits; and Cat-doku, Sudoku with nine cats in place of the digits. Works offline.",
+  "description": "Classic Sudoku graded Easy to Expert; Mirror Sudoku, where same-colored regions are twins; Slider Sudoku, where you slide rows and columns back into a Sudoku; Killer Sudoku, where dashed cages show the sum of their digits; and Cat-doku, where one cat naps in every row, column and coloured region, no two touching. Works offline.",
   "start_url": "./?source=app",
   "scope": "./",
   "display": "standalone",
