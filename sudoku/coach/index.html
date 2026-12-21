@@ -1087,7 +1087,7 @@ function lookOf(ex, page, half, showAll) {
 // ───────────────────────── Screens ─────────────────────────
 let lesson = null;     // { L, ex, pages, k, half, mode: "walk" | "try", exIndex, tryEx, pick }
 let from = new URLSearchParams(location.search).get("from") || "classic";
-const GAME_URL = { classic: "../", mirror: "../mirror/", slider: "../slider/", killer: "../killer/" };
+const GAME_URL = { classic: "../", mirror: "../mirror/", slider: "../slider/", killer: "../killer/", cat: "../cat/" };
 if (!GAME_URL[from]) from = "classic";
 $("btnHome").href = GAME_URL[from];
 

@@ -11,7 +11,7 @@
 <script>
 // Opened as the installed app: hide the links to the rest of the website, so Sudoku stands on its own. That is the app
 // installed from the browser (display-mode standalone) or the Android app from Google Play, which opens ?via=play.
-// The Play app is remembered for the visit, since moving between Classic, Mirror, Slider and Killer drops the query.
+// The Play app is remembered for the visit, since moving between the five games drops the query.
 try { if (new URLSearchParams(location.search).get("via") === "play") sessionStorage.setItem("icerm-sudoku-play", "1"); } catch (e) {}
 function inPlayApp() { try { return sessionStorage.getItem("icerm-sudoku-play") === "1"; } catch (e) { return false; } }
 if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true) document.documentElement.classList.add("installed");
@@ -218,7 +218,14 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.2;
   }
   .modes button + button { border-left: 1px solid var(--border); }
-  #games { grid-template-columns: repeat(4, 1fr); }
+  #games { grid-template-columns: repeat(5, 1fr); }
+  #games button b { font-size: 14px; white-space: nowrap; }
+  @media (max-width: 420px) {   /* narrow phones: three games over two, so every name fits */
+    #games { grid-template-columns: repeat(6, 1fr); }
+    #games button { grid-column: span 2; }
+    #games button:nth-child(n+4) { grid-column: span 3; border-top: 1px solid var(--border); }
+    #games button:nth-child(4) { border-left: 0; }
+  }
   .modes button b { font-size: 15px; font-weight: 650; }
   .modes button i { font-style: normal; }
   .modes .hrt { color: #e0393e; }
@@ -365,8 +372,8 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .daily-info { margin: 12px 0 10px; font-size: 14px; color: var(--text-secondary); text-align: center; min-height: 2.7em; }
   .daily-play { width: 100%; }
   .info .daily-about { margin: 12px 0 0; font-size: 12.5px; }
-  /* Home screen: Sudoku opens here, a hub for all four games. The title, today's daily puzzle with the streak, Continue for
-     the game played last (with a small picture of its board), New Game, the four games to explore, and tabs along the bottom. */
+  /* Home screen: Sudoku opens here, a hub for all five games. The title, today's daily puzzle with the streak, Continue for
+     the game played last (with a small picture of its board), New Game, the five games to explore, and tabs along the bottom. */
   body { --tabh: 60px; }
   .home { position: fixed; inset: 0; z-index: 15; overflow-y: auto; overscroll-behavior: contain; background: var(--surface-1); }
   .home-in {
@@ -419,6 +426,8 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .mb-frame { fill: none; stroke: var(--accent); stroke-width: 3.2; }
   .mb-d { fill: var(--text-primary); font-weight: 600; text-anchor: middle; }
   .mb-d .mb-you { fill: var(--accent); font-weight: 500; }
+  .mb-cat { stroke: #2b2522; stroke-width: .5; stroke-linejoin: round; }
+  .gi-cat { stroke: #2b2522; stroke-width: 1.1; stroke-linejoin: round; }
   .cont-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .cont-text b { font-size: clamp(16px, 5.2vw, 21px); font-weight: 720; line-height: 1.2; letter-spacing: -.01em; }
   .cont-text span { font-size: 14.5px; line-height: 1.3; color: var(--text-secondary); }
@@ -430,7 +439,8 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   }
   .home-new svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
   .home .home-h { margin: 8px 0 -4px; font-size: 19px; font-weight: 700; color: var(--text-primary); }
-  .explore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* four games, two by two: icon beside the name */
+  .explore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* four games two by two, icon beside the name, and Cat-doku across */
+  .explore button[data-game="cat"] { grid-column: 1 / -1; }
   .explore button {
     display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 12px; row-gap: 1px; align-items: center; text-align: left;
     padding: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-1); color: var(--text-primary); font: inherit; cursor: pointer;
@@ -553,6 +563,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .tile.fire b { color: #d2600f; }
   table.best.stat-table { width: 100%; }
   table.stat-table td { font-weight: 600; color: var(--text-primary); }
+  table.stat-table thead th { white-space: nowrap; padding-left: 2px; padding-right: 2px; }   /* five games: Cat-doku on one line */
   .aw-sum { margin: 14px 0 0; font-size: 14px; color: var(--text-secondary); }
   .aw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 8px; margin: 4px 0 4px; }
   .aw { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
@@ -568,6 +579,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .aw.got.mirror .aw-badge { background: linear-gradient(150deg, #9b70e3, #6741bd); }
   .aw.got.slider .aw-badge { background: linear-gradient(150deg, #ec6fa8, #b83f7a); }
   .aw.got.killer .aw-badge { background: linear-gradient(150deg, #e8775a, #b8432a); }
+  .aw.got.cat .aw-badge { background: linear-gradient(150deg, #b996ea, #7b4fc6); }
   .aw.got.skill .aw-badge { background: linear-gradient(150deg, #3db47c, #17814f); }
   .medal .aw-badge { background: transparent; }
   .medal .aw-badge svg { width: 58px; height: 58px; stroke: none; }
@@ -694,6 +706,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .gi-fill { fill: #2d4f86; }
   .gi-thin { stroke: #3d4652; }
   .gi-arrow { stroke: #d6e4ff; }
+  .gi-cat, .mb-cat { stroke: #a3acb8; }   /* the black cats show on a dark tile */
   #settingsPanel { background: var(--bg); }
   .mgroup > * + *::before { border-top-color: #2d3139; }
   .mchev { stroke: #5d6571; }
@@ -737,7 +750,7 @@ applyTheme();
 <body>
 <div class="app">
   <header class="bar">
-    <button class="hbtn home-btn" id="btnHome" aria-label="Home" title="Home: daily puzzle, the four games, new game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg><span>Home</span></button>
+    <button class="hbtn home-btn" id="btnHome" aria-label="Home" title="Home: daily puzzle, the five games, new game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg><span>Home</span></button>
     <h1>Slider Sudoku</h1>
     <div class="bar-end">
       <button class="install" id="btnInstall" hidden aria-label="Install Sudoku as an app" title="Install Sudoku as an app (works offline)">
@@ -817,6 +830,7 @@ applyTheme();
           <button data-game="mirror" aria-pressed="false"><b>Mirror</b><span>twin regions</span></button>
           <button data-game="slider" aria-pressed="true"><b>Slider</b><span>slide lines</span></button>
           <button data-game="killer" aria-pressed="false"><b>Killer</b><span>cage sums</span></button>
+          <button data-game="cat" aria-pressed="false"><b>Cat-doku</b><span>cats</span></button>
         </div>
         <div class="sizes" id="sizes" role="group" aria-label="Size">
           <button data-n="4" aria-pressed="false"><b>1–4</b><span>4×4</span></button>
@@ -867,7 +881,7 @@ applyTheme();
       <button class="home-new" id="btnHomeNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New Game</button>
       <h3 class="home-h">Explore Sudoku</h3>
       <div class="explore" id="homeGames" role="group" aria-label="Explore Sudoku: start a new game of">
-        <button data-game="classic"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 32h9.33M41.33 4v9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 32h9.33M41.33 32v9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M4 22.67h9.33M32 4v9.33M4 41.33h9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 41.33h9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 41.33h9.33M32 22.67h9.33M32 32v9.33M32 41.33h9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 41.33h9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 41.33h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Classic</b><span>Traditional</span></button><button data-game="mirror"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="22.67" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="22.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="32" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="32" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="50.67" width="9.33" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M32 4v9.33M4 32h9.33M22.67 13.33v9.33M13.33 22.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M50.67 32v9.33M32 50.67h9.33M41.33 41.33v9.33M41.33 41.33h9.33M32 50.67v9.33M50.67 32h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Mirror</b><span>Twin regions</span></button><button data-game="slider"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="22.67" width="56" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M32 4v9.33M4 32h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M41.33 41.33h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-arrow" d="M12 27.33h40M17 22.83l-5 4.5 5 4.5M47 22.83l5 4.5-5 4.5"/></svg><b>Slider</b><span>Sliding lines</span></button><button data-game="killer"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M18 4v56M46 4v56M4 18h56M4 46h56"/><path class="gi-thick" d="M32 4v56M4 32h56"/><path class="gi-cage" d="M7 7h22v11.5h-11.5v10.5h-10.5ZM35 7h22v22h-11v-11h-11ZM7 35h22v22h-22ZM35 35h22v22h-22Z"/><text class="gi-sum" x="9" y="14">7</text><text class="gi-sum" x="37" y="14">8</text><text class="gi-sum" x="9" y="42">13</text><text class="gi-sum" x="37" y="42">6</text><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Killer</b><span>Cage sums</span></button>
+        <button data-game="classic"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 32h9.33M41.33 4v9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 32h9.33M41.33 32v9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M4 22.67h9.33M32 4v9.33M4 41.33h9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 41.33h9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 41.33h9.33M32 22.67h9.33M32 32v9.33M32 41.33h9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 41.33h9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 41.33h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Classic</b><span>Traditional</span></button><button data-game="mirror"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="22.67" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="22.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="32" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="32" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="50.67" width="9.33" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M32 4v9.33M4 32h9.33M22.67 13.33v9.33M13.33 22.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M50.67 32v9.33M32 50.67h9.33M41.33 41.33v9.33M41.33 41.33h9.33M32 50.67v9.33M50.67 32h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Mirror</b><span>Twin regions</span></button><button data-game="slider"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="22.67" width="56" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M32 4v9.33M4 32h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M41.33 41.33h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-arrow" d="M12 27.33h40M17 22.83l-5 4.5 5 4.5M47 22.83l5 4.5-5 4.5"/></svg><b>Slider</b><span>Sliding lines</span></button><button data-game="killer"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M18 4v56M46 4v56M4 18h56M4 46h56"/><path class="gi-thick" d="M32 4v56M4 32h56"/><path class="gi-cage" d="M7 7h22v11.5h-11.5v10.5h-10.5ZM35 7h22v22h-11v-11h-11ZM7 35h22v22h-22ZM35 35h22v22h-22Z"/><text class="gi-sum" x="9" y="14">7</text><text class="gi-sum" x="37" y="14">8</text><text class="gi-sum" x="9" y="42">13</text><text class="gi-sum" x="37" y="42">6</text><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Killer</b><span>Cage sums</span></button><button data-game="cat"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thick" d="M32 4v56M4 32h56"/><path class="gi-cat" d="M8.5 19L10 9L16 13.3ZM27.5 19L26 9L20 13.3Z" fill="#f28a26"/><ellipse class="gi-cat" cx="18" cy="19.5" rx="10" ry="8.6" fill="#f28a26"/><circle cx="13.8" cy="19.7" r="1.5" fill="#1d1a18"/><circle cx="22.2" cy="19.7" r="1.5" fill="#1d1a18"/><path d="M16.7 22.5h2.6l-1.3 1.5Z" fill="#f08d9c"/><path class="gi-cat" d="M36.5 19L38 9L44 13.3ZM55.5 19L54 9L48 13.3Z" fill="#2f2d38"/><ellipse class="gi-cat" cx="46" cy="19.5" rx="10" ry="8.6" fill="#2f2d38"/><circle cx="41.8" cy="19.7" r="1.5" fill="#ffd23f"/><circle cx="50.2" cy="19.7" r="1.5" fill="#ffd23f"/><path d="M44.7 22.5h2.6l-1.3 1.5Z" fill="#f08d9c"/><path class="gi-cat" d="M8.5 47L10 37L16 41.3ZM27.5 47L26 37L20 41.3Z" fill="#ffffff"/><ellipse class="gi-cat" cx="18" cy="47.5" rx="10" ry="8.6" fill="#ffffff"/><circle cx="13.8" cy="47.7" r="1.5" fill="#1d1a18"/><circle cx="22.2" cy="47.7" r="1.5" fill="#1d1a18"/><path d="M16.7 50.5h2.6l-1.3 1.5Z" fill="#f08d9c"/><path class="gi-cat" d="M36.5 47L38 37L44 41.3ZM55.5 47L54 37L48 41.3Z" fill="#b9a3df"/><ellipse class="gi-cat" cx="46" cy="47.5" rx="10" ry="8.6" fill="#b9a3df"/><circle cx="41.8" cy="47.7" r="1.5" fill="#1d1a18"/><circle cx="50.2" cy="47.7" r="1.5" fill="#1d1a18"/><path d="M44.7 50.5h2.6l-1.3 1.5Z" fill="#f08d9c"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Cat-doku</b><span>Sudoku with cats</span></button>
       </div>
       </div>
       <p class="home-links"><a class="site-links" href="../../">← All apps</a><button class="install" id="btnInstallHome" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install app</button></p>
@@ -890,7 +904,7 @@ applyTheme();
     <div class="cal" id="calGrid"></div>
     <p class="daily-info" id="dailyInfo"></p>
     <button class="btn primary daily-play" id="btnDailyPlay">Play</button>
-    <p class="about daily-about">One Classic (9×9), one Mirror (6×6), one Slider (9×9) and one Killer (9×9) puzzle a day, the same for every player and played as Challenge. Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Solve the day's puzzle on that day, in any of the four games, to grow your streak; earlier days still earn their star.</p>
+    <p class="about daily-about">One Classic (9×9), one Mirror (6×6), one Slider (9×9), one Killer (9×9) and one Cat-doku (6×6) puzzle a day, the same for every player and played as Challenge. Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Solve the day's puzzle on that day, in any of the five games, to grow your streak; earlier days still earn their star.</p>
   </section>
   </div>
   <div class="cover" id="settingsCover" hidden>
@@ -924,7 +938,7 @@ applyTheme();
       <div class="mgroup site-links">
         <a class="mrow" href="../../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
-      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Slider version 9 (Dec 16, 2026).</span></footer>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Slider version 10 (Dec 21, 2026).</span></footer>
     </div>
     <div class="pg" data-page="awards" hidden>
       <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
@@ -960,8 +974,8 @@ applyTheme();
       <p><b>Out of place.</b> A light amber tint marks every digit that is not where it was before the mix, so the tinted rows and columns are the ones to slide. A line loses its tint as soon as it slides home, and you see it happen while you drag. Turn the tint off under Game settings for a harder game.</p>
       <p><b>Slides and par.</b> Each puzzle is a solved Sudoku that was mixed up by a few slides, and par is how many. The counter above the board counts your slides; sliding the same line again straight away still counts as one slide, and Undo takes back the last one. Finish on par, or under it if you find a shortcut.</p>
       <p><b>Hints.</b> A hint makes one slide for you, on a route back to a Sudoku, and counts as a slide. Starter and Easy games have no hints, Medium has one, Hard and Expert have two.</p>
-      <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9), one Mirror puzzle (6×6), one Slider puzzle (9×9) and one Killer puzzle (9×9), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in any of the four games, adds a day to your streak; earlier days still earn their star.</p>
-      <p><b>Classic, Mirror, Slider and Killer.</b> Sudoku, Mirror Sudoku, Slider Sudoku and Killer Sudoku are one app. It opens on a home screen with today's daily puzzle, your streak and a tile for each game; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again. In Killer, dashed cages show the sum of their digits, and no digit repeats inside a cage.</p>
+      <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9), one Mirror puzzle (6×6), one Slider puzzle (9×9), one Killer puzzle (9×9) and one Cat-doku (6×6), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in any of the five games, adds a day to your streak; earlier days still earn their star.</p>
+      <p><b>Classic, Mirror, Slider, Killer and Cat-doku.</b> Sudoku, Mirror Sudoku, Slider Sudoku, Killer Sudoku and Cat-doku are one app. It opens on a home screen with today's daily puzzle, your streak and a tile for each game; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again. In Killer, dashed cages show the sum of their digits, and no digit repeats inside a cage. Cat-doku is Sudoku with nine cats in place of the digits.</p>
       <p><b>Challenge or Coach.</b> Choose how you want to play in Settings, under Play style. Challenge, the default, gives each level its hints and keeps your best times. Coach gives unlimited hints at every level and doesn't set a best time. A new game takes the style set when it starts and keeps it (the pill above the board shows a locked Coach in a Challenge game). Daily puzzles are always Challenge.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><b>Moving to another device.</b> Your progress stays in this browser. To take it to a new phone or another browser, open Settings, then Back up progress: save a backup there, and restore it on the other device.</p>
@@ -982,7 +996,7 @@ applyTheme();
     </div>
     <div class="pg" data-page="backup" hidden>
       <div class="pg-card">
-        <div class="about"><p>Your streak, awards, statistics, best times and saved games are kept only in this browser. Save a backup to keep them safe, or to move them to a new phone or another browser. One backup holds all four games.</p></div>
+        <div class="about"><p>Your streak, awards, statistics, best times and saved games are kept only in this browser. Save a backup to keep them safe, or to move them to a new phone or another browser. One backup holds all five games.</p></div>
         <p class="bk-sum"><span>In this browser</span><b id="bkNow"></b></p>
         <p class="bk-msg" id="bkTopMsg" role="status"></p>
       </div>
@@ -1017,7 +1031,7 @@ applyTheme();
       <p><b>The slides make every arrangement.</b> A slide moves the cells of one line round a cycle. Together the row and column slides of a 9×9 grid make every even permutation of its 81 cells (the alternating group A<sub>81</sub>), and on 4×4 and 6×6 every permutation (S<sub>16</sub> and S<sub>36</sub>): a group computation (the Schreier–Sims algorithm) confirms it. Since each digit appears N times, swapping two equal digits changes nothing, so from any mixed grid you can reach every arrangement of the digits, including every one of the 6,670,903,752,021,072,936,960 completed 9×9 Sudoku grids.</p>
       <p><b>Clashes.</b> For every row, column and box, the clash count adds up how many digits are missing from it, so it is zero exactly when the grid is a Sudoku. A red digit repeats in one of its units.</p>
       <p><b>Hints.</b> A hint knows the way back: undo your own slides, then undo the mix. It tidies that route (slides of the same line in a run add up, and slides that cancel drop out) and plays its first slide. If a search finds a Sudoku within two slides of where you are, it takes that shorter route instead.</p>
-      <p class="install-help"><b>Install.</b> The Install row in the Settings menu (also on the home and New game screens, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then all four games work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
+      <p class="install-help"><b>Install.</b> The Install row in the Settings menu (also on the home and New game screens, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then all five games work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
       <p id="countNote" hidden><b>Anonymous counts.</b> To see how many people play, the app counts page opens, installs, games started and solved, and shares with GoatCounter (goatcounter.com). It sets no cookies and stores no personal data, and your games and best times stay in this browser.</p>
       <p class="privacy-link"><a href="../privacy.html">Privacy policy</a>: what Sudoku keeps on your device and what it counts.</p>
       <p class="site-links"><a href="../../">← All apps</a> · Also here: <a href="../">Sudoku</a>, <a href="../mirror/">Mirror Sudoku</a>, <a href="../../sliding-puzzle/">Sliding Puzzle</a>, <a href="../../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
@@ -1607,6 +1621,8 @@ const BEST_BOOKS = [
     id: (n, l) => `${n}-${l}` },
   { game: "killer", name: "Killer", key: "icerm-killer-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9], expert: [9] },
     id: (n, l) => `${n}-${l}` },
+  { game: "cat", name: "Cat-doku", key: "icerm-cat-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9], expert: [9] },
+    id: (n, l) => `${n}-${l}` },
 ];
 const LEVEL_WORD = { starter: "Starter", easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
 function bestOf(book, n, l) {
@@ -1637,8 +1653,8 @@ function tipDone() { firstTip = false; }
 // ───────────────────────── New game, pause, timer ─────────────────────────
 // The play style for the game about to start: Settings' Play style (coachPref()), read when the New game sheet opens. It takes effect when a game starts.
 let sheetCoach = false;
-// Classic, Mirror, Slider and Killer Sudoku are one app: the New game sheet's "Which Sudoku?" switches page.
-const GAME = "slider", GAME_URL = { classic: "../", mirror: "../mirror/", slider: "./", killer: "../killer/" };   // each game's page, from this one
+// Classic, Mirror, Slider and Killer Sudoku and Cat-doku are one app: the New game sheet's "Which Sudoku?" switches page.
+const GAME = "slider", GAME_URL = { classic: "../", mirror: "../mirror/", slider: "./", killer: "../killer/", cat: "../cat/" };   // each game's page, from this one
 let sheetSize = 9;
 function levelInfo(level, n) {
   const L = LEVELS[level], h = L.hints;
@@ -1858,7 +1874,7 @@ async function share(text, url, btn, title = "Slider Sudoku") {
 const pageUrl = () => location.origin + location.pathname;                     // this game, without ?source=app or #…
 const appUrl = () => new URL(APP_ROOT || "./", location.href).href;           // the Sudoku app (Classic side)
 $("btnShareWin").addEventListener("click", e => share(winShare || "I solved a Slider Sudoku. Try one:", pageUrl(), e.currentTarget).then(ok => ok && countHit("sudoku-share-result", "Shared a result")));
-$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic, Mirror, Slider and Killer. Fresh puzzles every time, a daily puzzle, and it works offline.", appUrl(), e.currentTarget, "Sudoku").then(ok => ok && countHit("sudoku-share-app", "Shared the app")));
+$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic, Mirror, Slider, Killer and Cat-doku. Fresh puzzles every time, a daily puzzle, and it works offline.", appUrl(), e.currentTarget, "Sudoku").then(ok => ok && countHit("sudoku-share-app", "Shared the app")));
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") { if (G && !ended() && !sheetOpen && !homeOpen && !busy) setPaused(true); save(); }
@@ -1918,7 +1934,7 @@ document.addEventListener("keydown", e => {
 }
 
 // ───────────────────────── Daily puzzle and streak ─────────────────────────
-// Every day has one Classic, one Mirror, one Slider and one Killer puzzle, the same for every player and made on the device: the generator's random
+// Every day has one Classic, one Mirror, one Slider, one Killer and one Cat-doku puzzle, the same for every player and made on the device: the generator's random
 // numbers come from a seed made of the game and the date (the player's own calendar day), so no server is needed. The level
 // follows the weekday. Solving a day's puzzle on that day adds to the streak (any game counts); earlier days still earn
 // their star on the calendar. Daily puzzles are played as Challenge and keep their own times instead of best times.
@@ -2053,7 +2069,7 @@ function recordStat(what) {
 }
 const dailyCount = () => Object.values(dailyBook()).reduce((a, g) => a + Object.keys(g || {}).length, 0);
 function showStats() {
-  const s = streak(), b = statsBook(), games = [["classic", "Classic"], ["mirror", "Mirror"], ["slider", "Slider"], ["killer", "Killer"]].sort((x, y) => (y[0] === GAME) - (x[0] === GAME));
+  const s = streak(), b = statsBook(), games = [["classic", "Classic"], ["mirror", "Mirror"], ["slider", "Slider"], ["killer", "Killer"], ["cat", "Cat-doku"]].sort((x, y) => (y[0] === GAME) - (x[0] === GAME));
   $("stStreak").textContent = s.now; $("stLongest").textContent = s.longest; $("stDaily").textContent = dailyCount();
   const row = (label, f) => `<tr><th scope="row">${label}</th>${games.map(([g]) => `<td>${f(statsOf(b, g), g)}</td>`).join("")}</tr>`;
   $("statTable").innerHTML = `<thead><tr><td></td>${games.map(([, n]) => `<th scope="col">${n}</th>`).join("")}</tr></thead><tbody>`
@@ -2098,12 +2114,20 @@ const AWARDS = [
     ["Expert", "Solve an Expert Killer", "stars4", d => [+!!d.killer.expert, 1]],
     ["Every size", "Solve a Killer 4×4, 6×6 and 9×9", "sizes", d => [d.killer.sizes.size, 3]],
     ["Quick Medium", "Solve a 9×9 Medium Killer in under 15 minutes", "bolt", d => [+(d.killer.time("medium", 9) < 900000), 1]]]],
+  ["Cat-doku", "cat", [
+    ["Easy", "Solve an Easy Cat-doku", "stars1", d => [+!!d.cat.easy, 1]],
+    ["Medium", "Solve a Medium Cat-doku", "stars2", d => [+!!d.cat.medium, 1]],
+    ["Hard", "Solve a Hard Cat-doku", "stars3", d => [+!!d.cat.hard, 1]],
+    ["Expert", "Solve an Expert Cat-doku", "stars4", d => [+!!d.cat.expert, 1]],
+    ["Every size", "Solve a Cat-doku 4×4, 6×6 and 9×9", "sizes", d => [d.cat.sizes.size, 3]],
+    ["Quick Medium", "Solve a 6×6 Medium Cat-doku in under 3 minutes", "bolt", d => [+(d.cat.time("medium", 6) < 180000), 1]]]],
   ["Skill", "skill", [
     ["Flawless", "Solve a puzzle with no wrong digit and no hint", "heart", d => [d.flawless, 1]],
     ["10 flawless", "Solve 10 puzzles with no wrong digit and no hint", "heart", d => [d.flawless, 10]],
     ["Both games", "Solve a Classic and a Mirror puzzle", "both", d => [+d.classic.any + +d.mirror.any, 2]],
     ["All three", "Solve a Classic, a Mirror and a Slider puzzle", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any, 3]],
     ["All four", "Solve a Classic, a Mirror, a Slider and a Killer puzzle", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any + +d.killer.any, 4]],
+    ["All five", "Solve a Classic, a Mirror, a Slider, a Killer and a Cat-doku", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any + +d.killer.any + +d.cat.any, 5]],
     ["25 solved", "Solve 25 puzzles, any game or level", "n25", d => [d.solved, 25]]]],
 ];
 // Levels and sizes count Challenge solves (the best times) and daily puzzles, so awards reach back to earlier games.
@@ -2112,7 +2136,7 @@ function awardData() {
   for (const book of BEST_BOOKS) {
     const g = { sizes: new Set() }, c = statsOf(st, book.game);
     for (const [l, ns] of Object.entries(book.levels)) if (l !== "starter") for (const n of ns) if (bestOf(book, n, l)) { g[l] = true; g.sizes.add(n); }
-    for (const k in days[book.game] || {}) { g[dailyLevel(k)] = true; g.sizes.add(book.game === "mirror" ? 6 : 9); }
+    for (const k in days[book.game] || {}) { g[dailyLevel(k)] = true; g.sizes.add(book.game === "mirror" || book.game === "cat" ? 6 : 9); }
     g.any = g.sizes.size > 0 || c.solved > 0;
     g.time = (l, n) => bestOf(book, n, l) || Infinity;
     d[book.game] = g; d.solved += c.solved; d.flawless += c.flawless;
@@ -2172,7 +2196,7 @@ function showAwards() {
 const PAGE_TITLES = { awards: "Awards", stats: "Statistics", options: "Game settings", howto: "How to play", rules: "Rules", about: "About Slider Sudoku" };
 let settingsPage = "", pageBack = null;
 function showMenu() {
-  const [got, all] = awardCount(), b = statsBook(), solved = ["classic", "mirror", "slider", "killer"].reduce((a, g) => a + statsOf(b, g).solved, 0);
+  const [got, all] = awardCount(), b = statsBook(), solved = ["classic", "mirror", "slider", "killer", "cat"].reduce((a, g) => a + statsOf(b, g).solved, 0);
   $("awVal").textContent = `${got}/${all}`;
   $("stVal").textContent = solved ? `${solved} solved` : "";
 }
@@ -2231,7 +2255,7 @@ showStyle();
 // awards are worked out from these) as JSON in base64: one line of text that survives being pasted into a chat or a note. It is
 // saved as a .txt file or copied. Restoring replaces this browser's progress and reloads the page. Nothing is sent anywhere.
 PAGE_TITLES.backup = "Back up progress";
-const BK_HEAD = "SUDOKU-BACKUP-1", BK_KEYS = /^icerm-([a-z]+-)?sudoku-/;   // every game's keys: icerm-sudoku-…, icerm-mirror-sudoku-…, icerm-slider-sudoku-…, icerm-killer-sudoku-…
+const BK_HEAD = "SUDOKU-BACKUP-1", BK_KEYS = /^icerm-([a-z]+-)?sudoku-/;   // every game's keys: icerm-sudoku-…, icerm-mirror-sudoku-…, icerm-slider-sudoku-…, icerm-killer-sudoku-…, icerm-cat-sudoku-…
 const BK_SKIP = ["icerm-sudoku-installed", "icerm-sudoku-backed-up"];   // flags about this device, not progress
 let bkPending = null;
 function bkData() {
@@ -2288,11 +2312,11 @@ function bkSummary(data) {
   if (s) parts.push(`${s}-day streak`);
   const d = Object.values(daily).reduce((a, g) => a + Object.keys(g || {}).length, 0);
   if (d) parts.push(n(d, "daily puzzle"));
-  const solved = ["classic", "mirror", "slider", "killer"].reduce((a, g) => a + (+statsOf(stats, g).solved || 0), 0);
+  const solved = ["classic", "mirror", "slider", "killer", "cat"].reduce((a, g) => a + (+statsOf(stats, g).solved || 0), 0);
   if (solved) parts.push(`${n(solved, "game")} solved`);
-  const times = ["icerm-sudoku-best", "icerm-mirror-sudoku-best", "icerm-slider-sudoku-best", "icerm-killer-sudoku-best"].reduce((a, k) => a + Object.values(get(k)).filter(t => t > 0).length, 0);
+  const times = ["icerm-sudoku-best", "icerm-mirror-sudoku-best", "icerm-slider-sudoku-best", "icerm-killer-sudoku-best", "icerm-cat-sudoku-best"].reduce((a, k) => a + Object.values(get(k)).filter(t => t > 0).length, 0);
   if (times) parts.push(n(times, "best time"));
-  const playing = [["icerm-sudoku-v1", "Classic"], ["icerm-mirror-sudoku-v1", "Mirror"], ["icerm-slider-sudoku-v1", "Slider"], ["icerm-killer-sudoku-v1", "Killer"]]
+  const playing = [["icerm-sudoku-v1", "Classic"], ["icerm-mirror-sudoku-v1", "Mirror"], ["icerm-slider-sudoku-v1", "Slider"], ["icerm-killer-sudoku-v1", "Killer"], ["icerm-cat-sudoku-v1", "Cat-doku"]]
     .filter(([k]) => { const g = get(k); return Array.isArray(g.values) && !g.won && !g.lost; }).map(([, w]) => w);
   if (playing.length) parts.push(playing.length === 1 ? `a ${playing[0]} game in progress` : `${playing.join(" and ").replace(/ and (?=.* and )/, ", ")} games in progress`);
   return parts.join(" · ");
@@ -2384,13 +2408,13 @@ $("btnBkRestore").addEventListener("click", bkRestore);
 bkLast();
 
 // ───────────────────────── Home screen ─────────────────────────
-// Sudoku opens on a home screen, the hub for all four games: today's daily puzzle with the streak, Continue for the game
-// played last (in any of the four, with a small picture of its board), New Game, the four games to explore, and tabs
+// Sudoku opens on a home screen, the hub for all five games: today's daily puzzle with the streak, Continue for the game
+// played last (in any of the five, with a small picture of its board), New Game, the five games to explore, and tabs
 // along the bottom for the daily calendar, statistics, awards and settings. The house button in the header comes back to
 // it, and the clock stops while it is open.
-const GAMES = { classic: ["Classic", "icerm-sudoku-v1", 9], mirror: ["Mirror", "icerm-mirror-sudoku-v1", 6], slider: ["Slider", "icerm-slider-sudoku-v1", 9], killer: ["Killer", "icerm-killer-sudoku-v1", 9] };
+const GAMES = { classic: ["Classic", "icerm-sudoku-v1", 9], mirror: ["Mirror", "icerm-mirror-sudoku-v1", 6], slider: ["Slider", "icerm-slider-sudoku-v1", 9], killer: ["Killer", "icerm-killer-sudoku-v1", 9], cat: ["Cat-doku", "icerm-cat-sudoku-v1", 6] };
 const LEVEL_WORDS = { starter: "Starter", easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
-// The game to continue: the one played last that is not over, in any of the four games (this page's game wins a tie;
+// The game to continue: the one played last that is not over, in any of the five games (this page's game wins a tie;
 // games saved before the home hub have no time of play).
 function lastGame() {
   let pick = null;
@@ -2402,8 +2426,16 @@ function lastGame() {
   }
   return pick;
 }
-// A small picture of a board: its digits (the player's own in blue) and the boxes, or Mirror's regions, in thick lines.
-function miniBoard(s, n) {
+// Cat-doku's cats on the small board: a head with two ears in each cat's main colour.
+const MINI_FUR = ["", "#f28a26", "#2f2d38", "#ffffff", "#8a9bb3", "#f6c48f", "#e9d3b0", "#2a2932", "#b07a43", "#b9a3df"];
+function miniCat(x, y, r, fur) {
+  const f = v => +v.toFixed(2);
+  return `<path class="mb-cat" fill="${fur}" d="M${f(x - r * .95)} ${f(y - r * .1)}L${f(x - r * .8)} ${f(y - r * 1.1)}L${f(x - r * .15)} ${f(y - r * .65)}Z`
+    + `M${f(x + r * .95)} ${f(y - r * .1)}L${f(x + r * .8)} ${f(y - r * 1.1)}L${f(x + r * .15)} ${f(y - r * .65)}Z"/>`
+    + `<ellipse class="mb-cat" fill="${fur}" cx="${f(x)}" cy="${f(y)}" rx="${f(r)}" ry="${f(r * .86)}"/>`;
+}
+// A small picture of a board: its digits (the player's own in blue), or Cat-doku's cats, and the boxes, or Mirror's regions, in thick lines.
+function miniBoard(s, n, game) {
   const c = 100 / n, br = n === 9 ? 3 : 2, bc = n / br, f = x => +x.toFixed(2);
   const reg = Array.isArray(s.region) && s.region.length === n * n ? s.region : null;
   const unit = i => reg ? reg[i] : Math.floor(Math.floor(i / n) / br) * (n / bc) + Math.floor(i % n / bc);
@@ -2415,7 +2447,8 @@ function miniBoard(s, n) {
   }
   for (let i = 0; i < n * n; i++) {
     const d = s.values[i];
-    if (d) digits += `<text x="${f((i % n + .5) * c)}" y="${f((Math.floor(i / n) + .5) * c + c * .22)}"${Array.isArray(s.puzzle) && !s.puzzle[i] ? ' class="mb-you"' : ""}>${d}</text>`;
+    if (d && game === "cat") digits += miniCat((i % n + .5) * c, (Math.floor(i / n) + .55) * c, c * .3, MINI_FUR[d]);
+    else if (d) digits += `<text x="${f((i % n + .5) * c)}" y="${f((Math.floor(i / n) + .5) * c + c * .22)}"${Array.isArray(s.puzzle) && !s.puzzle[i] ? ' class="mb-you"' : ""}>${d}</text>`;
   }
   return `<svg viewBox="0 0 100 100"><rect class="mb-bg" width="100" height="100" rx="5"/><path class="mb-thin" d="${thin}"/><path class="mb-thick" d="${thick}"/>`
     + `<rect class="mb-frame" width="100" height="100" rx="5"/><g class="mb-d" font-size="${f(c * .62)}">${digits}</g></svg>`;
@@ -2434,7 +2467,7 @@ function showHome() {
   btn.hidden = !last;
   if (last) {
     const { game, s: g, n } = last, what = `${GAMES[game][0]} · ${n}×${n} · ${LEVEL_WORDS[g.level] || ""}${g.daily ? " · Daily" : ""}`;
-    $("contBoard").innerHTML = miniBoard(g, n);
+    $("contBoard").innerHTML = miniBoard(g, n, game);
     $("continueSub").textContent = what;
     $("continueNote").textContent = g.daily ? (g.daily === k ? "Today's daily puzzle" : `Daily puzzle, ${dayText(g.daily)}`) : "Your progress is saved";
     btn.dataset.game = game;
