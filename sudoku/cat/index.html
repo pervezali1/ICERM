@@ -16,11 +16,11 @@ try { if (new URLSearchParams(location.search).get("via") === "play") sessionSto
 function inPlayApp() { try { return sessionStorage.getItem("icerm-sudoku-play") === "1"; } catch (e) { return false; } }
 if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true) document.documentElement.classList.add("installed");
 </script>
-<title>Cat-doku · ICERM showcase</title>
+<title>Cat Naps · ICERM showcase</title>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<meta name="description" content="Cat-doku: Sudoku with nine cats in place of the digits, for phone and desktop. 4×4, 6×6 and 9×9, every puzzle with exactly one solution, graded Easy to Expert. Notes, undo, hints that explain the next step, and a daily puzzle.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4.5 15 6 3.5 14 9ZM27.5 15 26 3.5 18 9Z' fill='%23f28a26' stroke='%232b2522' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cellipse cx='16' cy='18.5' rx='13' ry='11' fill='%23f28a26' stroke='%232b2522' stroke-width='1.6'/%3E%3Ccircle cx='11' cy='17.5' r='2.1' fill='%232b2522'/%3E%3Ccircle cx='21' cy='17.5' r='2.1' fill='%232b2522'/%3E%3Cpath d='M14.3 21.3h3.4L16 23.2Z' fill='%23f08d9c'/%3E%3C/svg%3E">
+<meta name="description" content="Cat Naps: put one cat in every row, column and coloured region, with no two cats touching. For phone and desktop, 5×5, 7×7 and 9×9, every puzzle with exactly one solution, graded Easy to Expert. Hints that explain the next step, three hearts and a daily puzzle.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='5' fill='%23c9defa'/%3E%3Cpath d='M5.5 16 7 5.5 14 10ZM26.5 16 25 5.5 18 10Z' fill='%23f28a26' stroke='%232b2522' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cellipse cx='16' cy='18.5' rx='11.5' ry='10' fill='%23f28a26' stroke='%232b2522' stroke-width='1.5'/%3E%3Cpath d='M9.5 18q2-2.2 4 0M18.5 18q2-2.2 4 0' fill='none' stroke='%232b2522' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M14.6 21.4h2.8L16 23Z' fill='%23f08d9c'/%3E%3C/svg%3E">
 <style>
   :root {
     --n: 9; --fs: 0.066; --nfs: 0.029; --nc: 3; --nr: 3; --padc: 3;   /* grid size, digit and note sizes (fractions of the board), notes grid, sideways keypad columns: set per size */
@@ -442,7 +442,10 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .mb-d { fill: var(--text-primary); font-weight: 600; text-anchor: middle; }
   .mb-d .mb-you { fill: var(--accent); font-weight: 500; }
   .mb-cat { stroke: #2b2522; stroke-width: .5; stroke-linejoin: round; }
-  .gi-cat { stroke: #2b2522; stroke-width: 1.1; stroke-linejoin: round; }
+  .gi-cat { stroke: #2b2522; stroke-width: .9; stroke-linejoin: round; }
+  .gi-nap { fill: none; stroke: #2f3640; stroke-width: 1.9; stroke-linecap: square; }
+  .gi-nap-thin { fill: none; stroke: rgba(40, 46, 56, .18); stroke-width: .8; }
+  :root { --nap0: #f8cfdc; --nap1: #f8eba0; --nap2: #c9defa; --nap3: #c2e9cf; --nap4: #ddd1f7; --nap5: #fdd3b0; --nap6: #bfe6e6; --nap7: #dff0ae; --nap8: #e6dccb; }   /* Cat Naps' region colours */
   .cont-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .cont-text b { font-size: clamp(16px, 5.2vw, 21px); font-weight: 720; line-height: 1.2; letter-spacing: -.01em; }
   .cont-text span { font-size: 14.5px; line-height: 1.3; color: var(--text-secondary); }
@@ -454,7 +457,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   }
   .home-new svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
   .home .home-h { margin: 8px 0 -4px; font-size: 19px; font-weight: 700; color: var(--text-primary); }
-  .explore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* four games two by two, icon beside the name, and Cat-doku across */
+  .explore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* four games two by two, icon beside the name, and Cat Naps across */
   .explore button[data-game="cat"] { grid-column: 1 / -1; }
   .explore button {
     display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 12px; row-gap: 1px; align-items: center; text-align: left;
@@ -585,7 +588,7 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .tile.fire b { color: #d2600f; }
   table.best.stat-table { width: 100%; }
   table.stat-table td { font-weight: 600; color: var(--text-primary); }
-  table.stat-table thead th { white-space: nowrap; padding-left: 2px; padding-right: 2px; }   /* five games: Cat-doku on one line */
+  table.stat-table thead th { white-space: nowrap; padding-left: 2px; padding-right: 2px; }   /* five games: Cat Naps on one line */
   .aw-sum { margin: 14px 0 0; font-size: 14px; color: var(--text-secondary); }
   .aw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 8px; margin: 4px 0 4px; }
   .aw { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
@@ -720,37 +723,66 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
     .ic-btns { margin-top: 8px; }
     .ic-btns .btn { min-height: 42px; font-size: 15px; }
   }
-  /* Cat-doku: each cell shows a cat, drawn from the SVG symbols at the top of the page (#cat1 to #cat9). The clues sit on a
-     soft tile, so they read as fixed; your own cats have none. Notes are small cats, keys show the cat and how many are left. */
-  :root { --given-bg: #e7ebf1; --reveal: #7a4fd0; }
-  .cell .v { display: grid; place-items: center; width: 100%; height: 100%; }
+  /* Cat Naps: the board is split into coloured regions with thick borders between them. A tap crosses a square out (a small
+     ×), a double tap puts the region's cat there. Squares a cat rules out show a lighter × when "Cross out around each cat"
+     is on. The region colours --nap0 … --nap8 are shared with the home screen. The strip under the tools has one cushion per region, with its cat once it is placed. */
+  :root {
+    --nap-line: rgba(40, 46, 56, .16); --nap-edge: #2f3640; --nap-x: #47505c; --reveal: #7a4fd0;
+  }
+  .board { touch-action: none; background: var(--line-strong); border-color: var(--nap-edge); }
+  .cell { border-right: 1px solid var(--nap-line); border-bottom: 1px solid var(--nap-line); touch-action: none; }
+  .cell.er { border-right: 2.5px solid var(--nap-edge); }
+  .cell.eb { border-bottom: 2.5px solid var(--nap-edge); }
+  .cell.cl { border-right: 0; }
+  .cell.rl { border-bottom: 0; }
+  .cell.r0 { background: var(--nap0); } .cell.r1 { background: var(--nap1); } .cell.r2 { background: var(--nap2); }
+  .cell.r3 { background: var(--nap3); } .cell.r4 { background: var(--nap4); } .cell.r5 { background: var(--nap5); }
+  .cell.r6 { background: var(--nap6); } .cell.r7 { background: var(--nap7); } .cell.r8 { background: var(--nap8); }
+  .cell .v { display: grid; place-items: center; width: 100%; height: 100%; pointer-events: none; }
   .cell .v .cat { width: 80%; height: 80%; }
-  .cell.given .v { width: 90%; height: 90%; border-radius: 24%; background: var(--given-bg); }
-  .cell.given .v .cat { width: 88%; height: 88%; }
-  .cell.given.bad .v { box-shadow: inset 0 0 0 2px var(--bad); }
-  .cell.revealed .v { width: 90%; height: 90%; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--reveal); }
-  .cell .notes { inset: 3%; }
-  .cell .notes span .cat { width: 90%; height: 90%; }
-  .cell .notes span.hl { border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--same); }
-  .cell.ic-c .notes span { text-decoration: none; position: relative; border-radius: 50%; }
-  .cell.ic-c .notes span.ic-k { box-shadow: inset 0 0 0 1.8px var(--ic-key); background: var(--ic-key-bg); }
-  .cell.ic-c .notes span.ic-g { box-shadow: inset 0 0 0 2px var(--ok); background: var(--ic-ok-bg); }
-  .cell.ic-c .notes span.ic-x .cat { opacity: .3; }
-  .cell.ic-c .notes span.ic-x::after { content: ""; position: absolute; left: 6%; right: 6%; top: calc(50% - 1px); height: 2px; border-radius: 1px; background: var(--bad); transform: rotate(-45deg); }
-  .key b { display: grid; place-items: center; line-height: 0; }
-  .key .cat { width: min(40px, 84%); height: auto; aspect-ratio: 1; }
-  .pad.pencil .key .cat { width: min(24px, 62%); opacity: .8; }
-  @media (orientation: landscape) and (min-width: 700px) { .key .cat { width: auto; height: clamp(26px, calc(9vh - 14px), 46px); } }   /* the keys are 9vh high there */
-  @media (max-height: 620px) and (orientation: portrait) { .key .cat { width: min(30px, 84%); } }
+  .cell .v .x { width: 40%; height: 40%; fill: none; stroke: var(--nap-x); stroke-width: 2.6; stroke-linecap: round; }
+  .cell.auto .v .x { opacity: .38; stroke-width: 2.2; }
+  .board.kbd .cell.sel::after { content: ""; position: absolute; inset: 2px; border-radius: 4px; box-shadow: inset 0 0 0 2.5px var(--accent); pointer-events: none; }
+  .cell.bad .v .cat { filter: drop-shadow(0 0 0 var(--bad)); }
+  .cell.bad .v { box-shadow: inset 0 0 0 3px var(--bad); border-radius: 50%; width: 88%; height: 88%; background: rgba(200, 50, 47, .16); }
+  .cell.revealed .v { width: 88%; height: 88%; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--reveal); }
+  .cell.plop .v .cat { animation: plop .45s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes plop { from { transform: scale(.3); opacity: .2; } }
+  .cell.shake .v { animation: shake .5s ease-in-out; }
+  @keyframes shake { 20% { transform: translateX(-12%); } 40% { transform: translateX(10%); } 60% { transform: translateX(-7%); } 80% { transform: translateX(4%); } }
+  .cell.flash { animation: flash 1s ease-out; }
+  @keyframes flash { 0%, 35% { box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, .55); } }
+  .board.won .cell { animation: catwave 1.1s ease-in-out both; animation-delay: calc(var(--d) * 45ms); }
+  @keyframes catwave { 40% { transform: scale(0.92); filter: brightness(1.06); } }
   .cn { white-space: nowrap; font-weight: 650; }
   .cn .cat { width: 1.4em; height: 1.4em; vertical-align: -0.4em; margin-right: .12em; }
-  /* Game settings can show each cat's number (1 to 9) in a corner, on the board and on the keys. */
-  .cat-nums .cell .v:not([data-c="0"])::after { content: attr(data-c); position: absolute; right: 7%; bottom: 3%; font-size: calc(var(--board) * var(--fs) * .4); font-weight: 750; color: var(--text-secondary); }
-  .cat-nums .key b::after { content: attr(data-n); position: absolute; left: 6px; top: 4px; font-size: 11px; font-weight: 700; color: var(--text-secondary); line-height: 1; }
+
+  /* the cushions: one per region, its cat faint until it is placed */
+  .pad { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .key.cushion { height: 54px; padding: 0; border: 1.5px solid var(--nap-line); box-shadow: none; }
+  .key.cushion b { display: grid; place-items: center; line-height: 0; }
+  .key.cushion .cat { width: min(38px, 86%); height: auto; aspect-ratio: 1; opacity: .32; filter: grayscale(.7); transition: opacity .3s, filter .3s; }
+  .key.cushion.on .cat { opacity: 1; filter: none; }
+  .key.cushion small { position: absolute; right: 4px; top: 3px; margin: 0; font-size: 11px; font-weight: 800; color: var(--ok); }
+  .key.cushion:disabled { opacity: 1; }
+  .key.cushion:active:not(:disabled) { filter: brightness(.95); }
+  @media (orientation: landscape) and (min-width: 700px) { .pad { grid-template-columns: repeat(var(--padc), 1fr); } .key.cushion { height: clamp(46px, 9vh, 64px); } }
+  @media (max-height: 620px) and (orientation: portrait) { .key.cushion { height: 46px; } }
+
+  /* the hint card: the squares of the step keep their colour (so "the pink region" is still pink) and the rest of the board dims */
+  .app.ic-on .cell:not(.ic-band):not(.ic-band2):not(.ic-target) .v { opacity: .35; }
+  .app.ic-on .cell:not(.ic-band):not(.ic-band2):not(.ic-target) { filter: saturate(.35) brightness(1.04); }
+  .cell.ic-band2::before { content: ""; position: absolute; inset: 0; background: rgba(255, 186, 0, .2); pointer-events: none; }   /* the rows or columns a region is held in */
+  .cell.ic-key::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--ic-key); pointer-events: none; }
+  .cell.ic-target::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--ok); background: rgba(26, 135, 84, .16); pointer-events: none; }
+  .cell.ic-target .v .cat { opacity: .7; }
+  .cell.ic-x .v .x { opacity: 1; stroke: var(--bad); stroke-width: 3; }
+  .cell.ic-target, .cell.ic-key, .cell.ic-band { box-shadow: none; }
   .cat-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 6px; margin: 4px 0 14px; padding: 0; list-style: none; text-align: center; }
   .cat-list li { display: flex; flex-direction: column; align-items: center; line-height: 1.25; }
   .cat-list .cat { width: 42px; height: 42px; margin-bottom: 3px; }
   .cat-list span { font-size: 12.5px; color: var(--text-secondary); }
+  .rule-pic { display: block; width: min(240px, 70%); margin: 4px auto 12px; }
 </style>
 <style id="darkTheme" media="(prefers-color-scheme: dark)">
   /* Dark mode. Auto (the default) follows the phone's or computer's light or dark setting through this element's media;
@@ -800,7 +832,8 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .gi-thin { stroke: #3d4652; }
   .gi-arrow { stroke: #d6e4ff; }
   .gi-cat, .mb-cat { stroke: #a3acb8; }   /* the black cats show on a dark tile */
-  :root { --given-bg: #2b3039; --reveal: #b592ff; --cat-halo: #5d6573; }
+  :root { --nap0: #763a54; --nap1: #7a6a1c; --nap2: #2f5386; --nap3: #2d6440; --nap4: #553f85; --nap5: #7d4b22; --nap6: #226868; --nap7: #4a7320; --nap8: #5f5544; }
+  .gi-nap { stroke: #c3cbd6; }
   #settingsPanel { background: var(--bg); }
   .mgroup > * + *::before { border-top-color: #2d3139; }
   .mchev { stroke: #5d6571; }
@@ -822,6 +855,10 @@ if (inPlayApp() || matchMedia("(display-mode: standalone), (display-mode: fullsc
   .ic-circle { background: #1d3a2b; }
   :root { --ic-band: #4a3d17; --ic-band2: #2a2618; --ic-key: #b592ff; --ic-key-bg: #352a52; --ic-key-text: #d2bcff; --ic-ok-bg: #173a2a; --ic-ok-text: #7fe0ad; }
   .ic-card { box-shadow: 0 2px 10px rgba(0, 0, 0, .4), 0 0 0 1px var(--border); }
+  /* Cat Naps in the dark: deeper region colours, light edges and crosses, and a pale halo round each cat */
+  :root { --nap-line: rgba(0, 0, 0, .38); --nap-edge: #c3cbd6; --nap-x: #d5dbe3; --reveal: #b592ff; --cat-halo: #5d6573; }
+  .cell.ic-band2::before { background: rgba(255, 196, 0, .16); }
+  .app.ic-on .cell:not(.ic-band):not(.ic-band2):not(.ic-target) { filter: saturate(.35) brightness(.8); }
 </style>
 <script>
 // Appearance: Auto (the default) follows the phone's or computer's light or dark setting through the media of the style above;
@@ -842,7 +879,7 @@ applyTheme();
 <div class="app">
   <header class="bar">
     <button class="hbtn home-btn" id="btnHome" aria-label="Home" title="Home: daily puzzle, the five games, new game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg><span>Home</span></button>
-    <h1>Cat-doku</h1>
+    <h1>Cat Naps</h1>
     <div class="bar-end">
       <button class="install" id="btnInstall" hidden aria-label="Install Sudoku as an app" title="Install Sudoku as an app (works offline)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Install</span></button>
@@ -875,7 +912,7 @@ applyTheme();
   </svg>
 
   <div class="board-wrap">
-    <div class="board" id="board" role="grid" aria-label="Cat-doku board: each row, column and box holds each cat once" tabindex="0"></div>
+    <div class="board" id="board" role="grid" aria-label="Cat Naps board: one cat in every row, column and region, no two touching" tabindex="0"></div>
 
     <div class="cover opaque" id="pauseCover" hidden>
       <div class="sheet">
@@ -913,29 +950,27 @@ applyTheme();
 
   <p class="msg" id="msg" aria-live="polite"></p>
   <section class="ic-card" id="icCard" hidden aria-label="Hint" aria-live="polite">
-    <div class="ic-head"><span class="ic-chip" id="icChip"></span><span class="ic-step" id="icStep"></span><span class="ic-dots" id="icDots" aria-hidden="true"></span><button class="close" id="icClose" aria-label="Close the hint" title="Close (the cat is not placed)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="ic-head"><span class="ic-chip" id="icChip"></span><span class="ic-step" id="icStep"></span><span class="ic-dots" id="icDots" aria-hidden="true"></span><button class="close" id="icClose" aria-label="Close the hint" title="Close (the step is not done)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <p id="icSee"></p>
     <p id="icSo"></p>
     <div class="ic-btns"><button class="btn" id="icBack">Back</button><button class="btn primary" id="icNext">Next</button></div>
-    <button class="ic-skip" id="icSkip" hidden>Skip to the cat</button>
+    <button class="ic-skip" id="icSkip" hidden>Skip to the end</button>
   </section>
 
   <div class="tools">
     <button class="tool" id="btnUndo" aria-label="Undo">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
-    <button class="tool" id="btnErase" aria-label="Erase">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>Erase</button>
-    <button class="tool" id="btnNotes" aria-pressed="false" aria-label="Notes">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Notes<span class="badge" id="notesBadge">OFF</span></button>
-    <button class="tool" id="btnFill" aria-label="Fill notes" title="Fill notes: pencil in every cat that still fits (Coach games)" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path class="dots" d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Fill</button>
+    <button class="tool" id="btnClear" aria-label="Clear your crosses" title="Take away every cross you made (the cats stay)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>Clear</button>
+    <button class="tool" id="btnAutoX" aria-pressed="true" aria-label="Auto cross: each cat crosses out the squares it rules out" title="Each cat crosses out its row, column and region and the squares around it">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 7.5l3 3M10.5 7.5l-3 3M13.5 13.5l3 3M16.5 13.5l-3 3"/></svg>Auto ×<span class="badge" id="autoBadge">ON</span></button>
     <button class="tool" id="btnHint" aria-label="Hint">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Hint<span class="badge" id="hintBadge">0</span><span class="badge bank" id="bankBadge" hidden></span></button>
     <button class="tool" id="btnNew" aria-label="New game">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>New</button>
   </div>
 
-  <div class="pad" id="pad" aria-label="Cats"></div>
+  <div class="pad" id="pad" aria-label="The cats, one for each region: tap one to see its region"></div>
 
   <!-- The New game sheet is a full-page overlay at the page level, above the home screen. -->
   <div class="cover" id="sheet" hidden>
@@ -954,18 +989,18 @@ applyTheme();
           <button data-game="mirror" aria-pressed="false"><b>Mirror</b><span>twin regions</span></button>
           <button data-game="slider" aria-pressed="false"><b>Slider</b><span>slide lines</span></button>
           <button data-game="killer" aria-pressed="false"><b>Killer</b><span>cage sums</span></button>
-          <button data-game="cat" aria-pressed="true"><b>Cat-doku</b><span>cats</span></button>
+          <button data-game="cat" aria-pressed="true"><b>Cat Naps</b><span>cats</span></button>
         </div>
         <div class="sizes" id="sizes" role="group" aria-label="Size">
-          <button data-n="4" aria-pressed="false"><b>4 cats</b><span>4×4</span></button>
-          <button data-n="6" aria-pressed="false"><b>6 cats</b><span>6×6</span></button>
-          <button data-n="9" aria-pressed="true"><b>9 cats</b><span>9×9</span></button>
+          <button data-n="5" aria-pressed="false"><b>5 cats</b><span>5×5</span></button>
+          <button data-n="7" aria-pressed="true"><b>7 cats</b><span>7×7</span></button>
+          <button data-n="9" aria-pressed="false"><b>9 cats</b><span>9×9</span></button>
         </div>
         <div class="levels" id="levels">
-          <button data-level="easy"><b>Easy</b><span>37–40 clues · no hints</span><i class="pb"></i></button>
-          <button data-level="medium"><b>Medium</b><span>30–32 clues · 1 hint</span><i class="pb"></i></button>
-          <button data-level="hard"><b>Hard</b><span>needs pairs · 2 hints</span><i class="pb"></i></button>
-          <button data-level="expert"><b>Expert</b><span>needs triples · 2 hints</span><i class="pb"></i></button>
+          <button data-level="easy"><b>Easy</b><span>last spots · no hints</span><i class="pb"></i></button>
+          <button data-level="medium"><b>Medium</b><span>look ahead · 1 hint</span><i class="pb"></i></button>
+          <button data-level="hard"><b>Hard</b><span>pairs of regions · 2 hints</span><i class="pb"></i></button>
+          <button data-level="expert"><b>Expert</b><span>three regions · 2 hints</span><i class="pb"></i></button>
         </div>
         <div class="row2">
           <button class="btn" id="btnRestart">Restart this one</button>
@@ -1004,7 +1039,7 @@ applyTheme();
       <button class="home-new" id="btnHomeNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New Game</button>
       <h3 class="home-h">Explore Sudoku</h3>
       <div class="explore" id="homeGames" role="group" aria-label="Explore Sudoku: start a new game of">
-        <button data-game="classic"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 32h9.33M41.33 4v9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 32h9.33M41.33 32v9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M4 22.67h9.33M32 4v9.33M4 41.33h9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 41.33h9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 41.33h9.33M32 22.67h9.33M32 32v9.33M32 41.33h9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 41.33h9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 41.33h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Classic</b><span>Traditional</span></button><button data-game="mirror"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="22.67" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="22.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="32" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="32" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="50.67" width="9.33" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M32 4v9.33M4 32h9.33M22.67 13.33v9.33M13.33 22.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M50.67 32v9.33M32 50.67h9.33M41.33 41.33v9.33M41.33 41.33h9.33M32 50.67v9.33M50.67 32h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Mirror</b><span>Twin regions</span></button><button data-game="slider"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="22.67" width="56" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M32 4v9.33M4 32h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M41.33 41.33h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-arrow" d="M12 27.33h40M17 22.83l-5 4.5 5 4.5M47 22.83l5 4.5-5 4.5"/></svg><b>Slider</b><span>Sliding lines</span></button><button data-game="killer"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M18 4v56M46 4v56M4 18h56M4 46h56"/><path class="gi-thick" d="M32 4v56M4 32h56"/><path class="gi-cage" d="M7 7h22v11.5h-11.5v10.5h-10.5ZM35 7h22v22h-11v-11h-11ZM7 35h22v22h-22ZM35 35h22v22h-22Z"/><text class="gi-sum" x="9" y="14">7</text><text class="gi-sum" x="37" y="14">8</text><text class="gi-sum" x="9" y="42">13</text><text class="gi-sum" x="37" y="42">6</text><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Killer</b><span>Cage sums</span></button><button data-game="cat"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thick" d="M32 4v56M4 32h56"/><path class="gi-cat" d="M8.5 19L10 9L16 13.3ZM27.5 19L26 9L20 13.3Z" fill="#f28a26"/><ellipse class="gi-cat" cx="18" cy="19.5" rx="10" ry="8.6" fill="#f28a26"/><circle cx="13.8" cy="19.7" r="1.5" fill="#1d1a18"/><circle cx="22.2" cy="19.7" r="1.5" fill="#1d1a18"/><path d="M16.7 22.5h2.6l-1.3 1.5Z" fill="#f08d9c"/><path class="gi-cat" d="M36.5 19L38 9L44 13.3ZM55.5 19L54 9L48 13.3Z" fill="#2f2d38"/><ellipse class="gi-cat" cx="46" cy="19.5" rx="10" ry="8.6" fill="#2f2d38"/><circle cx="41.8" cy="19.7" r="1.5" fill="#ffd23f"/><circle cx="50.2" cy="19.7" r="1.5" fill="#ffd23f"/><path d="M44.7 22.5h2.6l-1.3 1.5Z" fill="#f08d9c"/><path class="gi-cat" d="M8.5 47L10 37L16 41.3ZM27.5 47L26 37L20 41.3Z" fill="#ffffff"/><ellipse class="gi-cat" cx="18" cy="47.5" rx="10" ry="8.6" fill="#ffffff"/><circle cx="13.8" cy="47.7" r="1.5" fill="#1d1a18"/><circle cx="22.2" cy="47.7" r="1.5" fill="#1d1a18"/><path d="M16.7 50.5h2.6l-1.3 1.5Z" fill="#f08d9c"/><path class="gi-cat" d="M36.5 47L38 37L44 41.3ZM55.5 47L54 37L48 41.3Z" fill="#b9a3df"/><ellipse class="gi-cat" cx="46" cy="47.5" rx="10" ry="8.6" fill="#b9a3df"/><circle cx="41.8" cy="47.7" r="1.5" fill="#1d1a18"/><circle cx="50.2" cy="47.7" r="1.5" fill="#1d1a18"/><path d="M44.7 50.5h2.6l-1.3 1.5Z" fill="#f08d9c"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Cat-doku</b><span>Sudoku with cats</span></button>
+        <button data-game="classic"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 32h9.33M41.33 4v9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 32h9.33M41.33 32v9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M4 22.67h9.33M32 4v9.33M4 41.33h9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 41.33h9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 41.33h9.33M32 22.67h9.33M32 32v9.33M32 41.33h9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 41.33h9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 41.33h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Classic</b><span>Traditional</span></button><button data-game="mirror"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="22.67" y="4" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="13.33" y="13.33" width="9.33" height="9.33"/><rect class="gi-fill" x="4" y="22.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="32" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="41.33" width="9.33" height="9.33"/><rect class="gi-fill" x="32" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="41.33" y="50.67" width="9.33" height="9.33"/><rect class="gi-fill" x="50.67" y="50.67" width="9.33" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><path class="gi-thick" d="M32 4v9.33M4 32h9.33M22.67 13.33v9.33M13.33 22.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M50.67 32v9.33M32 50.67h9.33M41.33 41.33v9.33M41.33 41.33h9.33M32 50.67v9.33M50.67 32h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Mirror</b><span>Twin regions</span></button><button data-game="slider"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><rect class="gi-fill" x="4" y="22.67" width="56" height="9.33"/><path class="gi-thin" d="M13.33 4v9.33M4 13.33h9.33M22.67 4v9.33M4 22.67h9.33M32 4v9.33M4 32h9.33M41.33 4v9.33M4 41.33h9.33M50.67 4v9.33M4 50.67h9.33M13.33 13.33v9.33M13.33 13.33h9.33M22.67 13.33v9.33M13.33 22.67h9.33M32 13.33v9.33M13.33 32h9.33M41.33 13.33v9.33M13.33 41.33h9.33M50.67 13.33v9.33M13.33 50.67h9.33M13.33 22.67v9.33M22.67 13.33h9.33M22.67 22.67v9.33M22.67 22.67h9.33M32 22.67v9.33M22.67 32h9.33M41.33 22.67v9.33M22.67 41.33h9.33M50.67 22.67v9.33M22.67 50.67h9.33M13.33 32v9.33M32 13.33h9.33M22.67 32v9.33M32 22.67h9.33M32 32v9.33M32 32h9.33M41.33 32v9.33M32 41.33h9.33M50.67 32v9.33M32 50.67h9.33M13.33 41.33v9.33M41.33 13.33h9.33M22.67 41.33v9.33M41.33 22.67h9.33M32 41.33v9.33M41.33 32h9.33M41.33 41.33v9.33M41.33 41.33h9.33M50.67 41.33v9.33M41.33 50.67h9.33M13.33 50.67v9.33M50.67 13.33h9.33M22.67 50.67v9.33M50.67 22.67h9.33M32 50.67v9.33M50.67 32h9.33M41.33 50.67v9.33M50.67 41.33h9.33M50.67 50.67v9.33M50.67 50.67h9.33"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-arrow" d="M12 27.33h40M17 22.83l-5 4.5 5 4.5M47 22.83l5 4.5-5 4.5"/></svg><b>Slider</b><span>Sliding lines</span></button><button data-game="killer"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><rect class="gi-bg" x="4" y="4" width="56" height="56" rx="4"/><path class="gi-thin" d="M18 4v56M46 4v56M4 18h56M4 46h56"/><path class="gi-thick" d="M32 4v56M4 32h56"/><path class="gi-cage" d="M7 7h22v11.5h-11.5v10.5h-10.5ZM35 7h22v22h-11v-11h-11ZM7 35h22v22h-22ZM35 35h22v22h-22Z"/><text class="gi-sum" x="9" y="14">7</text><text class="gi-sum" x="37" y="14">8</text><text class="gi-sum" x="9" y="42">13</text><text class="gi-sum" x="37" y="42">6</text><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Killer</b><span>Cage sums</span></button><button data-game="cat"><svg class="gi" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="giNapClip"><rect x="4" y="4" width="56" height="56" rx="4"/></clipPath><g clip-path="url(#giNapClip)"><rect x="4" y="4" width="14" height="14" fill="var(--nap0)"/><rect x="18" y="4" width="14" height="14" fill="var(--nap0)"/><rect x="32" y="4" width="14" height="14" fill="var(--nap0)"/><rect x="46" y="4" width="14" height="14" fill="var(--nap1)"/><rect x="4" y="18" width="14" height="14" fill="var(--nap0)"/><rect x="18" y="18" width="14" height="14" fill="var(--nap0)"/><rect x="32" y="18" width="14" height="14" fill="var(--nap1)"/><rect x="46" y="18" width="14" height="14" fill="var(--nap1)"/><rect x="4" y="32" width="14" height="14" fill="var(--nap2)"/><rect x="18" y="32" width="14" height="14" fill="var(--nap2)"/><rect x="32" y="32" width="14" height="14" fill="var(--nap3)"/><rect x="46" y="32" width="14" height="14" fill="var(--nap1)"/><rect x="4" y="46" width="14" height="14" fill="var(--nap2)"/><rect x="18" y="46" width="14" height="14" fill="var(--nap2)"/><rect x="32" y="46" width="14" height="14" fill="var(--nap3)"/><rect x="46" y="46" width="14" height="14" fill="var(--nap3)"/></g><path class="gi-nap-thin" d="M18 4v14M4 18h14M32 4v14M4 46h14M18 18v14M18 18h14M46 18v14M18 46h14M18 32v14M32 46h14M18 46v14M46 18h14M46 32h14M46 46v14"/><path class="gi-nap" d="M4 32h14M46 4v14M32 18v14M18 32h14M32 18h14M32 32v14M32 32h14M46 32v14M32 46v14M46 46h14"/><path class="gi-cat" d="M20.34 11.56L21.08 6.66L24.02 8.76ZM29.66 11.56L28.92 6.66L25.98 8.76Z" fill="#f28a26"/><ellipse class="gi-cat" cx="25" cy="11.8" rx="4.9" ry="4.21" fill="#f28a26"/><circle cx="22.94" cy="11.9" r="0.73" fill="#1d1a18"/><circle cx="27.06" cy="11.9" r="0.73" fill="#1d1a18"/><path d="M24.36 13.27h1.27l-0.64 0.73Z" fill="#f08d9c"/><path class="gi-cat" d="M48.34 25.55L49.08 20.66L52.02 22.76ZM57.66 25.55L56.92 20.66L53.98 22.76Z" fill="#2f2d38"/><ellipse class="gi-cat" cx="53" cy="25.8" rx="4.9" ry="4.21" fill="#2f2d38"/><circle cx="50.94" cy="25.9" r="0.73" fill="#ffd23f"/><circle cx="55.06" cy="25.9" r="0.73" fill="#ffd23f"/><path d="M52.36 27.27h1.27l-0.64 0.73Z" fill="#f08d9c"/><path class="gi-cat" d="M6.34 39.55L7.08 34.65L10.02 36.76ZM15.66 39.55L14.92 34.65L11.98 36.76Z" fill="#ffffff"/><ellipse class="gi-cat" cx="11" cy="39.8" rx="4.9" ry="4.21" fill="#ffffff"/><circle cx="8.94" cy="39.9" r="0.73" fill="#1d1a18"/><circle cx="13.06" cy="39.9" r="0.73" fill="#1d1a18"/><path d="M10.36 41.27h1.27l-0.64 0.73Z" fill="#f08d9c"/><path class="gi-cat" d="M34.34 53.55L35.08 48.65L38.02 50.76ZM43.66 53.55L42.92 48.65L39.98 50.76Z" fill="#8a9bb3"/><ellipse class="gi-cat" cx="39" cy="53.8" rx="4.9" ry="4.21" fill="#8a9bb3"/><circle cx="36.94" cy="53.9" r="0.73" fill="#1d1a18"/><circle cx="41.06" cy="53.9" r="0.73" fill="#1d1a18"/><path d="M38.36 55.27h1.27l-0.64 0.73Z" fill="#f08d9c"/><rect class="gi-frame" x="4" y="4" width="56" height="56" rx="4"/></svg><b>Cat Naps</b><span>One cat per region</span></button>
       </div>
       </div>
       <p class="home-links"><a class="site-links" href="../../">← All apps</a><button class="install" id="btnInstallHome" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install app</button></p>
@@ -1027,7 +1062,7 @@ applyTheme();
     <div class="cal" id="calGrid"></div>
     <p class="daily-info" id="dailyInfo"></p>
     <button class="btn primary daily-play" id="btnDailyPlay">Play</button>
-    <p class="about daily-about">One Classic (9×9), one Mirror (6×6), one Slider (9×9), one Killer (9×9) and one Cat-doku (6×6) puzzle a day, the same for every player and played as Challenge. Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Solve the day's puzzle on that day, in any of the five games, to grow your streak; earlier days still earn their star.</p>
+    <p class="about daily-about">One Classic (9×9), one Mirror (6×6), one Slider (9×9), one Killer (9×9) and one Cat Naps (7×7) puzzle a day, the same for every player and played as Challenge. Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Solve the day's puzzle on that day, in any of the five games, to grow your streak; earlier days still earn their star.</p>
   </section>
   </div>
   <div class="cover" id="settingsCover" hidden>
@@ -1037,7 +1072,7 @@ applyTheme();
       <div class="mbig">
         <button class="mrow" data-go="awards"><i class="mi-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6h12v7a6 6 0 0 1-12 0Z" fill="#f5b82a"/><path d="M10 8.2H7a3.3 3.3 0 0 0 3.6 5.1M22 8.2h3a3.3 3.3 0 0 1-3.6 5.1" fill="none" stroke="#e39b16" stroke-width="2" stroke-linecap="round"/><path d="M14.6 18.6h2.8V22h-2.8Z" fill="#e39b16"/><rect x="10.5" y="22" width="11" height="4" rx="1.3" fill="#2f6fd0"/><path d="m16 8.4.95 1.9 2.1.3-1.5 1.5.35 2.1-1.9-1-1.9 1 .35-2.1-1.5-1.5 2.1-.3Z" fill="#fff"/></svg></i><span class="mlabel">Awards</span><span class="mval" id="awVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <button class="mrow" data-go="stats"><i class="mi-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6.5" y="17" width="5" height="9" rx="1.3" fill="#9dbcec"/><rect x="13.5" y="11.5" width="5" height="14.5" rx="1.3" fill="#5b8fe0"/><rect x="20.5" y="6" width="5" height="20" rx="1.3" fill="#2f6fd0"/></svg></i><span class="mlabel">Statistics</span><span class="mval" id="stVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-        <a class="mrow" id="coachRow" href="../coach/?from=cat"><i class="mi-circle ic-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7 3.5 13 16 19l12.5-6Z" fill="#1a8754"/><path d="M9 16v5.2c0 1.8 3.1 3.6 7 3.6s7-1.8 7-3.6V16l-7 3.4Z" fill="#136b42"/><path d="M26.5 14v6.5" stroke="#f5b82a" stroke-width="2" stroke-linecap="round"/><circle cx="26.5" cy="21.5" r="1.8" fill="#f5b82a"/></svg></i><span class="mlabel">Intelligent Coach<span class="msub">Learn the logic behind each digit</span></span><span class="mval" id="coachVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+        <a class="mrow" id="coachRow" href="../coach/?from=cat" hidden><i class="mi-circle ic-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7 3.5 13 16 19l12.5-6Z" fill="#1a8754"/><path d="M9 16v5.2c0 1.8 3.1 3.6 7 3.6s7-1.8 7-3.6V16l-7 3.4Z" fill="#136b42"/><path d="M26.5 14v6.5" stroke="#f5b82a" stroke-width="2" stroke-linecap="round"/><circle cx="26.5" cy="21.5" r="1.8" fill="#f5b82a"/></svg></i><span class="mlabel">Intelligent Coach<span class="msub">Learn the logic behind each digit</span></span><span class="mval" id="coachVal"></span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
       <div class="mgroup">
       <div class="mrow appear-row style-row"><i class="mi" style="--c: #1a8754"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z"/></svg></i><span class="mlabel" id="styleLabel">Play style</span><span class="seg" id="playStyle" role="group" aria-labelledby="styleLabel"><button data-style="challenge" aria-pressed="true"><i class="hrt" aria-hidden="true">♥</i> Challenge</button><button data-style="coach" aria-pressed="false"><i aria-hidden="true">∞</i> Coach</button></span><span class="style-note" id="styleNote"></span></div>
@@ -1055,13 +1090,13 @@ applyTheme();
       </div>
       <div class="mgroup">
       <a class="mrow" href="../lab/?from=cat"><i class="mi" style="--c: #d6455d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6.2L5.3 18.4a1.8 1.8 0 0 0 1.6 2.6h10.2a1.8 1.8 0 0 0 1.6-2.6l-5.2-8.7V3.5"/><path d="M7.6 15.2h8.8"/></svg></i><span class="mlabel">Mathematics Lab</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-      <button class="mrow" data-go="about"><i class="mi" style="--c: #5a5fd6"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.7v.1"/></svg></i><span class="mlabel">About Cat-doku</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="mrow" data-go="about"><i class="mi" style="--c: #5a5fd6"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.7v.1"/></svg></i><span class="mlabel">About Cat Naps</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <a class="mrow" href="../privacy.html"><i class="mi" style="--c: #8a56c9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6.2v5.3c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6.2Z"/><path d="m9 12 2.2 2.2L15.3 10"/></svg></i><span class="mlabel">Privacy policy</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
       <div class="mgroup site-links">
         <a class="mrow" href="../../"><i class="mi" style="--c: #d0577f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></i><span class="mlabel">All apps from the workshop</span><svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
-      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Cat-doku version 1 (Dec 21, 2026).</span></footer>
+      <footer>Built for the ICERM Hot Topics workshop "AI-assisted coding for Mathematical Exploration" (Brown University, December 2026). One HTML file, plain JavaScript, no dependencies. <span id="version">Cat Naps version 1 (Dec 21, 2026).</span></footer>
     </div>
     <div class="pg" data-page="awards" hidden>
       <div class="pg-card"><p class="aw-sum" id="awSum"></p><div id="awGroups"></div></div>
@@ -1090,36 +1125,37 @@ applyTheme();
     </div>
     <div class="pg" data-page="options" hidden>
       <div class="pg-card">
-      <label class="check"><input type="checkbox" id="optSame"> <span>Highlight every copy of the selected cat, in the grid and in your notes</span></label>
-      <label class="check"><input type="checkbox" id="optAutoNotes"> <span>When you place a cat, remove it from the notes in its row, column and box</span></label>
-      <label class="check"><input type="checkbox" id="optNums"> <span>Show each cat's number (1 to 9) in its corner</span></label>
+      <label class="check"><input type="checkbox" id="optAutoX"> <span>Auto ×: when you place a cat, cross out, in light grey, every square it rules out (its row, its column, its region and the squares around it)</span></label>
       </div>
     </div>
     <div class="pg" data-page="howto" hidden>
       <div class="pg-card"><div class="about">
-      <p><b>Every row, every column and every box holds each cat once.</b> Tap a cell, then a cat. Cats on grey tiles are clues and can't move. Turn on Notes to pencil in small cats as candidates, Erase clears a cell and Undo takes back a move. Tap New for another puzzle, or the house at the top left for the home screen.</p>
-      <p><b>The cats.</b> A 4×4 uses the first four cats and a 6×6 the first six. Each cat is a digit underneath, so the keys 1 to 9 place them, and Game settings can show each cat's number in its corner.</p>
-      <ul class="cat-list"><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat1"/></svg><b>1 Ginger</b><span>orange</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat2"/></svg><b>2 Shadow</b><span>black</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat3"/></svg><b>3 Cloud</b><span>white</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat4"/></svg><b>4 Pebble</b><span>blue-grey</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat5"/></svg><b>5 Callie</b><span>calico</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat6"/></svg><b>6 Mocha</b><span>brown mask</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat7"/></svg><b>7 Domino</b><span>black and white</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat8"/></svg><b>8 Tiger</b><span>brown tabby</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat9"/></svg><b>9 Lilac</b><span>lavender</span></li></ul>
-      <p><b>Hearts.</b> You start with three hearts. A wrong cat breaks one and its cell turns red, and so does every hint you use. When all three are broken the game is over: you can try the same puzzle again, start a new one, or see the solution.</p>
-      <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. Tap Hint and the Intelligent Coach finds the next cat you can work out and shows why, one step at a time: it names the technique (a single, a pair, an X-wing and so on), lights up the cells that prove it and crosses out the candidates it rules out. The last step places the cat, and the × closes the card without placing it. The hint counts as used when the card opens. The Intelligent Coach page in Settings has a lesson for each technique, and a switch, Explain my hints, for hints that fill a cell straight away instead. Hints wait until no wrong cat is on the board, and they are not offered on your last heart, since that would end the game.</p>
-      <p><b>Hint bank.</b> When you solve a Challenge game without using all of its hints, the hints you didn't use go to your hint bank, up to five, shared by Classic, Mirror, Killer and Cat-doku. Once a game's own hints are used up, the Hint button takes one from the bank, at any level, daily puzzles included; it still costs a heart. The gold number on the Hint button shows how many are saved. Coach games and lost games add nothing to the bank.</p>
-      <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9), one Mirror puzzle (6×6), one Slider puzzle (9×9), one Killer puzzle (9×9) and one Cat-doku (6×6), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in any of the five games, adds a day to your streak; earlier days still earn their star.</p>
-      <p><b>Classic, Mirror, Slider, Killer and Cat-doku.</b> Sudoku, Mirror Sudoku, Slider Sudoku, Killer Sudoku and Cat-doku are one app. It opens on a home screen with today's daily puzzle, your streak and a tile for each game; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again. In Killer, dashed cages show the sum of their digits, and no digit repeats inside a cage. Cat-doku is Sudoku with nine cats in place of the digits.</p>
-      <p><b>Challenge or Coach.</b> Choose how you want to play in Settings, under Play style. Challenge, the default, gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. A new game takes the style set when it starts and keeps it: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Daily puzzles are always Challenge. Wrong cats still break hearts, and a game played with the coach doesn't set a best time. In a Coach game a Fill button also sits beside Notes: it pencils every cat that still fits into every empty cell, so you only cross notes off (Undo takes it back).</p>
+      <p><b>One cat in every row, every column and every coloured region.</b> Cats like their space, so no two cats may touch, not even at a corner. Tap a square to cross it out and tap it again to take the cross away. Double-tap a square to put a cat there. Drag across squares to cross out several at once. Clear takes away all your crosses, and Undo takes back a move. Tap New for another puzzle, or the house at the top left for the home screen.</p>
+      <p><b>Auto ×.</b> With Auto × on, as it is at first, each cat you place crosses out every square it rules out, in light grey: its row, its column, its region and the eight squares around it. Turn it off with the Auto × button or in Game settings, and do all the crossing yourself.</p>
+      <p><b>Hearts.</b> You start with three hearts. A cat on a wrong square breaks one, and that square is crossed out. Every hint you use breaks one too. A cat that would share a row, column or region with another cat, or touch one, is turned away, and that costs nothing. When all three hearts are broken the game is over: you can try the same puzzle again, start a new one, or see the solution.</p>
+      <p><b>The cats.</b> Each region has its own cat, and it shows up when you place it. The cushions under the board show which regions still need their cat: tap one to light up its region.</p>
+      <ul class="cat-list"><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat1"/></svg><b>Ginger</b><span>orange</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat2"/></svg><b>Shadow</b><span>black</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat3"/></svg><b>Cloud</b><span>white</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat4"/></svg><b>Pebble</b><span>blue-grey</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat5"/></svg><b>Callie</b><span>calico</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat6"/></svg><b>Mocha</b><span>brown mask</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat7"/></svg><b>Domino</b><span>black and white</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat8"/></svg><b>Tiger</b><span>brown tabby</span></li><li><svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat9"/></svg><b>Lilac</b><span>lavender</span></li></ul>
+      <p><b>Hints explain the next step.</b> Easy games have no hints, Medium has one, Hard and Expert have two. Tap Hint and a card finds the simplest step you can take next. It lights up the squares the step is about and says why, and its button does the step: it places a cat or crosses squares out. The × closes the card without doing it. The hint counts as used when the card opens. Hints are not offered on your last heart, since that would end the game.</p>
+      <p><b>Hint bank.</b> When you solve a Challenge game without using all of its hints, the hints you didn't use go to your hint bank, up to five, shared by Classic, Mirror, Killer and Cat Naps. Once a game's own hints are used up, the Hint button takes one from the bank, at any level, daily puzzles included; it still costs a heart. The gold number on the Hint button shows how many are saved. Coach games and lost games add nothing to the bank.</p>
+      <p><b>Daily puzzle.</b> Each day has one Classic puzzle (9×9), one Mirror puzzle (6×6), one Slider puzzle (9×9), one Killer puzzle (9×9) and one Cat Naps puzzle (7×7), the same for every player. It is made on your device by the same generator, with random numbers that come from a seed built from the game and the date, so it needs no server and works offline. The level follows the weekday: Easy on Monday and Wednesday, Medium on Tuesday, Thursday and Saturday, Hard on Friday and Sunday. Daily puzzles are played as Challenge and keep their own times on the calendar instead of best times. Solving the day's puzzle on that day, in any of the five games, adds a day to your streak; earlier days still earn their star.</p>
+      <p><b>Classic, Mirror, Slider, Killer and Cat Naps.</b> Sudoku, Mirror Sudoku, Slider Sudoku, Killer Sudoku and Cat Naps are one app. It opens on a home screen with today's daily puzzle, your streak and a tile for each game; the house button at the top left of the game goes back to it. The New game screen also asks which one you want, and each keeps its own saved game and best times. In Slider you slide whole rows and columns of a mixed-up grid until it is a Sudoku again. In Killer, dashed cages show the sum of their digits, and no digit repeats inside a cage. Cat Naps is a different kind of logic puzzle: put one cat in every row, column and coloured region, with no two cats touching, not even at a corner.</p>
+      <p><b>Challenge or Coach.</b> Choose how you want to play in Settings, under Play style. Challenge, the default, gives each level its hints, and each one costs a heart. Coach gives unlimited hints that don't cost a heart, at every level. A new game takes the style set when it starts and keeps it: a Challenge game can't switch to Coach halfway (the pill above the board shows a locked Coach), and a Coach game stays Coach. Daily puzzles are always Challenge. Wrong cats still break hearts, and a game played with the coach doesn't set a best time.</p>
       <p>Your game is saved in this browser, so you can close the page and pick it up later.</p>
       <p><b>Moving to another device.</b> Your progress stays in this browser. To take it to a new phone or another browser, open Settings, then Back up progress: save a backup there, and restore it on the other device.</p>
-      <p><b>Light or dark.</b> Cat-doku follows your phone's or computer's light or dark setting. To keep it light or dark whatever the device is set to, choose Light or Dark next to Appearance in Settings.</p>
+      <p><b>Light or dark.</b> Cat Naps follows your phone's or computer's light or dark setting. To keep it light or dark whatever the device is set to, choose Light or Dark next to Appearance in Settings.</p>
       </div></div>
       <div class="pg-card keys-help">
         <h2>Keyboard</h2>
-        <p class="about"><kbd>1</kbd>–<kbd>9</kbd> place a cat (1 Ginger … 9 Lilac) · <kbd>Shift</kbd>+digit or <kbd>N</kbd> for notes · <kbd>F</kbd> fill notes (Coach games) · arrows move · <kbd>⌫</kbd> erase · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
+        <p class="about">arrows move · <kbd>Space</kbd> or <kbd>X</kbd> cross out or clear · <kbd>Enter</kbd> place a cat · <kbd>A</kbd> Auto × · <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>P</kbd> pause</p>
       </div>
     </div>
     <div class="pg" data-page="rules" hidden>
       <div class="pg-card"><div class="about">
-      <p><b>Fill the grid so that every row, every column and every box holds each cat exactly once.</b> A 9×9 grid has nine cats and 3×3 boxes. The New game screen also offers 6 cats (a 6×6 grid with 2×3 boxes) and 4 cats (a 4×4 grid with 2×2 boxes).</p>
-      <p><b>Cats on grey tiles are clues</b> and can't be changed: fill in the empty cells. Every puzzle has exactly one solution, and you can always reach it by reasoning, without guessing.</p>
-      <p><b>Levels.</b> Easy and Medium can be solved with singles: a cell where only one cat fits, or a cat with only one place left in a row, column or box. Hard needs a pair or locked candidates at least once, and Expert needs a triple, an X-wing or a swordfish.</p>
+      <p><b>Put one cat in every row, every column and every coloured region.</b> A 7×7 board has seven regions and seven cats; the New game screen also offers 5×5 and 9×9.</p>
+      <p><b>No two cats may touch,</b> not even diagonally: the eight squares around a cat stay empty.</p>
+      <svg class="rule-pic" viewBox="-2 -2 104 104" role="img" aria-label="A solved 5×5: one cat in each row, column and region, and no two cats touching"><clipPath id="exClip"><rect width="100" height="100" rx="4"/></clipPath><g clip-path="url(#exClip)"><rect x="0" y="0" width="20" height="20" fill="var(--nap0)"/><rect x="20" y="0" width="20" height="20" fill="var(--nap0)"/><rect x="40" y="0" width="20" height="20" fill="var(--nap1)"/><rect x="60" y="0" width="20" height="20" fill="var(--nap1)"/><rect x="80" y="0" width="20" height="20" fill="var(--nap1)"/><rect x="0" y="20" width="20" height="20" fill="var(--nap0)"/><rect x="20" y="20" width="20" height="20" fill="var(--nap2)"/><rect x="40" y="20" width="20" height="20" fill="var(--nap2)"/><rect x="60" y="20" width="20" height="20" fill="var(--nap1)"/><rect x="80" y="20" width="20" height="20" fill="var(--nap1)"/><rect x="0" y="40" width="20" height="20" fill="var(--nap3)"/><rect x="20" y="40" width="20" height="20" fill="var(--nap2)"/><rect x="40" y="40" width="20" height="20" fill="var(--nap2)"/><rect x="60" y="40" width="20" height="20" fill="var(--nap1)"/><rect x="80" y="40" width="20" height="20" fill="var(--nap1)"/><rect x="0" y="60" width="20" height="20" fill="var(--nap3)"/><rect x="20" y="60" width="20" height="20" fill="var(--nap3)"/><rect x="40" y="60" width="20" height="20" fill="var(--nap2)"/><rect x="60" y="60" width="20" height="20" fill="var(--nap4)"/><rect x="80" y="60" width="20" height="20" fill="var(--nap4)"/><rect x="0" y="80" width="20" height="20" fill="var(--nap3)"/><rect x="20" y="80" width="20" height="20" fill="var(--nap3)"/><rect x="40" y="80" width="20" height="20" fill="var(--nap4)"/><rect x="60" y="80" width="20" height="20" fill="var(--nap4)"/><rect x="80" y="80" width="20" height="20" fill="var(--nap4)"/><use href="#cat1" x="2" y="2" width="16" height="16"/><use href="#cat3" x="42" y="22" width="16" height="16"/><use href="#cat2" x="82" y="42" width="16" height="16"/><use href="#cat4" x="22" y="62" width="16" height="16"/><use href="#cat5" x="62" y="82" width="16" height="16"/></g><path d="M20 0v20M0 20h20M60 0v20M0 60h20M80 0v20M0 80h20M40 20v20M20 40h20M80 20v20M20 80h20M40 40v20M40 40h20M40 60h20M80 40v20M20 60v20M60 20h20M60 40h20M80 60v20M60 80h20M20 80v20M80 20h20M80 40h20M60 80v20M80 80v20M80 80h20" fill="none" stroke="var(--nap-line)" stroke-width=".6"/><path d="M40 0v20M0 40h20M20 20v20M20 20h20M60 20v20M20 60h20M20 40v20M40 20h20M60 40v20M40 80h20M40 60v20M60 60v20M60 60h20M40 80v20M80 60h20" fill="none" stroke="var(--nap-edge)" stroke-width="1.6" stroke-linecap="square"/><rect width="100" height="100" rx="4" fill="none" stroke="var(--nap-edge)" stroke-width="2"/></svg>
+      <p><b>Every puzzle has exactly one solution,</b> and you can always reach it by reasoning, without guessing.</p>
+      <p><b>Levels.</b> Easy needs only simple steps: a row, column or region with one square left; a square that touches every square left in a region; a region whose squares all lie in one row or column. Medium also needs looking ahead: a square whose cat would rule out a whole row, column or region. Hard needs two regions that share two rows or columns, and Expert needs three or four at once.</p>
       </div></div>
     </div>
     <div class="pg" data-page="backup" hidden>
@@ -1154,15 +1190,14 @@ applyTheme();
     </div>
     <div class="pg" data-page="about" hidden>
       <div class="pg-card"><div class="about">
-      <p><b>Cat-doku is Sudoku with cats.</b> Underneath, each cat is a digit: Ginger is 1, Shadow 2, and so on up to Lilac, 9. The puzzles come from the same generator and grader as Classic Sudoku, so a Cat-doku is exactly as hard as a Classic puzzle of the same level. Pictures make a point about Sudoku: it has no arithmetic in it, and any nine different symbols would do. Swapping which cat stands for which digit turns every 9×9 puzzle into 9! = 362,880 puzzles that look different but are solved the same way.</p>
-      <p><b>Every puzzle has exactly one solution.</b> The generator fills a random complete grid by depth-first search, always branching on the cell with the fewest possible digits, with the digits in random order. Then it removes clues in pairs that are symmetric under a half turn, and keeps a removal only if an exact solver still finds exactly one solution (it stops counting at two).</p>
-      <p><b>Difficulty is graded by technique, not only by clue count.</b> A second solver works the way a person does. It uses naked and hidden singles first; then locked candidates and naked or hidden pairs; then triples, X-wings and swordfish. A clue is only removed if the level's techniques still solve the puzzle, so you never need to guess. Easy and Medium fall to singles alone (on 9×9, Easy keeps 37–40 clues and Medium 30–32). Hard needs a pair or locked candidates at least once, and Expert needs a triple or a fish.</p>
-      <p><b>Three sizes.</b> The New game screen offers 4 cats (a 4×4 grid with 2×2 boxes), 6 cats (6×6 with 2×3 boxes) and all nine (9×9). The rules are the same: every row, column and box holds each cat once. A 4×4 puzzle never needs more than singles, so it has Easy (8 clues) and Medium (4–6 clues). A 6×6 has Easy, Medium and Hard; Expert is left out because fewer than 1 in 4,000 random 6×6 puzzles need a triple or an X-wing. Each size keeps its own best times.</p>
+      <p><b>Cat Naps is a Star Battle puzzle</b> with one star in every row, column and region, no two stars touching. Here the stars are cats.</p>
+      <p><b>Every puzzle has exactly one solution.</b> The generator places the cats first, at random: one in each row and each column, none touching. Then it grows a region around each cat, one square at a time. An exact search looks for any other solution, and while it finds one, a square of that solution moves to a neighbouring region, which rules that solution out.</p>
+      <p><b>Difficulty is graded by technique.</b> A second solver works the way a person does and always takes the simplest step there is. First come last spots, squares that touch every square left in a row, column or region, and a region inside one row or column (or a row or column inside one region). Next comes looking ahead: a square whose cat would leave some row, column or region with no square. Last come two regions confined to two rows or columns, then three or four. The hardest step it needs sets the level, so you never need to guess. Hints use the same solver.</p>
+      <p><b>Three sizes.</b> The New game screen offers 5×5, 7×7 and 9×9. A 5×5 never needs three regions at once, so it has no Expert level. Each size keeps its own best times.</p>
       <p class="install-help"><b>Install.</b> The Install row in the Settings menu (also on the home and New game screens, and beside the clock on wide screens) installs Sudoku as an app with its own icon, and then all five games work offline. On an iPhone or iPad, tap Share, then Add to Home Screen.</p>
-      <p><b>Sudoku is an exact cover problem.</b> Each of the 729 possible placements (a digit in a cell) covers 4 of 324 constraints: its cell is filled, and its row, column and box contain that digit. A solved grid is a choice of 81 placements that covers every constraint exactly once, which is how Knuth's Algorithm X ("dancing links") solves it.</p>
-      <p><b>Some numbers.</b> There are 6,670,903,752,021,072,936,960 completed grids (Felgenhauer and Jarvis, 2005), and 5,472,730,538 of them are essentially different once you identify grids related by relabelling the digits or by the grid's symmetries (Russell and Jarvis, 2006). A puzzle with a unique solution needs at least 17 clues; McGuire, Tugemann and Civario proved it in 2012 by an exhaustive computer search for 16-clue puzzles. The small sizes can be checked here by brute force: there are 288 completed 4×4 grids and 28,200,960 completed 6×6 grids, and no 4×4 puzzle with 3 clues has a unique solution, so 4 is the fewest.</p>
+      <p><b>Some numbers.</b> Without the regions, the cats alone must sit one per row and column with the cats of neighbouring rows at least two columns apart. On a 4×4 board that can be done in only 2 ways, on 5×5 in 14, on 7×7 in 646 and on 9×9 in 47,622 (Hertzsprung's problem, counted here by a search). The regions then have to leave exactly one of those arrangements.</p>
       <p id="countNote" hidden><b>Anonymous counts.</b> To see how many people play, the app counts page opens, installs, games started, solved and lost, and shares with GoatCounter (goatcounter.com). It sets no cookies and stores no personal data, and your games and best times stay in this browser.</p>
-      <p class="privacy-link"><a href="../privacy.html">Privacy policy</a>: what Cat-doku keeps on your device and what it counts.</p>
+      <p class="privacy-link"><a href="../privacy.html">Privacy policy</a>: what the app keeps on your device and what it counts.</p>
       <p class="site-links"><a href="../../">← All apps</a> · Also here: <a href="../../langevin/">Langevin Sampling Lab</a>, <a href="../../hyperbolic/">Hyperbolic Tiling Painter</a>, <a href="../../poincare/">Poincaré Disk Geodesic Explorer</a>.</p>
       </div></div>
     </div>
@@ -1174,319 +1209,271 @@ applyTheme();
 "use strict";
 
 // ───────────────────────── Engine ─────────────────────────
-// Cells 0..NN−1 row-major on an N×N grid, values 1..N, 0 = empty. N is 4, 6 or 9, with boxes of
-// BR rows × BC columns (2×2, 2×3, 3×3). Candidate sets are N-bit masks, bit d−1 for digit d.
-let N = 9, NN = 81, BR = 3, BC = 3, ALL = 0x1ff;
-let ROW_OF, COL_OF, BOX_OF;
-let UNITS = [];            // 3N units: rows 0..N−1, columns N..2N−1, boxes 2N..3N−1
-let PEERS = [];            // the cells that share a unit with each cell
-let UNITS_OF = [];         // the three units of each cell
+// An N×N grid is split into N regions (region[i] = 0 … N−1). A solution puts one cat in every row, every column and every
+// region, and no two cats in touching cells, diagonals included. Every puzzle has exactly one solution, and a solver that
+// reasons the way a person does reaches it with no guessing; the hardest step it needs sets the level.
+let N = 7, NN = 49;
+let ROW_OF = new Int8Array(0), COL_OF = new Int8Array(0), NEIGH = [];   // NEIGH[i]: the cells touching i (up to 8)
 function setSize(n) {
-  N = n; NN = n * n; BR = n === 6 ? 2 : Math.round(Math.sqrt(n)); BC = n / BR; ALL = (1 << n) - 1;
-  const per = N / BC;      // boxes side by side in a band
-  ROW_OF = new Uint8Array(NN); COL_OF = new Uint8Array(NN); BOX_OF = new Uint8Array(NN);
+  N = n; NN = n * n;
+  ROW_OF = new Int8Array(NN); COL_OF = new Int8Array(NN); NEIGH = [];
+  for (let i = 0; i < NN; i++) { ROW_OF[i] = (i / n) | 0; COL_OF[i] = i % n; }
   for (let i = 0; i < NN; i++) {
-    const r = (i / N) | 0, c = i % N;
-    ROW_OF[i] = r; COL_OF[i] = c; BOX_OF[i] = per * ((r / BR) | 0) + ((c / BC) | 0);
-  }
-  UNITS = [];
-  for (let u = 0; u < N; u++) UNITS.push(Array.from({ length: N }, (_, k) => N * u + k));
-  for (let u = 0; u < N; u++) UNITS.push(Array.from({ length: N }, (_, k) => N * k + u));
-  for (let b = 0; b < N; b++) {
-    const r0 = BR * ((b / per) | 0), c0 = BC * (b % per);
-    UNITS.push(Array.from({ length: N }, (_, k) => N * (r0 + ((k / BC) | 0)) + c0 + (k % BC)));
-  }
-  PEERS = []; UNITS_OF = [];
-  for (let i = 0; i < NN; i++) {
-    UNITS_OF.push([ROW_OF[i], N + COL_OF[i], 2 * N + BOX_OF[i]]);
-    const set = new Set();
-    for (const u of UNITS_OF[i]) for (const j of UNITS[u]) if (j !== i) set.add(j);
-    PEERS.push([...set]);
+    const a = [];
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const r = ROW_OF[i] + dr, c = COL_OF[i] + dc;
+      if ((dr || dc) && r >= 0 && r < n && c >= 0 && c < n) a.push(r * n + c);
+    }
+    NEIGH.push(a);
   }
 }
-setSize(9);
-const POP = new Uint8Array(512), LOW = new Uint8Array(512);   // popcount; smallest digit in a mask
-for (let m = 1; m < 512; m++) { POP[m] = POP[m >> 1] + (m & 1); LOW[m] = (m & 1) ? 1 : LOW[m >> 1] + 1; }
-
+// Units: rows 0 … N−1, columns N … 2N−1, regions 2N … 3N−1.
+function unitsOf(region) {
+  const U = [];
+  for (let r = 0; r < N; r++) U.push(Array.from({ length: N }, (_, k) => r * N + k));
+  for (let c = 0; c < N; c++) U.push(Array.from({ length: N }, (_, k) => k * N + c));
+  for (let g = 0; g < N; g++) U.push([]);
+  for (let i = 0; i < NN; i++) U[2 * N + region[i]].push(i);
+  return U;
+}
 function shuffle(a, rand) {
   for (let i = a.length - 1; i > 0; i--) { const j = (rand() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
 
-// Exact solver: depth-first search, branching on the cell with the fewest candidates.
-// Returns the number of solutions, stopping at `limit`; writes the first one into `out`.
-// With `rand`, digits are tried in random order (used to make random complete grids).
-function solve(grid, limit = 2, out = null, rand = null) {
-  const g = Int8Array.from(grid);
-  const rows = new Uint16Array(N), cols = new Uint16Array(N), boxes = new Uint16Array(N);
-  for (let i = 0; i < NN; i++) {
-    const v = g[i]; if (!v) continue;
-    const bit = 1 << (v - 1);
-    if ((rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]) & bit) return 0;
-    rows[ROW_OF[i]] |= bit; cols[COL_OF[i]] |= bit; boxes[BOX_OF[i]] |= bit;
-  }
-  let count = 0;
-  const order = Array.from({ length: N }, (_, k) => k + 1);
-  function rec() {
-    let best = -1, bestMask = 0, bestN = N + 1;
-    for (let i = 0; i < NN; i++) {
-      if (g[i]) continue;
-      const m = ALL & ~(rows[ROW_OF[i]] | cols[COL_OF[i]] | boxes[BOX_OF[i]]);
-      if (POP[m] < bestN) { best = i; bestMask = m; bestN = POP[m]; if (bestN <= 1) break; }
+// Exact search, row by row: up to `limit` solutions, each as the column of the cat in every row.
+function solveCats(region, limit = 2) {
+  const out = [], colUsed = new Uint8Array(N), regUsed = new Uint8Array(N), pos = new Int8Array(N);
+  (function row(r) {
+    if (r === N) { out.push(Array.from(pos)); return; }
+    for (let c = 0; c < N && out.length < limit; c++) {
+      const g = region[r * N + c];
+      if (colUsed[c] || regUsed[g] || (r > 0 && Math.abs(pos[r - 1] - c) <= 1)) continue;
+      colUsed[c] = 1; regUsed[g] = 1; pos[r] = c;
+      row(r + 1);
+      colUsed[c] = 0; regUsed[g] = 0;
     }
-    if (best < 0) { if (count === 0 && out) out.set(g); count++; return count >= limit; }
-    if (bestN === 0) return false;
-    const r = ROW_OF[best], c = COL_OF[best], b = BOX_OF[best];
-    for (const d of rand ? shuffle(order.slice(), rand) : order) {
-      const bit = 1 << (d - 1);
-      if (!(bestMask & bit)) continue;
-      g[best] = d; rows[r] |= bit; cols[c] |= bit; boxes[b] |= bit;
-      const stop = rec();
-      g[best] = 0; rows[r] &= ~bit; cols[c] &= ~bit; boxes[b] &= ~bit;
-      if (stop) return true;
+  })(0);
+  return out;
+}
+// A random placement of N cats: one per row and column, none touching.
+function randomCats(rand) {
+  const pos = new Int8Array(N), used = new Uint8Array(N);
+  return (function row(r) {
+    if (r === N) return true;
+    for (const c of shuffle(Array.from({ length: N }, (_, k) => k), rand)) {
+      if (used[c] || (r > 0 && Math.abs(pos[r - 1] - c) <= 1)) continue;
+      used[c] = 1; pos[r] = c;
+      if (row(r + 1)) return true;
+      used[c] = 0;
     }
     return false;
+  })(0) ? pos : null;
+}
+const ORTHO = i => NEIGH[i].filter(j => ROW_OF[j] === ROW_OF[i] || COL_OF[j] === COL_OF[i]);
+// Regions grow from the cats: each step gives a free cell next to a region to that region. `bal` near 1 keeps the regions
+// about the same size; near 0 lets some grow long and others stay small, which makes harder puzzles.
+function growRegions(pos, rand, bal) {
+  const region = new Int8Array(NN).fill(-1), size = new Array(N).fill(1);
+  for (let r = 0; r < N; r++) region[r * N + pos[r]] = r;
+  let left = NN - N;
+  while (left) {
+    const edge = [];
+    for (let i = 0; i < NN; i++) if (region[i] < 0) for (const j of ORTHO(i)) if (region[j] >= 0) edge.push([i, region[j]]);
+    let pick = edge[(rand() * edge.length) | 0];
+    if (rand() < bal) {            // prefer the smallest region among a few picks
+      for (let k = 0; k < 3; k++) { const e = edge[(rand() * edge.length) | 0]; if (size[e[1]] < size[pick[1]]) pick = e; }
+    }
+    region[pick[0]] = pick[1]; size[pick[1]]++; left--;
   }
-  rec();
-  return count;
+  return region;
+}
+function connectedWithout(region, g, skip) {
+  const cells = []; for (let i = 0; i < NN; i++) if (region[i] === g && i !== skip) cells.push(i);
+  if (!cells.length) return false;
+  const seen = new Set([cells[0]]), q = [cells[0]];
+  while (q.length) { const i = q.pop(); for (const j of ORTHO(i)) if (j !== skip && region[j] === g && !seen.has(j)) { seen.add(j); q.push(j); } }
+  return seen.size === cells.length;
+}
+// Make the planted placement the only solution: while another solution exists, hand one of its cats' cells (not a planted
+// cat) to a neighbouring region. That region then holds two of its cats, so it is no longer a solution.
+function makeUnique(region, pos, rand) {
+  for (let it = 0; it < 80; it++) {
+    const sols = solveCats(region, 4).filter(s => s.some((c, r) => c !== pos[r]));
+    if (!sols.length) return true;
+    let moved = false;
+    for (const other of sols) {
+      const cells = shuffle(other.map((c, r) => r * N + c).filter((i, r) => other[r] !== pos[r]), rand);
+      for (const i of cells) {
+        const g = region[i], to = shuffle(ORTHO(i).map(j => region[j]).filter(h => h !== g), rand);
+        if (!to.length || !connectedWithout(region, g, i)) continue;
+        region[i] = to[0]; moved = true; break;
+      }
+      if (moved) break;
+    }
+    if (!moved) return false;
+  }
+  return false;
 }
 
-function candidates(grid) {
-  const cand = new Uint16Array(NN);
-  for (let i = 0; i < NN; i++) {
-    if (grid[i]) continue;
-    let used = 0;
-    for (const j of PEERS[i]) if (grid[j]) used |= 1 << (grid[j] - 1);
-    cand[i] = ALL & ~used;
+// Human-style solver. Tiers: 1 a unit's last spot, a spot touching every spot left in a region, row or column, and a unit
+// whose spots all lie inside one other unit; 2 a spot whose cat would cross out every spot left in some unit; 3 two
+// regions confined to two rows or columns (or the other way round); 4 three or four of them.
+// With `record`, it returns the steps it took (used by hints): { kind, tier, u, x, units, lines, elims, premise, place }.
+const T_EASY = 1, T_MEDIUM = 2, T_HARD = 3, T_EXPERT = 4;
+function catSolver(region, cats0 = null) {
+  const U = unitsOf(region), cand = new Uint8Array(NN).fill(1), cat = new Uint8Array(NN);
+  const unitsOfCell = Array.from({ length: NN }, (_, i) => [ROW_OF[i], N + COL_OF[i], 2 * N + region[i]]);
+  const hasCat = new Uint8Array(3 * N);
+  function attack(i) {                      // the cells a cat at i rules out
+    const s = new Set(NEIGH[i]);
+    for (const u of unitsOfCell[i]) for (const j of U[u]) if (j !== i) s.add(j);
+    return s;
   }
-  return cand;
+  function place(i) {
+    cat[i] = 1; cand[i] = 0;
+    for (const u of unitsOfCell[i]) hasCat[u] = 1;
+    const out = [];
+    for (const j of attack(i)) if (cand[j]) { cand[j] = 0; out.push(j); }
+    return out;
+  }
+  if (cats0) for (let i = 0; i < NN; i++) if (cats0[i]) place(i);
+  const spots = u => U[u].filter(j => cand[j]);
+  const kindOf = u => u < N ? 0 : u < 2 * N ? 1 : 2;      // row, column, region
+  function single() {
+    for (let u = 0; u < 3 * N; u++) if (!hasCat[u]) {
+      const s = spots(u);
+      if (s.length === 0) return { bad: true };
+      if (s.length === 1) return { kind: "single", tier: T_EASY, u, place: s[0], units: [u], elims: [], premise: U[u].filter(j => j !== s[0]) };
+    }
+    return null;
+  }
+  // a candidate whose cat would leave some other unit with no spot
+  function wouldEmpty(nearOnly) {
+    for (let x = 0; x < NN; x++) if (cand[x]) {
+      const a = nearOnly ? new Set(NEIGH[x]) : attack(x);
+      for (let u = 0; u < 3 * N; u++) {
+        if (hasCat[u] || unitsOfCell[x].includes(u)) continue;
+        const s = spots(u);
+        if (s.length && s.every(j => a.has(j)))
+          return { kind: nearOnly ? "touch" : "attack", tier: nearOnly ? T_EASY : T_MEDIUM, u, x, units: [u], elims: [x], premise: U[u].filter(j => !a.has(j)) };
+      }
+    }
+    return null;
+  }
+  // k units of one kind whose spots all lie in k units of another kind: those k units' cats are theirs, so the rest of them goes
+  function confine(k) {
+    const pairs = [[2, 0], [2, 1], [0, 2], [1, 2]];          // regions in rows, regions in columns, rows in regions, columns in regions
+    for (const [from, to] of pairs) {
+      const src = []; for (let u = from * N; u < from * N + N; u++) if (!hasCat[u]) src.push(u);
+      const lineOf = j => to === 0 ? ROW_OF[j] : to === 1 ? N + COL_OF[j] : 2 * N + region[j];
+      const combos = [];
+      (function pick(start, acc) {
+        if (acc.length === k) { combos.push(acc.slice()); return; }
+        for (let t = start; t < src.length; t++) { acc.push(src[t]); pick(t + 1, acc); acc.pop(); }
+      })(0, []);
+      for (const set of combos) {
+        const lines = new Set(), inSet = new Set();
+        for (const u of set) for (const j of spots(u)) { lines.add(lineOf(j)); inSet.add(j); }
+        if (lines.size !== k) continue;
+        const elims = [];
+        for (const l of lines) for (const j of U[l]) if (cand[j] && !inSet.has(j) && !set.some(u => U[u].includes(j))) elims.push(j);
+        if (elims.length) {
+          const ls = [...lines].sort((a, b) => a - b);
+          return { kind: "confine", tier: k === 1 ? T_EASY : k === 2 ? T_HARD : T_EXPERT, k, units: set, lines: ls, elims,
+                   premise: set.flatMap(u => U[u].filter(j => !ls.includes(lineOf(j)))) };
+        }
+      }
+    }
+    return null;
+  }
+  function next(maxTier) {
+    return single() || wouldEmpty(true) || confine(1) || (maxTier >= T_MEDIUM && wouldEmpty(false)) || (maxTier >= T_HARD && confine(2))
+      || (maxTier >= T_EXPERT && (confine(3) || confine(4))) || null;
+  }
+  function apply(st) {
+    if (st.place !== undefined) st.placed = place(st.place);
+    else for (const j of st.elims) cand[j] = 0;
+  }
+  return { U, cand, cat, hasCat, next, apply, place, catsLeft: () => N - cat.reduce((a, b) => a + b, 0) };
 }
-
-// Human-style solver, used to grade puzzles. It always applies the easiest technique that
-// makes progress. Tier 1: naked and hidden singles. Tier 2: + locked candidates (pointing and
-// claiming), naked and hidden pairs. Tier 3: + naked and hidden triples, X-wing, swordfish.
-// Returns { solved, hardest }, hardest = the highest tier the solve path needed.
-const T_SINGLES = 1, T_BASIC = 2, T_ADVANCED = 3;
-function logicSolve(grid, tier) {
-  const g = Int8Array.from(grid), cand = candidates(g);
-  let hardest = 0, left = 0;
-  for (let i = 0; i < NN; i++) if (!g[i]) left++;
-
-  function place(i, d) {
-    g[i] = d; cand[i] = 0; left--;
-    const keep = ~(1 << (d - 1));
-    for (const j of PEERS[i]) cand[j] &= keep;
-  }
-  function eliminate(cells, mask, except) {
-    let changed = false;
-    for (const j of cells) if (!except.includes(j) && (cand[j] & mask)) { cand[j] &= ~mask; changed = true; }
-    return changed;
-  }
-  function singles() {       // 1 = placed a digit, 0 = none found, −1 = contradiction
-    for (let i = 0; i < NN; i++) {
-      if (g[i]) continue;
-      if (!cand[i]) return -1;
-      if (POP[cand[i]] === 1) { place(i, LOW[cand[i]]); return 1; }
-    }
-    for (const unit of UNITS) {
-      for (let d = 1; d <= N; d++) {
-        const bit = 1 << (d - 1); let where = -1, n = 0, placed = false;
-        for (const j of unit) { if (g[j] === d) { placed = true; break; } if (cand[j] & bit) { n++; where = j; } }
-        if (placed) continue;
-        if (n === 0) return -1;
-        if (n === 1) { place(where, d); return 1; }
-      }
-    }
-    return 0;
-  }
-  function lockedCandidates() {
-    for (let u = 0; u < 3 * N; u++) {
-      for (let d = 1; d <= N; d++) {
-        const bit = 1 << (d - 1), cells = UNITS[u].filter(j => cand[j] & bit);
-        if (cells.length < 2) continue;
-        if (u >= 2 * N) {          // pointing: confined to one row or column of a box
-          const r = ROW_OF[cells[0]], c = COL_OF[cells[0]];
-          if (cells.every(j => ROW_OF[j] === r) && eliminate(UNITS[r], bit, cells)) return true;
-          if (cells.every(j => COL_OF[j] === c) && eliminate(UNITS[N + c], bit, cells)) return true;
-        } else {                // claiming: confined to one box of a row or column
-          const b = BOX_OF[cells[0]];
-          if (cells.every(j => BOX_OF[j] === b) && eliminate(UNITS[2 * N + b], bit, cells)) return true;
-        }
-      }
-    }
-    return false;
-  }
-  function nakedSubsets(size) {
-    for (const unit of UNITS) {
-      const open = unit.filter(j => !g[j] && POP[cand[j]] <= size);
-      if (open.length < size) continue;
-      const pick = [];
-      const rec = (start, mask) => {
-        if (pick.length === size) return POP[mask] === size && eliminate(unit, mask, pick);
-        for (let k = start; k < open.length; k++) {
-          const m = mask | cand[open[k]];
-          if (POP[m] > size) continue;
-          pick.push(open[k]);
-          if (rec(k + 1, m)) return true;
-          pick.pop();
-        }
-        return false;
-      };
-      if (rec(0, 0)) return true;
-    }
-    return false;
-  }
-  function hiddenSubsets(size) {
-    for (const unit of UNITS) {
-      const digits = [];     // [d, mask of positions k in the unit where d is a candidate]
-      for (let d = 1; d <= N; d++) {
-        let m = 0; const bit = 1 << (d - 1);
-        for (let k = 0; k < N; k++) if (!g[unit[k]] && (cand[unit[k]] & bit)) m |= 1 << k;
-        if (m && POP[m] <= size) digits.push([d, m]);
-      }
-      if (digits.length < size) continue;
-      const pick = [];
-      const rec = (start, pos) => {
-        if (pick.length === size) {
-          if (POP[pos] !== size) return false;
-          let dm = 0; for (const d of pick) dm |= 1 << (d - 1);
-          let changed = false;
-          for (let k = 0; k < N; k++) if ((pos & (1 << k)) && (cand[unit[k]] & ~dm)) { cand[unit[k]] &= dm; changed = true; }
-          return changed;
-        }
-        for (let k = start; k < digits.length; k++) {
-          const p = pos | digits[k][1];
-          if (POP[p] > size) continue;
-          pick.push(digits[k][0]);
-          if (rec(k + 1, p)) return true;
-          pick.pop();
-        }
-        return false;
-      };
-      if (rec(0, 0)) return true;
-    }
-    return false;
-  }
-  function fish(size) {      // X-wing (2) and swordfish (3), based on rows and on columns
-    for (let d = 1; d <= N; d++) {
-      const bit = 1 << (d - 1);
-      for (const byRow of [true, false]) {
-        const at = (a, b) => byRow ? N * a + b : N * b + a;
-        const lines = [];
-        for (let a = 0; a < N; a++) {
-          let m = 0;
-          for (let b = 0; b < N; b++) if (cand[at(a, b)] & bit) m |= 1 << b;
-          if (POP[m] >= 2 && POP[m] <= size) lines.push([a, m]);
-        }
-        const pick = [];
-        const rec = (start, cover) => {
-          if (pick.length === size) {
-            if (POP[cover] !== size) return false;
-            let changed = false;
-            for (let b = 0; b < N; b++) if (cover & (1 << b)) for (let a = 0; a < N; a++) {
-              if (!pick.includes(a) && (cand[at(a, b)] & bit)) { cand[at(a, b)] &= ~bit; changed = true; }
-            }
-            return changed;
-          }
-          for (let k = start; k < lines.length; k++) {
-            const cv = cover | lines[k][1];
-            if (POP[cv] > size) continue;
-            pick.push(lines[k][0]);
-            if (rec(k + 1, cv)) return true;
-            pick.pop();
-          }
-          return false;
-        };
-        if (rec(0, 0)) return true;
-      }
-    }
-    return false;
-  }
-
-  while (left > 0) {
-    const s = singles();
-    if (s < 0) return { solved: false, hardest };
-    if (s > 0) { hardest = Math.max(hardest, T_SINGLES); continue; }
-    if (tier >= T_BASIC && (lockedCandidates() || nakedSubsets(2) || hiddenSubsets(2))) { hardest = Math.max(hardest, T_BASIC); continue; }
-    if (tier >= T_ADVANCED && (nakedSubsets(3) || hiddenSubsets(3) || fish(2) || fish(3))) { hardest = T_ADVANCED; continue; }
-    return { solved: false, hardest };
+function logicSolve(region, maxTier) {
+  const s = catSolver(region);
+  let hardest = 0;
+  while (s.catsLeft()) {
+    const st = s.next(maxTier);
+    if (!st || st.bad) return { solved: false, hardest };
+    hardest = Math.max(hardest, st.tier);
+    s.apply(st);
   }
   return { solved: true, hardest };
 }
 
-// Levels: the techniques allowed, the tier that must actually be needed, hints allowed, the sizes offered, and the clue range per size.
+// Levels: the hardest step a puzzle needs, the hints allowed and the sizes offered. Searching thousands of puzzles: a 5×5 never
+// needs three or four regions at once, and a 7×7 needs them only about once in 150.
 const LEVELS = {
-  easy:   { name: "Easy",   tier: T_SINGLES,  need: T_SINGLES,  hints: 0, sizes: [4, 6, 9], clues: { 4: [8, 8], 6: [18, 20], 9: [37, 40] },
-            what: { 4: "8 clues", 6: "18–20 clues", 9: "37–40 clues" } },
-  medium: { name: "Medium", tier: T_SINGLES,  need: T_SINGLES,  hints: 1, sizes: [4, 6, 9], clues: { 4: [4, 6], 6: [12, 14], 9: [30, 32] },
-            what: { 4: "4–6 clues", 6: "12–14 clues", 9: "30–32 clues" } },
-  // Searching thousands of puzzles: a 4×4 never needs more than singles, and a 6×6 needs triples or an X-wing only about once in 4,000.
-  hard:   { name: "Hard",   tier: T_BASIC,    need: T_BASIC,    hints: 2, sizes: [6, 9], clues: { 6: [8, 8], 9: [17, 17] },
-            what: { 6: "needs pairs", 9: "needs pairs" }, why: { 4: "A 4×4 never needs more than singles." } },
-  expert: { name: "Expert", tier: T_ADVANCED, need: T_ADVANCED, hints: 2, sizes: [9], clues: { 9: [17, 17] },
-            what: { 9: "needs triples" }, why: { 4: "A 4×4 never needs more than singles.", 6: "A 6×6 almost never needs triples or an X-wing." } },
+  easy:   { name: "Easy",   tier: T_EASY,   hints: 0, sizes: [5, 7, 9], what: "last spots" },
+  medium: { name: "Medium", tier: T_MEDIUM, hints: 1, sizes: [5, 7, 9], what: "look ahead" },
+  hard:   { name: "Hard",   tier: T_HARD,   hints: 2, sizes: [5, 7, 9], what: "pairs of regions" },
+  expert: { name: "Expert", tier: T_EXPERT, hints: 2, sizes: [7, 9], what: "three regions", why: { 5: "A 5×5 never needs three regions at once." } },
 };
-
-// Remove clues in half-turn-symmetric pairs, in random order, keeping a removal only if the
-// solution stays unique and the level's techniques still solve the puzzle.
-function dig(solution, level, rand) {
-  const L = LEVELS[level];
-  const [lo, hi] = L.clues[N], target = lo + ((rand() * (hi - lo + 1)) | 0);
-  const puzzle = Int8Array.from(solution);
-  let clues = NN;
-  for (const i of shuffle(Array.from({ length: Math.ceil(NN / 2) }, (_, k) => k), rand)) {
-    const j = NN - 1 - i, n = i === j ? 1 : 2;
-    if (clues - n < target) continue;
-    const a = puzzle[i], b = puzzle[j];
-    puzzle[i] = 0; puzzle[j] = 0;
-    if (solve(puzzle, 2) === 1 && logicSolve(puzzle, L.tier).solved) clues -= n;
-    else { puzzle[i] = a; puzzle[j] = b; }
-  }
-  return { puzzle, clues };
+function makePuzzle(level, rand) {
+  const L = LEVELS[level], pos = randomCats(rand);
+  const region = growRegions(pos, rand, rand() * 0.7);
+  if (!makeUnique(region, pos, rand)) return null;
+  const g = logicSolve(region, T_EXPERT);
+  if (!g.solved) return null;
+  // the regions in a random order, so their colours and cats don't follow the rows
+  const perm = shuffle(Array.from({ length: N }, (_, k) => k), rand);
+  const solution = new Array(NN).fill(0);
+  for (let r = 0; r < N; r++) solution[r * N + pos[r]] = 1;
+  return { region: Array.from(region, g => perm[g]), solution, grade: g.hardest };
 }
 
-// Generate in short slices so the page stays responsive on a phone. Keeps the hardest
-// candidate seen and returns as soon as one needs the level's techniques (or time runs out).
-// With a seed (a daily puzzle) it counts tries instead of watching the clock, so every device makes the same puzzle.
+// Generate in short slices so the page stays responsive on a phone, until a puzzle needs exactly the level's hardest step
+// (or time runs out: then the closest easier one). With a seed (a daily puzzle) it counts tries instead of watching the
+// clock, so every device makes the same puzzle.
 function generateAsync(level, done, budgetMs = 9000, seed = null) {
   const L = LEVELS[level], t0 = performance.now(), rand = seed || Math.random;
   let best = null, tries = 0;
   function slice() {
     const ts = performance.now();
     do {
-      const solution = new Int8Array(NN);
-      solve(new Int8Array(NN), 1, solution, rand);
-      const { puzzle, clues } = dig(solution, level, rand);
-      const grade = logicSolve(puzzle, L.tier).hardest;
-      const cand = { puzzle, solution, clues, grade };
-      if (!best || grade > best.grade || (grade === best.grade && clues < best.clues)) best = cand;
-      if (grade >= L.need) return done(cand);
-      if (seed ? ++tries >= 600 : performance.now() - t0 > budgetMs) return done(best);
+      const p = makePuzzle(level, rand);
+      if (p && p.grade === L.tier) return done(p);
+      if (p && p.grade < L.tier && (!best || p.grade > best.grade)) best = p;
+      if (seed ? ++tries >= 5000 : performance.now() - t0 > budgetMs) { if (best) return done(best); }
     } while (performance.now() - ts < 35);
     setTimeout(slice, 0);
   }
   setTimeout(slice, 30);
 }
 
-// ───────────────────────── Game state ─────────────────────────
-// ───────────────────────── The cats ─────────────────────────
-// Cat-doku is Sudoku with a cat in place of each digit: cat d (1 to 9) is the digit d underneath, so the engine, the grader
-// and the Intelligent Coach are Classic's, unchanged. The cats are drawn once as SVG symbols (#cat1 to #cat9) at the top of
-// the page. A message names a cat as the marker \uE000 and its digit (C(d)); say() and the hint card show its picture and name.
-const CATS = ["", "Ginger", "Shadow", "Cloud", "Pebble", "Callie", "Mocha", "Domino", "Tiger", "Lilac"];
-const C = d => "\uE000" + d;
-const catSvg = d => `<svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat${d}"/></svg>`;
-const escHtml = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
-const catHtml = t => escHtml(t).replace(/\uE000([1-9])/g, (_, d) => `<span class="cn">${catSvg(d)}${CATS[d]}</span>`);
-function setCat(el, d) { d = String(d || 0); if (el.dataset.c === d) return; el.dataset.c = d; el.innerHTML = d === "0" ? "" : catSvg(d); }   // redraw only on change
+// The next step for a hint, from the board as the player has it (values: 0 empty, 1 crossed out, 2 cat). The solver starts
+// from the player's cats only, so a wrong cross can't mislead it, and skips the steps whose squares the player has already
+// crossed out. Returns { st, fresh, cand } (fresh: the squares the step crosses out that the player hasn't yet; cand: the squares still open
+// before the step) or null.
+function catStep(region, values) {
+  const s = catSolver(region, values.map(v => v === 2 ? 1 : 0));
+  while (s.catsLeft()) {
+    const st = s.next(T_EXPERT);
+    if (!st || st.bad) return null;
+    if (st.place !== undefined) return { st, fresh: [], cand: s.cand.slice() };
+    const fresh = st.elims.filter(j => values[j] !== 1);
+    if (fresh.length) return { st, fresh, cand: s.cand.slice() };
+    s.apply(st);
+  }
+  return null;
+}
 
-const KEY = "icerm-cat-sudoku-v1", KEY_SETTINGS = "icerm-cat-sudoku-settings", KEY_BEST = "icerm-cat-sudoku-best";
+// ───────────────────────── Game state ─────────────────────────
+const KEY = "icerm-cats-sudoku-v1", KEY_SETTINGS = "icerm-cats-sudoku-settings", KEY_BEST = "icerm-cats-sudoku-best";
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
 };
-const settings = Object.assign({ sameDigit: true, autoNotes: true, size: 6, nums: false }, store.get(KEY_SETTINGS) || {});   // a first game is 6×6
-const SIZES = [4, 6, 9];
+const settings = Object.assign({ autoX: true, size: 7 }, store.get(KEY_SETTINGS) || {});   // a first game is 7×7
+const SIZES = [5, 7, 9];
 const levelName = g => `${g.n}×${g.n} ${LEVELS[g.level].name}`;
 const bestKey = g => `${g.n}-${g.level}`;
 const HEARTS = 3;
@@ -1498,26 +1485,40 @@ const bankHints = () => Math.max(0, Math.min(BANK_MAX, Math.floor(+(store.get(KE
 const setBank = k => store.set(KEY_BANK, { hints: Math.max(0, Math.min(BANK_MAX, k)) });
 const ownLeft = () => Math.max(0, LEVELS[G.level].hints - (G.hints - (G.fromBank || 0)));   // this game's own hints still unused
 
-let G = null;               // the game: level, puzzle, solution, values, notes, elapsed, hints, mistakes, broken, won, lost, revealed
-let ic = null;              // the Intelligent Coach's open hint card: { g, pages, k, cost }
-let sel = -1;               // selected cell
-let focusDigit = 0;         // digit picked on the pad with no cell selected
-let notesMode = false, paused = false, sheetOpen = false, busy = false, winShown = false, settingsOpen = false, homeOpen = false;
+// G.values: 0 an open square, 1 crossed out by the player, 2 a cat. Every cat on the board is right: a wrong one breaks a heart
+// and its square is crossed out instead.
+const OPEN = 0, CROSS = 1, CAT = 2;
+let G = null;               // the game: level, n, region, solution, values, elapsed, hints, mistakes, broken, won, lost, revealed
+let ic = null;              // the open hint card: { g, pages, k, cost, sig }
+let sel = -1;               // the square picked with the keyboard (or tapped last)
+let paused = false, sheetOpen = false, busy = false, winShown = false, settingsOpen = false, homeOpen = false;
 let settingsBack = null, dailyBack = null;   // the buttons that opened the Settings and daily panels
 let history = [];
 let firstTip = true;
+const wrongAt = new Map();  // squares showing a wrong cat for a moment, before it turns into a cross: square → cat
 
 const $ = id => document.getElementById(id);
 const boardEl = $("board"), padEl = $("pad"), msgEl = $("msg");
-const cells = [], noteSpans = [], keys = [];
+const cells = [], keys = [];
+
+// ───────────────────────── The cats and the regions ─────────────────────────
+// Region g has the colour --nap<g> and the cat g + 1: the nine cats are drawn once as SVG symbols (#cat1 to #cat9) at the top
+// of the page. A message names a cat as the marker \uE000 and its number (C(d)); say() and the hint card show its face and name.
+const CATS = ["", "Ginger", "Shadow", "Cloud", "Pebble", "Callie", "Mocha", "Domino", "Tiger", "Lilac"];
+const REGION_NAMES = ["pink", "yellow", "blue", "green", "purple", "orange", "teal", "lime", "beige"];
+const catOf = g => g + 1;
+const C = d => "\uE000" + d;
+const catSvg = d => `<svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#cat${d}"/></svg>`;
+const X_SVG = '<svg class="x" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>';
+const escHtml = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+const catHtml = t => escHtml(t).replace(/\uE000([1-9])/g, (_, d) => `<span class="cn">${catSvg(d)}${CATS[d]}</span>`);
 const cellName = i => `row ${ROW_OF[i] + 1}, column ${COL_OF[i] + 1}`;
-function boxName(b) {
-  const per = N / BC, bands = N / BR, v = (bands === 2 ? ["top", "bottom"] : ["top", "middle", "bottom"])[(b / per) | 0];
-  const h = (per === 2 ? ["left", "right"] : ["left", "middle", "right"])[b % per];
-  return v === "middle" && h === "middle" ? "centre" : `${v}-${h}`;
-}
-const unitName = u => u < N ? `row ${u + 1}` : u < 2 * N ? `column ${u - N + 1}` : `the ${boxName(u - 2 * N)} box`;
-const NUM_WORDS = { 3: "three", 5: "five", 8: "eight" };
+const regionName = g => `the ${REGION_NAMES[g]} region`;
+const unitName = u => u < N ? `row ${u + 1}` : u < 2 * N ? `column ${u - N + 1}` : regionName(u - 2 * N);
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const NUM_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const squares = k => `${k} square${k === 1 ? "" : "s"}`;
+function listWords(a, and = "and") { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + ` ${and} ` + a[a.length - 1]; }
 
 function fmtTime(ms) {
   const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, "0");
@@ -1526,24 +1527,29 @@ function fmtTime(ms) {
 
 function newGameState(level, p) {
   return {
-    level, n: N, clues: p.clues, grade: p.grade,
-    puzzle: Array.from(p.puzzle), solution: Array.from(p.solution), values: Array.from(p.puzzle),
-    notes: new Array(NN).fill(0), elapsed: 0, hints: 0, fromBank: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [], coached: !!settings.coach,
+    level, n: N, grade: p.grade, region: Array.from(p.region), solution: Array.from(p.solution), values: new Array(NN).fill(OPEN),
+    elapsed: 0, hints: 0, fromBank: 0, mistakes: 0, broken: 0, won: false, lost: false, revealed: [], coached: !!settings.coach,
   };
 }
 function save() { if (G) store.set(KEY, G); }
 function loadGame() {
   const g = store.get(KEY);
-  const n = g && (g.n || 9);   // games saved before version 9 are 9×9
-  const ok = g && LEVELS[g.level] && SIZES.includes(n) && [g.puzzle, g.solution, g.values, g.notes].every(a => Array.isArray(a) && a.length === n * n);
-  if (!ok) return null;
-  return Object.assign({ broken: 0, lost: false, revealed: [] }, g, { n });   // games saved by version 1 had no hearts
+  const ok = g && LEVELS[g.level] && SIZES.includes(g.n) && [g.region, g.solution, g.values].every(a => Array.isArray(a) && a.length === g.n * g.n);
+  return ok ? Object.assign({ revealed: [], broken: 0 }, g) : null;
 }
 const ended = () => G.won || G.lost;
+const catsPlaced = () => G.values.reduce((a, v) => a + (v === CAT), 0);
+// A cat at i rules out j: same row, column or region, or touching (diagonals too).
+const rulesOut = (i, j) => i !== j && (ROW_OF[i] === ROW_OF[j] || COL_OF[i] === COL_OF[j] || G.region[i] === G.region[j] || NEIGH[i].includes(j));
+function ruledBy() {        // for each square, a cat that rules it out, or −1
+  const by = new Int16Array(NN).fill(-1);
+  for (let i = 0; i < NN; i++) if (G.values[i] === CAT) for (let j = 0; j < NN; j++) if (by[j] < 0 && G.values[j] !== CAT && rulesOut(i, j)) by[j] = i;
+  return by;
+}
 
-// ───────────────────────── Board and pad ─────────────────────────
-// Per size: digit and note font sizes (fractions of the board), notes grid, keypad columns when sideways.
-const SIZE_CSS = { 4: { fs: 0.14, nfs: 0.06, nc: 2, nr: 2, padc: 2 }, 6: { fs: 0.095, nfs: 0.042, nc: 3, nr: 2, padc: 3 }, 9: { fs: 0.066, nfs: 0.029, nc: 3, nr: 3, padc: 3 } };
+// ───────────────────────── Board and cushions ─────────────────────────
+// Per size: columns of cushions when they sit beside the board (sideways phones and computers).
+const SIZE_CSS = { 5: { padc: 5 }, 7: { padc: 4 }, 9: { padc: 5 } };
 function useSize(n) {
   setSize(n);
   const st = document.documentElement.style;
@@ -1551,83 +1557,61 @@ function useSize(n) {
   for (const [k, v] of Object.entries(SIZE_CSS[n])) st.setProperty("--" + k, v);
   buildBoard();
 }
-let edgeClass = [];        // box edges and the outer edge, per cell
+let edgeClass = [], regionsOf = null;   // region colour and thick edges, per square, for the game whose regions are drawn
 function buildBoard() {
   boardEl.textContent = ""; padEl.textContent = "";
-  cells.length = 0; noteSpans.length = 0; keys.length = 0;
-  edgeClass = Array.from({ length: NN }, (_, i) => {
-    const r = ROW_OF[i], c = COL_OF[i];
-    return (c === N - 1 ? " cl" : (c + 1) % BC === 0 ? " bx" : "") + (r === N - 1 ? " rl" : (r + 1) % BR === 0 ? " by" : "");
-  });
+  cells.length = 0; keys.length = 0; regionsOf = null;
   for (let r = 0; r < N; r++) {
     const row = document.createElement("div");
     row.className = "row"; row.setAttribute("role", "row");
     for (let c = 0; c < N; c++) {
       const i = N * r + c, el = document.createElement("div");
-      el.className = "cell" + edgeClass[i]; el.dataset.i = i; el.setAttribute("role", "gridcell");
+      el.className = "cell"; el.dataset.i = i; el.setAttribute("role", "gridcell");
       el.style.setProperty("--d", r + c);
       const v = document.createElement("span"); v.className = "v";
-      const notes = document.createElement("div"); notes.className = "notes"; notes.setAttribute("aria-hidden", "true");
-      const spans = [];
-      for (let d = 1; d <= N; d++) { const s = document.createElement("span"); notes.appendChild(s); spans.push(s); }
-      el.append(v, notes); row.appendChild(el);
-      cells.push(el); noteSpans.push(spans);
+      el.appendChild(v); row.appendChild(el); cells.push(el);
     }
     boardEl.appendChild(row);
   }
-  for (let d = 1; d <= N; d++) {
+  for (let g = 0; g < N; g++) {
     const k = document.createElement("button");
-    k.className = "key"; k.dataset.d = d;
-    k.innerHTML = `<b data-n="${d}">${catSvg(d)}</b><small></small>`;
+    k.className = "key cushion"; k.dataset.g = g; k.style.background = `var(--nap${g})`;
+    k.innerHTML = `<b>${catSvg(catOf(g))}</b><small></small>`;
     padEl.appendChild(k); keys.push(k);
   }
 }
-
-function conflicts() {
-  const bad = new Uint8Array(NN), v = G.values;
-  for (let i = 0; i < NN; i++) if (v[i]) for (const j of PEERS[i]) if (v[j] === v[i]) { bad[i] = 1; break; }
-  return bad;
+function drawRegions() {
+  const g = G.region;
+  edgeClass = Array.from({ length: NN }, (_, i) => {
+    const r = ROW_OF[i], c = COL_OF[i];
+    return ` r${g[i]}` + (c === N - 1 ? " cl" : g[i + 1] !== g[i] ? " er" : "") + (r === N - 1 ? " rl" : g[i + N] !== g[i] ? " eb" : "");
+  });
+  regionsOf = G;
 }
 
 function render() {
-  const v = G.values, sol = G.solution, bad = conflicts();
-  const sv = sel >= 0 ? v[sel] : 0;
-  const hi = settings.sameDigit ? (sv || focusDigit) : 0;
-  const counts = new Array(10).fill(0), revealed = new Set(G.revealed);
+  if (regionsOf !== G) drawRegions();
+  const v = G.values, by = settings.autoX ? ruledBy() : null, revealed = new Set(G.revealed), has = new Uint8Array(N);
   for (let i = 0; i < NN; i++) {
-    const el = cells[i], given = G.puzzle[i] !== 0, val = v[i];
-    counts[val]++;
-    const peer = sel >= 0 && i !== sel && (ROW_OF[i] === ROW_OF[sel] || COL_OF[i] === COL_OF[sel] || BOX_OF[i] === BOX_OF[sel]);
-    const wrong = !given && val && (bad[i] || val !== sol[i]) && !revealed.has(i);
-    el.className = "cell" + edgeClass[i] + (given ? " given" : "") + (i === sel ? " sel" : "")
-      + (peer ? " peer" : "") + (hi && val === hi && i !== sel ? " same" : "") + (wrong || (given && bad[i]) ? " bad" : "")
+    const el = cells[i], g = G.region[i], wrong = wrongAt.get(i), auto = v[i] === OPEN && by && by[i] >= 0;
+    if (v[i] === CAT) has[g] = 1;
+    const kind = wrong ? "w" : v[i] === CAT ? "c" : v[i] === CROSS || auto ? "x" : "";
+    if (el.dataset.k !== kind) { el.dataset.k = kind; el.firstChild.innerHTML = kind === "w" || kind === "c" ? catSvg(catOf(g)) : kind === "x" ? X_SVG : ""; }
+    el.className = "cell" + edgeClass[i] + (auto ? " auto" : "") + (wrong ? " bad" : "") + (i === sel ? " sel" : "")
       + (revealed.has(i) ? " revealed" : "") + (el.dataset.anim ? " " + el.dataset.anim : "");
-    setCat(el.firstChild, val);
-    const m = val ? 0 : G.notes[i];
-    noteSpans[i].forEach((s, k) => {
-      const on = m & (1 << k);
-      setCat(s, on ? k + 1 : 0);
-      s.className = on && hi === k + 1 ? "hl" : "";
-    });
-    let label = `${cellName(i)}, ${val ? (given ? "clue " : "") + CATS[val] : "empty"}`;
-    if (!val && m) label += `, notes ${Array.from({ length: N }, (_, k) => k + 1).filter(d => m & (1 << (d - 1))).map(d => CATS[d]).join(", ")}`;
-    el.setAttribute("aria-label", label);
+    el.setAttribute("aria-label", `${cellName(i)}, ${REGION_NAMES[g]} region, ${v[i] === CAT ? CATS[catOf(g)] : v[i] === CROSS ? "crossed out" : auto ? "ruled out by a cat" : "open"}`);
     el.setAttribute("aria-selected", i === sel ? "true" : "false");
   }
-  keys.forEach((k, n) => {
-    const d = n + 1, left = N - counts[d];
-    k.disabled = left <= 0 || ended();
-    k.lastChild.textContent = left > 0 ? left : "";
-    k.setAttribute("aria-label", `${notesMode ? "Note" : "Cat"} ${CATS[d]}, ${left} left`);
+  keys.forEach((k, g) => {
+    k.classList.toggle("on", !!has[g]);
+    k.lastChild.textContent = has[g] ? "✓" : "";
+    k.setAttribute("aria-label", `${CATS[catOf(g)]}, the ${REGION_NAMES[g]} region's cat, ${has[g] ? "napping" : "not placed yet"}. Show the region`);
   });
-  padEl.classList.toggle("pencil", notesMode);
-  $("btnNotes").setAttribute("aria-pressed", String(notesMode));
-  $("notesBadge").textContent = notesMode ? "ON" : "OFF";
   $("btnUndo").disabled = !history.length || ended();
-  $("btnErase").disabled = ended();
-  $("btnNotes").disabled = ended();
-  $("btnFill").hidden = !settings.coach;   // Fill notes is a Coach-only tool
-  $("btnFill").disabled = ended();
+  $("btnClear").disabled = ended() || !v.includes(CROSS);
+  $("btnAutoX").setAttribute("aria-pressed", String(!!settings.autoX));
+  $("autoBadge").textContent = settings.autoX ? "ON" : "OFF";
+  $("btnAutoX").disabled = ended();
   $("btnHint").disabled = ended();
   $("btnHint").classList.toggle("off", !!hintBlocked());
   const tagText = G.daily ? `${dayText(G.daily)} daily ${LEVELS[G.level].name}` : levelName(G);   // a daily shows the calendar icon, to fit beside the hearts
@@ -1644,6 +1628,7 @@ function render() {
   $("bankBadge").hidden = !bank; $("bankBadge").textContent = "+" + bank;
   $("btnHint").setAttribute("aria-label", coach ? "Hint, unlimited" : `Hint, ${hl} left` + (bank ? `, ${bank} more in your hint bank` : ""));
   renderHearts();
+  boardEl.classList.toggle("kbd", keyNav);
   boardEl.classList.toggle("won", G.won && winShown);
   boardEl.classList.toggle("faded", !!G.lost && !G.revealed.length);
   updateTimer();
@@ -1666,7 +1651,7 @@ function renderHearts(breakingNow = false) {
   if (breakingNow && b > 0) el.children[HEARTS - b].classList.add("breaking");
 }
 
-function say(text, kind = "") { msgEl.innerHTML = text ? `<span>${catHtml(text)}</span>` : ""; msgEl.className = "msg" + (kind ? " " + kind : ""); }
+function say(text, kind = "") { msgEl.innerHTML = text ? `<span>${catHtml(text)}</span>` : ""; msgEl.className = "msg" + (kind ? " " + kind : ""); }   // one flex item
 
 function animate(list, name, ms) {
   for (const i of list) {
@@ -1690,13 +1675,12 @@ function hintBlocked() {
   return "";
 }
 
-// Coach (unlimited hints that don't cost a heart) or Challenge is chosen in Settings (Play style) and stays fixed for the whole game:
-// a Challenge game can't switch to Coach halfway. The pill above the board shows which; tapping it (or C) says how to change it.
+// Coach (unlimited hints that don't cost a heart) or Challenge is chosen in Settings (Play style) and stays fixed for the whole game.
 function coachInfo() {
   if (blocked()) return;
   if (ended()) say("Choose ♥ Challenge or ∞ Coach under Play style in Settings, then tap New for your next game.");
   else if (G.daily) say("Daily puzzles are always played as Challenge: three hearts and the level's hints. Coach is for the other games.");
-  else if (settings.coach) say("This is a Coach game: free hints, and Fill pencils in every note. For a best time, set Play style to ♥ Challenge in Settings, then start a new game.", "ok");
+  else if (settings.coach) say("This is a Coach game: free hints. For a best time, set Play style to ♥ Challenge in Settings, then start a new game.", "ok");
   else say("This is a Challenge game, so Coach stays locked until it ends. For unlimited hints, set Play style to ∞ Coach in Settings, then start a new game.");
 }
 
@@ -1707,11 +1691,10 @@ function breakHeart() {
 }
 
 function lostText() {
-  const open = G.puzzle.filter(v => !v).length, right = G.values.filter((v, i) => !G.puzzle[i] && v === G.solution[i]).length;
-  return `You got ${right} of ${open} cats right in ${fmtTime(G.elapsed)}. Every try makes the next one easier.`;
+  return `You found ${catsPlaced()} of ${N} cats in ${fmtTime(G.elapsed)}. Every try makes the next one easier.`;
 }
 function lose() {
-  G.lost = true; sel = -1; notesMode = false; history = [];
+  G.lost = true; sel = -1; history = [];
   countGame("lose");
   $("lostText").textContent = lostText();
   say("Game over: all three hearts are broken.", "bad");
@@ -1804,564 +1787,156 @@ function consolation() {
 
 function showSolution() {
   G.revealed = [];
-  for (let i = 0; i < NN; i++) if (G.values[i] !== G.solution[i]) { G.revealed.push(i); G.values[i] = G.solution[i]; }
-  G.notes = new Array(NN).fill(0);
+  for (let i = 0; i < NN; i++) {
+    if (G.solution[i] && G.values[i] !== CAT) G.revealed.push(i);
+    G.values[i] = G.solution[i] ? CAT : OPEN;
+  }
   $("lostCover").hidden = true;
-  say("This is the solution. Cats in purple rings were missing or wrong. Tap New for another puzzle.");
+  say("This is the solution. Cats in purple rings were the ones still missing. Tap New for another puzzle.");
   save(); render();
 }
 
 function pushHistory() {
-  history.push({ values: G.values.slice(), notes: G.notes.slice(), sel });
+  history.push({ values: G.values.slice(), sel });
   if (history.length > 500) history.shift();
 }
 
-function select(i) {
-  if (blocked()) return;
-  sel = i; focusDigit = 0;
-  render();
-}
-
-function input(d) {
-  if (blocked() || ended() || d > N) return;
-  if (sel < 0) {
-    focusDigit = focusDigit === d ? 0 : d;
-    say(focusDigit ? `Showing every ${C(d)}. Tap a cell, then a cat.` : "");
-    render(); return;
+// A tap crosses a square out, or takes its cross away; a double tap puts the region's cat there.
+let lastTap = null;          // { i, t, before }: the first tap of a possible double tap
+let keyNav = false;          // the selected square shows its ring only while the arrow keys are in use
+function tap(i) {
+  if (blocked() || ended()) return;
+  const now = performance.now();
+  if (lastTap && lastTap.g === G && lastTap.i === i && now - lastTap.t < 420) {   // the second tap: undo the first, then place a cat
+    if (lastTap.pushed) { history.pop(); G.values[i] = lastTap.before; }
+    lastTap = null;
+    return placeCat(i);
   }
-  if (G.puzzle[sel]) { say("That cell is a clue, so it can't change."); return; }
-  if (notesMode) toggleNote(sel, d); else setValue(sel, d);
+  sel = i;
+  const v = G.values[i];
+  lastTap = { g: G, i, t: now, before: v, pushed: v !== CAT };
+  if (v === CAT) { say(`${C(catOf(G.region[i]))} is napping here.`); render(); return; }
+  pushHistory();
+  G.values[i] = v === CROSS ? OPEN : CROSS;
+  if (firstTip) say("Crossed out. Double-tap a square to put a cat there.");
+  else say("");
+  save(); render();
 }
 
-function toggleNote(i, d) {
-  if (d > N) return;
-  if (G.values[i]) { say("Erase the cat in this cell first to write notes."); return; }
-  pushHistory();
-  G.notes[i] ^= 1 << (d - 1);
-  tipDone(); save(); render();
+function clashWith(i) { for (let j = 0; j < NN; j++) if (G.values[j] === CAT && rulesOut(j, i)) return j; return -1; }
+function clashText(i, j) {
+  const a = C(catOf(G.region[i])), b = C(catOf(G.region[j]));
+  if (G.region[i] === G.region[j]) return `${cap(regionName(G.region[i]))} already has its cat: ${b} naps at ${cellName(j)}.`;
+  const why = ROW_OF[i] === ROW_OF[j] ? `share row ${ROW_OF[i] + 1} with` : COL_OF[i] === COL_OF[j] ? `share column ${COL_OF[i] + 1} with` : "touch";
+  return `${a} can't nap here: it would ${why} ${b}.`;
 }
-
-function setValue(i, d) {
+// Placing a cat: one that clashes with a cat already there is refused (the clash is plain to see, so no heart is lost);
+// otherwise a wrong cat breaks a heart and its square is crossed out.
+function placeCat(i) {
+  if (blocked() || ended()) return;
+  sel = i;
+  if (G.values[i] === CAT) { say(`${C(catOf(G.region[i]))} is napping here.`); render(); return; }
+  const other = clashWith(i);
+  if (other >= 0) { say(clashText(i, other)); render(); return; }
+  const d = catOf(G.region[i]);
   pushHistory();
-  if (G.values[i] === d) { G.values[i] = 0; say(""); save(); render(); return; }
-  G.values[i] = d; G.notes[i] = 0;
-  if (settings.autoNotes) for (const j of PEERS[i]) G.notes[j] &= ~(1 << (d - 1));
   tipDone();
-  if (d !== G.solution[i]) {
+  if (!G.solution[i]) {
     G.mistakes++;
-    const clash = PEERS[i].some(j => G.values[j] === d);
+    G.values[i] = CROSS;
+    wrongAt.set(i, d);
+    setTimeout(() => { if (wrongAt.delete(i) && G) render(); }, 1100);
+    animate([i], "shake", 550);
     const left = HEARTS - G.broken - 1;
-    say((clash ? `There is already ${C(d)} in this row, column or box.` : `${C(d)} doesn't go there.`)
-      + (left > 0 ? ` One heart broken.` : ""), "bad");
+    say(`${C(d)} doesn't nap there, so that square is crossed out.` + (left > 0 ? " One heart broken." : ""), "bad");
     breakHeart();
   } else {
+    G.values[i] = CAT;
+    animate([i], "plop", 500);
     say("");
-    const full = [];
-    for (const u of UNITS_OF[i]) if (UNITS[u].every(j => G.values[j] === G.solution[j])) full.push(...UNITS[u]);
-    if (full.length) animate(new Set(full), "done", 750);
   }
   checkWin(); save(); render();
 }
 
-function erase() {
-  if (blocked() || ended() || sel < 0) return;
-  if (G.puzzle[sel]) { say("That cell is a clue, so it can't change."); return; }
-  if (!G.values[sel] && !G.notes[sel]) return;
+// Clear takes away every cross you made (the cats stay); one Undo brings them back.
+function clearCrosses() {
+  if (blocked() || ended() || !G.values.includes(CROSS)) return;
   pushHistory();
-  G.values[sel] = 0; G.notes[sel] = 0;
-  say(""); save(); render();
+  G.values = G.values.map(v => v === CROSS ? OPEN : v);
+  say("Your crosses are cleared. Undo brings them back."); save(); render();
 }
 
 function undo() {
   if (blocked() || ended() || !history.length) return;
   const h = history.pop();
-  G.values = h.values; G.notes = h.notes; sel = h.sel;
+  G.values = h.values; sel = h.sel; lastTap = null;
   say(""); save(); render();
 }
 
-// Coach games only: pencil every digit that still fits (not yet in the cell's row, column or box) into every empty cell,
-// replacing the notes there. One Undo takes it back.
-function fillNotes() {
-  if (blocked() || ended() || !settings.coach) return;
-  const next = G.notes.slice();
-  for (let i = 0; i < NN; i++) {
-    if (G.values[i]) continue;
-    let used = 0;
-    for (const j of PEERS[i]) if (G.values[j]) used |= 1 << (G.values[j] - 1);
-    next[i] = ALL & ~used;
-  }
-  if (next.every((m, i) => m === G.notes[i])) { say("Your notes already show every cat that fits."); return; }
-  pushHistory();
-  G.notes = next;
-  tipDone();
-  say("Notes filled with every cat that still fits. Undo takes it back.", "ok");
-  save(); render();
-}
-
-function toggleNotes() {
+function toggleAutoX() {
   if (blocked() || ended()) return;
-  notesMode = !notesMode;
-  say(notesMode ? "Notes on: cats you tap are pencilled in small, as candidates." : "");
+  settings.autoX = !settings.autoX; store.set(KEY_SETTINGS, settings);
+  $("optAutoX").checked = settings.autoX;
+  say(settings.autoX ? "Each cat now crosses out its row, column and region and the squares around it, in light grey." : "Cats no longer cross out the squares around them: mark them yourself.");
   render();
 }
 
-// ───────────────────────── Intelligent Coach: the step finder ─────────────────────────
-// The next digit a person can find from the board as it stands, and why. It starts from the candidates the placed digits
-// leave (in Killer, also the digits already in each cage), looks for a single, and when there is none applies the
-// techniques that cross candidates out, easiest tier first as the grader has them, then looks again. Of the singles it
-// then finds it takes the one that needs the fewest steps (the selected cell `prefer` first; with `only`, that cell
-// alone), and returns just those steps: { steps, place: { kind: "naked" | "hidden", i, d, unit } }, or null.
-// A step is { kind, units, cells, digits, targets, elims, ... }: the pattern, the candidates it rules out, and the ones it
-// actually crossed out then. Every step is a sound deduction, so it never crosses out a digit of the solution.
-function coachStep(values, prefer = -1, cages = null, only = -1) {
-  const g = values, cand = candidates(g), cageOf = cages ? cageIndex(cages) : null;
-  if (cages) for (let i = 0; i < NN; i++) if (g[i]) for (const k of cages[cageOf[i]].cells) if (k !== i) cand[k] &= ~(1 << (g[i] - 1));
-  const by = new Int16Array(NN * N).fill(-1);     // the step that crossed candidate d out of cell i (−1: a placed digit did)
-  const steps = [];
-  const at = (i, d) => i * N + d - 1;
-  const bit = d => 1 << (d - 1);
-  const digitsOf = m => { const a = []; for (; m; m &= m - 1) a.push(LOW[m]); return a; };
-  function record(step) {               // keep a step only if it crosses something out
-    const s = steps.length;
-    let any = false;
-    for (const [j, m] of step.elims) for (const d of digitsOf(cand[j] & m)) { by[at(j, d)] = s; any = true; }
-    if (!any) return false;
-    step.targets = step.elims;
-    step.elims = step.elims.map(([j, m]) => [j, cand[j] & m]).filter(([, m]) => m);
-    for (const [j, m] of step.elims) cand[j] &= ~m;
-    steps.push(step);
-    return true;
-  }
-  // The steps a list of crossed-out candidates [cell, digit] rests on, with everything those steps rest on in turn.
-  // A step may say, per candidate it crossed out, which crossed-out candidates that one needed (preFor); else all need pre.
-  function needs(pre) {
-    const set = new Set(), seen = new Set(), todo = pre.slice();
-    while (todo.length) {
-      const [j, d] = todo.pop(), k = at(j, d);
-      if (seen.has(k)) continue;
-      seen.add(k);
-      const s = by[k];
-      if (s < 0) continue;
-      set.add(s);
-      const st = steps[s];
-      for (const q of (st.preFor && st.preFor.get(k)) || st.pre) todo.push(q);
-    }
-    return [...set].sort((a, b) => a - b);
-  }
-  // Every single on the board now, with the crossed-out candidates it rests on.
-  function singles() {
-    const out = [];
-    for (let i = 0; i < NN; i++) if (!g[i] && POP[cand[i]] === 1) {
-      const d = LOW[cand[i]], pre = [];
-      for (let e = 1; e <= N; e++) if (e !== d) pre.push([i, e]);
-      out.push({ kind: "naked", i, d, pre });
-    }
-    for (let u = 0; u < 3 * N; u++) for (let d = 1; d <= N; d++) {
-      const unit = UNITS[u];
-      if (unit.some(j => g[j] === d)) continue;
-      const spots = unit.filter(j => !g[j] && (cand[j] & bit(d)));
-      if (spots.length !== 1) continue;
-      const i = spots[0];
-      if (POP[cand[i]] === 1) continue;              // already found as a naked single
-      out.push({ kind: "hidden", i, d, unit: u, pre: unit.filter(j => !g[j] && j !== i).map(j => [j, d]) });
-    }
-    return out;
-  }
-  function pick(list) {                 // the single with the fewest steps behind it, the selected cell first
-    let bestS = null, bestK = Infinity;
-    for (const s of list) {
-      s.need = needs(s.pre);
-      if (s.kind === "naked" && s.need.length > 1) {   // a cage or rule-of-45 sum that fixes this cell alone is reason enough
-        const dec = steps.findIndex(st => st.decides && st.decides[0] === s.i);
-        if (dec >= 0) s.need = [dec];
-      }
-      const k = s.need.length * 4 + (s.i === prefer ? -2 : 0) + (prefer >= 0 && PEERS[prefer].includes(s.i) ? -1 : 0) + (s.kind === "hidden" ? 0.5 : 0);
-      if (k < bestK) { bestK = k; bestS = s; }
-    }
-    return bestS;
-  }
-  const find = {
-    pointing() {                         // a digit's places in a box all lie in one row or column of it
-      for (let b = 0; b < N; b++) for (let d = 1; d <= N; d++) {
-        const box = UNITS[2 * N + b], cells = box.filter(j => cand[j] & bit(d));
-        if (cells.length < 2) continue;
-        for (const line of [ROW_OF[cells[0]], N + COL_OF[cells[0]]]) {
-          if (!cells.every(j => UNITS_OF[j].includes(line))) continue;
-          const elims = UNITS[line].filter(j => BOX_OF[j] !== b).map(j => [j, bit(d)]);
-          const pre = box.filter(j => !g[j] && !UNITS_OF[j].includes(line)).map(j => [j, d]);
-          if (record({ kind: "pointing", units: [2 * N + b, line], cells, digits: [d], elims, pre })) return true;
-        }
-      }
-      return false;
-    },
-    claiming() {                         // a digit's places in a row or column all lie in one box
-      for (let u = 0; u < 2 * N; u++) for (let d = 1; d <= N; d++) {
-        const cells = UNITS[u].filter(j => cand[j] & bit(d));
-        if (cells.length < 2 || !cells.every(j => BOX_OF[j] === BOX_OF[cells[0]])) continue;
-        const b = 2 * N + BOX_OF[cells[0]];
-        const elims = UNITS[b].filter(j => !UNITS_OF[j].includes(u)).map(j => [j, bit(d)]);
-        const pre = UNITS[u].filter(j => !g[j] && BOX_OF[j] !== BOX_OF[cells[0]]).map(j => [j, d]);
-        if (record({ kind: "claiming", units: [u, b], cells, digits: [d], elims, pre })) return true;
-      }
-      return false;
-    },
-    nakedPair() { return nakedSet(2); }, nakedTriple() { return nakedSet(3); },
-    hiddenPair() { return hiddenSet(2); }, hiddenTriple() { return hiddenSet(3); },
-    xwing() { return fish(2); }, swordfish() { return fish(3); },
-  };
-  function nakedSet(size) {              // size cells of a unit that between them hold only size digits
-    for (let u = 0; u < 3 * N; u++) {
-      const unit = UNITS[u], open = unit.filter(j => !g[j] && POP[cand[j]] <= size), pickd = [];
-      const rec = (start, mask) => {
-        if (pickd.length === size) {
-          if (POP[mask] !== size) return false;
-          const pre = [];
-          for (const j of pickd) for (let e = 1; e <= N; e++) if (!(mask & bit(e))) pre.push([j, e]);
-          return record({ kind: size === 2 ? "nakedPair" : "nakedTriple", units: [u], cells: pickd.slice(), digits: digitsOf(mask),
-            elims: unit.filter(j => !pickd.includes(j)).map(j => [j, mask]), pre });
-        }
-        for (let k = start; k < open.length; k++) {
-          const m = mask | cand[open[k]];
-          if (POP[m] > size) continue;
-          pickd.push(open[k]);
-          if (rec(k + 1, m)) return true;
-          pickd.pop();
-        }
-        return false;
-      };
-      if (rec(0, 0)) return true;
-    }
-    return false;
-  }
-  function hiddenSet(size) {             // size digits of a unit that fit only in the same size cells
-    for (let u = 0; u < 3 * N; u++) {
-      const unit = UNITS[u], digits = [];
-      for (let d = 1; d <= N; d++) {
-        let m = 0;
-        for (let k = 0; k < N; k++) if (!g[unit[k]] && (cand[unit[k]] & bit(d))) m |= 1 << k;
-        if (m && POP[m] <= size) digits.push([d, m]);
-      }
-      const pickd = [];
-      const rec = (start, pos) => {
-        if (pickd.length === size) {
-          if (POP[pos] !== size) return false;
-          let dm = 0; for (const d of pickd) dm |= bit(d);
-          const cells = unit.filter((j, k) => pos & (1 << k));
-          const pre = [];
-          for (const d of pickd) for (const j of unit) if (!g[j] && !cells.includes(j)) pre.push([j, d]);
-          return record({ kind: size === 2 ? "hiddenPair" : "hiddenTriple", units: [u], cells, digits: pickd.slice().sort((a, b) => a - b),
-            elims: cells.map(j => [j, ALL & ~dm]), pre });
-        }
-        for (let k = start; k < digits.length; k++) {
-          const p = pos | digits[k][1];
-          if (POP[p] > size) continue;
-          pickd.push(digits[k][0]);
-          if (rec(k + 1, p)) return true;
-          pickd.pop();
-        }
-        return false;
-      };
-      if (rec(0, 0)) return true;
-    }
-    return false;
-  }
-  function fish(size) {                  // X-wing (2) and swordfish (3): a digit's places in size rows lie in size columns
-    for (let d = 1; d <= N; d++) for (const byRow of [true, false]) {
-      const cell = (a, b) => byRow ? N * a + b : N * b + a, lines = [];
-      for (let a = 0; a < N; a++) {
-        let m = 0;
-        for (let b = 0; b < N; b++) if (cand[cell(a, b)] & bit(d)) m |= 1 << b;
-        if (POP[m] >= 2 && POP[m] <= size) lines.push([a, m]);
-      }
-      const pickd = [];
-      const rec = (start, cover) => {
-        if (pickd.length === size) {
-          if (POP[cover] !== size) return false;
-          const across = []; for (let b = 0; b < N; b++) if (cover & (1 << b)) across.push(b);
-          const cells = [], elims = [], pre = [];
-          for (const a of pickd) for (let b = 0; b < N; b++) {
-            const j = cell(a, b);
-            if (cover & (1 << b)) { if (cand[j] & bit(d)) cells.push(j); }
-            else if (!g[j]) pre.push([j, d]);
-          }
-          for (const b of across) for (let a = 0; a < N; a++) if (!pickd.includes(a)) elims.push([cell(a, b), bit(d)]);
-          const base = pickd.map(a => byRow ? a : N + a).sort((x, y) => x - y), cov = across.map(b => byRow ? N + b : b);
-          return record({ kind: size === 2 ? "xwing" : "swordfish", units: base, cover: cov, cells, digits: [d], elims, pre });
-        }
-        for (let k = start; k < lines.length; k++) {
-          const cv = cover | lines[k][1];
-          if (POP[cv] > size) continue;
-          pickd.push(lines[k][0]);
-          if (rec(k + 1, cv)) return true;
-          pickd.pop();
-        }
-        return false;
-      };
-      if (rec(0, 0)) return true;
-    }
-    return false;
-  }
-  if (cages) Object.assign(find, coachKiller({ g, cand, record, bit, by, at, cages, cageOf, steps }));
-  // Tiers as the grader has them. Each round runs the easiest tier that crosses anything out, every one of its steps until
-  // none is left (easier tiers too), then looks for singles again and takes the one with the fewest steps behind it.
-  const tiers = cages ? [["cage"], ["rule45"], ["pointing", "claiming", "nakedPair", "hiddenPair"], ["rule45wide", "cageLine", "nakedTriple", "hiddenTriple", "xwing", "swordfish"]]
-    : [["pointing", "claiming", "nakedPair", "hiddenPair"], ["nakedTriple", "hiddenTriple", "xwing", "swordfish"]];
-  for (let round = 0; round < 100; round++) {
-    const found = singles().filter(s => only < 0 || s.i === only);
-    if (found.length) {
-      const s = pick(found);
-      return { steps: s.need.map(k => steps[k]), place: s };
-    }
-    let moved = false;
-    for (let t = 0; t < tiers.length && !moved; t++) {
-      for (let again = true; again;) {
-        again = false;
-        for (let u = 0; u <= t; u++) for (const k of tiers[u]) while (find[k]()) { again = moved = true; }
-      }
-    }
-    if (!moved) return null;
-  }
-  return null;
+// A cushion flashes its region on the board.
+function showRegion(g) {
+  if (!G || blocked()) return;
+  const list = []; for (let i = 0; i < NN; i++) if (G.region[i] === g) list.push(i);
+  animate(list, "flash", 1000);
+  const at = G.values.findIndex((v, i) => v === CAT && G.region[i] === g);
+  say(at >= 0 ? `${C(catOf(g))} naps in ${regionName(g)}, at ${cellName(at)}.` : `${C(catOf(g))} still needs a spot in ${regionName(g)}.`);
 }
 
-// ───────────────────────── Intelligent Coach: words and pictures ─────────────────────────
-// icPages turns the step finder's answer into the pages a person steps through: one per step, then the digit. Each page
-// has a technique name, what to see, what follows, and what to light up on the board. The candidates it shows are worked
-// out again from the placed digits and the steps on the pages before, so every digit shown or crossed out is explained.
-const IC_NAMES = {
-  naked: "Naked single", hidden: "Hidden single", pointing: "Pointing", claiming: "Claiming",
-  nakedPair: "Naked pair", hiddenPair: "Hidden pair", nakedTriple: "Naked triple", hiddenTriple: "Hidden triple",
-  xwing: "X-wing", swordfish: "Swordfish", cage: "Cage sum", rule45: "Rule of 45", rule45wide: "Rule of 45", cageLine: "Cage digit",
-};
-const icDigits = m => { const a = []; for (; m; m &= m - 1) a.push(LOW[m]); return a; };
-const icList = (a, word = "and") => a.length < 2 ? String(a[0]) : `${a.slice(0, -1).join(", ")} ${word} ${a[a.length - 1]}`;
-const icCap = t => t.charAt(0).toUpperCase() + t.slice(1);
-// Some cells, named the short way when they share a row or a column: "row 1, columns 2 and 6".
-function icCells(list) {
-  const a = list.slice().sort((x, y) => x - y);
-  if (a.length === 1) return cellName(a[0]);
-  if (a.every(i => ROW_OF[i] === ROW_OF[a[0]])) return `row ${ROW_OF[a[0]] + 1}, columns ${icList(a.map(i => COL_OF[i] + 1))}`;
-  if (a.every(i => COL_OF[i] === COL_OF[a[0]])) return `column ${COL_OF[a[0]] + 1}, rows ${icList(a.map(i => ROW_OF[i] + 1))}`;
-  return icList(a.map(cellName));
-}
-// The same cells inside a unit that is already named: "the cells in columns 2 and 6".
-function icCellsIn(u, list) {
-  const a = list.slice().sort((x, y) => x - y);
-  if (u < N) return a.length === 1 ? `the cell in column ${COL_OF[a[0]] + 1}` : `the cells in columns ${icList(a.map(i => COL_OF[i] + 1))}`;
-  if (u < 2 * N) return a.length === 1 ? `the cell in row ${ROW_OF[a[0]] + 1}` : `the cells in rows ${icList(a.map(i => ROW_OF[i] + 1))}`;
-  const line = a.every(i => ROW_OF[i] === ROW_OF[a[0]]) || a.every(i => COL_OF[i] === COL_OF[a[0]]);
-  return a.length < 2 ? icCells(a) : line ? `the cells in ${icCells(a)}` : `the ${["", "", "two", "three", "four"][a.length]} cells in purple`;
-}
-const icUnitShort = u => u >= 2 * N ? "the box" : unitName(u);
-function icLines(units) {              // "rows 3 and 8", "columns 1, 4 and 7", "rows 4 to 6"
-  const rows = units[0] < N, nums = units.map(u => (rows ? u : u - N) + 1).sort((a, b) => a - b);
-  const word = rows ? "row" : "column";
-  if (nums.length === 1) return `${word} ${nums[0]}`;
-  if (nums.length === 3 && nums[2] - nums[0] === 2) return `${word}s ${nums[0]} to ${nums[2]}`;
-  return `${word}s ${icList(nums)}`;
-}
-
-// The digit sets that can fill a cage's empty cells, given the candidates the card shows.
-function icCageSets(k, cand, values) {
-  const open = k.cells.filter(j => !values[j]), c = new Uint16Array(NN), poss = new Uint16Array(NN), out = [];
-  let rest = k.sum, used = 0;
-  for (const j of k.cells) if (values[j]) { rest -= values[j]; used |= 1 << (values[j] - 1); }
-  const con = sumCon(open, rest, null, true);
-  for (const m of combos(open.length, rest)) {
-    if (m & used) continue;
-    for (const j of open) c[j] = cand[j] & m;
-    if (fits(con, values, c, poss) >= 0) out.push(m);
-  }
-  return out;
-}
-function icPages(r, values, cages) {
-  const cageOf = cages ? cageIndex(cages) : null, killer = !!cages;
-  const base = candidates(values);
-  if (killer) for (let i = 0; i < NN; i++) if (values[i]) for (const k of cages[cageOf[i]].cells) if (k !== i) base[k] &= ~(1 << (values[i] - 1));
-  const now = Uint16Array.from(base), pages = [];
-  const bit = d => 1 << (d - 1);
-  let steps = r.steps.slice();
-  // A cage or rule-of-45 step that leaves one cell a single digit is the reason for that digit: show it as the last page.
-  const last = steps[steps.length - 1], merge = last && r.place.kind === "naked" && ["cage", "rule45", "rule45wide"].includes(last.kind)
-    && last.cells.includes(r.place.i) && (last.cells.length === 1 || last.side);
-  // What each step crosses out on the card. A sum step's crossing-out can rest on candidates other steps crossed out; the
-  // finder only keeps the steps the digit needs, so show a crossing-out only when the candidates it rests on are already
-  // crossed out on the board as the card shows it (a sum that fixes its last empty cell rests on nothing).
-  const shown = new Map(), chk = Uint16Array.from(base);
-  for (const st of steps) {
-    let t = st.targets;
-    if (st.preFor) t = st.targets.map(([j, m]) => {
-      if (st.decides && st.decides[0] === j) return [j, m];
-      let keep = 0;
-      for (let e = 1; e <= N; e++) if (m & chk[j] & bit(e)) {
-        const pre = st.preFor.get(j * N + e - 1) || st.pre;
-        if (pre.every(([x, f]) => !(chk[x] & bit(f)))) keep |= bit(e);
-      }
-      return [j, keep];
-    }).filter(([, m]) => m);
-    shown.set(st, t);
-    for (const [j, m] of t) chk[j] &= ~m;
-  }
-  // Runs of cage-sum steps become one page, so a long Killer chain reads in fewer steps.
-  const groups = [];
-  for (const st of steps) {
-    const prev = groups[groups.length - 1];
-    if (st.kind === "cage" && st.cells.length > 1 && prev && prev[0].kind === "cage" && prev[0].cells.length > 1) prev.push(st);
-    else groups.push([st]);
-  }
-  for (const grp of groups) {
-    const st = grp.length > 1 ? { kind: "cages", list: grp, digits: [], units: [], cells: grp.flatMap(x => x.cells) } : grp[0];
-    const before = Uint16Array.from(now), cross = new Map();
-    for (const [j, m] of grp.flatMap(x => shown.get(x))) if (before[j] & m) cross.set(j, (cross.get(j) || 0) | (before[j] & m));
-    for (const [j, m] of cross) now[j] &= ~m;
-    const p = { kind: st.kind, name: IC_NAMES[st.kind], band: [], band2: [], key: [], show: new Map(), cross, cages: [], step: st };
-    const show = (cells, k = 0) => { for (const j of cells) if (!values[j]) p.show.set(j, { mask: before[j], k: (p.show.get(j) || {}).k | k }); };
-    const d = st.digits[0], U = st.units;
-    switch (st.kind) {
-      case "pointing": {
-        const line = U[1], lineName = unitName(line);
-        p.band = UNITS[U[0]]; p.band2 = UNITS[line].filter(j => !UNITS[U[0]].includes(j)); p.key = st.cells;
-        p.see = `In ${unitName(U[0])}, the ${C(d)} can only go in ${lineName}.`;
-        p.so = `So the ${C(d)} of ${lineName} is in this box: cross ${C(d)} out of the rest of ${lineName}.`;
-        break;
-      }
-      case "claiming": {
-        const line = U[0], box = U[1], lineName = unitName(line);
-        p.band = UNITS[line]; p.band2 = UNITS[box].filter(j => !UNITS[line].includes(j)); p.key = st.cells;
-        p.see = `In ${lineName}, the ${C(d)} can only go inside ${unitName(box)}.`;
-        p.so = `So that box's ${C(d)} is in ${lineName}: cross ${C(d)} out of the box's other cells.`;
-        break;
-      }
-      case "nakedPair": case "nakedTriple": {
-        const u = U[0], ds = st.digits, three = st.kind === "nakedTriple";
-        p.band = UNITS[u]; p.key = st.cells;
-        p.see = three ? `In ${unitName(u)}, ${icCellsIn(u, st.cells)} hold only ${icList(ds.map(C))} between them.`
-          : `In ${unitName(u)}, ${icCellsIn(u, st.cells)} can each only be ${icList(ds.map(C), "or")}.`;
-        p.so = `Between them they take the ${icList(ds.map(C))} of ${icUnitShort(u)}, so no other cell there can be ${icList(ds.map(C), "or")}: cross ${three ? "those" : "them"} out.`;
-        break;
-      }
-      case "hiddenPair": case "hiddenTriple": {
-        const u = U[0], ds = st.digits, three = st.kind === "hiddenTriple";
-        p.band = UNITS[u]; p.key = st.cells;
-        p.see = `In ${unitName(u)}, the ${icList(ds.map(C))} fit only in ${icCellsIn(u, st.cells)}.`;
-        p.so = `So those ${three ? "three" : "two"} cells must hold the ${icList(ds.map(C))}, and nothing else: cross out their other cats.`;
-        break;
-      }
-      case "xwing": case "swordfish": {
-        const rows = U[0] < N, lines = U, cover = st.cover;
-        p.band = lines.flatMap(u => UNITS[u]); p.band2 = cover.flatMap(u => UNITS[u]).filter(j => !p.band.includes(j)); p.key = st.cells;
-        p.see = `In ${icLines(lines)}, the ${C(d)} fits only in ${icLines(cover)}` + (st.kind === "xwing" ? ": four places on the corners of a rectangle." : ".");
-        p.so = st.kind === "xwing"
-          ? `Whichever way the ${C(d)}s go, ${icLines(cover)} each get their ${C(d)} from these two ${rows ? "rows" : "columns"}: cross ${C(d)} out of the rest of both ${rows ? "columns" : "rows"}.`
-          : `These three ${rows ? "rows" : "columns"} put their ${C(d)}s in those three ${rows ? "columns" : "rows"}, one in each: cross ${C(d)} out of the rest of them.`;
-        break;
-      }
-      case "cage": {
-        const k = cages[st.cage], open = k.cells.filter(j => !values[j]);
-        p.band = k.cells; p.cages = [st.cage]; p.key = [];
-        const sets = icCageSets(k, before, values).map(m => icDigits(m).join("+"));
-        const placed = open.length < k.cells.length;
-        if (open.length === 1) {
-          p.see = `${icCap(cellName(open[0]))} is the last empty cell of its cage of ${k.sum}.`;
-          p.so = `The other digits in the cage add up to ${k.sum - st.rest}, so it must be ${st.rest}.`;
-        } else {
-          p.see = `The cage of ${k.sum} has ${open.length} empty cells` + (placed ? `, which must add up to ${st.rest}.` : ".")
-            + (sets.length === 1 ? ` With what its cells allow, the only way is ${sets[0]}.` : sets.length <= 4 ? ` With what its cells allow, the ways are ${icList(sets, "or")}.` : ` ${sets.length} sets of digits can still make it.`);
-          p.so = `Cross out each digit that none of these ways can put in its cell.`;
-        }
-        break;
-      }
-      case "rule45": case "rule45wide": {
-        const many = U.length > 1, grp = many ? icCap(icLines(U)) : icCap(unitName(U[0])), cells = st.sumCells, one = cells.length === 1;
-        p.band = U.flatMap(u => UNITS[u]); p.key = cells; p.cages = st.side === "in" ? [] : st.wholeCages.concat(st.touchCages);
-        const u0 = U[0], inLine = !many && st.side === "in" && u0 < 2 * N;
-        const named = one ? cellName(cells[0]) : !inLine && cells.length > 2 ? "in purple" : inLine ? (u0 < N ? "columns " : "rows ") + icList(cells.map(i => (u0 < N ? COL_OF[i] : ROW_OF[i]) + 1).sort((a, b) => a - b)) : icCells(cells);
-        const count = one ? "cell" : `${["", "", "two", "three", "four"][cells.length]} cells`, verb = one ? "is" : "add up to";
-        p.see = st.side === "in"
-          ? `${grp} ${many ? "add" : "adds"} up to ${st.groupTotal}. The cages wholly inside ${many ? "them" : "it"} add up to ${st.whole}, so the ${count} left over (${named}) ${verb} ${st.groupTotal} − ${st.whole} = ${st.sum}.`
-          : `${grp} ${many ? "add" : "adds"} up to ${st.groupTotal}, and the cages that cover ${many ? "them" : "it"} add up to ${st.whole + st.touch}. So the ${count} of those cages outside (${named}) ${verb} ${st.whole + st.touch} − ${st.groupTotal} = ${st.sum}.`;
-        p.so = one ? `So it must be ${st.sum}.` : `Cross out the digits that can't help make ${st.sum}.`;
-        if (one) p.leaves = cells[0];
-        const filled = cells.filter(j => values[j]), open = cells.filter(j => !values[j]), fsum = filled.reduce((a, j) => a + values[j], 0);
-        if (!one && filled.length && open.length) {   // a digit already placed among them: say what is left for the empty ones
-          const has = filled.length === 1 ? `${icCap(cellName(filled[0]))} is already ${values[filled[0]]}` : `${icCap(icList(filled.map(j => values[j])))} are already placed there`;
-          if (open.length === 1) { p.so = `${has}, so ${cellName(open[0])} must be ${st.sum} − ${filled.map(j => values[j]).join(" − ")} = ${st.sum - fsum}.`; p.leaves = open[0]; }
-          else p.so = `${has}, so the other ${["", "", "two", "three", "four"][open.length] || open.length} add up to ${st.sum - fsum}: cross out the digits that can't help make it.`;
-        }
-        break;
-      }
-      case "cages": {
-        p.name = "Cage sums";
-        p.band = st.list.flatMap(x => cages[x.cage].cells); p.cages = st.list.map(x => x.cage);
-        p.see = `The cages of ${icList(st.list.map(x => cages[x.cage].sum))} can each be made only a few ways with what their cells allow.`;
-        p.so = `Cross out each digit that none of those ways can put in its cell.`;
-        break;
-      }
-      case "cageLine": {
-        const k = cages[st.cage], u = U[0];
-        p.band = UNITS[u]; p.cages = [st.cage]; p.key = st.cells;
-        p.see = `Every way to make ${k.sum} in this cage uses a ${C(d)}, and inside the cage the ${C(d)} can only go in ${unitName(u)}.`;
-        p.so = `So no other cell of ${unitName(u)} can be ${C(d)}: cross it out.`;
-        break;
-      }
-    }
-    show(p.key.length ? p.key : st.cells, st.digits.reduce((m, x) => m | bit(x), 0));
-    show(st.cells);
-    show([...cross.keys()]);
-    pages.push(p);
-  }
-  // The digit.
-  const { i, d, kind } = r.place, fp = { kind, name: IC_NAMES[kind], final: true, i, d, band: [], band2: [], key: [], show: new Map(), cross: new Map(), cages: [] };
-  const where = killer ? "row, column, box and cage" : "row, column and box";
-  if (merge) {
-    const p = pages.pop();
-    Object.assign(fp, { kind: p.kind, name: p.name, band: p.band, band2: p.band2, key: p.key.filter(j => j !== i), cages: p.cages, step: p.step, see: p.see });
-    fp.so = (p.kind === "cage" && p.step.cells.length === 1) || p.leaves === i ? p.so : `That leaves only ${C(d)} for ${cellName(i)}.`;
-    fp.show = p.show; fp.cross = p.cross;
-  } else if (kind === "naked") {
-    const gone = base[i] & ~bit(d);          // crossed out by the steps before: the placed digits alone leave base[i]
-    fp.band2 = PEERS[i].concat(killer ? cages[cageOf[i]].cells.filter(j => j !== i) : []);
-    fp.cages = killer ? [cageOf[i]] : [];
-    const byStep = gone;
-    if (!byStep) {
-      fp.see = `Only ${C(d)} fits at ${cellName(i)}: its ${where} already hold every other cat.`;
-      fp.so = "";
-    } else if (POP[base[i]] > 4) {
-      fp.see = `After the steps above, only ${C(d)} is left for ${cellName(i)}.`;
-      fp.so = "";
-    } else {
-      fp.see = `${icCap(cellName(i))} could only be ${icList(icDigits(base[i]).map(C), "or")} by its ${where}.`;
-      fp.so = `With ${icList(icDigits(byStep).map(C))} crossed out ${pages.length > 1 ? "above" : "in the last step"}, it must be ${C(d)}.`;
-    }
-    fp.show.set(i, { mask: base[i], k: 0 });
-    if (gone) fp.cross.set(i, gone);
+// ───────────────────────── Hints ─────────────────────────
+// Hint finds the next step with catStep (the simplest one there is) and opens a card over the tools and cushions. It lights
+// up the squares the step is about, says why, and its button does the step: it places a cat or crosses squares out. The hint
+// is paid for (heart, bank or Coach) when the card opens; closing it without using it lets Hint show it again for free.
+let icAgain = null;          // { g, sig } of a hint closed without being used
+const stepSig = r => `${r.st.kind}:${r.st.place ?? r.fresh.join(",")}`;
+const lineWords = (lines, kind) => kind === 2 ? listWords(lines.map(l => REGION_NAMES[l - 2 * N])) + (lines.length > 1 ? " regions" : " region")
+  : (kind === 0 ? (lines.length > 1 ? "rows " : "row ") : (lines.length > 1 ? "columns " : "column ")) + listWords(lines.map(l => kind === 0 ? l + 1 : l - N + 1));
+const unitKind = u => u < N ? 0 : u < 2 * N ? 1 : 2;
+function hintPage(r) {
+  const { st, fresh, cand } = r, U = unitsOf(G.region), open = u => U[u].filter(j => cand[j]);
+  const p = { name: "", see: "", so: "", band: [], band2: [], key: [], x: fresh, i: -1, d: 0, final: true };
+  if (st.kind === "single") {
+    const i = st.place, d = catOf(G.region[i]);
+    Object.assign(p, { name: "Last spot", i, d, band: U[st.u],
+      see: U[st.u].length === 1 ? `${cap(unitName(st.u))} is a single square.`
+        : `${cap(unitName(st.u))} has one square left for its cat: every other square there is crossed out or ruled out by a cat.`,
+      so: `So ${C(d)} naps here` + (G.values[i] === CROSS ? ", where you had a cross." : ".") });
+  } else if (st.kind === "touch" || st.kind === "attack") {
+    const u = st.u, near = st.kind === "touch";
+    Object.assign(p, { name: near ? "Too close" : "Look ahead", band: U[u], key: open(u),
+      see: near ? `Every square left in ${unitName(u)} touches the square marked in red.`
+        : `A cat on the square marked in red would rule out every square left in ${unitName(u)}: each shares its row, column or region, or touches it.`,
+      so: `A cat there would leave ${unitName(u)} with nowhere to nap, so cross that square out.` });
   } else {
-    const u = r.place.unit, others = UNITS[u].filter(j => !values[j] && j !== i);
-    const byStep = others.filter(j => (base[j] & bit(d)));
-    fp.band = UNITS[u];
-    fp.see = `In ${unitName(u)}, the ${C(d)} has only one place left: ${icCellsIn(u, [i]).replace(/^the cell in /, "")}.`;
-    fp.so = !others.length ? `It is the last empty cell there.`
-      : !byStep.length ? `Every other empty cell there already sees a ${C(d)} in its ${killer ? "row, column, box or cage" : "row, column or box"}.`
-      : `The other empty cells either see a ${C(d)} already or had it crossed out ${pages.length > 1 ? "above" : "in the last step"}.`;
-    for (const j of byStep) { fp.show.set(j, { mask: now[j] | bit(d), k: 0 }); fp.cross.set(j, bit(d)); }
-    fp.show.set(i, { mask: now[i], k: 0 });
+    const k = st.k, from = unitKind(st.units[0]), to = unitKind(st.lines[0]), units = lineWords(st.units, from), lines = lineWords(st.lines, to);
+    const band = [], band2 = [];
+    for (const u of st.units) band.push(...U[u]);
+    for (const l of st.lines) for (const j of U[l]) if (!band.includes(j)) band2.push(j);
+    const w = NUM_WORDS[k], lineKind = to === 0 ? "rows" : to === 1 ? "columns" : "regions";
+    p.name = k === 1 ? "One line" : `${cap(w)} in ${w}`;
+    p.band = band; p.band2 = band2; p.key = st.units.flatMap(open);
+    if (k === 1) {
+      p.see = `Every square left in ${from === 2 ? "the " : ""}${units} is in ${to === 2 ? "the " : ""}${lines}.`;
+      p.so = from === 2 ? `So that region's cat naps in ${lines}, and nothing else in ${lines} can have a cat.`
+        : `So the cat of ${units} is the ${lines}'s cat, and the rest of the ${lines} can't have one.`;
+    } else {
+      p.see = `The squares left in ${from === 2 ? "the " : ""}${units} are all in ${to === 2 ? "the " : ""}${lines}.`;
+      p.so = `Those ${w} ${from === 2 ? "regions" : from === 0 ? "rows" : "columns"} need ${w} cats, and the ${w} ${lineKind} have room for only ${w}, so nothing else in them can have a cat.`;
+    }
+    p.so += ` Cross out ${squares(fresh.length)}.`;
   }
-  pages.push(fp);
-  return pages;
+  return p;
 }
-
-// ───────────────────────── Intelligent Coach: the hint card ─────────────────────────
-// With "Explain my hints" on (the Coach page in Settings; shared key icerm-sudoku-explain, on unless "off"), Hint finds the
-// next digit with coachStep and opens a card over the tools and keypad. It pages through the steps with the cells lit up,
-// and the last page places the digit. The hint is paid for (heart, bank or Coach) when the card opens, as before.
-const KEY_EXPLAIN = "icerm-sudoku-explain";
-const explainOn = () => store.get(KEY_EXPLAIN) !== "off";
-let icAgain = null;          // a hint closed without placing its digit: { g, i }. Hint shows it again for free.
 function icOpen(r, free = false) {
-  const pages = icPages(r, G.values, IC_CAGES());
-  ic = { g: G, pages, k: 0, cost: free ? "The same hint again: free." : icCharge() };
+  ic = { g: G, pages: [hintPage(r)], k: 0, cost: free ? "The same hint again: free." : icCharge(), sig: stepSig(r) };
   icAgain = null;
-  sel = -1; focusDigit = 0;
   $("icCard").hidden = false; document.querySelector(".app").classList.add("ic-on");
   icShow();
   $("icNext").focus({ preventScroll: true });
@@ -2379,135 +1954,83 @@ function icCharge() {
 function icShow() {
   const p = ic.pages[ic.k], n = ic.pages.length, last = ic.k === n - 1;
   $("icChip").textContent = p.name;
-  $("icChip").classList.toggle("final", !!p.final);
+  $("icChip").classList.toggle("final", p.i >= 0);
   $("icStep").textContent = n > 1 ? `Step ${ic.k + 1} of ${n}` : "";
-  $("icDots").innerHTML = n > 1 && n <= 8 ? ic.pages.map((x, k) => `<i${k <= ic.k ? ' class="on"' : ""}></i>`).join("") : "";
+  $("icDots").innerHTML = "";
   $("icSee").innerHTML = catHtml(p.see);
   $("icSo").innerHTML = catHtml(p.so); $("icSo").hidden = !p.so;
   $("icBack").disabled = ic.k === 0;
-  $("icNext").innerHTML = last ? catHtml(`Place ${C(p.d)}`) : "Next";
+  $("icNext").innerHTML = !last ? "Next" : p.i >= 0 ? catHtml(`Place ${C(p.d)}`) : p.x.length === 1 ? "Cross it out" : `Cross out ${p.x.length}`;
   $("icNext").classList.toggle("place", last);
-  $("icSkip").hidden = last || n < 4;
+  $("icSkip").hidden = true;
   render();
   // On a short phone the card can end below the screen: bring its buttons into view (does nothing when it already fits).
-  const r = $("icCard").getBoundingClientRect();
-  if (r.bottom > innerHeight) $("icCard").scrollIntoView({ block: "end" });
+  const rc = $("icCard").getBoundingClientRect();
+  if (rc.bottom > innerHeight) $("icCard").scrollIntoView({ block: "end" });
 }
 function icNext() { if (!ic) return; if (ic.k < ic.pages.length - 1) { ic.k++; icShow(); } else icPlace(); }
 function icBack() { if (ic && ic.k > 0) { ic.k--; icShow(); } }
 function icSkip() { if (ic) { ic.k = ic.pages.length - 1; icShow(); } }
 function icClose(focus = true) {
   if (!ic) return;
-  const p = ic.pages[ic.pages.length - 1], cost = ic.cost, mine = ic.g === G;
+  const cost = ic.cost, mine = ic.g === G, sig = ic.sig;
   ic = null;
   $("icCard").hidden = true; document.querySelector(".app").classList.remove("ic-on");
-  if (mine) icAgain = { g: G, i: p.i };
-  if (mine && G && !ended()) say(`Hint closed: ${C(p.d)} goes at ${cellName(p.i)}. Tap Hint to see why again, free. (${cost})`, "ok");
+  if (mine) icAgain = { g: G, sig };
+  if (mine && G && !ended()) say(`Hint closed. Tap Hint to see it again, free. (${cost})`, "ok");
   if (G) render();
   if (focus) boardEl.focus({ preventScroll: true });
 }
 function icPlace() {
-  const p = ic.pages[ic.pages.length - 1], { i, d } = p, cost = ic.cost;
+  const p = ic.pages[ic.pages.length - 1], cost = ic.cost;
   ic = null;
   $("icCard").hidden = true; document.querySelector(".app").classList.remove("ic-on");
-  if (!G.values[i]) {
-    pushHistory();
-    sel = i;
-    G.values[i] = d; G.notes[i] = 0;
-    if (settings.autoNotes) for (const j of IC_PEERS()[i]) G.notes[j] &= ~(1 << (d - 1));
-    say(`${C(d)} placed at ${cellName(i)}. (${cost})`, "ok");
-    animate([i], "hinted", 1600);
+  pushHistory(); lastTap = null;
+  if (p.i >= 0) {
+    sel = p.i; G.values[p.i] = CAT;
+    say(`${C(p.d)} placed at ${cellName(p.i)}. (${cost})`, "ok");
+    animate([p.i], "hinted", 1600);
+  } else {
+    for (const j of p.x) if (G.values[j] !== CAT) G.values[j] = CROSS;
+    say(`${cap(squares(p.x.length))} crossed out. (${cost})`, "ok");
+    animate(p.x, "hinted", 1600);
   }
   checkWin(); save(); render();
   boardEl.focus({ preventScroll: true });
 }
-// Light up the open page on the board: called at the end of render(), which has just drawn the board as usual.
+// Light up the open hint on the board: called at the end of render(), which has just drawn the board as usual.
 function icPaint() {
   if (ic && (ic.g !== G || !G || ended())) { icClose(false); return; }
-  const on = !!ic;
-  for (let i = 0; i < NN; i++) cells[i].classList.remove("ic-band", "ic-band2", "ic-key", "ic-target", "ic-c");
-  IC_CAGE_PATH("");
-  if (!on) return;
-  const p = ic.pages[ic.k], bit = d => 1 << (d - 1);
+  for (let i = 0; i < NN; i++) cells[i].classList.remove("ic-band", "ic-band2", "ic-key", "ic-target", "ic-x");
+  if (!ic) return;
+  const p = ic.pages[ic.k];
   for (const j of p.band2) cells[j].classList.add("ic-band2");
   for (const j of p.band) cells[j].classList.add("ic-band");
   for (const j of p.key) cells[j].classList.add("ic-key");
-  if (p.final) cells[p.i].classList.add("ic-target");
-  for (const [j, s] of p.show) {
-    if (G.values[j]) continue;
-    cells[j].classList.add("ic-c");
-    const x = p.cross.get(j) || 0;
-    noteSpans[j].forEach((el, k) => {
-      const d = k + 1, here = s.mask & bit(d);
-      setCat(el, here ? d : 0);
-      el.className = !here ? "" : (x & bit(d)) ? "ic-x" : p.final && j === p.i && d === p.d ? "ic-g" : (s.k & bit(d)) ? "ic-k" : "";
-    });
+  for (const j of p.x) {
+    cells[j].classList.add("ic-x");
+    if (!cells[j].querySelector(".x")) { cells[j].firstChild.innerHTML = X_SVG; cells[j].dataset.k = "hx"; }
   }
-  IC_CAGE_PATH(p.cages.map(c => cagePathOf(c)).join(""));
+  if (p.i >= 0) {
+    cells[p.i].classList.add("ic-target");
+    cells[p.i].firstChild.innerHTML = catSvg(p.d); cells[p.i].dataset.k = "hc";
+  }
 }
-const cagePathOf = c => (typeof cagePaths !== "undefined" && cagePaths[c]) || "";
-const IC_CAGES = () => null, IC_PEERS = () => PEERS, IC_CAGE_PATH = () => {};
 
 function hint() {
   if (blocked() || ended()) return;
-  if (icAgain && icAgain.g === G && !G.values[icAgain.i] && explainOn() && G.values.every((x, i) => !x || x === G.solution[i])) {
-    const r = coachStep(G.values, -1, IC_CAGES(), icAgain.i);       // the hint closed without placing its digit: free again
-    if (r && r.place.d === G.solution[r.place.i]) return icOpen(r, true);
-  }
+  const r = catStep(G.region, G.values);
+  if (!r) return;
+  if (icAgain && icAgain.g === G && icAgain.sig === stepSig(r)) return icOpen(r, true);   // the hint closed without being used: free again
   const why = hintBlocked();
   if (why) { say(why, "bad"); return; }
-  const v = G.values, sol = G.solution;
-  const wrong = [];
-  for (let i = 0; i < NN; i++) if (v[i] && v[i] !== sol[i]) wrong.push(i);
-  if (wrong.length) {             // no charge: the red digit is already visible
-    sel = wrong.includes(sel) ? sel : wrong[0];
-    say(`Erase the wrong ${C(v[sel])} first: hints need a grid with no wrong cats.`, "bad");
-    render(); return;
-  }
-  if (explainOn()) {             // Intelligent Coach: show why, step by step, before anything is placed
-    const r = coachStep(v, sel >= 0 && !v[sel] ? sel : -1, IC_CAGES());
-    if (r && r.place.d === sol[r.place.i]) return icOpen(r);
-  }
-  const cand = candidates(v);
-  const empties = [];
-  for (let i = 0; i < NN; i++) if (!v[i]) empties.push(i);
-  if (!empties.length) return;
-  const order = sel >= 0 && !v[sel] ? [sel, ...empties.filter(i => i !== sel)] : empties;
-  // 1. naked single
-  for (const i of order) if (POP[cand[i]] === 1) {
-    const d = LOW[cand[i]];
-    return applyHint(i, d, `Only ${C(d)} fits at ${cellName(i)}: its row, column and box hold the other ${NUM_WORDS[N - 1]}.`);
-  }
-  // 2. hidden single, looking first in the selected cell's units
-  const units = sel >= 0 ? [...UNITS_OF[sel], ...UNITS.keys()] : [...UNITS.keys()];
-  for (const u of units) for (let d = 1; d <= N; d++) {
-    const bit = 1 << (d - 1);
-    if (UNITS[u].some(j => v[j] === d)) continue;
-    const spots = UNITS[u].filter(j => !v[j] && (cand[j] & bit));
-    if (spots.length === 1) return applyHint(spots[0], d, `In ${unitName(u)}, ${C(d)} has only one place left: ${cellName(spots[0])}.`);
-  }
-  // 3. no single: reveal the selected cell, or the cell with the fewest candidates
-  const i = order[0] === sel ? sel : empties.reduce((a, b) => POP[cand[b]] < POP[cand[a]] ? b : a);
-  applyHint(i, sol[i], `No single is available, so here is ${cellName(i)} from the solution.`);
-}
-
-function applyHint(i, d, text) {
-  pushHistory();
-  const banked = !settings.coach && !ownLeft();   // this game's own hints are used up: take one from the bank
-  if (banked) { setBank(bankHints() - 1); G.fromBank = (G.fromBank || 0) + 1; }
-  G.hints++; sel = i;
-  G.values[i] = d; G.notes[i] = 0;
-  if (settings.autoNotes) for (const j of PEERS[i]) G.notes[j] &= ~(1 << (d - 1));
-  tipDone();
-  say(settings.coach ? `${text} (Coach: free hint.)` : banked ? `${text} (Hint from your bank: −1 heart, ${bankHints()} left there.)` : `${text} (Hint: −1 heart.)`, "ok");
-  animate([i], "hinted", 1600);
-  if (!settings.coach) breakHeart();
-  checkWin(); save(); render();
+  sel = -1;
+  icOpen(r);
 }
 
 function checkWin() {
-  if (G.won || !G.values.every((x, i) => x === G.solution[i])) return;
-  G.won = true; sel = -1; notesMode = false; history = [];
+  if (G.won || catsPlaced() < N) return;
+  G.won = true; sel = -1; history = [];
   const bk = bestKey(G), name = levelName(G), prev = best[bk], record = !G.coached && !G.daily && (!prev || G.elapsed < prev);
   if (record) { best[bk] = G.elapsed; store.set(KEY_BEST, best); }
   showBest();
@@ -2633,7 +2156,7 @@ const BEST_BOOKS = [
     id: (n, l) => `${n}-${l}` },
   { game: "killer", name: "Killer", key: "icerm-killer-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9], expert: [9] },
     id: (n, l) => `${n}-${l}` },
-  { game: "cat", name: "Cat-doku", key: "icerm-cat-sudoku-best", levels: { easy: [4, 6, 9], medium: [4, 6, 9], hard: [6, 9], expert: [9] },
+  { game: "cat", name: "Cat Naps", key: "icerm-cats-sudoku-best", sizes: [5, 7, 9], levels: { easy: [5, 7, 9], medium: [5, 7, 9], hard: [5, 7, 9], expert: [7, 9] },
     id: (n, l) => `${n}-${l}` },
 ];
 const LEVEL_WORD = { easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
@@ -2645,8 +2168,9 @@ function showBest() {
   let any = false;
   const books = BEST_BOOKS.slice().sort((a, b) => (b.game === GAME) - (a.game === GAME));     // this game first
   $("bestTimes").innerHTML = books.map(book => {
-    const head = `<tr><td></td>${SIZES.map(n => `<th scope="col">${n}×${n}</th>`).join("")}</tr>`;
-    const rows = Object.entries(book.levels).map(([l, sizes]) => `<tr><th scope="row">${LEVEL_WORD[l]}</th>` + SIZES.map(n => {
+    const sz = book.sizes || [4, 6, 9];                                                       // Sudoku 4×4, 6×6, 9×9; Cat Naps 5×5, 7×7, 9×9
+    const head = `<tr><td></td>${sz.map(n => `<th scope="col">${n}×${n}</th>`).join("")}</tr>`;
+    const rows = Object.entries(book.levels).map(([l, sizes]) => `<tr><th scope="row">${LEVEL_WORD[l]}</th>` + sz.map(n => {
       if (!sizes.includes(n)) return `<td class="na" title="No ${LEVEL_WORD[l]} level on ${n}×${n}"><span class="sr">not offered</span></td>`;
       const t = bestOf(book, n, l);
       if (!t) return `<td class="none" title="Not solved yet"><span aria-hidden="true">–</span><span class="sr">not solved yet</span></td>`;
@@ -2665,13 +2189,13 @@ function tipDone() { firstTip = false; }
 // ───────────────────────── New game, pause, timer ─────────────────────────
 // The play style for the game about to start: Settings' Play style (coachPref()), read when the New game sheet opens. It takes effect when a game starts.
 let sheetCoach = false;
-// Classic, Mirror, Slider and Killer Sudoku and Cat-doku are one app: the New game sheet's "Which Sudoku?" switches page.
+// Classic, Mirror, Slider and Killer Sudoku and Cat Naps are one app: the New game sheet's "Which Sudoku?" switches page.
 const GAME = "cat", GAME_URL = { classic: "../", mirror: "../mirror/", slider: "../slider/", killer: "../killer/", cat: "./" };   // each game's page, from this one
 let sheetSize = 9;
 function levelInfo(level, n) {
   const L = LEVELS[level], h = L.hints;
   if (!L.sizes.includes(n)) return `not on ${n}×${n}`;
-  return `${L.what[n]} · ${sheetCoach ? "∞ hints" : h ? h + " hint" + (h > 1 ? "s" : "") : "no hints"}`;
+  return `${L.what} · ${sheetCoach ? "∞ hints" : h ? h + " hint" + (h > 1 ? "s" : "") : "no hints"}`;
 }
 function showSheetSize() {
   document.querySelectorAll("#sizes button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === sheetSize)));
@@ -2680,7 +2204,7 @@ function showSheetSize() {
     b.querySelector("span").textContent = levelInfo(b.dataset.level, sheetSize);
     const t = bestOf(BEST_BOOKS.find(k => k.game === GAME), sheetSize, b.dataset.level);
     b.querySelector(".pb").textContent = t ? `★ Best ${fmtTime(t)}` : "";
-    b.disabled = !ok; b.title = ok ? "" : L.why[sheetSize];
+    b.disabled = !ok; b.title = ok ? "" : (L.why || {})[sheetSize] || "";
     b.classList.toggle("current", !!G && !G.daily && G.n === sheetSize && b.dataset.level === G.level);
   });
 }
@@ -2699,7 +2223,7 @@ function openSheet(oneGame) {
   $("btnCancel").textContent = homeOpen || !G ? "Back" : ended() ? "Cancel" : "Keep playing";
   sheetCoach = coachPref();
   showDailyRow();
-  sheetSize = SIZES.includes(settings.size) ? settings.size : 9;
+  sheetSize = SIZES.includes(settings.size) ? settings.size : 7;
   showSheetSize();
   const first = document.querySelector("#levels button.current") || document.querySelector("#levels button:not(:disabled)");
   first.focus({ preventScroll: true });
@@ -2708,7 +2232,7 @@ function closeSheet() { sheetOpen = false; $("sheet").hidden = true; lastTick = 
 function cancelSheet() { closeSheet(); if (!G && !homeOpen) openHome(); }   // with no game to go back to, go home
 
 function startNew(level, n = settings.size, daily = "") {
-  if (!SIZES.includes(n)) n = 9;
+  if (!SIZES.includes(n)) n = 7;
   if (!LEVELS[level].sizes.includes(n)) level = "medium";
   busy = true; sheetOpen = true; closeHome();
   if (!daily) { settings.size = n; store.set(KEY_SETTINGS, settings); }
@@ -2721,22 +2245,22 @@ function startNew(level, n = settings.size, daily = "") {
     G = newGameState(level, p);
     if (daily) G.daily = daily;
     countGame("start");
-    sel = -1; focusDigit = 0; notesMode = false; history = []; winShown = false; paused = false;
+    sel = -1; lastTap = null; history = []; winShown = false; paused = false;
     busy = false; closeSheet();
-    say(firstTip ? "Tap a cell, then a cat. Every row, column and box gets each cat once."
-      : daily ? `Daily puzzle for ${dayText(daily)}: ${levelName(G)}, ${p.clues} clues, three hearts.`
-      : `New ${levelName(G)} puzzle, ${p.clues} clues.${settings.coach ? " Coach is on: unlimited hints and Fill notes." : ""}`);
+    say(firstTip ? "One cat in every row, column and region, never touching. Tap a square to cross it out, double-tap to place a cat."
+      : daily ? `Daily puzzle for ${dayText(daily)}: ${levelName(G)}, ${N} cats, three hearts.`
+      : `New ${levelName(G)} puzzle: ${N} cats to settle.${settings.coach ? " Coach is on: unlimited hints." : ""}`);
     save(); render();
   }, 9000, daily ? seededRandom(`${GAME} ${daily}`) : null);
 }
 
 function restart() {
-  G.values = G.puzzle.slice(); G.notes = new Array(NN).fill(0);
+  G.values = new Array(NN).fill(OPEN); wrongAt.clear(); lastTap = null;
   G.elapsed = 0; G.hints = 0; G.fromBank = 0; G.mistakes = 0; G.broken = 0; G.won = false; G.lost = false; G.revealed = [];
   if (G.daily && settings.coach) { settings.coach = false; store.set(KEY_SETTINGS, settings); }   // a daily puzzle stays Challenge
   G.coached = !!settings.coach;
   recordStat("start");                           // a restart is a new attempt in the statistics
-  sel = -1; history = []; winShown = false; notesMode = false;
+  sel = -1; history = []; winShown = false;
   $("lostCover").hidden = true;
   closeSheet(); closeHome(); say("Same puzzle, three fresh hearts."); save(); render();
 }
@@ -2790,18 +2314,47 @@ function updateTimer() {
 }
 
 // ───────────────────────── Events ─────────────────────────
+// A tap crosses a square out or takes its cross away, a double tap places a cat (tap() tells them apart), and a drag
+// crosses out every open square it passes over, or clears every cross, if it started on a cross. Cats stay as they are.
+let drag = null;             // { id, start, last, moved, mode }
 boardEl.addEventListener("pointerdown", e => {
   const el = e.target.closest(".cell");
-  if (!el) return;
-  e.preventDefault();               // keep focus handling and text selection out of the way
+  if (!el || e.button > 0) return;
+  e.preventDefault();               // keep focus handling, text selection and scrolling out of the way
   boardEl.focus({ preventScroll: true });
-  select(+el.dataset.i);
+  keyNav = false;
+  if (blocked() || ended()) return;
+  const i = +el.dataset.i;
+  drag = { id: e.pointerId, start: i, last: i, moved: false, mode: G.values[i] === CROSS ? OPEN : CROSS };
+  try { boardEl.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
 });
-padEl.addEventListener("click", e => { const k = e.target.closest(".key"); if (k) input(+k.dataset.d); });
+function dragPaint(i) {
+  const v = G.values[i];
+  if (drag.mode === CROSS && v === OPEN) G.values[i] = CROSS;
+  else if (drag.mode === OPEN && v === CROSS) G.values[i] = OPEN;
+}
+boardEl.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id || !G || ended()) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest ? el.closest(".cell") : null;
+  if (!c || !boardEl.contains(c)) return;
+  const i = +c.dataset.i;
+  if (i === drag.last) return;
+  if (!drag.moved) { drag.moved = true; lastTap = null; pushHistory(); dragPaint(drag.start); }
+  drag.last = i; dragPaint(i); render();
+});
+function dragEnd(e, cancelled) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  if (d.moved) { tipDone(); say(""); save(); render(); }
+  else if (!cancelled) tap(d.start);
+}
+boardEl.addEventListener("pointerup", e => dragEnd(e, false));
+boardEl.addEventListener("pointercancel", e => dragEnd(e, true));
+boardEl.addEventListener("contextmenu", e => e.preventDefault());
+padEl.addEventListener("click", e => { const k = e.target.closest(".key"); if (k) showRegion(+k.dataset.g); });
 $("btnUndo").addEventListener("click", undo);
-$("btnErase").addEventListener("click", erase);
-$("btnNotes").addEventListener("click", toggleNotes);
-$("btnFill").addEventListener("click", fillNotes);
+$("btnClear").addEventListener("click", clearCrosses);
+$("btnAutoX").addEventListener("click", toggleAutoX);
 $("btnHint").addEventListener("click", hint);
 $("icNext").addEventListener("click", icNext);
 $("icBack").addEventListener("click", icBack);
@@ -2829,12 +2382,12 @@ $("btnWinClose").addEventListener("click", () => { $("winCover").hidden = true; 
 // Sharing: the phone's or browser's share sheet where there is one, otherwise the text and link are copied to paste anywhere.
 let winShare = "";
 function resultText(name, newBest) {
-  const game = "Cat-doku";
+  const game = "Cat Naps puzzle";
   if (G.coached) return `I solved a ${name} ${game} in ${fmtTime(G.elapsed)} with the coach. Try one:`;
   const hearts = "❤️".repeat(HEARTS - G.broken) + "🤍".repeat(G.broken);
   return `I solved a ${name} ${game} in ${fmtTime(G.elapsed)} ${hearts}${newBest ? " A new best time!" : ""} Can you beat it?`;
 }
-async function share(text, url, btn, title = "Cat-doku") {
+async function share(text, url, btn, title = "Cat Naps") {
   const data = { title, text, url };
   if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
     try { await navigator.share(data); return true; }
@@ -2853,8 +2406,8 @@ async function share(text, url, btn, title = "Cat-doku") {
 }
 const pageUrl = () => location.origin + location.pathname;                     // this game, without ?source=app or #…
 const appUrl = () => new URL(APP_ROOT || "./", location.href).href;           // the Sudoku app (Classic side)
-$("btnShareWin").addEventListener("click", e => share(winShare || "I solved a Cat-doku. Try one:", pageUrl(), e.currentTarget).then(ok => ok && countHit("sudoku-share-result", "Shared a result")));
-$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic, Mirror, Slider, Killer and Cat-doku. Fresh puzzles every time, a daily puzzle, and it works offline.", appUrl(), e.currentTarget, "Sudoku").then(ok => ok && countHit("sudoku-share-app", "Shared the app")));
+$("btnShareWin").addEventListener("click", e => share(winShare || "I solved a Cat Naps puzzle. Try one:", pageUrl(), e.currentTarget).then(ok => ok && countHit("sudoku-share-result", "Shared a result")));
+$("btnShareApp").addEventListener("click", e => share("Sudoku: Classic, Mirror, Slider, Killer and Cat Naps. Fresh puzzles every time, a daily puzzle, and it works offline.", appUrl(), e.currentTarget, "Sudoku").then(ok => ok && countHit("sudoku-share-app", "Shared the app")));
 $("btnLostRetry").addEventListener("click", restart);
 $("btnLostNew").addEventListener("click", openSheet);
 $("btnSolution").addEventListener("click", showSolution);
@@ -2890,49 +2443,43 @@ document.addEventListener("keydown", e => {
   if (settingsOpen || dailyOpen || homeOpen) return;
   if ((e.metaKey || e.ctrlKey) && (k === "z" || k === "Z")) { e.preventDefault(); undo(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
-  if (m && !sheetOpen && !paused) {
-    e.preventDefault();
-    const d = +m[1];
-    if (d === 0) return erase();
-    if (e.shiftKey && sel >= 0 && !G.puzzle[sel] && !ended() && !busy && !paused) return toggleNote(sel, d);
-    return input(d);
-  }
   if (sheetOpen || busy) return;
   if (k === "p" || k === "P") { setPaused(!paused); return; }
   if (paused) return;
+  if (!G) return;
   const arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
   if (arrows[k]) {
     e.preventDefault();
-    if (sel < 0) return select(N * (N >> 1) + (N >> 1));
+    if (blocked()) return;
     const [dr, dc] = arrows[k];
-    return select(N * ((ROW_OF[sel] + dr + N) % N) + (COL_OF[sel] + dc + N) % N);
+    sel = sel < 0 || !keyNav ? (sel < 0 ? N * (N >> 1) + (N >> 1) : sel) : N * ((ROW_OF[sel] + dr + N) % N) + (COL_OF[sel] + dc + N) % N;
+    keyNav = true; lastTap = null; render(); return;
   }
-  if (k === "Backspace" || k === "Delete") { e.preventDefault(); return erase(); }
-  if (k === "n" || k === "N") return toggleNotes();
-  if (k === "f" || k === "F") return fillNotes();
+  const onButton = e.target.closest && e.target.closest("button, a");
+  if ((k === " " || k === "x" || k === "X" || k === "Backspace" || k === "Delete") && !onButton) {
+    e.preventDefault();
+    if (sel >= 0 && !blocked() && !ended() && (G.values[sel] === CROSS || (k !== "Backspace" && k !== "Delete"))) { lastTap = null; tap(sel); lastTap = null; }
+    return;
+  }
+  if (k === "Enter" && !onButton) { e.preventDefault(); if (sel >= 0) placeCat(sel); return; }
+  if (k === "a" || k === "A") return toggleAutoX();
   if (k === "h" || k === "H") return hint();
   if (k === "c" || k === "C") return coachInfo();
   if (k === "z" || k === "Z" || k === "u" || k === "U") return undo();
 });
 
-for (const [id, key] of [["optSame", "sameDigit"], ["optAutoNotes", "autoNotes"], ["optNums", "nums"]]) {
-  const box = $(id);
-  box.checked = settings[key];
-  box.addEventListener("change", () => { settings[key] = box.checked; store.set(KEY_SETTINGS, settings); if (G) render(); });
-}
-const showNums = () => document.documentElement.classList.toggle("cat-nums", !!settings.nums);
-showNums();
-$("optNums").addEventListener("change", showNums);
+const autoBox = $("optAutoX");
+autoBox.checked = !!settings.autoX;
+autoBox.addEventListener("change", () => { settings.autoX = autoBox.checked; store.set(KEY_SETTINGS, settings); if (G) render(); });
 
 // ───────────────────────── Daily puzzle and streak ─────────────────────────
-// Every day has one Classic, one Mirror, one Slider, one Killer and one Cat-doku puzzle, the same for every player and made on the device: the generator's random
+// Every day has one Classic, one Mirror, one Slider, one Killer and one Cat Naps puzzle, the same for every player and made on the device: the generator's random
 // numbers come from a seed made of the game and the date (the player's own calendar day), so no server is needed. The level
 // follows the weekday. Solving a day's puzzle on that day adds to the streak (any game counts); earlier days still earn
 // their star on the calendar. Daily puzzles are played as Challenge and keep their own times instead of best times.
 const KEY_DAILY = "icerm-sudoku-daily";              // shared by both games: { classic: { "2026-12-15": { t, at } }, mirror: { … } }
 const DAILY_FIRST = "2026-12-01";                    // the calendar starts in December 2026
-const DAILY_N = 6;
+const DAILY_N = 7;
 const DAILY_WEEK = ["hard", "easy", "medium", "easy", "medium", "hard", "medium"];   // Sunday first
 const CAL_ICON = '<svg class="cal-tag" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.4 2.6 1.7 4.3 3.1 5.9 1.5 1.7 3 3.4 3 6.1A6.1 6.1 0 0 1 12 20.6a6.1 6.1 0 0 1-6.1-6.1c0-2.4 1.2-4.2 2.6-5.6.2 1.6.9 2.8 2 3.4-.4-3.3.5-6.4 1.5-9.8Z"/></svg>';
@@ -2977,7 +2524,7 @@ function streak(book = dailyBook()) {
   }
   return { now, longest, done };
 }
-const gameWord = () => "Cat-doku";
+const gameWord = () => "Cat Naps";
 // The row at the top of the New game sheet: today's puzzle and the streak.
 function showDailyRow() {
   const k = todayKey(), r = dailyOf(k), s = streak();
@@ -3030,7 +2577,7 @@ function dailyWin() {
   else if (k === todayKey()) text += s.now > 1 ? ` That makes a ${s.now}-day streak 🔥` : " Your streak starts today 🔥";
   else text += " Its star is on your calendar.";
   const hearts = "❤️".repeat(HEARTS - G.broken) + "🤍".repeat(G.broken);
-  winShare = `I solved the ${dayText(k)} daily Cat-doku in ${fmtTime(G.elapsed)} ${hearts}${s.done && s.now > 1 ? ` 🔥${s.now}` : ""} Can you beat it?`;
+  winShare = `I solved the ${dayText(k)} daily Cat Naps in ${fmtTime(G.elapsed)} ${hearts}${s.done && s.now > 1 ? ` 🔥${s.now}` : ""} Can you beat it?`;
   showDailyRow();
   return text;
 }
@@ -3052,6 +2599,15 @@ $("btnDailyPlay").addEventListener("click", () => {
 const KEY_STATS = "icerm-sudoku-stats";              // { since: "2026-12-15", classic: { started, solved, lost, flawless }, mirror: { … } }
 const statsBook = () => store.get(KEY_STATS) || {};
 const statsOf = (b, g) => Object.assign({ started: 0, solved: 0, lost: 0, flawless: 0 }, b[g]);
+// Cat Naps took the fifth game's place from Cat-doku on Dec 21, 2026, under the same name "cat". Once, in each browser,
+// Cat-doku's daily puzzles and counts move aside (to "catdoku"), so they don't show up as Cat Naps', and its daily puzzles
+// still count toward the streak and the monthly medals.
+try {
+  if (!localStorage.getItem("icerm-sudoku-moved-catdoku")) {
+    for (const k of [KEY_DAILY, KEY_STATS]) { const b = store.get(k); if (b && b.cat) { b.catdoku = b.cat; delete b.cat; store.set(k, b); } }
+    localStorage.setItem("icerm-sudoku-moved-catdoku", "1");
+  }
+} catch (e) { /* storage blocked */ }
 function recordStat(what) {
   const b = statsBook(), g = b[GAME] = statsOf(b, GAME);
   if (!b.since) b.since = todayKey();
@@ -3062,7 +2618,7 @@ function recordStat(what) {
 }
 const dailyCount = () => Object.values(dailyBook()).reduce((a, g) => a + Object.keys(g || {}).length, 0);
 function showStats() {
-  const s = streak(), b = statsBook(), games = [["classic", "Classic"], ["mirror", "Mirror"], ["slider", "Slider"], ["killer", "Killer"], ["cat", "Cat-doku"]].sort((x, y) => (y[0] === GAME) - (x[0] === GAME));
+  const s = streak(), b = statsBook(), games = [["classic", "Classic"], ["mirror", "Mirror"], ["slider", "Slider"], ["killer", "Killer"], ["cat", "Cat Naps"]].sort((x, y) => (y[0] === GAME) - (x[0] === GAME));
   $("stStreak").textContent = s.now; $("stLongest").textContent = s.longest; $("stDaily").textContent = dailyCount();
   const row = (label, f) => `<tr><th scope="row">${label}</th>${games.map(([g]) => `<td>${f(statsOf(b, g), g)}</td>`).join("")}</tr>`;
   $("statTable").innerHTML = `<thead><tr><td></td>${games.map(([, n]) => `<th scope="col">${n}</th>`).join("")}</tr></thead><tbody>`
@@ -3072,7 +2628,7 @@ function showStats() {
   const bank = bankHints();
   $("bankBulbs").innerHTML = Array.from({ length: BANK_MAX }, (_, k) => BULB_SVG.replace("<svg", k < bank ? '<svg class="on"' : "<svg")).join("");
   $("bankText").textContent = `${bank} of ${BANK_MAX} hints saved. When you solve a Challenge game without using all of its hints, the ones you didn't use are saved here, up to ${BANK_MAX}. `
-    + "They are spent in any Challenge game, daily puzzles included, after its own hints run out, and each still costs a heart. Classic, Mirror, Killer and Cat-doku share the bank.";
+    + "They are spent in any Challenge game, daily puzzles included, after its own hints run out, and each still costs a heart. Classic, Mirror, Killer and Cat Naps share the bank.";
   $("statNote").textContent = `Counted in this browser ${b.since ? "since " + fromKey(b.since).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "from now on"}, daily and Coach games included. Flawless means solved with no wrong digit and no hint; in Slider, with no hint and in par or fewer slides.`;
   showBest();
 }
@@ -3111,20 +2667,20 @@ const AWARDS = [
     ["Expert", "Solve an Expert Killer", "stars4", d => [+!!d.killer.expert, 1]],
     ["Every size", "Solve a Killer 4×4, 6×6 and 9×9", "sizes", d => [d.killer.sizes.size, 3]],
     ["Quick Medium", "Solve a 9×9 Medium Killer in under 15 minutes", "bolt", d => [+(d.killer.time("medium", 9) < 900000), 1]]]],
-  ["Cat-doku", "cat", [
-    ["Easy", "Solve an Easy Cat-doku", "stars1", d => [+!!d.cat.easy, 1]],
-    ["Medium", "Solve a Medium Cat-doku", "stars2", d => [+!!d.cat.medium, 1]],
-    ["Hard", "Solve a Hard Cat-doku", "stars3", d => [+!!d.cat.hard, 1]],
-    ["Expert", "Solve an Expert Cat-doku", "stars4", d => [+!!d.cat.expert, 1]],
-    ["Every size", "Solve a Cat-doku 4×4, 6×6 and 9×9", "sizes", d => [d.cat.sizes.size, 3]],
-    ["Quick Medium", "Solve a 6×6 Medium Cat-doku in under 3 minutes", "bolt", d => [+(d.cat.time("medium", 6) < 180000), 1]]]],
+  ["Cat Naps", "cat", [
+    ["Easy", "Solve an Easy Cat Naps puzzle", "stars1", d => [+!!d.cat.easy, 1]],
+    ["Medium", "Solve a Medium Cat Naps puzzle", "stars2", d => [+!!d.cat.medium, 1]],
+    ["Hard", "Solve a Hard Cat Naps puzzle", "stars3", d => [+!!d.cat.hard, 1]],
+    ["Expert", "Solve an Expert Cat Naps puzzle", "stars4", d => [+!!d.cat.expert, 1]],
+    ["Every size", "Solve a Cat Naps 5×5, 7×7 and 9×9", "sizes", d => [d.cat.sizes.size, 3]],
+    ["Quick Medium", "Solve a 7×7 Medium Cat Naps puzzle in under 3 minutes", "bolt", d => [+(d.cat.time("medium", 7) < 180000), 1]]]],
   ["Skill", "skill", [
     ["Flawless", "Solve a puzzle with no wrong digit and no hint", "heart", d => [d.flawless, 1]],
     ["10 flawless", "Solve 10 puzzles with no wrong digit and no hint", "heart", d => [d.flawless, 10]],
     ["Both games", "Solve a Classic and a Mirror puzzle", "both", d => [+d.classic.any + +d.mirror.any, 2]],
     ["All three", "Solve a Classic, a Mirror and a Slider puzzle", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any, 3]],
     ["All four", "Solve a Classic, a Mirror, a Slider and a Killer puzzle", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any + +d.killer.any, 4]],
-    ["All five", "Solve a Classic, a Mirror, a Slider, a Killer and a Cat-doku", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any + +d.killer.any + +d.cat.any, 5]],
+    ["All five", "Solve a Classic, a Mirror, a Slider, a Killer and a Cat Naps puzzle", "both", d => [+d.classic.any + +d.mirror.any + +d.slider.any + +d.killer.any + +d.cat.any, 5]],
     ["25 solved", "Solve 25 puzzles, any game or level", "n25", d => [d.solved, 25]]]],
 ];
 // Levels and sizes count Challenge solves (the best times) and daily puzzles, so awards reach back to earlier games.
@@ -3133,7 +2689,7 @@ function awardData() {
   for (const book of BEST_BOOKS) {
     const g = { sizes: new Set() }, c = statsOf(st, book.game);
     for (const [l, ns] of Object.entries(book.levels)) for (const n of ns) if (bestOf(book, n, l)) { g[l] = true; g.sizes.add(n); }
-    for (const k in days[book.game] || {}) { g[dailyLevel(k)] = true; g.sizes.add(book.game === "mirror" || book.game === "cat" ? 6 : 9); }
+    for (const k in days[book.game] || {}) { g[dailyLevel(k)] = true; g.sizes.add(({ mirror: 6, cat: 7 })[book.game] || 9); }
     g.any = g.sizes.size > 0 || c.solved > 0;
     g.time = (l, n) => bestOf(book, n, l) || Infinity;
     d[book.game] = g; d.solved += c.solved; d.flawless += c.flawless;
@@ -3190,7 +2746,7 @@ function showAwards() {
 
 // ───────────────────────── Settings menu ─────────────────────────
 // The gear opens a menu of grouped rows; each row opens its own page in the same panel, with a back arrow to the menu.
-const PAGE_TITLES = { awards: "Awards", stats: "Statistics", options: "Game settings", howto: "How to play", rules: "Rules", about: "About Cat-doku" };
+const PAGE_TITLES = { awards: "Awards", stats: "Statistics", options: "Game settings", howto: "How to play", rules: "Rules", about: "About Cat Naps" };
 let settingsPage = "", pageBack = null;
 function showMenu() {
   const [got, all] = awardCount(), b = statsBook(), solved = ["classic", "mirror", "slider", "killer", "cat"].reduce((a, g) => a + statsOf(b, g).solved, 0);
@@ -3252,7 +2808,7 @@ showStyle();
 // awards are worked out from these) as JSON in base64: one line of text that survives being pasted into a chat or a note. It is
 // saved as a .txt file or copied. Restoring replaces this browser's progress and reloads the page. Nothing is sent anywhere.
 PAGE_TITLES.backup = "Back up progress";
-const BK_HEAD = "SUDOKU-BACKUP-1", BK_KEYS = /^icerm-([a-z]+-)?sudoku-/;   // every game's keys: icerm-sudoku-…, icerm-mirror-sudoku-…, icerm-slider-sudoku-…, icerm-killer-sudoku-…, icerm-cat-sudoku-…
+const BK_HEAD = "SUDOKU-BACKUP-1", BK_KEYS = /^icerm-([a-z]+-)?sudoku-/;   // every game's keys: icerm-sudoku-…, icerm-mirror-sudoku-…, icerm-slider-sudoku-…, icerm-killer-sudoku-…, icerm-cats-sudoku-…
 const BK_SKIP = ["icerm-sudoku-installed", "icerm-sudoku-backed-up"];   // flags about this device, not progress
 let bkPending = null;
 function bkData() {
@@ -3311,9 +2867,9 @@ function bkSummary(data) {
   if (d) parts.push(n(d, "daily puzzle"));
   const solved = ["classic", "mirror", "slider", "killer", "cat"].reduce((a, g) => a + (+statsOf(stats, g).solved || 0), 0);
   if (solved) parts.push(`${n(solved, "game")} solved`);
-  const times = ["icerm-sudoku-best", "icerm-mirror-sudoku-best", "icerm-slider-sudoku-best", "icerm-killer-sudoku-best", "icerm-cat-sudoku-best"].reduce((a, k) => a + Object.values(get(k)).filter(t => t > 0).length, 0);
+  const times = ["icerm-sudoku-best", "icerm-mirror-sudoku-best", "icerm-slider-sudoku-best", "icerm-killer-sudoku-best", "icerm-cats-sudoku-best"].reduce((a, k) => a + Object.values(get(k)).filter(t => t > 0).length, 0);
   if (times) parts.push(n(times, "best time"));
-  const playing = [["icerm-sudoku-v1", "Classic"], ["icerm-mirror-sudoku-v1", "Mirror"], ["icerm-slider-sudoku-v1", "Slider"], ["icerm-killer-sudoku-v1", "Killer"], ["icerm-cat-sudoku-v1", "Cat-doku"]]
+  const playing = [["icerm-sudoku-v1", "Classic"], ["icerm-mirror-sudoku-v1", "Mirror"], ["icerm-slider-sudoku-v1", "Slider"], ["icerm-killer-sudoku-v1", "Killer"], ["icerm-cats-sudoku-v1", "Cat Naps"]]
     .filter(([k]) => { const g = get(k); return Array.isArray(g.values) && !g.won && !g.lost; }).map(([, w]) => w);
   if (playing.length) parts.push(playing.length === 1 ? `a ${playing[0]} game in progress` : `${playing.join(" and ").replace(/ and (?=.* and )/, ", ")} games in progress`);
   return parts.join(" · ");
@@ -3409,7 +2965,7 @@ bkLast();
 // played last (in any of the five, with a small picture of its board), New Game, the five games to explore, and tabs
 // along the bottom for the daily calendar, statistics, awards and settings. The house button in the header comes back to
 // it, and the clock stops while it is open.
-const GAMES = { classic: ["Classic", "icerm-sudoku-v1", 9], mirror: ["Mirror", "icerm-mirror-sudoku-v1", 6], slider: ["Slider", "icerm-slider-sudoku-v1", 9], killer: ["Killer", "icerm-killer-sudoku-v1", 9], cat: ["Cat-doku", "icerm-cat-sudoku-v1", 6] };
+const GAMES = { classic: ["Classic", "icerm-sudoku-v1", 9], mirror: ["Mirror", "icerm-mirror-sudoku-v1", 6], slider: ["Slider", "icerm-slider-sudoku-v1", 9], killer: ["Killer", "icerm-killer-sudoku-v1", 9], cat: ["Cat Naps", "icerm-cats-sudoku-v1", 7] };
 const LEVEL_WORDS = { starter: "Starter", easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" };
 // The game to continue: the one played last that is not over, in any of the five games (this page's game wins a tie;
 // games saved before the home hub have no time of play).
@@ -3423,7 +2979,7 @@ function lastGame() {
   }
   return pick;
 }
-// Cat-doku's cats on the small board: a head with two ears in each cat's main colour.
+// Cat Naps on the small board: each region in its colour, and a cat head with two ears, in the cat's main colour, where one naps.
 const MINI_FUR = ["", "#f28a26", "#2f2d38", "#ffffff", "#8a9bb3", "#f6c48f", "#e9d3b0", "#2a2932", "#b07a43", "#b9a3df"];
 function miniCat(x, y, r, fur) {
   const f = v => +v.toFixed(2);
@@ -3431,12 +2987,14 @@ function miniCat(x, y, r, fur) {
     + `M${f(x + r * .95)} ${f(y - r * .1)}L${f(x + r * .8)} ${f(y - r * 1.1)}L${f(x + r * .15)} ${f(y - r * .65)}Z"/>`
     + `<ellipse class="mb-cat" fill="${fur}" cx="${f(x)}" cy="${f(y)}" rx="${f(r)}" ry="${f(r * .86)}"/>`;
 }
-// A small picture of a board: its digits (the player's own in blue), or Cat-doku's cats, and the boxes, or Mirror's regions, in thick lines.
+// A small picture of a board: its digits (the player's own in blue), or Cat Naps' coloured regions and cats, and the boxes,
+// or Mirror's or Cat Naps' regions, in thick lines.
 function miniBoard(s, n, game) {
   const c = 100 / n, br = n === 9 ? 3 : 2, bc = n / br, f = x => +x.toFixed(2);
   const reg = Array.isArray(s.region) && s.region.length === n * n ? s.region : null;
   const unit = i => reg ? reg[i] : Math.floor(Math.floor(i / n) / br) * (n / bc) + Math.floor(i % n / bc);
-  let thin = "", thick = "", digits = "";
+  let thin = "", thick = "", digits = "", fills = "";
+  if (game === "cat" && reg) for (let i = 0; i < n * n; i++) fills += `<rect x="${f(i % n * c)}" y="${f(Math.floor(i / n) * c)}" width="${f(c + .1)}" height="${f(c + .1)}" fill="var(--nap${reg[i]})"/>`;
   for (let r = 0; r < n; r++) for (let k = 1; k < n; k++) {
     const v = `M${f(k * c)} ${f(r * c)}v${f(c)}`, h = `M${f(r * c)} ${f(k * c)}h${f(c)}`;
     if (unit(r * n + k - 1) !== unit(r * n + k)) thick += v; else thin += v;
@@ -3444,10 +3002,11 @@ function miniBoard(s, n, game) {
   }
   for (let i = 0; i < n * n; i++) {
     const d = s.values[i];
-    if (d && game === "cat") digits += miniCat((i % n + .5) * c, (Math.floor(i / n) + .55) * c, c * .3, MINI_FUR[d]);
+    if (game === "cat") { if (d === 2 && reg) digits += miniCat((i % n + .5) * c, (Math.floor(i / n) + .55) * c, c * .3, MINI_FUR[reg[i] + 1]); }
     else if (d) digits += `<text x="${f((i % n + .5) * c)}" y="${f((Math.floor(i / n) + .5) * c + c * .22)}"${Array.isArray(s.puzzle) && !s.puzzle[i] ? ' class="mb-you"' : ""}>${d}</text>`;
   }
-  return `<svg viewBox="0 0 100 100"><rect class="mb-bg" width="100" height="100" rx="5"/><path class="mb-thin" d="${thin}"/><path class="mb-thick" d="${thick}"/>`
+  if (fills) fills = `<clipPath id="mbClip"><rect width="100" height="100" rx="5"/></clipPath><g clip-path="url(#mbClip)">${fills}</g>`;
+  return `<svg viewBox="0 0 100 100"><rect class="mb-bg" width="100" height="100" rx="5"/>${fills}<path class="mb-thin" d="${thin}"/><path class="mb-thick" d="${thick}"/>`
     + `<rect class="mb-frame" width="100" height="100" rx="5"/><g class="mb-d" font-size="${f(c * .62)}">${digits}</g></svg>`;
 }
 function showHome() {
@@ -3526,13 +3085,13 @@ $("tabbar").addEventListener("click", e => {
 // ───────────────────────── Start ─────────────────────────
 G = loadGame();
 if (G && !G.won && !G.lost && !!settings.coach !== !!G.coached) { settings.coach = !!G.coached; store.set(KEY_SETTINGS, settings); }   // the saved game keeps its play style
-useSize(G ? G.n : SIZES.includes(settings.size) ? settings.size : 9);
+useSize(G ? G.n : SIZES.includes(settings.size) ? settings.size : 7);
 showBest();
 if (G) {
   firstTip = false;
   winShown = G.won;
   say(G.won ? "Solved! Tap New for another puzzle."
-    : G.lost ? (G.revealed.length ? "This is the solution. Cats in purple rings were missing or wrong. Tap New for another puzzle." : "Game over: all three hearts are broken.")
+    : G.lost ? (G.revealed.length ? "This is the solution. Cats in purple rings were the ones still missing. Tap New for another puzzle." : "Game over: all three hearts are broken.")
     : `Welcome back: your ${levelName(G)} puzzle is where you left it.`, G.lost && !G.revealed.length ? "bad" : "");
   render();
   if (G.lost && !G.revealed.length) {
@@ -3595,7 +3154,7 @@ function countGame(what) {
   recordStat(what);                              // this browser's statistics (kept on the device)
   const verb = { start: "Started", solve: "Solved", lose: "Lost" }[what];
   countHit(`sudoku-${what}-${GAME}-${G.daily ? "daily-" : ""}${G.n}x${G.n}-${G.level}${G.coached ? "-coach" : ""}`,
-    `${verb} Cat-doku${G.daily ? " daily" : ""} ${levelName(G)}${G.coached ? " (Coach)" : ""}`);
+    `${verb} Cat Naps${G.daily ? " daily" : ""} ${levelName(G)}${G.coached ? " (Coach)" : ""}`);
 }
 // An install counts once per device: when the browser reports it, or the first time Sudoku opens as an installed app
 // (iPhones and iPads report nothing, and an installed app there has its own storage).
