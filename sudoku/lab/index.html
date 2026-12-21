@@ -2265,7 +2265,7 @@ segInit($("slSize"), d => { if (SL.busy) return; SL.n = +d.n; slReset(); });
 // ───────────────────────── The page ─────────────────────────
 // Back: return to the game that opened the Lab (with its Settings still open, if the browser kept the page), or open it.
 (function () {
-  const from = new URLSearchParams(location.search).get("from"), GAME = { classic: "../", mirror: "../mirror/", slider: "../slider/", killer: "../killer/" };
+  const from = new URLSearchParams(location.search).get("from"), GAME = { classic: "../", mirror: "../mirror/", slider: "../slider/", killer: "../killer/", cat: "../cat/" };
   const back = $("back");
   back.href = GAME[from] || "../";
   back.addEventListener("click", e => {
