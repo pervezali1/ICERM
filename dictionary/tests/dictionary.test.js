@@ -1,7 +1,7 @@
 // Run with: node --test dictionary/tests/dictionary.test.js
 "use strict";
 const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), path = require("node:path");
-const Lookup = require("../lookup.js");
+const Lookup = require("../lookup.js"), Sound = require("../sound.js");
 const dir = path.join(__dirname, "..", "data");
 const index = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
 const entries = {};
@@ -36,14 +36,13 @@ test("form and spelling links lead somewhere", () => {
   for (const [w, e] of Object.entries(entries)) if (e.b) assert.ok(entries[e.b], w + " -> " + e.b);
   for (const [f, b] of Object.entries(index.forms)) { assert.ok(entries[b], f + " -> " + b); assert.ok(!entries[f], f); }
 });
-test("explanations are short and pronunciations are in slashes", () => {
+test("explanations are short", () => {
   for (const [w, e] of Object.entries(entries)) {
-    for (const x of e.i || []) { assert.match(x, /^\/[^/]+\/$/, w); assert.doesNotMatch(x, /\/-|-\/|- /, w); }
     for (const [pos, defs] of e.e || []) { assert.ok(pos && defs.length, w); for (const [d, x] of defs) { assert.ok(d.length > 1 && d.length < 260, w + ": " + d); assert.ok(!x || x.length <= 110, w); } }
   }
 });
 test("the 2,000 commonest words all have English, sound and Sindhi", () => {
-  for (const w of index.words.slice(0, 2000)) { const e = entries[w]; assert.ok(e.e || e.b, w + " English"); assert.ok(e.i, w + " sound"); }
+  for (const w of index.words.slice(0, 2000)) { const e = entries[w]; assert.ok(e.e || e.b, w + " English"); assert.ok(e.p && e.p[0][0] && e.p[0][2], w + " sound"); }
 });
 test("small words open with their everyday use", () => {
   for (const [w, p] of Object.entries({ i: "pronoun", he: "pronoun", they: "pronoun", at: "preposition", to: "preposition", if: "conjunction", two: "number", will: "verb", this: "determiner" })) assert.strictEqual(entries[w].e[0][0], p, w);
@@ -72,6 +71,42 @@ test("suggestions put the exact word and common words first", () => {
 });
 test("misspellings lead to the right word", () => {
   for (const [q, w] of Object.entries({ beautifull: "beautiful", recieve: "receive", freind: "friend", definately: "definitely", goverment: "government", tommorow: "tomorrow", scool: "school" })) assert.ok(look.near(q, 6).includes(w), q + ": " + look.near(q, 6));
+});
+test("pronunciations use only the known signs, and words said in two ways carry a label", () => {
+  const US = /^\/(?:[aäāeēiīōôbdfghjklmnprstvwyzə ]|oi|ou|o[\u035e\u035d]o|T\u035fH|[CSTZK]H|NG|\(h\)w|[ˈˌ](?=[^/ ]))+\/$/;
+  for (const [w, e] of Object.entries(entries)) {
+    assert.ok(!e.i, w);
+    for (const [us, ipa, uk, label] of e.p || []) {
+      assert.ok(us || uk, w);
+      if (us) assert.match(us, US, w);
+      for (const x of [ipa, uk]) if (x) { assert.match(x, /^\/[^/]+\/$/, w); assert.doesNotMatch(x, /[AIOQWYʤʧᵊᵻɹ]|\/-|-\//, w + " " + x); }
+      if (e.p.length > 1) assert.ok(label, w);
+    }
+  }
+});
+test("a sample of pronunciations is in the style of Google's dictionary", () => {
+  const want = { hope: "hōp", water: "ˈwôdər", better: "ˈbedər", computer: "kəmˈpyo\u035eodər", think: "THiNGk", this: "T\u035fHis", button: "ˈbətn", little: "ˈlidl", school: "sko\u035eol", book: "bo\u035dok", church: "CHərCH", vision: "ˈviZHən",
+    father: "ˈfäT\u035fHər", house: "hous", boy: "boi", what: "(h)wət", about: "əˈbout", river: "ˈrivər", learn: "lərn", important: "imˈpôrtnt", situation: "ˌsiCHəˈwāSHən", language: "ˈlaNGgwij" };
+  for (const [w, s] of Object.entries(want)) assert.strictEqual(entries[w].p[0][0], "/" + s + "/", w);
+  assert.deepStrictEqual(entries.record.p.map(x => [x[0], x[3]]), [["/ˈrekərd/", "noun, adjective"], ["/rəˈkôrd/", "verb"]]);
+});
+test("every word marked as recorded has its clips, and no clip is left over", () => {
+  const clips = new Set(), root = path.join(dir, "..");
+  for (const r of ["us", "uk"]) for (const l of fs.readdirSync(path.join(root, "audio", r))) for (const f of fs.readdirSync(path.join(root, "audio", r, l))) clips.add(`audio/${r}/${l}/${f}`);
+  let n = 0;
+  for (const [w, e] of Object.entries(entries)) if (e.a) e.p.forEach((_, i) => { for (const r of ["us", "uk"]) { assert.ok(clips.delete(decodeURIComponent(Sound.file(w, r, i))), w); n++; } });
+  assert.deepStrictEqual([...clips], []);
+  assert.ok(n > 17000, n);
+});
+test("help for the signs, and the choice of a device voice", () => {
+  assert.deepStrictEqual(Sound.signs("/ˈfäT\u035fHər/").map(x => x[0]), ["ä", "ə", "T\u035fH"]);
+  assert.deepStrictEqual(Sound.signs("/ˈbyo\u035eodəfəl/").map(x => x[0]), ["o\u035eo", "ə"]);
+  const mac = ["Albert", "Bells", "Daniel", "Fred", "Samantha"].map(name => ({ name, lang: name === "Daniel" ? "en-GB" : "en-US", localService: true })), google = { name: "Google US English", lang: "en-US", localService: false };
+  assert.strictEqual(Sound.voiceFor(mac, "en-US", true).name, "Samantha");
+  assert.strictEqual(Sound.voiceFor(mac, "en-GB", true).name, "Daniel");
+  assert.strictEqual(Sound.voiceFor([mac[0], google], "en-US", true).name, "Google US English");
+  assert.strictEqual(Sound.voiceFor([mac[0], google], "en-US", false).name, "Albert");
+  assert.strictEqual(Sound.voiceFor([], "en-US", true), null);
 });
 if (process.env.FORMS) test("the page and the build script agree on every inflected form", () => {
   const all = JSON.parse(fs.readFileSync(process.env.FORMS, "utf8"));

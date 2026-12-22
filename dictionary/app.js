@@ -43,22 +43,30 @@ async function load(w) {
   return (await files.get(f))[w];
 }
 
-// ---------- sound: the voice built into the device
-const synth = window.speechSynthesis;
-function voiceFor(lang) {
-  const vs = synth ? synth.getVoices() : [];
-  const same = vs.filter(v => v.lang.replace("_", "-") === lang);
-  return same.find(v => v.localService) || same[0] || vs.find(v => /^en\b/i.test(v.lang)) || null;
-}
-function say(word, lang, note) {
-  if (!synth) { note.textContent = "This browser cannot read words aloud. The signs between slashes show the sound."; note.hidden = false; return; }
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(word), v = voiceFor(lang);
-  u.lang = v ? v.lang : lang;
-  if (v) u.voice = v;
-  u.rate = 0.9;
-  u.onerror = e => { if (e.error !== "canceled" && e.error !== "interrupted") { note.textContent = "No sound came from this device's voice. Check the volume, or that an English voice is installed."; note.hidden = false; } };
-  synth.speak(u);
+// ---------- how it is said: record /ˈrekərd/ (noun), /rəˈkôrd/ (verb), each with an American and a British voice
+let slow = false;
+// The line under the TH of "this" is drawn by the page, because many fonts put the combining one in the wrong place.
+const ipa = text => el("span", { class: "ipa" }, text.split("T\u035fH").flatMap((t, i) => i ? [el("u", null, "TH"), t] : [t]));
+const signHelp = ([sign, as]) => el("span", null, el("b", null, ipa(sign)), " as in " + as);
+function sayings(w, e, head) {
+  const note = el("p", { class: "note", role: "status", hidden: true }), ways = e.p || [["", "", ""]], several = ways.length > 1;
+  const button = (region, way, sound, label) => {
+    const url = e.a ? Sound.file(w, region, way) : null, uk = region === "uk";
+    if (url) Sound.ready(url).catch(() => {});
+    const b = el("button", { type: "button", "aria-label": `Hear ${head}${label ? " as " + label : ""}, ${uk ? "British" : "American"} ${sound}`, onclick() {
+      note.hidden = true;
+      b.classList.add("on");
+      Sound.play({ url, word: head, lang: uk ? "en-GB" : "en-US", slow }, problem => { b.classList.remove("on"); if (problem) { note.textContent = problem; note.hidden = false; } });
+    } }, icon(SPEAKER), el("small", null, uk ? "UK" : "US"), sound ? ipa(sound) : null);
+    return b;
+  };
+  const speed = el("button", { type: "button", class: "slow", "aria-pressed": String(slow), onclick() { slow = !slow; speed.setAttribute("aria-pressed", String(slow)); } }, "Slow");
+  const rows = ways.map(([us, , uk, label], i) => el("div", { class: "say" }, several ? el("span", { class: "as" }, label) : null, button("us", i, us, label), button("uk", i, uk, label), i ? null : speed));
+  const help = Sound.signs(ways.map(x => x[0]).join(" ")), american = ways.map(x => x[1]).filter(Boolean);
+  return [rows, note, help.length || american.length || !e.a ? el("p", { class: "key" },
+    help.map(signHelp),
+    american.length ? el("span", null, "US in IPA: ", ipa(american.join(", "))) : null,
+    e.a ? null : el("span", null, "Read by your device's own voice")) : null];
 }
 
 // ---------- an entry
@@ -73,16 +81,13 @@ function meanings(e) {
   return rows;
 }
 function entry(w, e, from) {
-  const head = e.h || w, note = el("p", { class: "note", role: "status", hidden: true });
+  const head = e.h || w;
   const star = el("button", { class: "icon", type: "button", "aria-pressed": String(mem.saved.includes(w)), "aria-label": "Save " + head, onclick() {
     const on = !mem.saved.includes(w);
     store.set("saved", on ? [w, ...mem.saved] : mem.saved.filter(x => x !== w));
     star.setAttribute("aria-pressed", String(on));
     drawLists();
   } }, icon(STAR));
-  const ipa = e.i || [], both = ipa.length > 1;
-  const btn = (lang, name, sound) => el("button", { type: "button", "aria-label": `Hear ${head}${name ? ", " + (name === "US" ? "American" : "British") : ""}`, onclick: () => say(head, lang, note) },
-    icon(SPEAKER), name ? el("small", null, name) : null, sound ? el("span", { class: "ipa" }, sound) : "Hear it");
   const report = ISSUES + "?" + new URLSearchParams({ title: `Dictionary: ${head}`, body: `Word: ${head}\nSindhi shown: ${[...(e.s || []).map(x => x[1]), e.k, e.d, e.m, e.c].flat().filter(Boolean).join("، ")}\n\nWhat should it say?\n` });
   const share = el("button", { type: "button", async onclick() {
     const url = location.origin + location.pathname + "#" + encodeURIComponent(w);
@@ -94,7 +99,7 @@ function entry(w, e, from) {
   return el("article", { class: "card" },
     el("div", { class: "head" }, el("h2", { lang: "en" }, head), star),
     from ? el("p", { class: "note" }, "Showing ", el("b", null, head), ` for “${from}”.`) : null,
-    el("div", { class: "say" }, both ? [btn("en-US", "US", ipa[0]), btn("en-GB", "UK", ipa[1])] : btn("en-US", "", ipa[0])), note,
+    sayings(w, e, head),
     e.b ? el("p", { class: "form" }, "A form of ", el("a", { href: "#" + encodeURIComponent(e.b) }, e.b), ".") : null,
     el("h3", null, "Meaning in Sindhi", sd("span", "معنيٰ")),
     meanings(e),
@@ -194,6 +199,7 @@ function route() {
 
 (async function start() {
   drawLists();
+  $("signs").append(...Sound.KEY.map(signHelp));
   try {
     const r = await fetch("data/index.json");
     if (!r.ok) throw new Error(r.status);

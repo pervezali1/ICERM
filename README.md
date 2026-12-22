@@ -19,7 +19,7 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `sudoku/manifest.webmanifest`, `sudoku/sw.js`, `sudoku/icons/` | Makes the Sudoku app installable and playable offline |
 | `handout/index.html` | One-page printable handout with QR codes for the Random Walk Maze and Mirror Sudoku |
 | `slides/index.html` | Showcase slide deck, "From prompt to app" |
-| `dictionary/index.html` | English to Sindhi Dictionary (`lookup.js`, `app.js`, word data in `dictionary/data/`, credits in `dictionary/SOURCES.md`) |
+| `dictionary/index.html` | English to Sindhi Dictionary (`lookup.js`, `sound.js`, `app.js`, word data in `dictionary/data/`, recorded words in `dictionary/audio/`, credits in `dictionary/SOURCES.md`) |
 | `dictionary/tools/`, `dictionary/tests/` | Scripts that build the dictionary's word data, and its tests |
 | `calculus-lab/` | Interactive Calculus Laboratory (compiled build: `index.html` plus `assets/`) |
 | `bridge/index.html` | Bridge Master (scripts `config.js`, `engine.js`, `bidding.js`, `solver.js`, `play.js`, `game.js`, `analysis.js`, `academy.js`, `puzzles.js`, `maths.js`, `field.js`, `daily.js`, `pbn.js`, `app.js` and the Web Worker `worker.js` beside it) |
@@ -179,7 +179,7 @@ Sudoku and Mirror Sudoku (below) are one app with one card on the home page. The
 
 ## English to Sindhi Dictionary
 
-`dictionary/index.html` looks up an English word and shows its pronunciation (IPA, and the device's own voice through the Web Speech API), its meaning in Sindhi, and an explanation in English with examples. Plain JavaScript, no dependencies, works offline.
+`dictionary/index.html` looks up an English word and shows its pronunciation in the style of Google's dictionary (hope /hōp/, with IPA for British English), says it with a recorded American and British computer voice (rarer words use the device's own voice), its meaning in Sindhi, and an explanation in English with examples. Plain JavaScript, no dependencies, works offline.
 
 - `lookup.js` holds the search rules: inflected forms (`came` finds *come*), other spellings (`organise`), hyphens and spaces, suggestions commonest first, and likely words for a misspelling. `app.js` is the page.
 - `data/index.json` is the word list, commonest first, with the irregular forms; `data/a.json` to `data/z.json` hold the entries. An entry's Sindhi is kept apart by source: `s` Sindhi Open Lexicon, `k` Wiktionary, `m` Mewaram's 1910 dictionary, `d` drafts by Claude that nobody has checked (the page says so on each one), `c` drafts a reader has approved.
