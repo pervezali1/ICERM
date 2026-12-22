@@ -1,0 +1,1 @@
+import{t as e}from"./generators-CmglvV7a.js";import{t}from"./topicUi-DAT8m9Rw.js";var n=Object.fromEntries(Object.entries(t).map(([t,n])=>[t,{...n,generator:e[t].generator}]));export{n as t};

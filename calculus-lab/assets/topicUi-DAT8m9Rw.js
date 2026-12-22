@@ -1,0 +1,1 @@
+import{t as e}from"./theories-Bf3rMDMx.js";import{t}from"./topicViz-CHqYtqFB.js";var n=Object.fromEntries(Object.entries(t).map(([t,n])=>[t,{...n,theory:e[t]}]));export{n as t};
