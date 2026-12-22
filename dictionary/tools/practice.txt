@@ -1,0 +1,250 @@
+# The practice questions of the grammar lessons: five levels in each lesson, from easy to hard. Then run grammar.py.
+# Written by Claude, an AI, like the lessons. No teacher has checked them yet.
+#
+# level  number | name | what it is about              (at the top, the same for every lesson)
+# == name of the lesson
+# -- number of the level | what to do                  (what to do may be left out: then the kind of question decides)
+# pick   question | right answer | wrong | wrong | why (one wrong answer is enough)
+# order  the sentence in the right order | why         (a second right order after a /)
+# fix    a sentence with its *mistake* in stars | what it should be, or - for nothing | why
+
+level 1 | Spot it | See which is which
+level 2 | Choose | Pick the word that fits
+level 3 | Build | Put the words in order
+level 4 | Repair | Find the mistake
+level 5 | Master | A bit of everything, and harder
+
+== parts-of-speech
+-- 1 | What part of speech is the word in bold?
+pick My *brother* is tall. | noun | verb | adverb | It names a person.
+pick The dog *runs* fast. | verb | noun | adjective | It is what the dog does.
+pick We have a *big* house. | adjective | adverb | noun | It describes the noun house.
+pick *They* live in Karachi. | pronoun | noun | verb | It stands in place of the people's names.
+pick He walks *slowly*. | adverb | adjective | noun | It tells how he walks.
+pick The keys are *in* the box. | preposition | conjunction | pronoun | It shows the place of the keys.
+pick I want tea *and* bread. | conjunction | preposition | adverb | It joins two nouns.
+pick *Wow!* That is wonderful. | interjection | adjective | noun | It shows a sudden feeling.
+-- 2 | Which word fits?
+pick He drives very ___. | carefully | careful | care | An adverb tells how he drives.
+pick She is ___ honest person. | an | a | no word | The h of honest is silent, so the word begins with a vowel sound.
+pick Please give this book to ___. | her | she | hers | After a preposition use me, him, her, us or them.
+pick This bag is not mine. It is ___. | yours | your | you | It stands alone, without a noun after it.
+pick This road is ___ than that one. | longer | more long | longest | Long is a short word, so it takes -er. Than follows.
+pick My birthday is ___ Monday. | on | in | at | Days take on.
+pick I was very tired, ___ I finished the work. | but | or | if | The two parts do not seem to go together, so but joins them.
+pick There are three ___ in the park. | children | childs | childrens | Child has a plural of its own: children.
+-- 3
+order My sister is a doctor. | First who, then the verb, then what she is.
+order They live in an old house. | The article comes first, then the adjective, then the noun.
+order She speaks English very well. | How somebody does something comes after the object.
+order I always drink tea in the morning. | Always stands before the main verb.
+order We stayed at home because it was raining. | Because begins the part with the reason.
+order This shirt is cheaper than the red one. | Than comes after the word with -er.
+order He gave me a very good book. | Very goes with good, and good goes with book.
+order My friend and I went to the market. | The speaker comes last: my friend and I.
+-- 4
+fix He sings very *good*. | well | Good describes a noun. Well tells how somebody does something.
+fix This book is *more* better than that one. | - | Better already means more good.
+fix She gave me *an* advice. | some | Advice cannot be counted, so it takes no an.
+fix She is *a* honest person. | an | The h of honest is silent, so use an.
+fix My sister is married *with* a doctor. | to | The preposition that goes with married is to.
+fix My brother and *me* like cricket. | I | The ones who do the action are my brother and I.
+fix There are many *childs* in the park. | children | The plural of child is children.
+fix Although it was late, *but* we went out. | - | Use although or but, not both.
+-- 5
+pick I like my *work*. Here work is a ___. | noun | verb | adjective | After my comes a noun.
+pick We *work* on Sundays. Here work is a ___. | verb | noun | adverb | It is what we do.
+pick This is a *fast* car. Here fast is an ___. | adjective | adverb | interjection | It describes the noun car.
+pick She runs *fast*. Here fast is an ___. | adverb | adjective | article | It tells how she runs.
+pick I saw ___ bird. ___ bird was green. | a, The | the, A | a, A | The first time it is new, so a. The second time you know which one, so the.
+order She was so tired that she went to bed early. | So and that work together: so tired that.
+fix The news *are* very good today. | is | News ends in -s, but it is not a plural.
+fix He is very good *in* cooking. | at | The preposition that goes with good is at.
+
+== tenses
+-- 1 | Which tense is it?
+pick She *is cooking*. | present continuous | present simple | past continuous | Is with -ing: it is going on now.
+pick I *walk* to school every day. | present simple | present continuous | past simple | It is a habit, with the plain verb.
+pick They *went* home. | past simple | past perfect | present perfect | Went is the past form of go.
+pick He *will come* tomorrow. | future simple | future perfect | present simple | Will with the plain verb.
+pick We *have finished* the work. | present perfect | past perfect | past simple | Have with the past participle.
+pick It *was raining* all night. | past continuous | past simple | present continuous | Was with -ing.
+pick The train *had left*. | past perfect | present perfect | past simple | Had with the past participle.
+pick I *have been waiting* for an hour. | present perfect continuous | present perfect | present continuous | Have been with -ing.
+-- 2 | Which form fits?
+pick Be quiet, please. The baby ___ now. | is sleeping | sleeps | slept | It is happening at this moment.
+pick Water ___ at 100 degrees. | boils | is boiling | has boiled | It is a fact that is always true.
+pick She ___ tea every morning. | drinks | drink | is drinking | It is a habit, and the verb takes -s after she.
+pick I ___ him yesterday. | saw | have seen | see | Yesterday is a finished time.
+pick We ___ dinner when the lights went out. | were having | are having | have had | A long action was going on when a short one broke in.
+pick They ___ football at the moment. | are playing | play | played | At the moment means now.
+pick I think it ___ tomorrow. | will rain | rained | has rained | It is what you expect.
+pick He ___ his keys, so he cannot open the door now. | has lost | loses | is losing | It happened before now, and the result is here now.
+-- 3
+order My father drinks tea every morning. | The time comes at the end.
+order What time does the train leave? | In a question, does comes before the subject.
+order I have never seen the sea. | Never stands between have and the past participle.
+order She did not come to school yesterday. | After did not comes the base form.
+order They were watching a film at eight. | Were and the verb with -ing stand together.
+order We are going to build a new house. | Going to and the base form tell about a plan.
+order How long have you been waiting here? | In a question, have comes before the subject.
+order The train had left before we arrived. | The earlier action takes had.
+-- 4
+fix Sara *go* to school every day. | goes | Sara is one person, so the verb takes -s or -es.
+fix I didn't *went* to work yesterday. | go | The past is already in didn't.
+fix They *was* playing in the garden. | were | They takes were.
+fix I *am* waiting since morning. | have been | It began in the morning and still goes on.
+fix I will call you when I *will* arrive. | - | After when, use the present for the future.
+fix He has lived here *since* ten years. | for | For goes with a length of time, since with the starting point.
+fix I have *saw* this film twice. | seen | After have comes the past participle: see, saw, seen.
+fix Does she *likes* tea? | like | The -s is already in does.
+-- 5
+pick By next Friday I ___ this book. | will have finished | have finished | finished | It will be finished before a time in the future.
+pick The train ___ before we reached the station, so we missed it. | had left | has left | leaves | It is the earlier one of two things in the past.
+pick I ___ for an hour, and the bus is still not here. | have been waiting | am waiting | wait | It began an hour ago and still goes on.
+pick This time tomorrow we ___ to Karachi. | will be flying | fly | have flown | It will be going on at that moment.
+pick Which sentence tells you that she still lives here? | She has lived here for ten years. | She lived here for ten years. | She had lived here for ten years. | The present perfect comes up to now.
+pick When I arrived, they ___ dinner. They began at seven, and I came at half past. | were having | had | have had | They were in the middle of it.
+order She was sad because she had lost her ring. | She lost it first, so that part takes had.
+fix I *have seen* him yesterday. | saw | Yesterday is a finished time, so use the past simple.
+
+== active-passive
+-- 1 | Is it active or passive?
+pick The children ate the cake. | active | passive | The subject, the children, does the action.
+pick The cake was eaten by the children. | passive | active | The subject, the cake, receives the action.
+pick My phone was stolen. | passive | active | The phone does nothing. Somebody took it.
+pick Somebody stole my phone. | active | passive | Somebody does the action.
+pick The road is being repaired. | passive | active | Being and the past participle: the road receives the work.
+pick They are repairing the road. | active | passive | They do the work.
+pick The letter has been sent. | passive | active | Somebody sent it. The letter receives the action.
+pick She has been sleeping. | active | passive | She does it. Been with -ing is not a passive.
+-- 2 | Which form fits?
+pick The letter ___ by Sara yesterday. | was written | wrote | was wrote | The passive is a form of be with the past participle.
+pick English ___ in many countries. | is spoken | speaks | is speaking | English does not speak. People speak it.
+pick This house ___ in 1950. | was built | built | has built | The house did not build. It was built.
+pick Smoking ___ here. | is not allowed | does not allow | not allowed | The passive needs a form of be.
+pick The thief ___ by the police last night. | was caught | caught | was catch | By the police shows who did it, so the verb is passive.
+pick The work must ___ today. | be finished | finish it | be finishing | After must comes be and the past participle.
+pick The room ___ every day. | is cleaned | cleans | is cleaning | The room receives the action. Every day takes the present simple.
+pick The new road ___ next year. | will be opened | will opened | will be opening it | Will, then be, then the past participle.
+-- 3
+order The letter was written by Sara. | The one who did it comes last, after by.
+order My phone was stolen yesterday. | The time comes at the end.
+order Is English spoken in your country? | In a question, is comes before the subject.
+order The road is being repaired now. | Is, being and the past participle, in this order.
+order Sara was given a prize. | The person becomes the subject.
+order The window was not broken by Ahmed. | Not comes after the first helping verb.
+order All the tickets have been sold. | Have, been and the past participle, in this order.
+order When was this house built? | First the question word, then was, then the subject.
+-- 4
+fix The letter was *wrote* by Sara. | written | The passive needs the past participle: write, wrote, written.
+fix The cake was *eat* by the children. | eaten | The passive needs the past participle: eat, ate, eaten.
+fix These houses *was* built in 1950. | were | These houses are many, so use were.
+fix The bridge is *been* repaired now. | being | It is happening now: is being repaired.
+fix The car has *being* sold. | been | After has comes been.
+fix The thief was caught *from* the police. | by | The one who does it comes after by.
+fix The work must be *finish* today. | finished | After be comes the past participle.
+fix Was the window *broke* by Ahmed? | broken | The passive needs the past participle: break, broke, broken.
+-- 5
+pick Say it in the passive: Ahmed opened the door. | The door was opened by Ahmed. | The door is opened by Ahmed. | The door had opened Ahmed. | Opened is past simple, so be becomes was.
+pick Say it in the passive: They have sold the car. | The car has been sold. | The car was been sold. | The car have sold. | Have sold is present perfect, so be becomes has been.
+pick Say it in the passive: The teacher is checking the papers. | The papers are being checked by the teacher. | The papers are checked by the teacher. | The papers are been checked by the teacher. | Is checking is present continuous, so be becomes are being.
+pick Say it in the active: The cake was made by my mother. | My mother made the cake. | My mother makes the cake. | My mother was made the cake. | Was made is past simple.
+pick Which sentence cannot become passive? | He sleeps well. | She wrote a poem. | They built a wall. | Sleep has no object.
+pick Say it in the passive: Who broke the window? | By whom was the window broken? | Who was broken the window? | By whom the window was broken? | Books teach by whom. In everyday speech people say: Who was the window broken by?
+order The room must be cleaned before the guests arrive. | After must comes be and the past participle.
+fix The bridge *was collapsed* last night. | collapsed | Collapse has no object, so it cannot be passive.
+
+== conditionals
+-- 1 | Which conditional is it?
+pick If you heat ice, it melts. | zero | first | second | The present simple is in both parts. It is always true.
+pick If it rains, we will stay at home. | first | zero | second | Present simple and will: it can really happen.
+pick If I had a car, I would drive to work. | second | first | third | Past simple and would: it is not real now.
+pick If you had called me, I would have helped you. | third | second | first | Had called and would have helped: it is too late.
+pick If I were rich, I would travel the world. | second | third | first | Were and would: I am only dreaming.
+pick If you press this button, the light comes on. | zero | first | second | It happens every time.
+pick If she studies, she will pass. | first | second | zero | Present simple and will: it is possible.
+pick If they had left earlier, they would have caught the train. | third | first | second | Had left and would have caught: it is over.
+-- 2 | Which form fits?
+pick If it rains tomorrow, we ___ at home. | will stay | stayed | would have stayed | It can really happen, so the result takes will.
+pick If you ___ ice, it melts. | heat | heated | will heat | It is always true: present simple in both parts.
+pick If he ___ a car, he would drive to work. | had | has | will have | Would shows that it is not real now, so the if part is past simple.
+pick If I ___ you, I would wait. | were | am | will be | In sentences that are not real, careful English uses were.
+pick If you study hard, you ___. | will pass | passed | would have passed | It is possible, so the result takes will.
+pick If she had studied, she ___ the exam last year. | would have passed | will pass | passes | It is in the past and cannot change.
+pick If you see Sara, ___ her to call me. | tell | told | telling | The result can be a command.
+pick I ___ you if I had the money. | would help | will help | helped | Had shows that it is not real now.
+-- 3
+order If it rains, we will stay at home. | The if part comes first and ends with a comma.
+order If you heat ice, it melts. | The if part comes first and ends with a comma.
+order If I had more time, I would learn French. | Had is in the if part, would in the result.
+order You will miss the bus if you walk slowly. | The result comes first, so there is no comma.
+order What would you do if you were rich? | In the question, would comes before you.
+order If I were you, I would wait. | This is a polite way to give advice.
+order If he had studied, he would have passed. | Had studied is in the if part, would have passed in the result.
+order If you see Sara, tell her. | The result can be a command.
+-- 4
+fix If it *will rain*, we will stay at home. | rains | Will belongs in the result, not in the if part.
+fix If I *would have* a car, I would drive to work. | had | Would belongs in the result, not in the if part.
+fix If I *am* you, I would wait. | were | It is not real, so use were.
+fix If he *would have* studied, he would have passed. | had | The if part takes had.
+fix If you *heated* ice, it melts. | heat | It is always true: present simple in both parts.
+fix Unless you *don't* hurry, you will be late. | - | Unless already has not in it.
+fix If I had more time, I *will* learn French. | would | Had shows that it is not real, so the result takes would.
+fix If she had asked me, I would have *help* her. | helped | After would have comes the past participle.
+-- 5
+pick You will be late ___ you hurry. | unless | if | because | Unless means if not.
+pick If I had eaten breakfast, I ___ hungry now. | would not be | will not be | am not | The condition is past, and the result is now.
+pick Which sentence tells you that I have no car? | If I had a car, I would drive. | If I have a car, I will drive. | When I have a car, I drive. | The past simple with would is about something that is not real now.
+pick Which sentence tells you that she did not call? | If she had called me, I would have come. | If she calls me, I will come. | If she called me, I would come. | Had called with would have looks back at something that did not happen.
+pick You can borrow my book ___ you return it. | as long as | unless | although | As long as means only if.
+pick If he had taken the medicine last night, he ___ better now. | would be | will be | is | The condition is past, and the result is now.
+order I would have helped you if you had called me. / I would have called you if you had helped me. | Would have is in the result, had in the if part.
+fix You will miss the bus unless you *will* hurry. | - | After unless use the present, as after if.
+
+== direct-indirect
+-- 1 | Is it direct or indirect speech?
+pick Sara said, “I am tired.” | direct | indirect | The exact words stand in quotation marks.
+pick Sara said that she was tired. | indirect | direct | It tells what she said, without her exact words.
+pick He asked where I lived. | indirect | direct | There are no quotation marks and no question mark.
+pick He asked, “Where do you live?” | direct | indirect | The exact question stands in quotation marks.
+pick She told me to wait. | indirect | direct | Her exact words were: Wait.
+pick “Open the window,” said the teacher. | direct | indirect | The exact words can also come first.
+pick They said they would come. | indirect | direct | The word *that* is left out, but these are not their exact words.
+pick Ahmed said, “I will help you.” | direct | indirect | The exact words stand in quotation marks.
+-- 2 | Which word is missing in the report?
+pick “I am tired.” Sara said that she ___ tired. | was | am | were | After said, am moves back to was.
+pick “I will come.” He said that he ___ come. | would | had | did | Will becomes would.
+pick “I have lost my key.” She said that she ___ her key. | had lost | loses | will lose | Have lost becomes had lost.
+pick “I can swim.” He said that he ___ swim. | could | had | did | Can becomes could.
+pick “Sit down.” The teacher told us ___ down. | to sit | sit | sitting | A command becomes to and the verb.
+pick “Do you like tea?” She asked ___ I liked tea. | if | that | do | The answer is yes or no, so use if.
+pick “I am busy.” She ___ me that she was busy. | told | said | asked | Tell takes a person after it. Say does not.
+pick “I like your house,” Sara told me. She said that she liked ___ house. | my | your | mine | It is my house, and now I am speaking.
+-- 3
+order Sara said that she was tired. | After said comes that, then a plain sentence.
+order He asked me where I lived. | First the person, then the verb: I lived.
+order The doctor told me to drink more water. | Told, then the person, then to and the verb.
+order She asked if I liked fish. | If joins the question with yes or no.
+order Mother told us not to go out. / Mother told us to not go out. | Not comes before to.
+order Ahmed said that he would come the next day. | Tomorrow becomes the next day, and it comes last.
+order He said that he could swim. | Can becomes could.
+order They asked us why we were late. | The question word stays, then comes a plain sentence.
+-- 4
+fix She *said* me to wait. | told | Say cannot take the person directly after it.
+fix He asked me what *was my name*. | my name was | The words stand in the order of a plain sentence.
+fix Mother told us *don't* go out. | not to | Don't becomes not to.
+fix She asked *that* I liked tea. | if | A question with yes or no takes if.
+fix He told *to* me that he was busy. | - | The person comes directly after told.
+fix The teacher told us *sit* down. | to sit | A command becomes to and the verb.
+fix She *told* that she was busy. | said | Told needs a person after it. Said does not.
+fix They asked us why *were we* late. | we were | The words stand in the order of a plain sentence.
+-- 5
+pick “I saw him yesterday.” | She said that she had seen him the day before. | She said that she has seen him yesterday. | She said that she had seen him tomorrow. | Saw becomes had seen, and yesterday becomes the day before.
+pick “Where do you live?” He asked me ___. | where I lived | where did I live | where do I live | The order is that of a plain sentence, without do or did.
+pick “I will call tomorrow.” A week ago he said he would call ___. | the next day | tomorrow | yesterday | Seen from a week later, tomorrow is the next day.
+pick “Don't touch it.” | He told me not to touch it. | He told me don't touch it. | He said me not to touch it. | Told, the person, not to and the verb.
+pick What were her exact words? She said that she was reading. | “I am reading.” | “She was reading.” | “I will read.” | She becomes I, and was reading goes back to am reading.
+pick “What a beautiful garden!” | Ahmed exclaimed that it was a very beautiful garden. | Ahmed asked what a beautiful garden it was. | Ahmed told what a beautiful garden. | Exclaimed shows the feeling. What a becomes a very.
+order She wanted to know whether the shop was open. | Whether joins the question, and then comes a plain sentence.
+fix He asked me what *did I want*. | I wanted | Did disappears, and want becomes wanted.
