@@ -13,13 +13,16 @@ function el(tag, props, ...kids) {
   for (const c of kids.flat(Infinity)) if (c != null && c !== false) n.append(c);
   return n;
 }
+// Text whose language does not follow the switch: a Sindhi word, an English explanation.
 const sd = (tag, text, more) => el(tag, { class: "sd" + (more ? " " + more : ""), lang: "sd", dir: "rtl" }, text);
+const en = (tag, text, more) => el(tag, { class: more, lang: "en", dir: "ltr" }, text);
 
 const ICONS = {
   speaker: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11",
   mark: "M6.5 3.5h11a1 1 0 0 1 1 1v16L12 16l-6.5 4.5v-16a1 1 0 0 1 1-1z",
   book: "M12 6.5C10 4.8 7 4.2 3 4.3v14.2c4-.1 7 .6 9 2.2 2-1.6 5-2.3 9-2.2V4.3c-4-.1-7 .5-9 2.2zM12 6.5v14.2",
   quote: "M4 13.5h5.5V7H4zM9.5 13.5c0 2.3-1.4 3.7-3.7 4M14.5 13.5H20V7h-5.5zM20 13.5c0 2.3-1.4 3.7-3.7 4",
+  bubble: "M5.5 4.500h13a2 2 0 0 1 2 2v8.500a2 2 0 0 1-2 2H11L6.500 20.500V17h-1a2 2 0 0 1-2-2V6.500a2 2 0 0 1 2-2zM8 9h8M8 12.500h5",
   feather: "M4 20 15 9M20.2 3.8c-3.6-.8-8.2.6-10.9 3.3C6.9 9.5 6.2 13 6.5 17.5c4.5.3 8-.4 10.4-2.8 2.7-2.7 4.1-7.3 3.3-10.9zM9.5 14.5H16",
   cap: "M12 4.5 1.8 9.5 12 14.5l10.2-5zM6 11.7v4.6c1.7 1.5 3.7 2.2 6 2.2s4.3-.7 6-2.2v-4.6M22.2 9.5v5.5",
   next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7",
@@ -41,7 +44,6 @@ const store = {
 };
 mem.saved = store.get("saved");
 mem.recent = store.get("recent");
-mem.way = store.get("way");                            // ["sd"] when Sindhi to English was chosen last
 
 // Data files, each fetched once.
 const fetched = new Map();
@@ -58,14 +60,14 @@ const link = (hash, ...kids) => el("a", { href: "#" + (hash[0] === "/" ? hash.sp
 const isSindhi = t => /[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]/.test(t);
 // English with Sindhi words in it: each piece in its own letters and direction.
 const mixed = t => t.split(/([\u0600-\u06ff][\u0600-\u06ff ،]*[\u0600-\u06ff]|[\u0600-\u06ff])/).map((x, i) => i % 2 ? sd("span", x) : x);
-const failed = () => el("div", { class: "card", role: "alert" }, "This page could not be loaded. Check your internet connection and try again.");
-const draft = text => el("span", { class: "tag warn" }, text || "AI draft, not checked yet");
+const failed = () => el("div", { class: "card", role: "alert" }, T("This page could not be loaded. Check your internet connection and try again."));
+const draft = text => el("span", { class: "tag warn" }, T(text || "AI draft, not checked yet"));
 
 // The round button that saves a word or a saying, and the wide one of the word of the day.
 function saver(key, name, wide) {
   const on = () => mem.saved.includes(key);
-  const words = () => wide ? [icon("mark", 18), on() ? "Saved" : "Save word"] : [icon("mark")];
-  const b = el("button", { class: wide ? "gold" : "icon", type: "button", "aria-pressed": String(on()), "aria-label": "Save " + name, onclick() {
+  const words = () => wide ? [icon("mark", 18), T(on() ? "Saved" : "Save word")] : [icon("mark")];
+  const b = el("button", { class: wide ? "gold" : "icon", type: "button", "aria-pressed": String(on()), "aria-label": T("Save {0}", name), onclick() {
     store.set("saved", on() ? mem.saved.filter(x => x !== key) : [key, ...mem.saved]);
     b.setAttribute("aria-pressed", String(on()));
     b.replaceChildren(...words());
@@ -80,11 +82,11 @@ function foot(name, key, shown) {
   const share = el("button", { type: "button", async onclick() {
     try {
       if (navigator.share) await navigator.share({ title: name, url });
-      else { await navigator.clipboard.writeText(url); share.textContent = "Link copied"; }
+      else { await navigator.clipboard.writeText(url); share.textContent = T("Link copied"); }
     } catch (err) { if (err.name !== "AbortError") share.textContent = url; }
-  } }, "Share");
+  } }, T("Share"));
   const report = ISSUES + "?" + new URLSearchParams({ title: `Dictionary: ${name}`, body: `Entry: ${name}\nShown now: ${shown}\n\nWhat should it say?\n` });
-  return el("div", { class: "foot" }, share, el("a", { href: report, target: "_blank", rel: "noopener" }, "Report a mistake (on GitHub)"));
+  return el("div", { class: "foot" }, share, el("a", { href: report, target: "_blank", rel: "noopener" }, T("Report a mistake (on GitHub)")));
 }
 
 // ---------- the sound of an English word or saying
@@ -95,15 +97,15 @@ const ipa = text => el("span", { class: "ipa" }, text.split("T\u035fH").flatMap(
 function hear(note, words, region, url, sound, label) {
   const uk = region === "uk";
   if (url) Sound.ready(url).catch(() => {});
-  const b = el("button", { type: "button", "aria-label": `Hear ${words}${label ? " as " + label : ""}, ${uk ? "British" : "American"}${sound ? " " + sound : ""}`, onclick() {
+  const b = el("button", { type: "button", "aria-label": [T(uk ? "Hear {0}, British" : "Hear {0}, American", words), label && labelled(label), sound].filter(Boolean).join(" "), onclick() {
     note.hidden = true;
     b.classList.add("on");
-    Sound.play({ url, word: words, lang: uk ? "en-GB" : "en-US", slow }, problem => { b.classList.remove("on"); if (problem) { note.textContent = problem; note.hidden = false; } });
-  } }, icon("speaker"), el("small", null, uk ? "UK" : "US"), sound ? ipa(sound) : null);
+    Sound.play({ url, word: words, lang: uk ? "en-GB" : "en-US", slow }, problem => { b.classList.remove("on"); if (problem) { note.textContent = T(problem); note.hidden = false; } });
+  } }, icon("speaker"), el("small", null, T(uk ? "UK" : "US")), sound ? ipa(sound) : null);
   return b;
 }
 const slowly = () => {
-  const b = el("button", { type: "button", class: "slow", "aria-pressed": String(slow), onclick() { slow = !slow; b.setAttribute("aria-pressed", String(slow)); } }, "Slow");
+  const b = el("button", { type: "button", class: "slow", "aria-pressed": String(slow), onclick() { slow = !slow; b.setAttribute("aria-pressed", String(slow)); } }, T("Slow"));
   return b;
 };
 const quiet = () => el("p", { class: "note", role: "status", hidden: true });
