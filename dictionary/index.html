@@ -64,6 +64,16 @@
   .say button svg { color: var(--accent); }
   .say button small { color: var(--soft); font-weight: 600; letter-spacing: .03em; }
   .ipa { font-family: "Charis SIL", "Doulos SIL", "Segoe UI", "Noto Sans", system-ui, sans-serif; }
+  .ipa u { text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .say button.on { border-color: var(--accent); background: var(--card); }
+  .say button.on svg { animation: beat .6s ease-in-out infinite alternate; }
+  @keyframes beat { to { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .say button.on svg { animation: none; } }
+  .say .slow { padding: 6px 16px; background: none; }
+  .say .slow[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--card); }
+  .say .as { flex-basis: 100%; font-style: italic; font-weight: 600; color: var(--madder); margin-bottom: -4px; }
+  .key { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 12px 0 0; font-size: 14px; color: var(--soft); }
+  .key b { color: var(--ink); font-size: 15px; }
   .note { color: var(--soft); font-size: 14px; margin: 10px 0 0; }
   .form { margin: 12px 0 0; }
   h3 { margin: 24px 0 8px; font-size: 13px; font-weight: 650; color: var(--soft); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 18px; border-top: 1px solid var(--line); }
@@ -118,12 +128,14 @@
     <summary>About this dictionary</summary>
     <p id="counts"></p>
     <p><b>How far to trust it.</b> The Sindhi comes from free sources and has not been proofread as a whole. Some entries are old-fashioned or have mistakes. Words marked <span class="tag warn">AI draft, not checked yet</span> were written by Claude, an AI, because the free sources did not have them, and no Sindhi reader has checked them so far.</p>
-    <p><b>Pronunciation.</b> The speaker buttons use the voice built into your phone or computer. The signs between slashes are the International Phonetic Alphabet (IPA).</p>
-    <p><b>Sources.</b> Sindhi meanings: <a href="https://zenodo.org/records/20175520">Sindhi Open Lexicon</a> by <a href="https://sindhilanguage.org/">SindhiLanguage.org</a>, prepared and curated by Amar Fayaz Buriro (<span class="sd" lang="sd">امر فياض ٻرڙو</span>), CC BY 4.0. Entries marked “1910 dictionary”: Parmanand Mewaram, <i>A Sindhi-English Dictionary</i>, from the same collection and the Digital Dictionaries of South Asia, University of Chicago. English explanations, examples and most pronunciations, and some Sindhi: <a href="https://en.wiktionary.org/">Wiktionary</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. All of it was shortened, cleaned and rearranged. Full credits and licences: <a href="https://github.com/pervezali1/ICERM/blob/HEAD/dictionary/SOURCES.md">SOURCES.md</a>.</p>
+    <p><b>Pronunciation.</b> American words are written with the signs that Google's dictionary uses, British ones in the International Phonetic Alphabet (IPA). ˈ comes before the part that is said strongest, ˌ before a part with a lighter stress. The voice is a computer voice (Kokoro), one American and one British, recorded for this dictionary for the most common words. Rarer words are read by the voice built into your phone or computer.</p>
+    <p id="signs" class="key"></p>
+    <p><b>Sources.</b> Sindhi meanings: <a href="https://zenodo.org/records/20175520">Sindhi Open Lexicon</a> by <a href="https://sindhilanguage.org/">SindhiLanguage.org</a>, prepared and curated by Amar Fayaz Buriro (<span class="sd" lang="sd">امر فياض ٻرڙو</span>), CC BY 4.0. Entries marked “1910 dictionary”: Parmanand Mewaram, <i>A Sindhi-English Dictionary</i>, from the same collection and the Digital Dictionaries of South Asia, University of Chicago. English explanations, examples, some pronunciations and some Sindhi: <a href="https://en.wiktionary.org/">Wiktionary</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Pronunciations and voice: <a href="https://github.com/hexgrad/misaki">Misaki</a> and <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a> by hexgrad, Apache 2.0. All of it was shortened, cleaned and rearranged. Full credits and licences: <a href="https://github.com/pervezali1/ICERM/blob/HEAD/dictionary/SOURCES.md">SOURCES.md</a>.</p>
     <p>Your saved and recent words stay on this device.</p>
   </details>
 </main>
 <script src="lookup.js"></script>
+<script src="sound.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

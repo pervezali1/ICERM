@@ -1,9 +1,9 @@
 // Service worker for the dictionary: the whole of it, word data included, opens with no connection once the page has been
-// visited. Network first, so a correction shows as soon as there is a connection; the cache is only the fallback.
+// visited. The sound clips are too many for that: those of a word are kept once the word has been looked up. Network first, so a correction shows as soon as there is a connection; the cache is only the fallback.
 // Bump CACHE when the list of files changes. GitHub Pages lets browsers keep a file for 10 minutes, so the network fetch
 // asks the server every time (cache: "no-cache", a quick 304 when nothing changed).
-const CACHE = "icerm-dictionary-v1";
-const PAGE = ["./", "lookup.js", "app.js", "data/index.json", "manifest.webmanifest", "fonts/lateef-arabic-400-normal.woff2", "fonts/lateef-arabic-600-normal.woff2", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
+const CACHE = "icerm-dictionary-v2";
+const PAGE = ["./", "lookup.js", "sound.js", "app.js", "data/index.json", "manifest.webmanifest", "fonts/lateef-arabic-400-normal.woff2", "fonts/lateef-arabic-600-normal.woff2", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const WORDS = [..."abcdefghijklmnopqrstuvwxyz"].map(c => "data/" + c + ".json");
 const SCOPE = new URL("./", self.location).pathname;
 
