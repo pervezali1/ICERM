@@ -18,8 +18,8 @@
     return ["Click the install icon at the right end of the address bar, or open the browser's menu and choose Install.", "Open the dictionary from its new icon."];
   }
   function tell(title, lines) {
-    $("installTitle").textContent = title;
-    $("installSteps").replaceChildren(...lines.map(t => el("li", null, t)));
+    $("installTitle").textContent = T(title);
+    $("installSteps").replaceChildren(...lines.map(t => el("li", null, T(t))));
     $("installSteps").classList.toggle("one", lines.length < 2);
     if (!dialog.open) dialog.showModal();
   }
@@ -39,17 +39,18 @@
   // ---------- saving for use without internet
   if (!("caches" in window && "serviceWorker" in navigator)) { $("offline").hidden = true; return; }
   $("installFirst").hidden = installed() || !(ios || safari);      // Safari gives an installed app its own storage
-  const NAMES = { us: "American voice", uk: "British voice" }, mb = n => Math.max(1, Math.round(n / 1e6)) + "\u00a0MB";
+  const NAMES = { us: "American voice", uk: "British voice" }, mb = n => { const t = Math.max(1, Math.round(n / 1e6)) + "\u00a0MB"; return inSindhi() ? "\u2066" + t + "\u2069" : t; };     // the marks keep "30 MB" in that order
   const address = (region, [letter, , mark]) => `audio/packs/${region}-${letter}.pack?v=${mark}`;
   const store = () => caches.open(Sound.STORE);
 
   (async function words() {
     for (let i = 0; i < 90; i++) {
       const got = await Promise.all([...[..."abcdefghijklmnopqrstuvwxyz"].map(c => c + ".json"), "sd/index.json", "sd/0645.json", "sayings.json", "learn.json"].map(f => caches.match("data/" + f)));
-      if (got.every(Boolean)) { $("wordsState").textContent = "Saved"; $("wordsState").classList.add("done"); return; }
+      if (got.every(Boolean)) { $("wordsState").dataset.t = "Saved"; $("wordsState").classList.add("done"); turnPage(); return; }
       await new Promise(r => setTimeout(r, 1000));
     }
-    $("wordsState").textContent = "Not all saved yet";
+    $("wordsState").dataset.t = "Not all saved yet";
+    turnPage();
   })().catch(() => {});
 
   // Which packs of a voice are here, in this version.
@@ -78,16 +79,16 @@
   }
 
   function row(region, list) {
-    const size = list.reduce((n, p) => n + p[1], 0), bar = el("progress", { max: 1, value: 0, hidden: true, "aria-label": "Downloading the " + NAMES[region] });
-    const state = el("span", { class: "state", role: "status" }), act = el("button", { type: "button" }), line = el("div", { class: "save" }, el("span", null, NAMES[region]), state, act, bar);
+    const size = list.reduce((n, p) => n + p[1], 0), bar = el("progress", { max: 1, value: 0, hidden: true, "aria-label": T(NAMES[region]) });
+    const state = el("span", { class: "state", role: "status" }), act = el("button", { type: "button" }), line = el("div", { class: "save" }, el("span", null, T(NAMES[region])), state, act, bar);
     let stop = null;
     async function draw(note) {
       const here = await have(region, list), full = here.length === list.length, part = here.reduce((n, p) => n + p[1], 0);
       bar.hidden = true;
       state.classList.toggle("done", full);
-      state.textContent = note || (full ? "Saved" : part ? `${mb(part)} of ${mb(size)} saved` : mb(size));
-      act.textContent = full ? "Remove" : part ? "Continue" : "Download";
-      act.setAttribute("aria-label", act.textContent + " the " + NAMES[region]);
+      state.textContent = note ? T(note) : full ? T("Saved") : part ? T("{0} of {1} saved", mb(part), mb(size)) : mb(size);
+      act.textContent = T(full ? "Remove" : part ? "Continue" : "Download");
+      act.setAttribute("aria-label", act.textContent + ": " + T(NAMES[region]));
       act.onclick = full ? remove : get;
     }
     async function remove() {
@@ -99,8 +100,9 @@
     async function get() {
       stop = new AbortController();
       bar.hidden = false;
-      act.textContent = "Stop";
-      act.setAttribute("aria-label", "Stop downloading the " + NAMES[region]);
+      act.textContent = T("Stop");
+      busy++;
+      act.setAttribute("aria-label", T("Stop") + ": " + T(NAMES[region]));
       act.onclick = () => stop.abort();
       const show = x => { bar.value = x; const t = Math.floor(x * 10) * 10 + "%"; if (state.textContent !== t) state.textContent = t; };
       show(0);
@@ -111,12 +113,14 @@
         stop.abort();
       }
       Sound.packs.clear();
+      busy--;
       draw(note);
     }
     draw();
     return line;
   }
-  fetch("audio/packs/list.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(list => $("voices").replaceChildren(row("us", list.us), row("uk", list.uk)))
-    .catch(() => { $("voices").replaceChildren(el("p", { class: "note" }, "The voice downloads can't be shown without internet.")); });
+  let packs, busy = 0;                                 // null when the list could not be fetched; how many downloads are running
+  const rows = () => $("voices").replaceChildren(...packs ? [row("us", packs.us), row("uk", packs.uk)] : [el("p", { class: "note" }, T("The voice downloads can't be shown without internet."))]);
+  fetch("audio/packs/list.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(list => { packs = list; }, () => { packs = null; }).then(rows);
+  document.addEventListener("way", () => { if (!busy && packs !== undefined) rows(); });          // a running download keeps its line as it is
 })();

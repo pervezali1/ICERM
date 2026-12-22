@@ -1,26 +1,27 @@
 "use strict";
 // Search, the word entries of both directions, and the way from an address (#hope, #محبت, #/proverbs) to a page.
+// The switch sets the language of the whole app (text.js). Words of the other language can still be typed and opened.
 const q = $("q"), list = $("list"), view = $("view"), clearBtn = $("clear");
 let look = null, index = null, lookSd = null, picks = [], active = -1, shown = null, turn = 0;
 
 // ---------- an English word: record /ˈrekərd/ (noun), /rəˈkôrd/ (verb), each with an American and a British voice
-const signHelp = ([sign, as]) => el("span", null, el("b", null, ipa(sign)), " as in " + as);
+const signHelp = ([sign, as]) => el("span", null, T("{0} as in {1}", en("b", ipa(sign)), en("bdi", as)));
 function said(w, e, head) {
   const note = quiet(), ways = e.p || [["", "", ""]], several = ways.length > 1;
   const button = (region, way, sound, label) => hear(note, head, region, e.a ? Sound.file(w, region, way) : null, sound, label);
-  const rows = ways.map(([us, , uk, label], i) => el("div", { class: "say" }, several ? el("span", { class: "as" }, label) : null, button("us", i, us, label), button("uk", i, uk, label), i ? null : slowly()));
+  const rows = ways.map(([us, , uk, label], i) => el("div", { class: "say" }, several ? el("span", { class: "as" }, labelled(label)) : null, button("us", i, us, label), button("uk", i, uk, label), i ? null : slowly()));
   const help = Sound.signs(ways.map(x => x[0]).join(" ")), american = ways.map(x => x[1]).filter(Boolean);
   return [rows, note, help.length || american.length || !e.a ? el("p", { class: "key" },
     help.map(signHelp),
-    american.length ? el("span", null, "US in IPA: ", ipa(american.join(", "))) : null,
-    e.a ? null : el("span", null, "Read by your device's own voice")) : null];
+    american.length ? el("span", null, T("US in IPA: {0}", el("bdi", null, ipa(american.join(", "))))) : null,
+    e.a ? null : el("span", null, T("Read by your device's own voice"))) : null];
 }
 
 // Each Sindhi meaning is a way into the Sindhi side.
 const terms = list => list.map((t, i) => [i ? "، " : "", el("a", { href: "#" + encodeURIComponent(Lookup.bare(t.replace(/\([^)]*\)/g, " ")) || t) }, t)]);
 function meanings(e) {
   const rows = [];
-  const add = (words, label, warn) => rows.push(el("div", { class: "mean" }, sd("p", terms(words)), label ? el("span", { class: warn ? "tag warn" : "tag" }, label) : null));
+  const add = (words, label, warn) => rows.push(el("div", { class: "mean" }, sd("p", terms(words)), label ? el("span", { class: warn ? "tag warn" : "tag", dir: "auto" }, labelled(label)) : null));
   if (e.c) add(e.c);
   for (const [pos, words] of e.s || []) add(words, pos);
   if (e.k) add(e.k, "from Wiktionary");
@@ -32,40 +33,40 @@ function entry(w, e, from) {
   const head = e.h || w, sindhi = [...(e.s || []).map(x => x[1]), e.k, e.d, e.m, e.c].flat().filter(Boolean).join("، ");
   return el("article", { class: "card" },
     el("div", { class: "head" }, el("h2", { lang: "en" }, head), saver(w, head)),
-    from ? el("p", { class: "note" }, "Showing ", el("b", null, head), ` for “${from}”.`) : null,
+    from ? el("p", { class: "note" }, T("Showing {0} for “{1}”.", en("b", head), en("bdi", from))) : null,
     said(w, e, head),
-    e.b ? el("p", { class: "form" }, "A form of ", link(e.b, e.b), ".") : null,
-    el("h3", null, "Meaning in Sindhi", sd("span", "معنيٰ")),
+    e.b ? el("p", { class: "form" }, T("A form of {0}.", en("bdi", link(e.b, e.b)))) : null,
+    el("h3", null, T("Meaning in Sindhi")),
     meanings(e),
-    el("h3", null, "Explanation in English"),
-    e.v ? el("p", { class: "note", style: "margin:0 0 8px" }, "Another spelling of ", el("b", null, e.v), ".") : null,
-    e.o ? el("span", { class: "tag" }, e.o === 1 ? "Old or rare word" : "Informal or rude word") : null,
-    e.e ? e.e.map(([pos, defs]) => [el("p", { class: "pos" }, pos), el("ol", null, defs.map(([d, x]) => el("li", null, d, x ? el("span", { class: "ex" }, "“" + x + "”") : null)))])
-      : el("p", { class: "note", style: "margin:0" }, e.b ? ["See ", link(e.b, e.b), " for the explanation."] : "There is no English explanation for this one yet."),
+    el("h3", null, T("Explanation in English")),
+    e.v ? el("p", { class: "note", style: "margin:0 0 8px" }, T("Another spelling of {0}.", en("b", e.v))) : null,
+    e.o ? el("span", { class: "tag" }, T(e.o === 1 ? "Old or rare word" : "Informal or rude word")) : null,
+    e.e ? en("div", e.e.map(([pos, defs]) => [el("p", { class: "pos" }, labelled(pos)), el("ol", null, defs.map(([d, x]) => el("li", null, d, x ? el("span", { class: "ex" }, "“" + x + "”") : null)))]))
+      : el("p", { class: "note", style: "margin:0" }, e.b ? T("See {0} for the explanation.", en("bdi", link(e.b, e.b))) : T("There is no English explanation for this one yet.")),
     Pages.withWord(w),
     foot(head, w, sindhi));
 }
 
 // ---------- a Sindhi word
 function entrySd(w, e, from) {
-  const head = lookSd.show(w), names = (e.n || []).filter(look.has), twins = lookSd.twins(w), how = Pages.roman(w);
+  const head = lookSd.show(w), names = (e.n || []).filter(look.has), twins = lookSd.twins(w), how = !inSindhi() && Pages.roman(w);
   return el("article", { class: "card" },
     el("div", { class: "head sindhi" }, sd("h2", head), saver(w, head)),
-    from ? el("p", { class: "note" }, "Showing ", sd("b", head), " for ", sd("span", from), ".") : null,
+    from ? el("p", { class: "note" }, T("Showing {0} for “{1}”.", sd("b", head), sd("span", from))) : null,
     how ? el("p", { class: "roman" }, how) : null,
-    el("h3", null, "Meaning in English", sd("span", "انگريزي معنيٰ")),
-    names.length ? el("p", { class: "eng", lang: "en" }, names.map((n, i) => [i ? ", " : "", link(n, n)])) : null,
-    names.length ? el("p", { class: "note" }, "Tap an English word to hear it and to read what it means.") : null,
-    e.o ? [names.length ? el("h3", null, "In older dictionaries", el("small", null, "1910 and earlier")) : null,
-      e.o.map(([mark, pos, defs]) => el("div", { class: "old" }, el("p", { class: "with" }, sd("span", mark || head), pos ? el("i", null, pos) : null), defs.length > 1 ? el("ol", null, defs.map(d => el("li", null, mixed(d)))) : el("p", null, mixed(defs[0]))))] : null,
-    twins.length ? el("p", { class: "note" }, "Spelled almost the same: ", twins.slice(0, 4).map((t, i) => [i ? ", " : "", sd("span", link(t, lookSd.show(t))), " (" + lookSd.gloss(t) + ")"])) : null,
+    el("h3", null, T("Meaning in English")),
+    names.length ? en("p", names.map((n, i) => [i ? ", " : "", link(n, n)]), "eng") : null,
+    names.length ? el("p", { class: "note" }, T("Tap an English word to hear it and to read what it means.")) : null,
+    e.o ? [names.length ? el("h3", null, T("In older dictionaries"), el("small", null, T("1910 and earlier"))) : null,
+      e.o.map(([mark, pos, defs]) => el("div", { class: "old" }, el("p", { class: "with" }, sd("span", mark || head), pos ? el("i", { dir: "auto" }, labelled(pos)) : null), defs.length > 1 ? en("ol", defs.map(d => el("li", null, mixed(d)))) : en("p", mixed(defs[0]))))] : null,
+    twins.length ? el("p", { class: "note" }, T("Spelled almost the same: "), twins.slice(0, 4).map((t, i) => [i ? ", " : "", sd("span", link(t, lookSd.show(t))), " (", en("bdi", lookSd.gloss(t)), ")"])) : null,
     Pages.withWord(w),
     foot(head, w, [...names, ...(e.o || []).flatMap(x => x[2])].join("; ")));
 }
 
 // ---------- showing a word
-const missing = (typed, near, name) => el("div", { class: "card" }, el("p", { style: "margin:0" }, name, " is not in this dictionary yet."),
-  near.length ? [el("p", { class: "note" }, "Did you mean:"), el("div", { class: "words", style: "margin-top:10px" }, near.map(chip))] : null);
+const missing = (typed, near, name) => el("div", { class: "card" }, el("p", { style: "margin:0" }, T("{0} is not in this dictionary yet.", name)),
+  near.length ? [el("p", { class: "note" }, T("Did you mean:")), el("div", { class: "words", style: "margin-top:10px" }, near.map(chip))] : null);
 const chip = w => w.startsWith("/say/") ? Pages.sayChip(w) : isSindhi(w)
   ? el("button", { type: "button", class: "sd", lang: "sd", dir: "rtl", onclick: () => go(w) }, lookSd ? lookSd.show(w) : w)
   : el("button", { type: "button", lang: "en", onclick: () => go(w) }, w);
@@ -83,20 +84,20 @@ async function show(raw) {
     if (r) e = (await data(other ? Lookup.fileSindhi(r.word) : Lookup.file(r.word)))[r.word];
     await Promise.all([Pages.sayings(), Pages.lessons()]).catch(() => {});     // its idioms and how it is said; the entry can do without them
   } catch (err) {
-    if (me === turn) view.replaceChildren(el("div", { class: "card", role: "alert" }, "This word could not be loaded. Check your internet connection and try again."));
+    if (me === turn) view.replaceChildren(el("div", { class: "card", role: "alert" }, T("This word could not be loaded. Check your internet connection and try again.")));
     return;
   }
   if (me !== turn) return;
   if (!r) {
     const typed = other ? Lookup.bare(raw) : Lookup.normal(raw), near = (other ? lookSd : look).near(typed, 6);
     shown = null;
-    document.title = "Sindhi Dictionary";
-    view.replaceChildren(missing(typed, near, other ? sd("b", typed) : el("b", null, typed || raw.trim())));
+    document.title = T("Sindhi Dictionary");
+    view.replaceChildren(missing(typed, near, other ? sd("b", typed) : en("b", typed || raw.trim())));
     return;
   }
   shown = r.word;
   card = other ? entrySd(r.word, e, r.from) : entry(r.word, e, r.from);
-  document.title = `${other ? lookSd.show(r.word) + " in English" : (e.h || r.word) + " in Sindhi"} · Sindhi Dictionary`;
+  document.title = (other ? T("{0} in English", lookSd.show(r.word)) : T("{0} in Sindhi", e.h || r.word)) + " · " + T("Sindhi Dictionary");
   view.replaceChildren(card);
   store.set("recent", [r.word, ...mem.recent.filter(x => x !== r.word)].slice(0, 20));
 }
@@ -105,28 +106,48 @@ function go(w) {
   if (location.hash === h || decodeURIComponent(location.hash) === decodeURIComponent(h)) route(); else location.hash = h;
 }
 
-// ---------- which way: the switch only sets the keyboard and the help text, since the letters typed show the language
-function turnTo(way, quietly) {
-  if (!quietly) store.set("way", way === "sd" ? ["sd"] : []);
+// ---------- which way: the switch turns the whole app, its words and its direction, to English or to Sindhi
+function turnTo(way) {
+  const root = document.documentElement;
+  root.dataset.way = way;
+  root.lang = way;
+  root.dir = way === "sd" ? "rtl" : "ltr";
   for (const b of document.querySelectorAll("#ways button")) b.setAttribute("aria-pressed", String(b.dataset.way === way));
-  document.body.dataset.way = way;
-  q.placeholder = way === "sd" ? "سنڌي لفظ لکو · Sindhi word" : "لفظ ڳوليو · Search a word";
-  q.setAttribute("aria-label", way === "sd" ? "Type a Sindhi word" : "Type an English word");
+  turnPage();
+  document.title = T("Sindhi Dictionary");
+  q.placeholder = T("Search a word");
+  q.setAttribute("aria-label", T("Search a word"));
+  $("signs").replaceChildren(...Sound.KEY.map(signHelp));
+  $("heard").hidden = true;
   if (way === "sd") sindhi().then(() => { if (document.activeElement === q) suggest(); }).catch(() => {}); else Keys.close();
+  counts();
+  document.dispatchEvent(new Event("way"));            // offline.js writes its rows again
 }
 for (const b of document.querySelectorAll("#ways button")) b.addEventListener("click", () => {
-  if (q.value && isSindhi(q.value) !== (b.dataset.way === "sd")) { q.value = ""; suggest(); }
+  if (b.getAttribute("aria-pressed") === "true") return;
+  store.set("way", b.dataset.way === "sd" ? ["sd"] : []);
   turnTo(b.dataset.way);
+  q.value = "";
+  shut();
+  clearBtn.hidden = true;
+  if (location.hash.length > 1) location.hash = ""; else route();       // a word that was open belongs to the other side
 });
+// The numbers in "About this dictionary". Those of the Sindhi side are fetched when it is opened.
+let sizes = null;
+function counts() {
+  const s = index && index.stats;
+  if (s) $("counts").textContent = T("{0} English words and phrases with their meaning in Sindhi. {1} of them have an explanation in English. {2} have an AI draft that is still to be checked.", number(s.words), number(s.english), number(s.drafts))
+    + (sizes ? " " + T("The Sindhi side has {0} words and phrases, {1} of them from two older dictionaries. There are {2} English and {3} Sindhi idioms and proverbs.", ...sizes.map(number)) : "");
+}
+$("about").addEventListener("toggle", () => Promise.all([data("sd/index.json"), Pages.sayings()]).then(([d, x]) => { sizes = [d.stats.words, d.stats.older, x.en.length, x.sd.length]; counts(); }).catch(() => {}), { once: true });
 
 // ---------- search box
 let asked = 0;
 async function suggest() {
   const me = ++asked, raw = q.value, other = isSindhi(raw), t = other ? Lookup.bare(raw) : Lookup.normal(raw);
   clearBtn.hidden = !raw;
-  q.dir = other ? "rtl" : raw ? "ltr" : "auto";
+  q.dir = other ? "rtl" : raw ? "ltr" : "";                 // empty: as the page
   q.classList.toggle("sd", other);
-  if (t && other !== (document.body.dataset.way === "sd")) turnTo(other ? "sd" : "en", true);
   if (t && other && !lookSd) {
     try { await sindhi(); } catch (e) { return; }
     if (me !== asked) return;
@@ -136,10 +157,10 @@ async function suggest() {
   if (t && side) {
     const add = (w, note) => { if (!picks.some(p => p.go === w)) picks.push({ go: w, text: other ? lookSd.show(w) : w, note: note || (other ? lookSd.gloss(w) : ""), sd: other }); };
     const r = side.find(t);
-    if (r && r.from) add(r.word, "for " + r.from);
+    if (r && r.from) add(r.word, T("for {0}", r.from));
     for (const w of side.starts(t, 8)) add(w);
     const also = Pages.findSayings(t, 3);
-    if (!picks.length && !also.length && t.length > 2) for (const w of side.near(t, 6)) add(w, other ? "" : "did you mean");
+    if (!picks.length && !also.length && t.length > 2) for (const w of side.near(t, 6)) add(w, other ? "" : T("did you mean"));
     picks = [...picks.slice(0, 8 - also.length), ...also];
   }
   active = -1;
@@ -148,7 +169,7 @@ async function suggest() {
 function draw() {
   list.hidden = !picks.length;
   q.setAttribute("aria-expanded", String(!!picks.length));
-  list.replaceChildren(...picks.map((p, i) => el("li", { id: "s" + i, role: "option", "aria-selected": String(i === active), onmousedown: e => e.preventDefault(), onclick: () => choose(p) }, p.sd ? sd("span", p.text) : el("span", null, p.text), p.note ? el("small", null, p.note) : null)));
+  list.replaceChildren(...picks.map((p, i) => el("li", { id: "s" + i, role: "option", "aria-selected": String(i === active), onmousedown: e => e.preventDefault(), onclick: () => choose(p) }, p.sd ? sd("span", p.text) : en("span", p.text), p.note ? el("small", { dir: "auto" }, p.note) : null)));
   if (active >= 0) { q.setAttribute("aria-activedescendant", "s" + active); list.children[active].scrollIntoView({ block: "nearest" }); } else q.removeAttribute("aria-activedescendant");
 }
 function shut() { asked++; picks = []; active = -1; draw(); }
@@ -218,29 +239,25 @@ function route() {
   scrollTo({ top: 0 });
   if (name === "word") {
     if (document.activeElement !== q) { q.value = isSindhi(w) && lookSd ? lookSd.show(w) : w; clearBtn.hidden = false; q.dir = isSindhi(w) ? "rtl" : "ltr"; q.classList.toggle("sd", isSindhi(w)); }
-    if (isSindhi(w) !== (document.body.dataset.way === "sd")) turnTo(isSindhi(w) ? "sd" : "en", true);
     show(w);
     return;
   }
   shown = null;
   const me = ++turn, page = Pages.all[name] || Pages.all.home;
-  if (document.activeElement !== q) { q.value = ""; clearBtn.hidden = true; q.classList.remove("sd"); q.dir = "auto"; }
-  document.title = "Sindhi Dictionary";
+  if (document.activeElement !== q) { q.value = ""; clearBtn.hidden = true; q.classList.remove("sd"); q.dir = ""; }
+  document.title = T("Sindhi Dictionary");
   // A page draws itself into a new box, which replaces the old one once its words are here.
   Promise.resolve(page(...rest)).then(box => { if (me === turn) view.replaceChildren(...[box].flat(Infinity).filter(Boolean)); }, () => { if (me === turn) view.replaceChildren(failed()); });
 }
 
 (async function start() {
-  turnTo(mem.way[0] === "sd" ? "sd" : "en", true);
-  $("signs").append(...Sound.KEY.map(signHelp));
+  turnTo(document.documentElement.dataset.way);       // set at the top of index.html from the choice made last time
   try { index = await data("index.json"); } catch (e) {
-    view.replaceChildren(el("div", { class: "card", role: "alert" }, "The word list could not be loaded. Check your internet connection and reload the page."));
+    view.replaceChildren(el("div", { class: "card", role: "alert" }, T("The word list could not be loaded. Check your internet connection and reload the page.")));
     return;
   }
   look = Lookup.make(index);
-  const s = index.stats;
-  $("counts").textContent = `${number(s.words)} English words and phrases with their meaning in Sindhi. ${number(s.english)} of them have an explanation in English. ${number(s.drafts)} have an AI draft that is still to be checked.`;
-  $("about").addEventListener("toggle", () => Promise.all([data("sd/index.json"), Pages.sayings()]).then(([d, x]) => $("counts").append(` The Sindhi side has ${number(d.stats.words)} words and phrases, ${number(d.stats.older)} of them from two older dictionaries. There are ${number(x.en.length)} English and ${number(x.sd.length)} Sindhi idioms and proverbs.`)).catch(() => {}), { once: true });
+  counts();
   addEventListener("hashchange", route);
   route();
   Pages.sayings().catch(() => {});

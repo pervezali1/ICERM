@@ -18,7 +18,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 AUDIO = os.path.join(HERE, "..", "audio")
 RATE = 24000
 VOICE = {"us": "af_heart", "uk": "bf_emma"}
-BEFORE = {"us": ". ", "uk": ""}                   # read first: gives the American voice a clearer first consonant
+VOWELS = "ˈˌːəiɪɜʊɑɔQAIWYO"                        # what a word can end in besides a consonant
+
+
+def around(name, ph):
+    """What is read before and after a word. The model needs a sign there, and which one is best was found by listening:
+    a full stop after a British word that ends in a consonant adds a faint vowel ("recent" sounds like "recenter")."""
+    if name.startswith("us/"):
+        return ". ", "."                          # the start gives the American voice a clearer first consonant
+    if "/sayings/" in name:
+        return ". ", ""
+    return "", "." if ph[-1] in VOWELS else ""
+
+
 LOUD = 0.19                                       # the same loudness for every word (RMS of the loud part)
 
 
@@ -32,14 +44,13 @@ def start(folder):
     signs = json.load(open(os.path.join(folder, "tokenizer.json"), encoding="utf-8"))["model"]["vocab"]
 
 
-def speak(ph, voice, before=None):
+def speak(ph, voice, before, after):
     """One word by itself: many words in one breath come out rushed."""
-    before = BEFORE[voice] if before is None else before
-    ids = [signs[c] for c in before + ph + "."]
+    ids = [signs[c] for c in before + ph + after]
     x, d = session.run(None, {"input_ids": np.array([[0] + ids + [0]], dtype=np.int64), "style": voices[voice][len(ids)], "speed": np.array([1], dtype=np.float32)})
     x = x.reshape(-1)
     at = np.concatenate([[0], np.cumsum(np.maximum(np.round(d.reshape(-1)), 1) * 600)]).astype(int)
-    a, b = at[1 + len(before)], at[len(ids)]
+    a, b = at[1 + len(before)], at[1 + len(before) + len(ph)]
     x = x[max(0, a - 1800): b + 4800]
     # cut the silence around the word by its loudness, and fade the ends so that nothing clicks
     e = np.sqrt(np.convolve(x * x, np.ones(240) / 240, "same"))
@@ -66,8 +77,8 @@ def save(name, x):
 
 
 def clip(job):
-    name, ph, before = job
-    x = speak(ph, name[:2], before)
+    name, ph, before, after = job
+    x = speak(ph, name[:2], before, after)
     save(name, x)
     return name, len(x) / RATE
 
@@ -75,9 +86,18 @@ def clip(job):
 def main():
     say, folder, *more = sys.argv[1:]
     again = set(more[1:]) if more and more[0] == "--again" else None
-    takes = dict(l.split() for l in open(os.path.join(HERE, "takes.txt"), encoding="utf-8") if not l.startswith("#"))
-    takes = {f: "" if sign == "none" else sign + " " for f, sign in takes.items()}
-    jobs = [(x["f"], x["ph"], takes.get(x["f"])) for x in map(json.loads, open(say, encoding="utf-8"))]
+    takes = {}
+    for l in open(os.path.join(HERE, "takes.txt"), encoding="utf-8"):
+        if not l.startswith("#"):
+            f, sign, *end = l.split()
+            takes[f] = "" if sign == "none" else sign + " ", end
+    jobs = []
+    for x in map(json.loads, open(say, encoding="utf-8")):
+        before, after = around(x["f"], x["ph"])
+        if x["f"] in takes:
+            before, end = takes[x["f"]]
+            after = end[0] if end else after
+        jobs.append((x["f"], x["ph"], before, after))
     jobs = [j for j in jobs if (j[0] in again if again else not os.path.exists(os.path.join(AUDIO, j[0] + ".mp3")))]
     print(len(jobs), "clips to make", flush=True)
     total = 0
