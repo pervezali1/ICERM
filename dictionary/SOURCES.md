@@ -42,5 +42,5 @@ Then rebuild:
 3. `python3 tools/wikt.py kaikki.org-dictionary-English.jsonl.gz words.txt wikt.jsonl`
 4. `python3 tools/build.py LEXICON WIKT INDEX.SENSE CMU RANK TITLES`
 5. `python3 tools/pronounce.py MISAKI_DIR RANK say.jsonl` turns the pronunciations into signs. MISAKI_DIR holds `us_gold.json`, `us_silver.json`, `gb_gold.json` and `gb_silver.json` from Misaki. Run it after every `build.py`.
-6. If `say.jsonl` asks for clips that are not in `audio/`: `python3 tools/voice.py say.jsonl KOKORO_DIR`, then steps 4 and 5 again. All clips take about an hour on four processor cores. `--again us/h/hope` makes one anew.
+6. If `say.jsonl` asks for clips that are not in `audio/`: `python3 tools/voice.py say.jsonl KOKORO_DIR`, then steps 4 and 5 again. All clips take about an hour on four processor cores. `--again us/h/hope` makes one anew. After any change to the clips, `python3 tools/pack.py` bundles them again for the offline download.
 7. `node --test tests/dictionary.test.js`

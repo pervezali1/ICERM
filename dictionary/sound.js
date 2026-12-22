@@ -38,10 +38,28 @@
   // ---------- playing, in the page only
   const clips = new Map(), player = new Audio(), synth = root.speechSynthesis;
   let turn = 0, stopped = () => {};
+  // The voices saved for offline use are packs of clips (tools/pack.py) in a cache of their own. offline.js fills it.
+  // Its name must not begin with "icerm-dictionary-": the service worker clears those when the page changes.
+  api.STORE = "icerm-dict-voice";
+  api.packs = new Map();                               // the packs opened so far; emptied when the saved voices change
+  async function openPack(key) {
+    if (!root.caches || !await caches.has(api.STORE)) return null;
+    const res = await (await caches.open(api.STORE)).match(`audio/packs/${key}.pack`, { ignoreSearch: true });
+    if (!res) return null;
+    const all = await res.blob(), n = new DataView(await all.slice(0, 4).arrayBuffer()).getUint32(0, true);
+    return { index: new Map(Object.entries(JSON.parse(await all.slice(4, 4 + n).text()))), clips: all.slice(4 + n) };
+  }
+  async function saved(url) {
+    const [, region, letter, name] = /^audio\/(us|uk)\/([a-z])\/(.+)\.mp3$/.exec(url), key = region + "-" + letter;
+    if (!api.packs.has(key)) api.packs.set(key, openPack(key).catch(() => null));
+    const pack = await api.packs.get(key), at = pack && pack.index.get(decodeURIComponent(name));
+    return at ? pack.clips.slice(at[0], at[0] + at[1], "audio/mpeg") : null;
+  }
+  const download = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
   // Fetched when the word is shown, so a tap plays at once and the clip is there offline.
   api.ready = url => {
     if (!clips.has(url)) {
-      const got = fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b));
+      const got = saved(url).then(b => b || download(url)).then(b => URL.createObjectURL(b));
       got.catch(() => clips.delete(url));
       clips.set(url, got);
     }

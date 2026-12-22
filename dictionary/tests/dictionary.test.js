@@ -98,6 +98,26 @@ test("every word marked as recorded has its clips, and no clip is left over", ()
   assert.deepStrictEqual([...clips], []);
   assert.ok(n > 17000, n);
 });
+test("the packs for offline use hold the same clips", () => {
+  const audio = path.join(dir, "..", "audio"), list = JSON.parse(fs.readFileSync(path.join(audio, "packs", "list.json"), "utf8"));
+  assert.deepStrictEqual(Object.keys(list), ["us", "uk"]);
+  for (const [region, packs] of Object.entries(list)) {
+    assert.deepStrictEqual(packs.map(p => p[0]), fs.readdirSync(path.join(audio, region)).sort());
+    for (const [letter, size, mark] of packs) {
+      const pack = fs.readFileSync(path.join(audio, "packs", `${region}-${letter}.pack`)), n = pack.readUInt32LE(0), index = JSON.parse(pack.subarray(4, 4 + n).toString());
+      assert.strictEqual(pack.length, size);
+      assert.strictEqual(require("node:crypto").createHash("sha256").update(pack).digest("hex").slice(0, 8), mark);
+      const files = fs.readdirSync(path.join(audio, region, letter));
+      assert.strictEqual(Object.keys(index).length, files.length);
+      for (const f of files) { const [at, len] = index[f.slice(0, -4)]; assert.ok(fs.readFileSync(path.join(audio, region, letter, f)).equals(pack.subarray(4 + n + at, 4 + n + at + len)), f); }
+    }
+  }
+});
+test("the service worker saves every file of the page", () => {
+  const root = path.join(dir, ".."), sw = fs.readFileSync(path.join(root, "sw.js"), "utf8"), page = JSON.parse(/const PAGE = (\[.*?\]);/.exec(sw)[1]);
+  for (const f of page) assert.ok(fs.existsSync(path.join(root, f)), f);
+  for (const [, f] of fs.readFileSync(path.join(root, "index.html"), "utf8").matchAll(/<script src="([^"]+)"/g)) assert.ok(page.includes(f), f);
+});
 test("help for the signs, and the choice of a device voice", () => {
   assert.deepStrictEqual(Sound.signs("/ˈfäT\u035fHər/").map(x => x[0]), ["ä", "ə", "T\u035fH"]);
   assert.deepStrictEqual(Sound.signs("/ˈbyo\u035eodəfəl/").map(x => x[0]), ["o\u035eo", "ə"]);
