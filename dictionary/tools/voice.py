@@ -25,8 +25,8 @@ def around(name, ph):
     """What is read before and after a word. The model needs a sign there, and which one is best was found by listening:
     a full stop after a British word that ends in a consonant adds a faint vowel ("recent" sounds like "recenter")."""
     if name.startswith("us/"):
-        return ". ", "."                          # the start gives the American voice a clearer first consonant
-    if "/sayings/" in name:
+        return ". ", "" if ph[-1] in "?!" else "."      # the start gives the American voice a clearer first consonant
+    if "/sayings/" in name or "/grammar/" in name:
         return ". ", ""
     return "", "." if ph[-1] in VOWELS else ""
 

@@ -5,7 +5,7 @@ const Lookup = require("../lookup.js"), Sound = require("../sound.js");
 const dir = path.join(__dirname, "..", "data");
 const index = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
 const entries = {};
-const read = f => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")), sayings = read("sayings.json"), learn = read("learn.json");
+const read = f => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")), sayings = read("sayings.json"), learn = read("learn.json"), grammar = read("grammar.json");
 for (const f of fs.readdirSync(dir)) if (/^[a-z]\.json$/.test(f)) for (const [w, e] of Object.entries(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")))) {
   assert.strictEqual(Lookup.file(w), f, w);
   entries[w] = e;
@@ -97,6 +97,7 @@ test("every word marked as recorded has its clips, and no clip is left over", ()
   let n = 0;
   for (const [w, e] of Object.entries(entries)) if (e.a) e.p.forEach((_, i) => { for (const r of ["us", "uk"]) { assert.ok(clips.delete(decodeURIComponent(Sound.file(w, r, i))), w); n++; } });
   for (const x of sayings.en) for (const r of ["us", "uk"]) assert.ok(clips.delete(`audio/${r}/sayings/${x.id}.mp3`), x.id);
+  for (const l of grammar) for (const p of l.parts) for (const x of p.body) if (x[0] === "ex" || x[0] === "pair") for (const name of x.slice(x[0] === "ex" ? 3 : 5)) for (const r of ["us", "uk"]) assert.ok(clips.delete(`audio/${r}/grammar/${name}.mp3`), name);
   assert.deepStrictEqual([...clips], []);
   assert.ok(n > 17000, n);
 });
@@ -182,6 +183,26 @@ test("the lessons have all 52 letters, and their words are in the dictionary", (
   for (const w of [...learn.letters.map(x => x[2]), ...learn.sets.slice(1).flatMap(s => s.words.map(x => x[0]))]) assert.ok(lookSd.find(w), w);
   for (const [w, how, english, line] of learn.days) { assert.ok(lookSd.find(w), w); assert.match(how, /^[a-z]+$/); assert.ok(english && line, w); }
 });
+test("the grammar lessons are complete, and their links lead somewhere", () => {
+  assert.deepStrictEqual(grammar.map(l => l.id), ["parts-of-speech", "tenses", "active-passive", "conditionals", "direct-indirect"]);
+  assert.strictEqual(grammar[1].parts.length, 12);
+  for (const l of grammar) {
+    const parts = new Set(l.parts.map(p => p.id)), kinds = new Set(["text", "use", "table", "form", "with", "yes", "no", "ask", "ex", "pair", "not"]);
+    assert.strictEqual(parts.size, l.parts.length);
+    assert.ok(!parts.has("practise") && !["sindhi"].includes(l.id) && isNaN(l.id));
+    for (const p of [l, ...l.parts]) {
+      assert.ok(p.name && p.line && p.body.length, p.id);
+      for (const x of p.body) {
+        assert.ok(kinds.has(x[0]), x[0]);
+        if (x[0] === "pair") assert.strictEqual(l.names.length, 2);
+        if (x[0] === "table") for (const c of x[2].flat()) { const to = c.split(" >")[1]; if (to) assert.ok(parts.has(to), to); }
+      }
+    }
+    for (const p of l.parts) assert.ok(p.body.some(x => ["ex", "pair", "table"].includes(x[0])), p.id);
+    assert.ok(l.quiz.length >= 8, l.id);
+    for (const q of l.quiz) { assert.strictEqual(q.length, 5); assert.strictEqual(new Set(q.slice(1, 4)).size, 3, q[0]); }
+  }
+});
 if (process.env.FORMS) test("the page and the build script agree on every inflected form", () => {
   const all = JSON.parse(fs.readFileSync(process.env.FORMS, "utf8"));
   let n = 0;
@@ -192,7 +213,7 @@ if (process.env.FORMS) test("the page and the build script agree on every inflec
 test("every label of the app has its Sindhi", () => {
   const file = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
   const SINDHI = require("../text.js"), page = file("index.html"), used = new Set();
-  for (const f of ["ui.js", "pages.js", "app.js", "offline.js"]) {
+  for (const f of ["ui.js", "grammar.js", "pages.js", "app.js", "offline.js"]) {
     const code = file(f);
     for (const m of code.matchAll(/\bT\(((?:[^()"]|\([^()]*\))*?)"((?:[^"\\]|\\.)*)"(?:\s*:\s*[^"()]*"((?:[^"\\]|\\.)*)")?/g)) for (const t of [m[2], m[3]]) if (t) used.add(JSON.parse(`"${t}"`));
   }

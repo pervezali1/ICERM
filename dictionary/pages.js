@@ -28,7 +28,6 @@ const Pages = (function () {
   }
   const roman = w => learn && learn.how.get(w);
   const capital = t => t[0].toUpperCase() + t.slice(1);
-  const heading = (text, back) => el("div", { class: "title" }, back ? el("a", { class: "icon", href: back, "aria-label": T("Back") }, icon("back")) : null, el("h2", null, text));
 
   // ---------- idioms and proverbs
   const name = x => x.sindhi ? sd("span", x.t) : en("span", capital(x.t));
@@ -109,7 +108,7 @@ const Pages = (function () {
     tile("#/browse/en", "book", T("Dictionary"), full && T("A to Z, {0} words", number(index.stats.words))),
     tile("#/proverbs/en/idioms", "bubble", T("Idioms"), full && T("{0} with their meaning", number(say.en.filter(x => x.k === "i").length))),
     tile("#/proverbs/en/proverbs", "quote", T("Proverbs"), full && T("{0} with their meaning", number(say.en.filter(x => x.k === "p").length))),
-    tile("#/learn", "cap", T("First words"), full && T("{0} sets, and the alphabet", number(learn.sets.length)))];
+    tile("#/learn", "cap", T("Learn English"), full && T("Grammar, step by step"))];
   const explored = () => T(inSindhi() ? "Explore Sindhi" : "Explore English");
   async function home() {
     await lessons().catch(() => {});
@@ -137,7 +136,7 @@ const Pages = (function () {
       el("section", { class: "card today" }, el("div", { class: "labels" }, el("span", null, T("Saying of the day"))), el("p", { class: own ? "word" : "phrase" }, sayLink(x)), own ? en("p", x.e, "what") : [en("p", capital(x.e) + ".", "what"), sd("p", x.s, "same")]),
       el("div", { class: "bar" }, el("h2", null, T(own ? "English, explained in Sindhi" : "Sindhi, explained in English"))),
       el("div", { class: "tiles" }, own ? [tile("#/browse/en", "book", T("English words")), tile("#/proverbs/en", "quote", T("English sayings"))]
-        : [tile("#/proverbs/sd", "quote", T("Sindhi sayings")), tile("#/poetry", "feather", T("Poetry"))])];
+        : [tile("#/proverbs/sd", "quote", T("Sindhi sayings")), tile("#/poetry", "feather", T("Poetry")), tile("#/learn/sindhi", "cap", T("Learn Sindhi"))])];
   }
 
   // ---------- verses
@@ -149,10 +148,23 @@ const Pages = (function () {
       el("p", { class: "note" }, draft("English by AI, not checked yet"), " ", T("The English says what each verse means. It is not a poetic translation. The Sindhi follows printed editions, and editions differ a little."))];
   }
 
-  // ---------- learning: the letters, sets of first words, and cards to practise them. The cards ask in the language of the app.
-  async function lesson(set) {
+  // ---------- learning: English grammar in the English app (grammar.js), Sindhi in the Sindhi one
+  const sindhiHome = () => inSindhi() ? "#/learn" : "#/learn/sindhi";
+  async function learning(what, part) {
+    if (what === "sindhi" || !what && inSindhi()) return letters();
+    if (/^\d+$/.test(what)) { await lessons(); return words(what); }
+    if (what) return await Grammar.lesson(what, part) || el("div", { class: "card" }, T("This lesson does not exist."), " ", el("a", { href: "#/learn" }, T("All lessons")));
+    await Promise.all([Grammar.load(), lessons()]);
+    return [heading(T("Learn English")),
+      el("p", { class: "note" }, T("Each lesson explains the rules in simple English, with examples you can hear and their meaning in Sindhi. At the end there are questions to practise.")),
+      Grammar.list(),
+      el("div", { class: "bar" }, el("h2", null, T("Learn Sindhi"))),
+      el("div", { class: "lessons" }, el("a", { href: "#/learn/sindhi" }, sd("b", "ٻ", "n"), el("span", null, el("b", null, T("First words and the alphabet")), el("small", null, T("{0} sets of words, and 52 letters", number(learn.sets.length)))), icon("next", 20))),
+      Grammar.by()];
+  }
+  // The letters, sets of first words, and cards to practise them. The cards ask in the language of the app.
+  async function letters() {
     await lessons();
-    if (set) return words(set);
     const now = el("div", { class: "card letter", "aria-live": "polite" });
     const pick = ([letter, sound, w, how, english], b) => {
       for (const x of grid.children) x.setAttribute("aria-pressed", String(x === b));
@@ -160,7 +172,7 @@ const Pages = (function () {
     };
     const grid = el("div", { class: "letters", dir: "rtl" }, learn.letters.map(x => { const b = el("button", { type: "button", class: "sd", lang: "sd", "aria-pressed": "false", onclick: () => pick(x, b) }, x[0]); return b; }));
     pick(learn.letters[0], grid.children[0]);
-    return [heading(T("Learn Sindhi")),
+    return [heading(T("Learn Sindhi"), inSindhi() ? null : "#/learn"),
       el("div", { class: "bar" }, el("h2", null, T("First words"))),
       el("div", { class: "sets" }, learn.sets.map((s, i) => el("a", { href: "#/learn/" + (i + 1) }, el("b", null, inSindhi() ? s.sd : s.name), el("small", null, T("{0} words", number(s.words.length)))))),
       el("div", { class: "bar" }, el("h2", null, T("The alphabet: 52 letters"))), el("p", { class: "note" }, T("Sindhi is written from right to left. Tap a letter to see its sound and a word with it.")), now, grid,
@@ -169,7 +181,7 @@ const Pages = (function () {
   }
   function words(n) {
     const set = learn.sets[n - 1];
-    if (!set) return el("div", { class: "card" }, T("This lesson does not exist."), " ", el("a", { href: "#/learn" }, T("All lessons")));
+    if (!set) return el("div", { class: "card" }, T("This lesson does not exist."), " ", el("a", { href: sindhiHome() }, T("All lessons")));
     const box = el("div");
     const list = () => box.replaceChildren(el("button", { type: "button", class: "gold", onclick: practise }, icon("cap", 20), T("Practise with cards")),
       el("div", { class: "table" }, set.words.map(([w, how, english]) => el("div", null, sd("b", w), inSindhi() ? null : el("i", null, how), en("span", english)))));
@@ -191,7 +203,7 @@ const Pages = (function () {
       next();
     }
     list();
-    return [heading(inSindhi() ? set.sd : set.name, "#/learn"), box];
+    return [heading(inSindhi() ? set.sd : set.name, sindhiHome()), box];
   }
 
   // ---------- saved and recent words
@@ -236,7 +248,7 @@ const Pages = (function () {
       el("p", { class: "note" }, el("a", { href: "#/browse/" + (other ? "en" : "sd") }, T(other ? "See the English words" : "See the Sindhi words")))];
   }
 
-  return { sayings, lessons, roman, withWord, findSayings, sayChip, all: { home, explore, proverbs: (side, kind) => proverbs(side || (inSindhi() ? "sd" : "en"), kind), say: one, poetry, learn: lesson, saved, browse } };
+  return { sayings, lessons, roman, withWord, findSayings, sayChip, all: { home, explore, proverbs: (side, kind) => proverbs(side || (inSindhi() ? "sd" : "en"), kind), say: one, poetry, learn: learning, saved, browse } };
 })();
 
 // ---------- Sindhi letters on the screen, for people whose keyboard has none

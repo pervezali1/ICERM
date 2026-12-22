@@ -60,6 +60,8 @@ const link = (hash, ...kids) => el("a", { href: "#" + (hash[0] === "/" ? hash.sp
 const isSindhi = t => /[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]/.test(t);
 // English with Sindhi words in it: each piece in its own letters and direction.
 const mixed = t => t.split(/([\u0600-\u06ff][\u0600-\u06ff ،]*[\u0600-\u06ff]|[\u0600-\u06ff])/).map((x, i) => i % 2 ? sd("span", x) : x);
+// The name of a page, with a way back.
+const heading = (text, back) => el("div", { class: "title" }, back ? el("a", { class: "icon", href: back, "aria-label": T("Back") }, icon("back")) : null, el("h2", null, text));
 const failed = () => el("div", { class: "card", role: "alert" }, T("This page could not be loaded. Check your internet connection and try again."));
 const draft = text => el("span", { class: "tag warn" }, T(text || "AI draft, not checked yet"));
 

@@ -17,6 +17,7 @@ The dictionary's word data (`data/*.json`) is put together by `tools/build.py` a
 | English idioms and proverbs (`tools/idioms-en.txt`) | Traditional sayings. The Sindhi meanings, English explanations and examples were written for this dictionary by Claude, an AI. **The Sindhi is not checked by a Sindhi reader** | |
 | Verses (`tools/learn.txt`) | Shah Abdul Latif Bhittai (1689 to 1752), *Shah Jo Risalo*, in the public domain. The wording was compared with the Sindhi Adabi Board's online edition and a primer of the Sindhi Language Authority. The English was written by Claude, an AI | |
 | Lessons, word of the day (`tools/learn.txt`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
+| Grammar lessons of "Learn English" (`tools/grammar.txt`) | Written for this dictionary by Claude, an AI: the explanations, the examples, their Sindhi and the questions. **Not checked by a teacher or a Sindhi reader** | |
 | Sindhi labels and texts of the app itself (`text.js`, `index.html`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
 | Look of the app | The owner's "Sindhi Heritage" design | |
 | Sindhi typeface | Lateef, SIL Global (`fonts/OFL.txt`) | SIL Open Font License 1.1 |
@@ -30,7 +31,7 @@ The Lexicon file also holds lists named Official Terms, Haematology, Print Techn
 
 American pronunciations use the signs of Google's dictionary and the New Oxford American Dictionary (hope /hōp/, water /ˈwôdər/), and British ones use IPA, as Google does for British English. The signs were not copied from either dictionary: they are converted from Misaki's phonemes, so a word can differ from Google in detail. The voice reads the same phonemes, so signs and sound agree.
 
-Single words among the 20,000 commonest in English, and words that are said in two ways (*record*), have a recording. Others are read by the voice of the reader's device.
+Single words among the 20,000 commonest in English, words that are said in two ways (*record*), the English idioms and proverbs, and the example sentences of the grammar lessons have a recording. Others are read by the voice of the reader's device.
 
 ## What was changed in the Sindhi
 
@@ -52,7 +53,8 @@ Then rebuild:
 6. If `say.jsonl` asks for clips that are not in `audio/`: `python3 tools/voice.py say.jsonl KOKORO_DIR`, then steps 4 and 5 again. All clips take about an hour on four processor cores. `--again us/h/hope` makes one anew. What is read before and after a word decides how cleanly it starts and ends: `voice.py` has the rule, and `tools/takes.txt` the words that came out clearer another way. After any change to the clips, `python3 tools/pack.py` bundles them again for the offline download.
 7. `python3 tools/learn.py`, then `python3 tools/sindhi.py LEXICON`, for the lessons and the Sindhi to English side. Run `sindhi.py` again after every `build.py`.
 8. `python3 tools/sayings.py` for the idioms and proverbs. If an English one was added or reworded, `python3 tools/sayings.py say.jsonl` (needs the misaki package), then `voice.py` and `pack.py` as in step 6.
-9. `node --test tests/dictionary.test.js`
+9. `python3 tools/grammar.py` for the grammar lessons. If the English of an example was added or changed, `python3 tools/grammar.py say.jsonl` (needs the misaki package), delete the clip of the old sentence in `audio/*/grammar/`, then `voice.py` and `pack.py` as in step 6.
+10. `node --test tests/dictionary.test.js`
 
 ## What was changed in the Sindhi to English side
 
