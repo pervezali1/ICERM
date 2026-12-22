@@ -17,6 +17,7 @@ The dictionary's word data (`data/*.json`) is put together by `tools/build.py` a
 | English idioms and proverbs (`tools/idioms-en.txt`) | Traditional sayings. The Sindhi meanings, English explanations and examples were written for this dictionary by Claude, an AI. **The Sindhi is not checked by a Sindhi reader** | |
 | Verses (`tools/learn.txt`) | Shah Abdul Latif Bhittai (1689 to 1752), *Shah Jo Risalo*, in the public domain. The wording was compared with the Sindhi Adabi Board's online edition and a primer of the Sindhi Language Authority. The English was written by Claude, an AI | |
 | Lessons, word of the day (`tools/learn.txt`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
+| Sindhi labels and texts of the app itself (`text.js`, `index.html`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
 | Look of the app | The owner's "Sindhi Heritage" design | |
 | Sindhi typeface | Lateef, SIL Global (`fonts/OFL.txt`) | SIL Open Font License 1.1 |
 | Drafts (`d`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |

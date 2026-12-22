@@ -188,3 +188,21 @@ if (process.env.FORMS) test("the page and the build script agree on every inflec
   for (const [f, b] of Object.entries(all)) { assert.strictEqual((look.find(f) || {}).word, b, f); n++; }
   assert.ok(n > 30000);
 });
+
+test("every label of the app has its Sindhi", () => {
+  const file = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+  const SINDHI = require("../text.js"), page = file("index.html"), used = new Set();
+  for (const f of ["ui.js", "pages.js", "app.js", "offline.js"]) {
+    const code = file(f);
+    for (const m of code.matchAll(/\bT\(((?:[^()"]|\([^()]*\))*?)"((?:[^"\\]|\\.)*)"(?:\s*:\s*[^"()]*"((?:[^"\\]|\\.)*)")?/g)) for (const t of [m[2], m[3]]) if (t) used.add(JSON.parse(`"${t}"`));
+  }
+  for (const m of page.matchAll(/data-ta?="([^"]*)"/g)) used.add(m[1]);
+  assert.ok(used.size > 110, `${used.size} labels found`);
+  for (const t of used) if (/[a-z]{3}/i.test(t) && !["en", "sd"].includes(t)) assert.ok(SINDHI[t], `no Sindhi for: ${t}`);
+  const holes = t => (t.match(/\{\d\}/g) || []).sort().join();
+  for (const [english, sindhi] of Object.entries(SINDHI)) {
+    assert.equal(holes(english), holes(sindhi), english);
+    assert.match(sindhi, /[\u0600-\u06ff]/, english);
+    assert.doesNotMatch(sindhi, /[\u06a9](?=[\u0600-\u06ff]*)\u0647\u06d2|[\u06cc\u06d2\u06c1\u06be]/, `Urdu letters in: ${sindhi}`);
+  }
+});
