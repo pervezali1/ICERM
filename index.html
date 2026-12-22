@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mathematical Exploration Apps · ICERM showcase</title>
-<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter, the Poincaré Disk Geodesic Explorer, Sudoku, the Random Walk Maze, Mirror Sudoku, Slider Sudoku, the Sliding Puzzle and the Interactive Calculus Laboratory.">
+<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter, the Poincaré Disk Geodesic Explorer, Sudoku, the Random Walk Maze, Mirror Sudoku, Slider Sudoku, the Sliding Puzzle, the Interactive Calculus Laboratory and an English to Sindhi Dictionary.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111316' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M2 16h28M16 2a14 14 0 0 1 0 28' fill='none' stroke='%23338ced' stroke-width='1.5'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -134,6 +134,15 @@
         <p>A course of 138 lessons in 12 modules, from precalculus to differential equations, with a concept map, lecture mode, applied labs and a reference library. Practise all of Calculus I, II and III, from limits and derivatives to series, multiple integrals and Stokes' theorem, on problems generated fresh every time, with hints, step-by-step solutions and answer checking. Sketch f′, a slope-field solution or a Taylor polynomial with your finger and get it scored, mark maxima and inflection points or aim a solution through a target by dragging on a graph, turn the letters in any function into sliders, see your own answer graphed against the correct one, drag tangent lines, sweep out solids of revolution, follow slope fields, ride along space curves with their TNB frame and probe the divergence and curl of a vector field. Instructors can build worksheets and exams in several versions, with answer keys, LaTeX export and a presentation mode, or send a set as an assignment link, with drag and sketch questions too, and mark the results codes students hand in.</p>
         <div class="tags"><span>Calculus I–III</span><span>138 lessons</span><span>Sketch &amp; drag</span><span>Exact arithmetic</span><span>Worksheets &amp; exams</span><span>Assignments</span></div>
         <span class="open">Open the lab →</span>
+      </div>
+    </a>
+    <a class="card" href="dictionary/">
+      <canvas id="thumb-dictionary" aria-hidden="true"></canvas>
+      <div class="body">
+        <h2>English to Sindhi Dictionary</h2>
+        <p>Look up an English word: hear it, see what it means in Sindhi, and read an explanation in English with examples. Over 22,000 words and phrases from free sources, with suggestions as you type and help with misspellings. Works offline and on phones.</p>
+        <div class="tags"><span>Language</span><span>Sindhi · سنڌي</span><span>Pronunciation</span></div>
+        <span class="open">Look up a word →</span>
       </div>
     </a>
   </section>
@@ -554,10 +563,33 @@ function drawBridge() {
   const x0 = w / 2 - (cw + step * (hand.length - 1)) / 2, y0 = ty + th - ch * 0.82;
   hand.forEach(([r, s], i) => face(x0 + i * step, y0 - (s === 2 ? ch * 0.1 : 0), r, s, 0));
 }
-function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudokus(); drawMaze(); drawSliding(); drawBridge(); drawCalculus(); }
+function drawDictionary() {
+  const canvas = document.getElementById("thumb-dictionary");
+  const { ctx, w, h } = setup(canvas);
+  ctx.fillStyle = "#1c2b5a"; ctx.fillRect(0, 0, w, h);
+  const cx = w / 2, bw = Math.min(w * 0.4, h * 0.72), top = h * 0.2, bot = h * 0.76, lift = h * 0.055;
+  const page = s => {
+    ctx.beginPath(); ctx.moveTo(cx, top + lift);
+    ctx.bezierCurveTo(cx + s * bw * 0.28, top - lift * 0.4, cx + s * bw * 0.66, top - lift * 0.5, cx + s * bw, top);
+    ctx.lineTo(cx + s * bw, bot);
+    ctx.bezierCurveTo(cx + s * bw * 0.66, bot - lift * 0.5, cx + s * bw * 0.28, bot - lift * 0.4, cx, bot + lift); ctx.closePath();
+  };
+  ctx.fillStyle = "#fbf9f4"; for (const s of [-1, 1]) { page(s); ctx.fill(); }
+  ctx.strokeStyle = "#1c2b5a"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(cx, top + lift); ctx.lineTo(cx, bot + lift); ctx.stroke();
+  ctx.strokeStyle = "#d2605a"; ctx.lineWidth = Math.max(4, h * 0.024); ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath();
+  ctx.moveTo(cx - bw, bot + h * 0.03); ctx.bezierCurveTo(cx - bw * 0.66, bot + h * 0.005, cx - bw * 0.28, bot + h * 0.01, cx, bot + h * 0.085);
+  ctx.bezierCurveTo(cx + bw * 0.28, bot + h * 0.01, cx + bw * 0.66, bot + h * 0.005, cx + bw, bot + h * 0.03); ctx.stroke();
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  const y = (top + bot) / 2;
+  ctx.fillStyle = "#1c2b5a"; ctx.font = `700 ${bw * 0.27}px system-ui, sans-serif`; ctx.fillText("hope", cx - bw / 2, y + bw * 0.03);
+  ctx.fillStyle = "#5b6070"; ctx.font = `400 ${bw * 0.125}px system-ui, sans-serif`; ctx.fillText("/hoʊp/", cx - bw / 2, y + bw * 0.24);
+  ctx.fillStyle = "#9c2a2a"; ctx.font = `600 ${bw * 0.44}px Lateef, "Noto Naskh Arabic", serif`; ctx.fillText("اميد", cx + bw / 2, y + bw * 0.08);
+}
+function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudokus(); drawMaze(); drawSliding(); drawBridge(); drawCalculus(); drawDictionary(); }
 // The Sudoku card opens whichever Sudoku game was played last.
 try { const last = localStorage.getItem("icerm-sudoku-game"); if (last === "mirror" || last === "slider") document.getElementById("card-sudoku").href = `sudoku/${last}/`; } catch (e) {}
 drawAll();
+new FontFace("Lateef", "url(dictionary/fonts/lateef-arabic-600-normal.woff2)", { weight: "600" }).load().then(f => { document.fonts.add(f); drawDictionary(); }).catch(() => {});
 let timer; window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(drawAll, 150); });
 </script>
 </body>
