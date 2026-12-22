@@ -1,0 +1,9 @@
+# Words whose sound Misaki lacks or gives in one way only, in its own phonemes: word | label = American = British | ...
+a | in a sentence = ə = ə | said alone = A = A
+the | before a consonant sound = ðə = ðə | before a vowel sound = ði = ðiː
+lead | verb, adjective = lˈid = lˈiːd | the metal = lˈɛd = lˈɛd
+row | line, use oars = ɹˈO = ɹˈQ | noisy quarrel = ɹˈW = ɹˈW
+bass | music = bˈAs = bˈAs | fish = bˈæs = bˈas
+wound | injury = wˈund = wˈuːnd | past tense of wind = wˈWnd = wˈWnd
+drawing | = dɹˈɔɪŋ = dɹˈɔːɪŋ
+illegitimate | = ˌɪləʤˈɪɾəmət = ˌɪlɪʤˈɪtɪmət

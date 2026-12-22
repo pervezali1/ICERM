@@ -1,0 +1,46 @@
+# Sources, credits and licences
+
+The dictionary's word data (`data/*.json`) is put together by `tools/build.py` and `tools/pronounce.py` from the sources below. All of them were shortened, cleaned and rearranged.
+
+| What | Source | Licence |
+|---|---|---|
+| Sindhi meanings (`s`) | *Sindhi Open Lexicon Master Dataset*, version 1.0 (2026), the "English → Sindhi" list. Publisher: SindhiLanguage.org, https://sindhilanguage.org/. Prepared and curated by Amar Fayaz Buriro (امر فياض ٻرڙو). https://zenodo.org/records/20175520 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Older Sindhi words (`m`) | Parmanand Mewaram, *A Sindhi-English Dictionary*, 1910, from the same dataset, which credits the Digital Dictionaries of South Asia, University of Chicago. Turned round from Sindhi → English, and used only for common words the list above lacks | The dictionary is in the public domain in the United States; dataset CC BY 4.0 |
+| English explanations, examples, some Sindhi (`e`, `k`), links between word forms, and the pronunciation of words that Misaki lacks | [English Wiktionary](https://en.wiktionary.org/) and its contributors, through the machine-readable extract at https://kaikki.org/ (Tatu Ylonen, *Wiktextract: Wiktionary as Machine-Readable Structured Data*, LREC 2022) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Pronunciations (`p`) | [Misaki](https://github.com/hexgrad/misaki) by hexgrad: its American and British word lists, converted to signs by `tools/signs.py`. Stress marks are placed with the help of Wiktionary, and a few words were set by hand (`tools/sounds.txt`) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| Recorded voice (`audio/`) | Made for this dictionary with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, a computer voice: *af_heart* for American and *bf_emma* for British | Model: [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| Pronunciation of words in neither | The CMU Pronouncing Dictionary, Carnegie Mellon University, converted to IPA | BSD-style |
+| Which part of speech comes first | Word counts from WordNet 3.1, Princeton University; for the small words of English, a list made by hand (`tools/order.txt`) | [WordNet licence](https://wordnet.princeton.edu/license-and-commercial-use) |
+| How common a word is (order of the word list) | [wordfreq](https://github.com/rspeer/wordfreq) 3.1.1, Robyn Speer | Data CC BY-SA 4.0 |
+| Sindhi typeface | Lateef, SIL Global (`fonts/OFL.txt`) | SIL Open Font License 1.1 |
+| Drafts (`d`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
+
+Because parts of it come from Wiktionary, the combined word data in `data/` is shared under CC BY-SA 4.0. Anyone who reuses it must credit the sources above.
+
+The Lexicon file also holds lists named Official Terms, Haematology, Print Technology and Trade & Commerce. Their names match dictionaries of the Sindhi Language Authority, whose website reserves its rights, so they are not used here.
+
+## Pronunciation and sound
+
+American pronunciations use the signs of Google's dictionary and the New Oxford American Dictionary (hope /hōp/, water /ˈwôdər/), and British ones use IPA, as Google does for British English. The signs were not copied from either dictionary: they are converted from Misaki's phonemes, so a word can differ from Google in detail. The voice reads the same phonemes, so signs and sound agree.
+
+Single words among the 20,000 commonest in English, and words that are said in two ways (*record*), have a recording. Others are read by the voice of the reader's device.
+
+## What was changed in the Sindhi
+
+- Headwords: labels such as "(v)" became parts of speech, compounds are written the way Wiktionary writes them ("over seer" → *overseer*), and spelling slips were corrected by hand (`tools/spelling.txt`).
+- Damaged entries: stray Latin notes and unmatched brackets were repaired by rule. While reading through about 1,000 of the commonest words, terms that belong to another word were removed and the main meaning was moved to the front (`tools/fixes.txt`). The remaining entries have not been read.
+
+## Correcting the Sindhi
+
+- `tools/drafts.txt` holds the drafts, one word per line. Correct the Sindhi there. Put `+` in front of a word once a Sindhi reader has approved it, and the "not checked yet" label disappears.
+- `tools/fixes.txt` moves terms of a Lexicon entry to the front or drops them.
+
+Then rebuild:
+
+1. Get `sindhi_open_lexicon_master_223342.sqlite` (Zenodo), `kaikki.org-dictionary-English.jsonl.gz` (kaikki.org), WordNet's `index.sense`, the CMU dictionary as JSON, and a list of common English words, one per line, commonest first. `titles.txt` is the list of all English headwords in the kaikki.org file.
+2. `python3 tools/build.py LEXICON WIKT INDEX.SENSE CMU RANK TITLES words` writes `words.txt`, the words to look up (start with an empty WIKT file, and repeat steps 2 and 3 once so that base forms are included).
+3. `python3 tools/wikt.py kaikki.org-dictionary-English.jsonl.gz words.txt wikt.jsonl`
+4. `python3 tools/build.py LEXICON WIKT INDEX.SENSE CMU RANK TITLES`
+5. `python3 tools/pronounce.py MISAKI_DIR RANK say.jsonl` turns the pronunciations into signs. MISAKI_DIR holds `us_gold.json`, `us_silver.json`, `gb_gold.json` and `gb_silver.json` from Misaki. Run it after every `build.py`.
+6. If `say.jsonl` asks for clips that are not in `audio/`: `python3 tools/voice.py say.jsonl KOKORO_DIR`, then steps 4 and 5 again. All clips take about an hour on four processor cores. `--again us/h/hope` makes one anew. After any change to the clips, `python3 tools/pack.py` bundles them again for the offline download.
+7. `node --test tests/dictionary.test.js`

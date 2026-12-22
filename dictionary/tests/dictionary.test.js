@@ -1,0 +1,136 @@
+// Run with: node --test dictionary/tests/dictionary.test.js
+"use strict";
+const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), path = require("node:path");
+const Lookup = require("../lookup.js"), Sound = require("../sound.js");
+const dir = path.join(__dirname, "..", "data");
+const index = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
+const entries = {};
+for (const f of fs.readdirSync(dir)) if (f !== "index.json") for (const [w, e] of Object.entries(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")))) {
+  assert.strictEqual(Lookup.file(w), f, w);
+  entries[w] = e;
+}
+const look = Lookup.make(index);
+const sindhi = e => [...(e.s || []).flatMap(x => x[1]), ...(e.k || []), ...(e.d || []), ...(e.m || []), ...(e.c || [])];
+
+test("every word in the index has an entry, and the other way round", () => {
+  assert.strictEqual(index.words.length, new Set(index.words).size);
+  assert.deepStrictEqual([...index.words].sort(), Object.keys(entries).sort());
+  assert.strictEqual(index.stats.words, index.words.length);
+});
+test("every entry has clean Sindhi text under a source", () => {
+  for (const [w, e] of Object.entries(entries)) {
+    const t = sindhi(e);
+    assert.ok(t.length, w);
+    for (const x of t) {
+      assert.match(x, /[\u0620-\u06ff]/, w + ": " + x);
+      assert.ok((x.match(/\(/g) || []).length === (x.match(/\)/g) || []).length, w + ": brackets in " + x);
+      assert.doesNotMatch(x, /[\u0000-\u001f\ufffd{}\[\]<>]/, w + ": " + x);
+      assert.strictEqual(x, x.trim(), w);
+    }
+  }
+});
+test("no entry lists the same Sindhi term twice in a source", () => {
+  for (const [w, e] of Object.entries(entries)) for (const g of [(e.s || []).flatMap(x => x[1]), e.k || [], e.d || [], e.m || []]) assert.strictEqual(g.length, new Set(g).size, w);
+});
+test("form and spelling links lead somewhere", () => {
+  for (const [w, e] of Object.entries(entries)) if (e.b) assert.ok(entries[e.b], w + " -> " + e.b);
+  for (const [f, b] of Object.entries(index.forms)) { assert.ok(entries[b], f + " -> " + b); assert.ok(!entries[f], f); }
+});
+test("explanations are short", () => {
+  for (const [w, e] of Object.entries(entries)) {
+    for (const [pos, defs] of e.e || []) { assert.ok(pos && defs.length, w); for (const [d, x] of defs) { assert.ok(d.length > 1 && d.length < 260, w + ": " + d); assert.ok(!x || x.length <= 110, w); } }
+  }
+});
+test("the 2,000 commonest words all have English, sound and Sindhi", () => {
+  for (const w of index.words.slice(0, 2000)) { const e = entries[w]; assert.ok(e.e || e.b, w + " English"); assert.ok(e.p && e.p[0][0] && e.p[0][2], w + " sound"); }
+});
+test("small words open with their everyday use", () => {
+  for (const [w, p] of Object.entries({ i: "pronoun", he: "pronoun", they: "pronoun", at: "preposition", to: "preposition", if: "conjunction", two: "number", will: "verb", this: "determiner" })) assert.strictEqual(entries[w].e[0][0], p, w);
+});
+test("ordinary words are not capitalised or explained as places, surnames or languages", () => {
+  for (const w of ["even", "go", "day", "dog", "human", "common", "gun", "male"]) assert.ok(!entries[w].h, w);
+  for (const w of ["forth", "ere", "tranquility", "each other", "as well"]) assert.ok(!entries[w].h && entries[w].e[0][0] !== "name", w);
+  for (const [w, h] of Object.entries({ canada: "Canada", english: "English", october: "October", karachi: "Karachi", i: "I" })) assert.strictEqual(entries[w].h, h);
+});
+test("words with a British everyday sense are not marked old", () => {
+  for (const w of ["railway", "favourite", "dustbin"]) assert.ok(!entries[w].o, w);
+  assert.match(entries.cheque.e[0][1][0][0], /bank/);
+});
+test("search finds words, inflected forms and other spellings", () => {
+  const cases = { Hope: "hope", " hope. ": "hope", years: "year", went: "went", came: "come", studies: "study", bigger: "big", hoping: "hope", stopped: "stop", organise: "organize", "mother in law": "mother-in-law", "to run": "run", colours: "colour", boxes: "box", happiest: "happy" };
+  for (const [q, want] of Object.entries(cases)) assert.strictEqual((look.find(q) || {}).word, want, q);
+  assert.strictEqual(look.find("zzzz"), null);
+  assert.strictEqual(look.find("constructor2"), null);
+  assert.strictEqual(look.find(""), null);
+});
+test("suggestions put the exact word and common words first", () => {
+  assert.strictEqual(look.starts("he", 8)[0], "he");
+  assert.strictEqual(look.starts("beaut", 8)[0], "beautiful");
+  assert.ok(look.starts("hop", 8).includes("hope"));
+  assert.strictEqual(look.starts("", 8).length, 0);
+});
+test("misspellings lead to the right word", () => {
+  for (const [q, w] of Object.entries({ beautifull: "beautiful", recieve: "receive", freind: "friend", definately: "definitely", goverment: "government", tommorow: "tomorrow", scool: "school" })) assert.ok(look.near(q, 6).includes(w), q + ": " + look.near(q, 6));
+});
+test("pronunciations use only the known signs, and words said in two ways carry a label", () => {
+  const US = /^\/(?:[aäāeēiīōôbdfghjklmnprstvwyzə ]|oi|ou|o[\u035e\u035d]o|T\u035fH|[CSTZK]H|NG|\(h\)w|[ˈˌ](?=[^/ ]))+\/$/;
+  for (const [w, e] of Object.entries(entries)) {
+    assert.ok(!e.i, w);
+    for (const [us, ipa, uk, label] of e.p || []) {
+      assert.ok(us || uk, w);
+      if (us) assert.match(us, US, w);
+      for (const x of [ipa, uk]) if (x) { assert.match(x, /^\/[^/]+\/$/, w); assert.doesNotMatch(x, /[AIOQWYʤʧᵊᵻɹ]|\/-|-\//, w + " " + x); }
+      if (e.p.length > 1) assert.ok(label, w);
+    }
+  }
+});
+test("a sample of pronunciations is in the style of Google's dictionary", () => {
+  const want = { hope: "hōp", water: "ˈwôdər", better: "ˈbedər", computer: "kəmˈpyo\u035eodər", think: "THiNGk", this: "T\u035fHis", button: "ˈbətn", little: "ˈlidl", school: "sko\u035eol", book: "bo\u035dok", church: "CHərCH", vision: "ˈviZHən",
+    father: "ˈfäT\u035fHər", house: "hous", boy: "boi", what: "(h)wət", about: "əˈbout", river: "ˈrivər", learn: "lərn", important: "imˈpôrtnt", situation: "ˌsiCHəˈwāSHən", language: "ˈlaNGgwij" };
+  for (const [w, s] of Object.entries(want)) assert.strictEqual(entries[w].p[0][0], "/" + s + "/", w);
+  assert.deepStrictEqual(entries.record.p.map(x => [x[0], x[3]]), [["/ˈrekərd/", "noun, adjective"], ["/rəˈkôrd/", "verb"]]);
+});
+test("every word marked as recorded has its clips, and no clip is left over", () => {
+  const clips = new Set(), root = path.join(dir, "..");
+  for (const r of ["us", "uk"]) for (const l of fs.readdirSync(path.join(root, "audio", r))) for (const f of fs.readdirSync(path.join(root, "audio", r, l))) clips.add(`audio/${r}/${l}/${f}`);
+  let n = 0;
+  for (const [w, e] of Object.entries(entries)) if (e.a) e.p.forEach((_, i) => { for (const r of ["us", "uk"]) { assert.ok(clips.delete(decodeURIComponent(Sound.file(w, r, i))), w); n++; } });
+  assert.deepStrictEqual([...clips], []);
+  assert.ok(n > 17000, n);
+});
+test("the packs for offline use hold the same clips", () => {
+  const audio = path.join(dir, "..", "audio"), list = JSON.parse(fs.readFileSync(path.join(audio, "packs", "list.json"), "utf8"));
+  assert.deepStrictEqual(Object.keys(list), ["us", "uk"]);
+  for (const [region, packs] of Object.entries(list)) {
+    assert.deepStrictEqual(packs.map(p => p[0]), fs.readdirSync(path.join(audio, region)).sort());
+    for (const [letter, size, mark] of packs) {
+      const pack = fs.readFileSync(path.join(audio, "packs", `${region}-${letter}.pack`)), n = pack.readUInt32LE(0), index = JSON.parse(pack.subarray(4, 4 + n).toString());
+      assert.strictEqual(pack.length, size);
+      assert.strictEqual(require("node:crypto").createHash("sha256").update(pack).digest("hex").slice(0, 8), mark);
+      const files = fs.readdirSync(path.join(audio, region, letter));
+      assert.strictEqual(Object.keys(index).length, files.length);
+      for (const f of files) { const [at, len] = index[f.slice(0, -4)]; assert.ok(fs.readFileSync(path.join(audio, region, letter, f)).equals(pack.subarray(4 + n + at, 4 + n + at + len)), f); }
+    }
+  }
+});
+test("the service worker saves every file of the page", () => {
+  const root = path.join(dir, ".."), sw = fs.readFileSync(path.join(root, "sw.js"), "utf8"), page = JSON.parse(/const PAGE = (\[.*?\]);/.exec(sw)[1]);
+  for (const f of page) assert.ok(fs.existsSync(path.join(root, f)), f);
+  for (const [, f] of fs.readFileSync(path.join(root, "index.html"), "utf8").matchAll(/<script src="([^"]+)"/g)) assert.ok(page.includes(f), f);
+});
+test("help for the signs, and the choice of a device voice", () => {
+  assert.deepStrictEqual(Sound.signs("/ˈfäT\u035fHər/").map(x => x[0]), ["ä", "ə", "T\u035fH"]);
+  assert.deepStrictEqual(Sound.signs("/ˈbyo\u035eodəfəl/").map(x => x[0]), ["o\u035eo", "ə"]);
+  const mac = ["Albert", "Bells", "Daniel", "Fred", "Samantha"].map(name => ({ name, lang: name === "Daniel" ? "en-GB" : "en-US", localService: true })), google = { name: "Google US English", lang: "en-US", localService: false };
+  assert.strictEqual(Sound.voiceFor(mac, "en-US", true).name, "Samantha");
+  assert.strictEqual(Sound.voiceFor(mac, "en-GB", true).name, "Daniel");
+  assert.strictEqual(Sound.voiceFor([mac[0], google], "en-US", true).name, "Google US English");
+  assert.strictEqual(Sound.voiceFor([mac[0], google], "en-US", false).name, "Albert");
+  assert.strictEqual(Sound.voiceFor([], "en-US", true), null);
+});
+if (process.env.FORMS) test("the page and the build script agree on every inflected form", () => {
+  const all = JSON.parse(fs.readFileSync(process.env.FORMS, "utf8"));
+  let n = 0;
+  for (const [f, b] of Object.entries(all)) { assert.strictEqual((look.find(f) || {}).word, b, f); n++; }
+  assert.ok(n > 30000);
+});

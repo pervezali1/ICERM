@@ -1,0 +1,49 @@
+# Repairs to the Lexicon's own entries, found while reading the 1,000 most common words.
+# word | first: terms to move to the front | drop: terms that belong to another word or are damaged
+good | first: چڱو، ٺيڪ، نيڪ | drop: چوڪَ ڏيڻ، زور سان هلائڻ، ڪنڍو
+see | first: ڏسڻ، نظر ڪرڻ
+must | first: کپي، لازمي، ضرور هوندو
+health | drop: پوٺو، وڻ جنهن مان ٻهاري ٺهندي آهي
+make | first: ٺاهڻ، جوڙڻ
+can | first: سُگهڻ، لائق، طاقت رکڻ
+well | first: تندرست، خوش
+mean | first: معنيٰ هئڻ، ارادو ڪرڻ
+set | first: رکڻ، قائم ڪرڻ
+case | first: حالت، مقدمو
+come | first: اچڻ
+say | first: چوڻ
+close | first: بند ڪرڻ، بند، نزديڪ
+like | first: پسند ڪرڻ، مثل، وانگر
+that | drop: جوڪ
+down | first: هيٺ
+those | drop: آهي
+there | drop: هتي
+school | first: اسڪول، مدرسو
+office | first: دفتر
+start | first: شروع ٿيڻ يا ڪرڻ
+wrong | first: غلط
+quickly | drop: ٺهه پهه (دلدل ڪائي به خوفناڪ شئي)
+feet | drop: بهادريءَ جو ڪم، مهم، چالاڪي، ڪاريگري
+miss | first: گسڻ، ياد ڪرڻ
+lead | first: اڳواڻي ڪرڻ، رهنمائي ڪرڻ
+page | first: صفحو
+hold | first: قبضي ۾ رکڻ، روڪڻ
+double | first: ٻيڻو، ٻٽو
+minister | first: وزير
+board | first: تختو
+sound | first: آواز
+fast | first: تيز رفتار
+forward | first: اڳيون، پيش
+despite | first: تنهن هوندي به، باوجوديڪ | drop: ڌڪار، وير، ضد
+saw | first: ڏٺو، آري
+late | first: دير سان
+low | first: هيٺائون، پست
+special | first: خاص | drop: ڪشادگيءَ بابت
+wife | first: زال
+march | first: مارچ
+mine | first: منهنجو، کاڻ
+meet | first: ملڻ، گڏجڻ
+bill | first: کنڌي جو حساب
+social | first: سماجڪ
+stuff | first: (مال، جنس اسباب)
+bank | first: بئنڪ يا اها جڳهه جتي پيسا جمع ڪيا وڃن

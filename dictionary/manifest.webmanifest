@@ -1,0 +1,22 @@
+{
+  "name": "English to Sindhi Dictionary",
+  "short_name": "Sindhi Dictionary",
+  "description": "Look up an English word: how it sounds, what it means in Sindhi, and an explanation in English. Works without internet.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f4ef",
+  "theme_color": "#1c2b5a",
+  "categories": ["education", "books"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "icons/screen-hope.png", "sizes": "780x1560", "type": "image/png", "form_factor": "narrow", "label": "A word with its sound, its meaning in Sindhi and an explanation in English" },
+    { "src": "icons/screen-record.png", "sizes": "780x1560", "type": "image/png", "form_factor": "narrow", "label": "A word that is said in two ways" },
+    { "src": "icons/screen-wide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "The dictionary on a computer" }
+  ]
+}
