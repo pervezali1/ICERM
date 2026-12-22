@@ -19,22 +19,28 @@ POS = {"adj": "adjective", "adv": "adverb", "prep": "preposition", "conj": "conj
        "prefix": "prefix", "suffix": "suffix", "contraction": "contraction", "postp": "preposition"}
 
 
-def ipa(sounds):
+REGIONAL = {"dialectal", "regional", "dated", "archaic", "obsolete", "nonstandard", "proscribed", "rare", "pin-pen-merger",
+            "Northumbria", "Northern-England", "Scotland", "Ireland", "Wales", "Cockney", "Yorkshire", "Northwestern", "Early"}
+
+
+def ipa(sounds, regional=False):
+    """The American and the British pronunciation, leaving out regional ones and fragments such as /-stə-/."""
     us = uk = other = None
     for s in sounds:
         t, tags = s.get("ipa"), set(s.get("tags") or [])
-        if not t:
-            continue
-        m = re.match(r"/[^/]+/", t)
-        if not m:
+        m = re.match(r"/[^/]+/", t or "")
+        if not m or re.search(r"/-|-/|- |[āēīōū]", m.group(0)):
             continue
         t = m.group(0)
-        if tags & {"General-American", "US"} and not us:
+        plain = regional or tags & {"General-American", "Received-Pronunciation"} or not tags & REGIONAL
+        if plain and tags & {"General-American", "US"} and not us:
             us = t
-        elif tags & {"Received-Pronunciation", "UK"} and not uk:
+        if plain and tags & {"Received-Pronunciation", "UK"} and not uk:
             uk = t
-        elif not tags and not other:
+        if not tags and not other:
             other = t
+    if not (us or uk or other or regional):
+        return ipa(sounds, True)
     return us or other, uk
 
 

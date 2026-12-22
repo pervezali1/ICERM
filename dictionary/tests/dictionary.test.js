@@ -38,12 +38,15 @@ test("form and spelling links lead somewhere", () => {
 });
 test("explanations are short and pronunciations are in slashes", () => {
   for (const [w, e] of Object.entries(entries)) {
-    for (const x of e.i || []) assert.match(x, /^\/[^/]+\/$/, w);
+    for (const x of e.i || []) { assert.match(x, /^\/[^/]+\/$/, w); assert.doesNotMatch(x, /\/-|-\/|- /, w); }
     for (const [pos, defs] of e.e || []) { assert.ok(pos && defs.length, w); for (const [d, x] of defs) { assert.ok(d.length > 1 && d.length < 260, w + ": " + d); assert.ok(!x || x.length <= 110, w); } }
   }
 });
 test("the 2,000 commonest words all have English, sound and Sindhi", () => {
   for (const w of index.words.slice(0, 2000)) { const e = entries[w]; assert.ok(e.e || e.b, w + " English"); assert.ok(e.i, w + " sound"); }
+});
+test("small words open with their everyday use", () => {
+  for (const [w, p] of Object.entries({ i: "pronoun", he: "pronoun", they: "pronoun", at: "preposition", to: "preposition", if: "conjunction", two: "number", will: "verb", this: "determiner" })) assert.strictEqual(entries[w].e[0][0], p, w);
 });
 test("search finds words, inflected forms and other spellings", () => {
   const cases = { Hope: "hope", " hope. ": "hope", years: "year", went: "went", came: "come", studies: "study", bigger: "big", hoping: "hope", stopped: "stop", organise: "organize", "mother in law": "mother-in-law", "to run": "run", colours: "colour", boxes: "box", happiest: "happy" };

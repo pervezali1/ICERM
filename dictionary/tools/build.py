@@ -224,10 +224,16 @@ def main():
     words = {w for w in words if re.fullmatch(r"[a-z0-9àâçéèêëîïôöûüñæœ' .-]+", w)}
     entries, forms, noeng, noipa = {}, {}, 0, 0
     order = ["noun", "verb", "adjective", "adverb"]
+    lead = collections.defaultdict(list)                                # small words: which part of speech to explain first
+    for l in pairs("order.txt"):
+        for w in l.split("=", 1)[1].split():
+            lead[w].append(l.split("=", 1)[0].strip())
     for w in words:
         rs = [r for r in W[w] if r["w"] == w]
         caps = [r for r in W[w] if r["w"] != w and r["w"][1:] == w[1:]]
-        if any(r["s"] for r in rs):
+        if w == "i":
+            rs = caps
+        elif any(r["s"] for r in rs):
             rs += [dict(r, s=[s for s in r["s"] if KEEPNAME.search(s["d"])][:1]) for r in caps if r["p"] == "name" and any(KEEPNAME.search(s["d"]) for s in r["s"][:2])]
         elif caps and not rs:
             rs = caps
@@ -251,7 +257,7 @@ def main():
             groups[r["p"]].append(r)
 
         def rk(p):
-            return (-count[w, p], groups[p][0]["e"], order.index(p) if p in order else 9)
+            return (lead[w].index(p) if p in lead[w] else 99, -count[w, p], groups[p][0]["e"], order.index(p) if p in order else 9)
         eng = []
         for level in (0, 1, 2):
             for p in sorted(groups, key=rk):

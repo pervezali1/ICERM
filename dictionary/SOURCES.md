@@ -8,7 +8,7 @@ The dictionary's word data (`data/*.json`) is put together by `tools/build.py` f
 | Older Sindhi words (`m`) | Parmanand Mewaram, *A Sindhi-English Dictionary*, 1910, from the same dataset, which credits the Digital Dictionaries of South Asia, University of Chicago. Turned round from Sindhi → English, and used only for common words the list above lacks | The dictionary is in the public domain in the United States; dataset CC BY 4.0 |
 | English explanations, examples, most IPA, some Sindhi (`e`, `i`, `k`), and links between word forms | [English Wiktionary](https://en.wiktionary.org/) and its contributors, through the machine-readable extract at https://kaikki.org/ (Tatu Ylonen, *Wiktextract: Wiktionary as Machine-Readable Structured Data*, LREC 2022) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | IPA for words without one in Wiktionary | The CMU Pronouncing Dictionary, Carnegie Mellon University, converted to IPA | BSD-style |
-| Which part of speech comes first | Word counts from WordNet 3.1, Princeton University | [WordNet licence](https://wordnet.princeton.edu/license-and-commercial-use) |
+| Which part of speech comes first | Word counts from WordNet 3.1, Princeton University; for the small words of English, a list made by hand (`tools/order.txt`) | [WordNet licence](https://wordnet.princeton.edu/license-and-commercial-use) |
 | How common a word is (order of the word list) | [wordfreq](https://github.com/rspeer/wordfreq) 3.1.1, Robyn Speer | Data CC BY-SA 4.0 |
 | Sindhi typeface | Lateef, SIL Global (`fonts/OFL.txt`) | SIL Open Font License 1.1 |
 | Drafts (`d`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
