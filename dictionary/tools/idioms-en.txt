@@ -1,0 +1,457 @@
+# English idioms and proverbs. The Sindhi was written for this dictionary by Claude, an AI, and is NOT CHECKED by a Sindhi reader
+# yet: the app says so under every one. To correct a line, edit the Sindhi. To mark it as checked, put a + in front, then run sayings.py.
+# phrase | meaning in Sindhi | explanation in English | example
+== idiom
+a blessing in disguise | اهڙي تڪليف جيڪا پوءِ فائدو ڏئي | something that seems bad at first but turns out to be good | Losing that job was a blessing in disguise, because I found a better one.
+a bolt from the blue | اوچتي ۽ اڻ سوچي خبر يا واقعو | something sudden that nobody expected | Her decision to leave was a bolt from the blue.
+a chip off the old block | پيءُ يا ماءُ جهڙو ٻار | a child who is very like a parent | He sings just like his father, a real chip off the old block.
+a close shave | مصيبت کان مس مس بچڻ | a time when you only just escape danger | The bus nearly hit us. That was a close shave.
+a dark horse | اهڙو ماڻهو جنهن جي لياقت جي ٻين کي خبر نه هجي | a person whose abilities are not known to others | She is a dark horse. Nobody knew she could paint.
+a drop in the ocean | تمام ٿورو، سمنڊ ۾ هڪ ڦڙو | a very small amount compared with what is needed | Our gift is only a drop in the ocean, but it helps.
+a feather in your cap | فخر جهڙي ڪاميابي | an achievement to be proud of | Winning the prize is a feather in her cap.
+a fish out of water | اوپري ماحول ۾ بي آرام ماڻهو | someone who feels uncomfortable in a strange place | He felt like a fish out of water in the big city.
+a heart of gold | تمام نيڪ ۽ مهربان دل | a very kind nature | My grandmother has a heart of gold.
+a heart of stone | پٿر دل، بي رحم | a nature without pity | You need a heart of stone not to cry at that film.
+a hot potato | نازڪ مسئلو جنهن کان هرڪو پاسو ڪري | a difficult subject that nobody wants to deal with | The new tax is a political hot potato.
+a needle in a haystack | اهڙي شيءِ جيڪا ڳولڻ تمام ڏکي هجي | something almost impossible to find | Finding his ring on the beach was like looking for a needle in a haystack.
+a pain in the neck | مٿي جو سور، تنگ ڪندڙ ماڻهو يا ڳالهه | a very annoying person or thing | Filling in these forms is a pain in the neck.
+a piece of cake | تمام سولو ڪم | something very easy to do | The test was a piece of cake.
+a red flag | خطري جي نشاني | a sign that something may be wrong | He never answers questions about money, and that is a red flag.
+a red herring | اصل ڳالهه تان ڌيان هٽائيندڙ ڳالهه | something that takes attention away from the real subject | The letter was a red herring that misled the police.
+a rule of thumb | تجربي تي ٻڌل سادو اصول | a simple rule based on experience | As a rule of thumb, use twice as much water as rice.
+a shot in the dark | بنا ڄاڻ جي لڳايل اندازو | a guess made with no real information | My answer was a shot in the dark, but it was right.
+a skeleton in the closet | لڪايل شرم جهڙو راز | an embarrassing secret from the past | Every family has a skeleton in the closet.
+a slap on the wrist | ڏوهه جي ڀيٽ ۾ تمام هلڪي سزا | a punishment that is too light | He broke the rules and got only a slap on the wrist.
+a snake in the grass | لڪل دشمن | a person who pretends to be a friend but does harm | I trusted him, but he was a snake in the grass.
+a stone's throw | تمام ويجهو | a very short distance | The school is a stone's throw from our house.
+a storm in a teacup | ننڍڙي ڳالهه تي وڏو هنگامو | a lot of anger or worry about something unimportant | Their quarrel was only a storm in a teacup.
+a taste of your own medicine | جهڙو ورتاءُ ٻين سان ڪجي، تهڙو پاڻ سان ٿيڻ | the same bad treatment that you gave to others | He always came late, so we gave him a taste of his own medicine.
+a tough nut to crack | ڏکيو مسئلو يا ضدي ماڻهو | a problem or person that is hard to deal with | This puzzle is a tough nut to crack.
+a vicious circle | هڪ مصيبت مان ٻي مصيبت پيدا ٿيڻ جو سلسلو | a problem that causes another, which makes the first one worse | Stress stops me sleeping, and no sleep brings more stress. It is a vicious circle.
+a wet blanket | ٻين جو مزو خراب ڪندڙ ماڻهو | a person who spoils other people's fun | Don't be a wet blanket. Come and dance!
+a white elephant | مهانگي پر بيڪار شيءِ | something expensive that is of no use | The empty stadium is a white elephant.
+a white lie | بي ضرر ڪوڙ | a small lie told to be polite or kind | I told a white lie and said I loved the gift.
+a wild goose chase | اجائي ڊڪ ڊوڙ | a search that has no chance of success | The wrong address sent us on a wild goose chase.
+a wolf in sheep's clothing | ڏسڻ ۾ شريف، پر اصل ۾ خطرناڪ ماڻهو | a dangerous person who looks harmless | Be careful of him. He is a wolf in sheep's clothing.
+above board | صاف ۽ ايمانداريءَ وارو | honest and legal | The whole deal was above board.
+add fuel to the fire | باهه تي تيل هارڻ، جهيڙو وڌائڻ | to make a bad situation worse | Shouting back only added fuel to the fire.
+against the clock | وقت ٿورو هجڻ ڪري تڪڙو ڪم ڪرڻ | as fast as possible, because there is little time | We worked against the clock to finish the bridge.
+all ears | پوري ڌيان سان ٻڌڻ لاءِ تيار | listening with full attention | Tell me your news. I'm all ears.
+all thumbs | هٿن جي ڪم ۾ اناڙي | clumsy with your hands | I'm all thumbs when it comes to sewing.
+at loggerheads | پاڻ ۾ اختلاف ۾ | in strong disagreement | The two brothers are at loggerheads over the land.
+at the drop of a hat | هڪدم، بنا دير جي | at once, without needing a reason | She will sing at the drop of a hat.
+at the eleventh hour | آخري گهڙيءَ ۾ | at the last possible moment | They reached an agreement at the eleventh hour.
+back to square one | وري بلڪل شروع کان | back at the beginning after a failure | The plan failed, so we are back to square one.
+back to the drawing board | رٿ ناڪام ٿيڻ کان پوءِ نئين رٿ ٺاهڻ | time to make a new plan because the old one failed | Nobody liked the design, so it's back to the drawing board.
+bad blood | پراڻي دشمني يا رنجش | old anger or hatred between people | There is bad blood between the two families.
+bark up the wrong tree | غلط هنڌ ڳولا ڪرڻ يا غلط ماڻهوءَ تي شڪ ڪرڻ | to look in the wrong place or blame the wrong person | If you think I took it, you are barking up the wrong tree.
+bear fruit | ڪوشش جو سٺو نتيجو نڪرڻ | to give a good result | Years of hard work finally bore fruit.
+beat about the bush | سڌي ڳالهه نه ڪرڻ، ڳالهه کي گهمائڻ | to avoid talking directly about something | Stop beating about the bush and tell me what happened.
+behind someone's back | ڪنهن جي پرپٺ | without someone knowing, usually in an unkind way | Don't talk about her behind her back.
+bend over backwards | ڪنهن جي مدد لاءِ وڌ کان وڌ ڪوشش ڪرڻ | to try very hard to help or please someone | The teachers bent over backwards to help us.
+between a rock and a hard place | ٻن ڏکين حالتن جي وچ ۾ ڦاٿل | having to choose between two bad things | With no money and no job, he was between a rock and a hard place.
+bite off more than you can chew | پنهنجي وس کان وڏو ڪم کڻڻ | to take on more than you can manage | I bit off more than I could chew when I took three jobs.
+bite the bullet | همت ڪري ڏکيو ڪم ڪري ڇڏڻ | to do something unpleasant that you cannot avoid | I bit the bullet and went to the dentist.
+bite your tongue | زبان کي روڪڻ، چپ رهڻ | to stop yourself from saying something | I wanted to argue, but I bit my tongue.
+blow hot and cold | گهڙيءَ گهڙيءَ راءِ بدلائڻ | to keep changing your mind | He blows hot and cold about the wedding.
+blow your own trumpet | پنهنجي واکاڻ پاڻ ڪرڻ | to praise yourself | I don't like to blow my own trumpet, but I cook well.
+bread and butter | روزي، گذران جو وسيلو | the work that gives you your income | Teaching is her bread and butter.
+break a leg | شال ڪامياب ٿئين! | good luck, said mostly to someone going on stage | “Break a leg!” she said before the play.
+break even | نه نفعو نه نقصان ٿيڻ | to make neither a profit nor a loss | The shop broke even in its first year.
+break someone's heart | ڪنهن جي دل ٽوڙڻ | to make someone very sad | It broke her heart to sell the old house.
+break the bank | تمام گهڻو خرچ ٿيڻ | to cost too much money | A small phone won't break the bank.
+break the ice | اوپرائپ ختم ڪري ڳالهه ٻولهه شروع ڪرڻ | to make people who have just met feel relaxed | He told a joke to break the ice.
+break the news | خبر پهريون ڀيرو ٻڌائڻ | to tell someone important news, often bad news | The doctor broke the news to the family.
+bring home the bacon | گهر هلائڻ لاءِ ڪمائڻ | to earn money for the family | Both of them work to bring home the bacon.
+build castles in the air | خيالي پلاءُ پچائڻ | to dream of things that are unlikely to happen | Stop building castles in the air and start working.
+burn the candle at both ends | ڏينهن رات محنت ڪري پاڻ کي ٿڪائڻ | to work too hard and rest too little | You will fall ill if you burn the candle at both ends.
+burn the midnight oil | رات دير تائين پڙهڻ يا ڪم ڪرڻ | to work or study late into the night | She burned the midnight oil before her exams.
+burn your bridges | واپسيءَ جو رستو بند ڪري ڇڏڻ | to do something that makes it impossible to go back | Leave politely, and don't burn your bridges.
+bury the hatchet | جهيڙو ختم ڪري صلح ڪرڻ | to end a quarrel and become friends again | After ten years they buried the hatchet.
+bury your head in the sand | مسئلي کان اکيون ٻوٽڻ | to refuse to see a problem | You can't bury your head in the sand about your health.
+butter someone up | چاپلوسي ڪرڻ، خوشامد ڪرڻ | to praise someone because you want something | He buttered up his boss before asking for a holiday.
+butterflies in your stomach | گهٻراهٽ | a nervous feeling | I had butterflies in my stomach before the speech.
+by hook or by crook | ڪنهن به طريقي سان | in any way possible | I will get there by hook or by crook.
+by the skin of your teeth | مس مس، وڏي مشڪل سان | only just | He passed the exam by the skin of his teeth.
+by word of mouth | زباني، هڪ ٻئي کان ٻڌي | by people telling each other | The news spread by word of mouth.
+call a spade a spade | صاف ۽ سڌي ڳالهه ڪرڻ | to say plainly what you think | She calls a spade a spade, even when it hurts.
+call it a day | اڄ لاءِ ڪم بس ڪرڻ | to stop working for the day | It's late. Let's call it a day.
+call the shots | فيصلا ڪرڻ، حڪم هلائڻ | to be the person who decides | In this house, my mother calls the shots.
+catch someone red-handed | ڪنهن کي ڏوهه ڪندي پڪڙڻ | to find someone while they are doing something wrong | The guard caught the thief red-handed.
+clear the air | غلط فهمي دور ڪرڻ | to talk openly and end bad feelings | We had a long talk to clear the air.
+clutch at straws | مايوسيءَ ۾ هر ننڍڙي سهاري کي پڪڙڻ | to try anything, however hopeless, when you are desperate | He was clutching at straws when he asked a stranger for money.
+come rain or shine | هر حال ۾ | whatever happens | He walks every morning, come rain or shine.
+cook the books | حساب ڪتاب ۾ هيراڦيري ڪرڻ | to change accounts dishonestly | The manager went to prison for cooking the books.
+cost an arm and a leg | تمام مهانگو هجڻ | to be very expensive | That car must have cost an arm and a leg.
+crocodile tears | ڏيکاءَ جا ڳوڙها | tears or sadness that are not real | Don't believe her crocodile tears.
+cry wolf | خطري جي ڪوڙي دانهن ڪرڻ | to ask for help when you don't need it, so that people stop believing you | He cried wolf so often that nobody came when he was really ill.
+cut corners | وقت يا پئسا بچائڻ لاءِ ڪم پورو نه ڪرڻ | to do a job badly to save time or money | The builders cut corners, and now the roof leaks.
+cut to the chase | سڌو اصل ڳالهه تي اچڻ | to get to the important point quickly | Let me cut to the chase: we need more money.
+day in, day out | هر روز، لاڳيتو | every day for a long time | He sold fruit there day in, day out.
+dig your own grave | پنهنجو نقصان پاڻ ڪرڻ | to do something that will harm you later | By lying to the judge he dug his own grave.
+down in the dumps | اداس | sad | She has been down in the dumps since he left.
+down to earth | سادو ۽ سمجهدار | practical and not proud | He is famous but very down to earth.
+drag your feet | ڄاڻي واڻي دير ڪرڻ | to act slowly because you don't want to do something | The council is dragging its feet over the new road.
+draw the line | حد مقرر ڪرڻ | to say what you will not allow | I don't mind noise, but I draw the line at fighting.
+drop the ball | غفلت ڪري ڪم خراب ڪرڻ | to make a mistake by not being careful | I dropped the ball and forgot to book the hotel.
+eat humble pie | پنهنجي غلطي مڃي معافي وٺڻ | to admit that you were wrong | He had to eat humble pie when we won.
+eat like a horse | تمام گهڻو کائڻ | to eat a lot | He is thin, but he eats like a horse.
+eat your words | پنهنجي چيل ڳالهه واپس وٺڻ | to admit that what you said was wrong | He said I would fail, but he had to eat his words.
+elbow grease | هٿ جو پورهيو، محنت | hard physical work | With some elbow grease the old pan shone again.
+every nook and cranny | هر ڪنڊ پاسو | every small part of a place | We searched every nook and cranny for the keys.
+face the music | پنهنجي ڪئي جو نتيجو ڀوڳڻ | to accept the results of what you did | He broke the window and must face the music.
+fair and square | پوري ايمانداريءَ سان | in an honest way, following the rules | They beat us fair and square.
+few and far between | تمام ورلي | not many, not often | Buses are few and far between at night.
+fight tooth and nail | پوري طاقت سان وڙهڻ | to try very hard to get or stop something | She fought tooth and nail to keep her school open.
+find your feet | نئين جاءِ تي پير ڄمائڻ | to become confident in a new place or job | It took me a year to find my feet in London.
+fish in troubled waters | ٻين جي جهيڙي مان پنهنجو فائدو وٺڻ | to gain something from other people's trouble | While they quarrelled, he was fishing in troubled waters.
+flog a dead horse | اجائي ڪوشش ڪرڻ | to waste effort on something that cannot succeed | Asking him again is flogging a dead horse.
+fly off the handle | اوچتو ڪاوڙ ۾ ڀڙڪي پوڻ | to lose your temper suddenly | He flies off the handle over small things.
+follow in someone's footsteps | ڪنهن جي نقش قدم تي هلڻ | to do the same work or live the same way as someone before you | She followed in her mother's footsteps and became a doctor.
+food for thought | سوچڻ جهڙي ڳالهه | something worth thinking about | Your idea gave us food for thought.
+foot the bill | سڄو خرچ ڀرڻ | to pay for something | His uncle footed the bill for the wedding.
+from scratch | بلڪل شروع کان | from the very beginning, with nothing ready | She baked the cake from scratch.
+from the bottom of your heart | دل جي گهراين سان | with real feeling | I thank you from the bottom of my heart.
+full of beans | جوش ۽ خوشيءَ سان ڀريل | lively and full of energy | The children were full of beans this morning.
+get a grip | پاڻ سنڀالڻ | to control your feelings | Get a grip! It is only a spider.
+get away with murder | غلط ڪم ڪري به سزا کان بچي وڃڻ | to do bad things and not be punished | Their youngest son gets away with murder.
+get cold feet | آخري وقت همت هارڻ | to become too nervous to do what you planned | He got cold feet a day before the wedding.
+get on someone's nerves | ڪنهن کي تنگ ڪرڻ | to annoy someone | That loud music gets on my nerves.
+get out of hand | قابو کان ٻاهر ٿيڻ | to become difficult to control | The party got out of hand.
+get something off your chest | دل جو بار هلڪو ڪرڻ | to talk about something that has worried you | Talk to me and get it off your chest.
+get the ball rolling | ڪم جي شروعات ڪرڻ | to start something | Let's get the ball rolling with a short talk.
+get the wrong end of the stick | ڳالهه اُبتي سمجهڻ | to understand something wrongly | You've got the wrong end of the stick. I was praising you.
+get up on the wrong side of the bed | صبح کان ئي چڙچڙو هجڻ | to be in a bad mood all day | Why so angry? Did you get up on the wrong side of the bed?
+get wind of | ڳجهي ڳالهه جي سماءُ پوڻ | to hear about something secret | The press got wind of the plan.
+get your act together | پاڻ کي سڌارڻ ۽ سنڀالڻ | to organise yourself and behave better | You must get your act together before the exams.
+give someone a hand | ڪنهن جو هٿ ونڊائڻ، مدد ڪرڻ | to help someone | Can you give me a hand with this table?
+give someone the benefit of the doubt | شڪ هوندي به ڪنهن تي ڀروسو ڪرڻ | to believe someone although you are not sure | I gave him the benefit of the doubt when he said he was ill.
+give someone the cold shoulder | ڪنهن سان بي رخي ڪرڻ | to be unfriendly to someone on purpose | After the quarrel she gave me the cold shoulder.
+give up the ghost | مري وڃڻ، يا مشين جو بلڪل بند ٿي وڃڻ | to die, or to stop working | My old car has finally given up the ghost.
+go against the grain | پنهنجي طبيعت يا رواج جي خلاف هجڻ | to be against what is natural or usual for someone | It goes against the grain for him to ask for help.
+go down in flames | سخت ناڪام ٿيڻ | to fail completely | His plan went down in flames.
+go the extra mile | گهربل کان وڌيڪ ڪوشش ڪرڻ | to do more than you have to | Good nurses go the extra mile for their patients.
+go to the dogs | تباهه ٿيڻ، بگڙي وڃڻ | to become much worse | The old hotel has gone to the dogs.
+go with the flow | حالتن سان گڏ هلڻ | to accept what happens and not worry | I had no plans, so I went with the flow.
+grease someone's palm | ڪنهن کي رشوت ڏيڻ | to give someone a bribe | He greased an officer's palm to get the licence.
+green with envy | حسد ۾ سڙيل | very jealous | My friends were green with envy when they saw my bicycle.
+hand in glove | سازباز ڪري، گڏجي | working closely together, often in something bad | The guards were hand in glove with the thieves.
+hang by a thread | سخت خطري ۾ هجڻ | to be in great danger of ending | After the accident his life hung by a thread.
+hang in there | همت نه هار | don't give up | Hang in there! The exams are nearly over.
+have a bone to pick | ڪنهن سان شڪايت هجڻ | to have a complaint to talk about with someone | I have a bone to pick with you about last night.
+have a change of heart | ارادو يا راءِ بدلائڻ | to change what you feel or decided | She had a change of heart and let him stay.
+have a chip on your shoulder | پراڻي ناراضگيءَ سبب جلد ڪاوڙجڻ | to be easily angry because you feel badly treated | He has a chip on his shoulder about not going to college.
+have a finger in every pie | هر ڪم ۾ دخل ڏيڻ | to be involved in everything | He sells land, cars and tea. He has a finger in every pie.
+have a lot on your plate | ڪرڻ لاءِ تمام گهڻو ڪم هجڻ | to have a lot of work or worries | I can't help this week, because I have a lot on my plate.
+have a sweet tooth | مٺيون شيون پسند ڪرڻ | to like sweet food | My father has a sweet tooth and loves cake.
+have an axe to grind | لڪل ذاتي مقصد هجڻ | to have a private reason for doing something | I have no axe to grind. I only want the truth.
+have eyes in the back of your head | هر پاسي جي خبر رکڻ | to know everything that happens around you | Our teacher has eyes in the back of her head.
+have green fingers | ٻوٽا پوکڻ ۽ سنڀالڻ ۾ ڀڙ هجڻ | to be good at growing plants | Look at these roses! You have green fingers.
+have the last laugh | آخر ۾ کٽڻ | to succeed in the end when others thought you would not | They laughed at his shop, but he had the last laugh.
+have your hands full | تمام مصروف هجڻ | to be very busy | With three small children she has her hands full.
+have your head in the clouds | خيالن ۾ گم رهڻ | to not notice what is really happening | He has his head in the clouds and forgets everything.
+head over heels | عشق ۾ پوريءَ طرح ٻڏل | completely in love | He fell head over heels in love with her.
+hit below the belt | بي انصافيءَ وارو وار ڪرڻ | to say or do something unfair and cruel | Joking about his illness was hitting below the belt.
+hit the books | دل لائي پڙهڻ | to study hard | I can't come tonight. I have to hit the books.
+hit the jackpot | اوچتو وڏي ڪاميابي يا دولت ملڻ | to have a sudden big success | She hit the jackpot with her first book.
+hit the nail on the head | بلڪل صحيح ڳالهه چوڻ | to say exactly the right thing | You hit the nail on the head: we need more teachers.
+hit the road | سفر تي نڪرڻ | to begin a journey | It's getting late. Let's hit the road.
+hit the roof | سخت ڪاوڙجڻ | to become very angry | Dad hit the roof when he saw the bill.
+hit the sack | سمهڻ وڃڻ | to go to bed | I'm tired, so I'm going to hit the sack.
+hold your horses | ترس، تڪڙ نه ڪر | wait, don't hurry | Hold your horses! We haven't paid yet.
+hold your tongue | چپ رهڻ | to say nothing | He was angry, but he held his tongue.
+in a nutshell | مختصر لفظن ۾ | in very few words | In a nutshell, we lost.
+in black and white | لکت ۾ | in writing | I want the promise in black and white.
+in full swing | پوري زور شور سان | at the busiest or liveliest stage | When we arrived, the fair was in full swing.
+in hot water | مصيبت ۾ | in trouble | He is in hot water for coming late again.
+in the blink of an eye | اک ڇنڀ ۾ | very quickly | The cat was gone in the blink of an eye.
+in the doghouse | ڪنهن جي ڪاوڙ هيٺ | with someone angry at you | I'm in the doghouse because I forgot her birthday.
+in the driver's seat | اختيار رکندڙ | in control of a situation | Now that we have the money, we are in the driver's seat.
+in the limelight | سڀني جي توجهه جو مرڪز | getting a lot of public attention | The young singer is not used to being in the limelight.
+in the long run | آخرڪار، ڊگهي عرصي ۾ | after a long time, in the end | Good shoes save money in the long run.
+in the nick of time | عين آخري وقت تي | just before it is too late | The ambulance came in the nick of time.
+in the same boat | ساڳي ڏکي حالت ۾ | in the same difficult situation | We have all lost our jobs, so we are in the same boat.
+in two minds | ٻه دلو | unable to decide | I'm in two minds about buying the house.
+it's all Greek to me | منهنجي سمجهه کان بلڪل ٻاهر آهي | I don't understand any of it | He explained the law, but it's all Greek to me.
+jump on the bandwagon | ٻين کي ڏسي ساڳيو ڪم ڪرڻ | to do something only because it is popular | Every shop jumped on the bandwagon and sold the toy.
+jump the gun | وقت کان اڳ ڪم شروع ڪرڻ | to start too soon | Don't jump the gun. Wait for the results.
+jump to conclusions | بنا سوچڻ جي نتيجو ڪڍڻ | to decide something before you know the facts | Don't jump to conclusions. Ask him first.
+keep an eye on | نظر رکڻ | to watch or look after | Please keep an eye on my bag.
+keep someone in the dark | ڪنهن کان ڳالهه لڪائڻ | to not tell someone about something | They kept us in the dark about the sale.
+keep the wolf from the door | بک کان بچڻ جيترو ڪمائڻ | to have just enough money for food | His small job keeps the wolf from the door.
+keep your chin up | همت قائم رکڻ | to stay cheerful in a hard time | Keep your chin up. Things will get better.
+keep your fingers crossed | سٺي نتيجي جي اميد رکڻ | to hope for good luck | Keep your fingers crossed for my exam.
+keep your head above water | مس مس گذارو ڪرڻ | to manage, but only just | The shop is only keeping its head above water.
+keep your word | واعدو پاڙڻ | to do what you promised | He said he would pay, and he kept his word.
+kick the bucket | مري وڃڻ (مذاق ۾) | to die, said as a joke | He wants to see Paris before he kicks the bucket.
+kill time | وقت گذارڻ | to do something while you wait | We played cards to kill time.
+kill two birds with one stone | هڪ ڪم مان ٻه فائدا وٺڻ | to get two results from one action | I walk to work and kill two birds with one stone: I save money and stay fit.
+know the ropes | ڪم جي پوري ڄاڻ هجڻ | to know how a job is done | Ask Sara. She knows the ropes.
+lead someone up the garden path | ڪنهن کي دوکو ڏيڻ | to make someone believe something that is not true | The seller led us up the garden path about the price.
+learn by heart | زباني ياد ڪرڻ | to learn something so that you can say it from memory | We had to learn the poem by heart.
+leave no stone unturned | هر ممڪن ڪوشش ڪرڻ | to try everything possible | The police left no stone unturned to find the child.
+lend an ear | ڌيان سان ڳالهه ٻڌڻ | to listen carefully and kindly | She always lends an ear to her friends.
+let bygones be bygones | گذريل ڳالهيون وساري ڇڏڻ | to forgive and forget old quarrels | We were both wrong. Let bygones be bygones.
+let off steam | اندر جي ڪاوڙ يا ٿڪ ڪڍڻ | to get rid of strong feelings or energy | The boys ran around the field to let off steam.
+let the cat out of the bag | راز ظاهر ڪري ڇڏڻ | to tell a secret by mistake | It was a surprise party until Ali let the cat out of the bag.
+lick someone's boots | ڪنهن جي حد کان وڌيڪ خوشامد ڪرڻ | to try too hard to please someone powerful | I won't lick anyone's boots to get a job.
+lie through your teeth | کليو ڪوڙ ڳالهائڻ | to tell an obvious lie | He was lying through his teeth about his age.
+like a bull in a china shop | بنا احتياط جي، اناڙيپ سان | in a very careless or clumsy way | He walked through the garden like a bull in a china shop.
+like two peas in a pod | بلڪل هڪجهڙا | very similar | The twins are like two peas in a pod.
+like water off a duck's back | جنهن جو ڪو به اثر نه ٿئي | having no effect on someone | My advice was like water off a duck's back.
+live from hand to mouth | روز ڪمائڻ ۽ روز کائڻ | to have only enough money for each day | Many workers live from hand to mouth.
+look down your nose at | ٻين کي پاڻ کان گهٽ سمجهڻ | to think you are better than someone | Don't look down your nose at people who work with their hands.
+lose face | ٻين اڳيان بي عزتو ٿيڻ | to lose people's respect | He refused to say sorry because he was afraid to lose face.
+lose heart | دل لاهڻ، همت هارڻ | to stop hoping | Don't lose heart. Try once more.
+lose your head | هوش وڃائڻ | to stop thinking clearly in danger or anger | When the fire started, nobody lost their head.
+make a mountain out of a molehill | ڳالهه مان ڳالهوڙو ڪرڻ | to make a small problem seem big | It's only a scratch. Don't make a mountain out of a molehill.
+make ends meet | گذارو ڪرڻ | to have just enough money to live | She has two jobs to make ends meet.
+make your blood boil | سخت ڪاوڙ ڏيارڻ | to make you very angry | Cruelty to animals makes my blood boil.
+make your mouth water | وات ۾ پاڻي آڻڻ | to look or smell very tasty | The smell of fresh bread makes my mouth water.
+meet your match | پنهنجي جوڙ جو مقابلو ملڻ | to meet someone as good as you | He always won at chess until he met his match.
+miss the boat | موقعو وڃائڻ | to be too late to use a chance | Tickets sold out yesterday. We missed the boat.
+move heaven and earth | زمين آسمان هڪ ڪرڻ | to do everything you can | She moved heaven and earth to find her brother.
+neck and neck | مقابلي ۾ بلڪل برابر | level with each other in a race | The two horses were neck and neck.
+nip in the bud | شروع ۾ ئي ختم ڪرڻ | to stop something bad before it grows | Bad habits should be nipped in the bud.
+no strings attached | بنا ڪنهن شرط جي | with no special conditions | He lent me the money with no strings attached.
+not hold water | دليل جو ڪچو هجڻ | to be a weak argument that is easily proved wrong | Your excuse does not hold water.
+not my cup of tea | منهنجي پسند جي شيءِ نه آهي | not something I like | Football is not my cup of tea.
+odds and ends | ننڍيون وڏيون عام شيون | small things of different kinds | The drawer is full of odds and ends.
+off the cuff | بنا تياريءَ جي | without planning | She gave a good speech off the cuff.
+off the hook | مصيبت يا ذميواريءَ کان آجو | free from trouble or from a duty | The test is cancelled, so we are off the hook.
+off the record | نالي سان شايع نه ڪرڻ جي شرط تي | not to be published or repeated | The minister told me this off the record.
+on cloud nine | تمام گهڻو خوش | very happy | She was on cloud nine when her son was born.
+on edge | بي چين | nervous and unable to relax | Everyone was on edge before the results.
+on the ball | هوشيار ۽ چست | quick to understand and act | The new secretary is really on the ball.
+on the rocks | ٽٽڻ جي ويجهو | likely to fail soon | Their marriage is on the rocks.
+on the same page | ساڳي راءِ تي | in agreement | Let's talk first to make sure we are on the same page.
+on the tip of your tongue | زبان تي هجي، پر ياد نه اچي | almost remembered, but not quite | Her name is on the tip of my tongue.
+on thin ice | خطرناڪ حالت ۾ | in a risky situation | You're on thin ice if you come late again.
+on your last legs | ختم ٿيڻ جي ويجهو | very tired, or nearly finished | This old fridge is on its last legs.
+once in a blue moon | تمام ورلي | very rarely | He visits us once in a blue moon.
+open a can of worms | گهڻا نوان مسئلا پيدا ڪرڻ | to start something that causes many problems | Asking about the will opened a can of worms.
+an open secret | اهو راز جيڪو سڀني کي معلوم هجي | something meant to be secret that everyone knows | It is an open secret that he wants to be president.
+out of the blue | اوچتو | suddenly and unexpectedly | An old friend called me out of the blue.
+out of the frying pan into the fire | هڪ مصيبت مان نڪري وڏي مصيبت ۾ پوڻ | from a bad situation into a worse one | He left a hard job for a harder one: out of the frying pan into the fire.
+over the moon | بيحد خوش | extremely happy | I was over the moon when I passed.
+paint the town red | ٻاهر نڪري خوب خوشيون ملهائڻ | to go out and enjoy yourself a lot | We finished our exams and painted the town red.
+pass the buck | ذميواري ٻئي تي وجهڻ | to make someone else responsible | Don't pass the buck. It was your job.
+pay through the nose | تمام گهڻي قيمت ڏيڻ | to pay far too much | We paid through the nose for those tickets.
+pick someone's brain | ڪنهن ڄاڻو کان صلاح يا ڄاڻ وٺڻ | to ask someone who knows a lot for information | Can I pick your brain about computers?
+play devil's advocate | بحث خاطر مخالف ڌر جي ڳالهه ڪرڻ | to argue against something only to test it | Let me play devil's advocate: what if nobody comes?
+play it by ear | حالتن موجب فيصلو ڪرڻ | to decide as things happen, without a plan | I don't know when we'll leave. Let's play it by ear.
+play second fiddle | ٻئي کان گهٽ درجي تي هجڻ | to be less important than someone else | He was tired of playing second fiddle to his brother.
+play with fire | باهه سان کيڏڻ، خطرو کڻڻ | to do something dangerous | Driving without a licence is playing with fire.
+pop the question | شاديءَ جي آڇ ڪرڻ | to ask someone to marry you | He popped the question on her birthday.
+pour cold water on | ڪنهن جو جوش ٿڌو ڪرڻ | to make people less excited about an idea | My boss poured cold water on the plan.
+pull someone's leg | ڪنهن سان مذاق ڪرڻ | to tell someone something untrue as a joke | You won a car? You're pulling my leg!
+pull strings | سفارش هلائڻ | to use important friends to get something | His uncle pulled strings to get him the job.
+pull your socks up | پاڻ سڌاري وڌيڪ محنت ڪرڻ | to try harder and do better | You must pull your socks up or you will fail.
+put the cart before the horse | ڪم اُبتي ترتيب سان ڪرڻ | to do things in the wrong order | Buying curtains before the house is putting the cart before the horse.
+put your foot down | سختيءَ سان منع ڪرڻ | to say firmly that something must stop | Mother put her foot down and turned off the TV.
+put your foot in your mouth | بي ڌيانيءَ ۾ غلط ڳالهه چئي ڇڏڻ | to say something embarrassing by mistake | I put my foot in my mouth when I asked about her husband.
+rack your brains | دماغ تي زور ڏيڻ | to think very hard | I racked my brains but could not remember his name.
+rain cats and dogs | موسلاڌار مينهن وسڻ | to rain very heavily | Take an umbrella. It's raining cats and dogs.
+raise eyebrows | ماڻهن کي حيران ڪرڻ | to surprise or slightly shock people | Her short speech raised a few eyebrows.
+read between the lines | لڪل مطلب سمجهڻ | to understand what someone does not say directly | She says she is fine, but read between the lines.
+red tape | دفتري ڪارروائيءَ جي ڊيگهه | official rules and papers that cause delay | It took months to cut through the red tape.
+ring a bell | ڪجهه ڪجهه ياد اچڻ | to sound familiar | That name rings a bell, but I can't place it.
+rock the boat | ٺيڪ هلندڙ ڪم ۾ خلل وجهڻ | to cause problems in a calm situation | Things are going well, so don't rock the boat.
+rub salt in the wound | زخم تي لوڻ ٻرڪڻ | to make someone's pain worse | He lost, and laughing at him only rubbed salt in the wound.
+run of the mill | عام رواجي | ordinary, nothing special | It was a run-of-the-mill hotel.
+save face | عزت بچائڻ | to keep people's respect | He resigned early to save face.
+save for a rainy day | ڏکئي وقت لاءِ بچائڻ | to keep money for a time when you may need it | Put some of your pay aside to save for a rainy day.
+second nature | پڪي عادت | something you do easily, without thinking | After ten years, driving is second nature to me.
+see eye to eye | هم خيال هجڻ | to agree with someone | My sister and I don't see eye to eye about politics.
+see red | سخت ڪاوڙ اچڻ | to become very angry | He saw red when they insulted his mother.
+sell like hot cakes | هٿو هٿ وڪامڻ | to be bought quickly by many people | Umbrellas sell like hot cakes when it rains.
+set in stone | پڪو، جيڪو بدلجي نه سگهي | fixed and impossible to change | The date is not set in stone.
+sit on the fence | ڪنهن به پاسي نه ٿيڻ | to avoid choosing a side | You can't sit on the fence. Say yes or no.
+sit tight | صبر سان انتظار ڪرڻ | to wait and do nothing for now | Sit tight. Help is on the way.
+sleep like a log | گهري ننڊ سمهڻ | to sleep very deeply | After the long walk I slept like a log.
+sleep on it | فيصلي کان اڳ هڪ رات سوچڻ | to wait until the next day before you decide | Don't answer now. Sleep on it.
+small talk | رواجي ڪچهري | polite talk about unimportant things | We made small talk about the weather.
+smell a rat | شڪ پوڻ | to feel that something is wrong or dishonest | He was too friendly, and I smelled a rat.
+sour grapes | جيڪا شيءِ نه ملي، تنهن کي خراب چوڻ | saying that something is bad because you can't have it | He says the prize is worthless, but that is only sour grapes.
+speak of the devil | جنهن جو ذڪر ڪجي، سو اچي نڪري | said when the person you are talking about appears | Speak of the devil! We were just talking about you.
+spill the beans | راز کولڻ | to tell a secret | Who spilled the beans about the party?
+split hairs | ننڍڙين ڳالهين تي اجايو بحث ڪرڻ | to argue about tiny differences | Ten o'clock or five past ten? Don't split hairs.
+spread like wildfire | تمام تيزيءَ سان ڦهلجڻ | to spread very quickly | The rumour spread like wildfire.
+stab someone in the back | پٺيءَ ۾ ڇرو هڻڻ، دغا ڪرڻ | to harm someone who trusts you | I helped him, and he stabbed me in the back.
+stand on your own two feet | پنهنجي پيرن تي بيهڻ | to look after yourself without help | She left home to stand on her own two feet.
+steal someone's thunder | ٻئي جي حصي جي ساراهه پاڻ کٽڻ | to take the attention or praise that belongs to someone else | He told my news first and stole my thunder.
+straight from the horse's mouth | سڌو اصل ماڻهوءَ کان | from the person who really knows | I heard it straight from the horse's mouth: she is leaving.
+take someone for granted | ڪنهن جو قدر نه ڪرڻ | to forget to be thankful for someone | He took his wife for granted until she fell ill.
+take something with a pinch of salt | ڪنهن ڳالهه تي پورو يقين نه ڪرڻ | to not fully believe something | He likes to boast, so take his stories with a pinch of salt.
+take the bull by the horns | ڏکئي مسئلي کي همت سان منهن ڏيڻ | to deal with a problem bravely and directly | I took the bull by the horns and asked for more pay.
+take to your heels | ڀڄي وڃڻ | to run away | The thief saw the police and took to his heels.
+the apple of someone's eye | ڪنهن جي اکين جو تارو | the person someone loves most | His little daughter is the apple of his eye.
+the ball is in your court | هاڻي فيصلو توهان جي هٿ ۾ آهي | it is your turn to decide or act | I've made my offer. Now the ball is in your court.
+the best of both worlds | ٻنهي پاسن جو فائدو | the good things of two different situations | She works from home and has the best of both worlds.
+the black sheep of the family | خاندان جو بدنام فرد | the family member others are ashamed of | He left school and became the black sheep of the family.
+the elephant in the room | اهو وڏو مسئلو جنهن تي ڪو به نه ڳالهائي | an obvious problem that nobody talks about | Let's talk about the elephant in the room: we have no money.
+the last straw | اها آخري ڳالهه جنهن تي صبر کٽي پوي | the last in a line of bad things, after which you can take no more | He forgot to pay me again, and that was the last straw.
+the lion's share | سڀ کان وڏو حصو | the largest part | The eldest son got the lion's share of the land.
+the rat race | اڳتي وڌڻ جي نه کٽندڙ ڊڪ ڊوڙ | the tiring competition for money and success | They left the rat race and bought a farm.
+the tip of the iceberg | وڏي مسئلي جو ننڍڙو ظاهري حصو | the small part of a big problem that you can see | These complaints are only the tip of the iceberg.
+think outside the box | نئين انداز سان سوچڻ | to think in a new and creative way | To solve this, we must think outside the box.
+through thick and thin | ڏک سک ۾ | in good times and bad times | They stayed friends through thick and thin.
+throw caution to the wind | انجام جي پرواهه نه ڪرڻ | to stop being careful and take a risk | He threw caution to the wind and bought a boat.
+throw in the towel | هار مڃڻ | to give up | After five tries she threw in the towel.
+tie the knot | شادي ڪرڻ | to get married | They tied the knot last summer.
+tighten your belt | خرچ گهٽائڻ | to spend less money | Prices are up, and we all have to tighten our belts.
+to the letter | حرف بحرف، پوريءَ طرح | exactly, in every detail | I followed the recipe to the letter.
+tongue in cheek | مذاق ۾ | said as a joke, not seriously | His remark was tongue in cheek.
+turn a blind eye | ڏسي به اڻڏٺو ڪرڻ | to pretend not to see something wrong | The guard turned a blind eye to their smoking.
+turn a deaf ear | ٻڌي به اڻ ٻڌو ڪرڻ | to refuse to listen | The company turned a deaf ear to our complaints.
+turn over a new leaf | نئين سر سٺي زندگي شروع ڪرڻ | to start behaving in a better way | He stopped smoking and turned over a new leaf.
+turn the tables | بازي اُبتي ڪرڻ | to change a situation so that you now have the advantage | They were losing, but they turned the tables in the last minute.
+twist someone's arm | ڪنهن تي زور ڀرڻ | to persuade someone who does not want to do something | I didn't want to go, but she twisted my arm.
+under someone's thumb | ڪنهن جي قابوءَ هيٺ | completely controlled by someone | He is under his brother's thumb.
+under the weather | طبيعت ٺيڪ نه هجڻ | slightly ill | I'm a bit under the weather today.
+up in arms | سخت ڪاوڙ ۾ احتجاج ڪندڙ | very angry and protesting | The village is up in arms about the new factory.
+up in the air | اڃا طئي نه ٿيل | not decided yet | Our holiday plans are still up in the air.
+ups and downs | زندگيءَ جا لاها چاڙها | good times and bad times | Every family has its ups and downs.
+walk on eggshells | ڪنهن سان ڏاڍي احتياط سان هلڻ | to be very careful not to upset someone | He gets angry so easily that we all walk on eggshells.
+wash your hands of | واسطو ختم ڪرڻ، هٿ ڪڍڻ | to refuse to be responsible any more | I warned them, and now I wash my hands of it.
+wear your heart on your sleeve | دل جون ڳالهيون سڀني کي ڏيکارڻ | to show your feelings openly | You always know how he feels. He wears his heart on his sleeve.
+when pigs fly | ڪڏهن به نه | never | He will clean his room when pigs fly.
+your better half | زال يا مڙس | your husband or wife | Bring your better half to dinner.
+== proverb
+a bad workman blames his tools | اناڙي ڪاريگر پنهنجي اوزارن کي ڏوهه ڏيندو آهي | people who do a job badly often blame something else | The pen is fine. A bad workman blames his tools.
+a bird in the hand is worth two in the bush | جيڪو هٿ ۾ آهي، سو ان کان چڱو جنهن جي رڳو آس هجي | keep what you have instead of risking it for something more | Take the job you were offered. A bird in the hand is worth two in the bush.
+a chain is only as strong as its weakest link | ٽولي اوتري ئي مضبوط ٿئي ٿي، جيترو ان جو سڀ کان ڪمزور ماڻهو | one weak part makes the whole group weak | Train everyone well, because a chain is only as strong as its weakest link.
+a fool and his money are soon parted | بيوقوف جا پئسا جلد هٿان نڪري وڃن ٿا | foolish people lose their money quickly | He bought another useless watch. A fool and his money are soon parted.
+a friend in need is a friend indeed | سچو دوست اهو آهي جيڪو ڏکئي وقت ڪم اچي | a person who helps you in trouble is a real friend | You came when I was ill. A friend in need is a friend indeed.
+a leopard can't change its spots | ماڻهوءَ جي فطرت ڪانه بدلجي | people cannot change their basic nature | He promised to stop lying, but a leopard can't change its spots.
+a little knowledge is a dangerous thing | اڌوري ڄاڻ خطرناڪ ٿيندي آهي | knowing only a little can make you think you know everything | Don't treat yourself from the internet. A little knowledge is a dangerous thing.
+a man is known by the company he keeps | ماڻهو پنهنجي سنگت مان سڃاتو ويندو آهي | people judge you by your friends | Choose good friends, because a man is known by the company he keeps.
+a picture is worth a thousand words | هڪ تصوير هزارين لفظن کان وڌيڪ ٻڌائي ٿي | a picture explains better than a long description | Show them the photo. A picture is worth a thousand words.
+a rolling stone gathers no moss | جيڪو هڪ هنڌ نه ٽڪي، تنهن وٽ ڪجهه گڏ نه ٿئي | someone who is always moving has few ties or possessions | He has lived in ten cities. A rolling stone gathers no moss.
+a stitch in time saves nine | وقت تي ڪيل ننڍڙو ڪم وڏي نقصان کان بچائي | fix a small problem now, before it becomes a big one | Repair that leak today. A stitch in time saves nine.
+a watched pot never boils | انتظار ۾ وقت تمام ڊگهو لڳندو آهي | time seems slow when you are waiting for something | Stop looking at your phone. A watched pot never boils.
+a word to the wise is enough | سمجهدار لاءِ اشارو ئي ڪافي آهي | a clever person needs only a small hint | I'll say it once. A word to the wise is enough.
+absence makes the heart grow fonder | پري رهڻ سان پيار وڌندو آهي | you love people more when they are far away | I missed you so much. Absence makes the heart grow fonder.
+actions speak louder than words | ڳالهين کان عمل وڌيڪ اهم آهي | what you do matters more than what you say | Don't just promise. Actions speak louder than words.
+all is well that ends well | جنهن ڪم جي پڇاڙي چڱي، سو سڄو چڱو | if the result is good, the problems before it don't matter | We got lost but arrived in time. All is well that ends well.
+all that glitters is not gold | هر چمڪندڙ شيءِ سون ناهي | something that looks good may not be good | The cheap flat had many problems. All that glitters is not gold.
+all work and no play makes Jack a dull boy | هر وقت ڪم ۽ راند بنا ماڻهو بيزار ٿي پوي ٿو | people need time to rest and have fun | Come and play. All work and no play makes Jack a dull boy.
+all's fair in love and war | پيار ۽ جنگ ۾ سڀ ڪجهه جائز آهي | in love and in war, people think they can do anything | He read her letter and said all's fair in love and war.
+an apple a day keeps the doctor away | سٺي خوراڪ بيماريءَ کان بچائيندي آهي | eating healthy food keeps you well | Eat some fruit. An apple a day keeps the doctor away.
+an eye for an eye | اک جي بدلي اک | a punishment equal to the harm that was done | He believes in an eye for an eye, but I believe in forgiving.
+an idle mind is the devil's workshop | واندو دماغ شيطان جو ڪارخانو آهي | people with nothing to do may start doing bad things | Give the boys some work. An idle mind is the devil's workshop.
+as you make your bed, so you must lie in it | جهڙو ڪم ڪندؤ، تهڙو نتيجو ڀوڳيندؤ | you must accept the results of your own choices | You wanted this job. As you make your bed, so you must lie in it.
+as you sow, so shall you reap | جهڙو پوکبو، تهڙو لڻبو | good or bad actions bring the same back to you | He helped everyone, and now they help him. As you sow, so shall you reap.
+bad news travels fast | بڇڙي خبر جلد پکڙجي ٿي | people hear about bad things quickly | Everyone knew by noon. Bad news travels fast.
+barking dogs seldom bite | ڀونڪندڙ ڪتا گهٽ چڪ پائيندا آهن | people who threaten a lot rarely do anything | Don't fear his shouting. Barking dogs seldom bite.
+beauty is in the eye of the beholder | سونهن ڏسڻ واري جي اک ۾ هوندي آهي | different people find different things beautiful | I love this old chair. Beauty is in the eye of the beholder.
+beauty is only skin deep | سيرت، صورت کان وڌيڪ اهم آهي | a person's character matters more than their looks | She is lovely but unkind. Beauty is only skin deep.
+beggars can't be choosers | گهرجائو کي پسند جو حق ناهي | when you depend on others, you must accept what they give | The free room is small, but beggars can't be choosers.
+better late than never | ڪڏهن به نه ڪرڻ کان، دير سان ڪرڻ چڱو | it is good to do something, even if it is late | You learned to swim at sixty? Better late than never.
+better safe than sorry | پڇتاءَ کان احتياط چڱو | it is wise to be careful | Take a coat. Better safe than sorry.
+better the devil you know than the devil you don't | سڃاتل ڏکيائي، اڻ سڃاتل کان چڱي | a known problem is easier than an unknown one | I'll keep my old job. Better the devil you know than the devil you don't.
+birds of a feather flock together | هڪجهڙا ماڻهو پاڻ ۾ گڏ رهندا آهن | people who are alike become friends | The musicians always sit together. Birds of a feather flock together.
+blood is thicker than water | پنهنجو خون آخر پنهنجو آهي | family matters more than other people | He helped his brother first. Blood is thicker than water.
+charity begins at home | خيرات پنهنجي گهر کان شروع ٿئي ٿي | help your own family before you help others | Help your mother first. Charity begins at home.
+cleanliness is next to godliness | صفائي نيڪيءَ جي ويجهو آهي | being clean is part of being good | Wash your hands. Cleanliness is next to godliness.
+curiosity killed the cat | اجائي پڇا ڳاڇا نقصان ڏيندي آهي | asking about other people's business can bring trouble | Don't open that letter. Curiosity killed the cat.
+cut your coat according to your cloth | جيتري آمدني، اوترو خرچ ڪجي | spend only as much as you have | We can't afford that car. Cut your coat according to your cloth.
+don't bite the hand that feeds you | جيڪو کارائي، تنهن کي نقصان نه پهچائجي | don't harm a person who helps you | Speak well of your boss. Don't bite the hand that feeds you.
+don't count your chickens before they hatch | ڪم ٿيڻ کان اڳ نتيجي تي ڀروسو نه ڪجي | don't plan on something that has not happened yet | Don't spend the prize money yet. Don't count your chickens before they hatch.
+don't cry over spilt milk | جيڪو ٿي ويو، تنهن تي پڇتائڻ اجايو آهي | don't be sad about something you cannot change | The cup is broken. Don't cry over spilt milk.
+don't judge a book by its cover | ٻاهرين ڏيک مان فيصلو نه ڪجي | don't judge people or things only by how they look | He looks poor, but don't judge a book by its cover.
+don't look a gift horse in the mouth | سوکڙيءَ ۾ عيب نه ڪڍجن | don't complain about something you got for free | The bike is old, but don't look a gift horse in the mouth.
+don't put all your eggs in one basket | سڄو آسرو هڪ شيءِ تي نه رکجي | don't risk everything on one plan | Apply to several colleges. Don't put all your eggs in one basket.
+don't put off until tomorrow what you can do today | اڄ جو ڪم سڀاڻي تي نه ڇڏجي | do things now instead of delaying them | Write to her now. Don't put off until tomorrow what you can do today.
+easier said than done | چوڻ سولو، ڪرڻ ڏکيو | it is easy to talk about something but hard to do it | Waking up at five is easier said than done.
+easy come, easy go | جيڪو سولائيءَ سان آيو، سو سولائيءَ سان ويو | things you get easily are lost easily | He won money and lost it in a week. Easy come, easy go.
+empty vessels make the most noise | خالي ٿانوَ وڌيڪ وڄندا آهن | people who know least often talk most | He talks all day about nothing. Empty vessels make the most noise.
+every cloud has a silver lining | هر ڏک ۾ ڪو نه ڪو سک لڪل هوندو آهي | there is something good in every bad situation | I missed the bus but met an old friend. Every cloud has a silver lining.
+every dog has its day | هر ڪنهن تي سٺو وقت ايندو آهي | everyone is lucky or successful at some time | Keep trying. Every dog has its day.
+familiarity breeds contempt | گهڻي ويجهڙائيءَ سان قدر گهٽجي وڃي ٿو | when you know someone too well, you respect them less | They were better friends before they shared a room. Familiarity breeds contempt.
+fools rush in where angels fear to tread | بيوقوف اتي ٽپي پوي، جتي سياڻو سوچي | foolish people do risky things that wise people avoid | He bought the shop without checking it. Fools rush in where angels fear to tread.
+forewarned is forearmed | اڳواٽ خبر هجي ته اڳواٽ تياري ٿي سگهي ٿي | if you know about a problem early, you can prepare | They told us about the storm. Forewarned is forearmed.
+fortune favours the brave | قسمت همت وارن جو ساٿ ڏيندي آهي | brave people are more likely to succeed | Ask for the job! Fortune favours the brave.
+God helps those who help themselves | خدا انهن جي مدد ڪري ٿو، جيڪي پنهنجي مدد پاڻ ڪن | you must work, not only wait for help | Pray, but also study. God helps those who help themselves.
+good things come to those who wait | صبر ڪرڻ وارن کي سٺو ڦل ملندو آهي | patience brings good results | The bread needs another hour. Good things come to those who wait.
+great minds think alike | سياڻا ماڻهو هڪجهڙو سوچيندا آهن | said as a joke when two people have the same idea | You chose tea too? Great minds think alike.
+great oaks from little acorns grow | وڏا ڪم ننڍڙي شروعات مان ٿيندا آهن | big things start small | The company began in a garage. Great oaks from little acorns grow.
+half a loaf is better than none | ڪجهه به نه ملڻ کان ٿورو ملڻ چڱو | getting a little is better than getting nothing | They paid only part of the money, but half a loaf is better than none.
+haste makes waste | تڪڙ سان ڪم خراب ٿيندو آهي | when you hurry, you make mistakes | Measure it again. Haste makes waste.
+health is wealth | تندرستي وڏي دولت آهي | good health is worth more than money | Sleep well and eat well. Health is wealth.
+honesty is the best policy | ايمانداري سڀ کان سٺو رستو آهي | it is always best to tell the truth | Tell him what happened. Honesty is the best policy.
+hunger is the best sauce | بک ۾ هر شيءِ سوادي لڳندي آهي | everything tastes good when you are hungry | After the long walk, dry bread was wonderful. Hunger is the best sauce.
+if at first you don't succeed, try, try again | پهريون ڀيرو ناڪام ٿجي ته وري وري ڪوشش ڪجي | don't give up after one failure | You fell off the bike. If at first you don't succeed, try, try again.
+if you can't beat them, join them | جن کي هارائي نه سگهجي، تن سان گڏجي وڃجي | if you can't win against people, work with them | They wouldn't turn the music down, so I danced. If you can't beat them, join them.
+ignorance is bliss | بي خبري به هڪ سک آهي | sometimes you are happier when you don't know something | Don't tell me what is in the sausage. Ignorance is bliss.
+in the land of the blind, the one-eyed man is king | اڻڄاڻن ۾ ٿورو ڄاڻندڙ به وڏو سمجهيو ويندو آهي | a person with little skill seems great among people with none | I know a few French words, so I ordered for everyone. In the land of the blind, the one-eyed man is king.
+it never rains but it pours | مصيبتون هڪٻئي پٺيان اچن ٿيون | problems often come together | The car broke down and then I lost my keys. It never rains but it pours.
+it takes two to tango | جهيڙي يا ٺاهه ۾ ٻئي ڌريون شامل هونديون آهن | both people are responsible for a situation | Don't blame only him for the fight. It takes two to tango.
+knowledge is power | علم طاقت آهي | the more you know, the more you can do | Read every day. Knowledge is power.
+laughter is the best medicine | کلڻ سڀ کان سٺي دوا آهي | laughing makes you feel better | Watch a funny film. Laughter is the best medicine.
+least said, soonest mended | جيترو گهٽ ڳالهائجي، اوترو جلد ٺاهه ٿئي | after a quarrel, saying little helps it end | Don't answer him. Least said, soonest mended.
+let sleeping dogs lie | ستل فتني کي نه جاڳائجي | don't talk about an old problem that is quiet now | Don't mention the money. Let sleeping dogs lie.
+like father, like son | جهڙو پيءُ، تهڙو پٽ | sons are often like their fathers | They both love cricket. Like father, like son.
+live and let live | پاڻ به جيئو، ٻين کي به جيئڻ ڏيو | let others live the way they want | Our neighbours are different, but live and let live.
+look before you leap | قدم کڻڻ کان اڳ سوچجي | think before you do something risky | Read the contract first. Look before you leap.
+love is blind | پيار انڌو ٿيندو آهي | people in love do not see each other's faults | She thinks he is perfect. Love is blind.
+make hay while the sun shines | موقعو هجي ته ان مان فائدو وٺجي | use a good chance while it lasts | The shop is busy this month. Make hay while the sun shines.
+many a little makes a mickle | ٿورو ٿورو ڪري گهڻو ٿيندو آهي | small amounts add up to a large one | Save a coin a day. Many a little makes a mickle.
+many hands make light work | گهڻا هٿ هجن ته ڪم هلڪو ٿي وڃي | a job is easy when many people help | Let's all wash the dishes. Many hands make light work.
+might is right | ڏاڍي جو چيو هلندو آهي | powerful people decide what is right | The king took their land, because might is right.
+money doesn't grow on trees | پئسا وڻن ۾ ڪونه ٿا ڦرن | money is not easy to get, so don't waste it | Another new phone? Money doesn't grow on trees.
+money makes the world go round | دنيا پئسي تي هلي ٿي | money is very important in life | Without pay nobody came to work. Money makes the world go round.
+necessity is the mother of invention | ضرورت ايجاد جي ماءُ آهي | people find new ideas when they really need them | We had no pot, so we cooked in a tin. Necessity is the mother of invention.
+no man is an island | ڪو به ماڻهو اڪيلو گذارو نٿو ڪري سگهي | everyone needs other people | Ask for help when you need it. No man is an island.
+no news is good news | خبر نه اچڻ به چڱي خبر آهي | if you hear nothing, nothing bad has happened | He hasn't called, but no news is good news.
+no pain, no gain | تڪليف کان سواءِ ڦل نه ملي | you must work hard to get better | My legs hurt after running. No pain, no gain.
+nothing ventured, nothing gained | خطرو کڻڻ بنا ڪجهه حاصل نه ٿئي | you must take a risk to get something | Send them your story. Nothing ventured, nothing gained.
+once bitten, twice shy | جيڪو هڪ ڀيرو ڌوڪو کائي، سو ٻيهر خبردار رهي | after a bad experience you are more careful | I won't lend him money again. Once bitten, twice shy.
+one good turn deserves another | چڱائيءَ جو بدلو چڱائي آهي | if someone helps you, you should help them | You fixed my bike, so I'll cook for you. One good turn deserves another.
+one man's meat is another man's poison | جيڪا شيءِ هڪ کي وڻي، سا ٻئي کي نه وڻي | people like different things | I hate tea, and you love it. One man's meat is another man's poison.
+one rotten apple spoils the barrel | هڪ خراب ماڻهو سڄي ٽولي کي خراب ڪري ٿو | one bad person can make a whole group bad | Keep an eye on that boy. One rotten apple spoils the barrel.
+one swallow doesn't make a summer | هڪ سٺي نشانيءَ مان پڪ نه ڪجي | one good sign does not prove that everything will be good | We won one game, but one swallow doesn't make a summer.
+out of sight, out of mind | اکين کان پري ته دل کان به پري | you soon forget people or things you don't see | He never wrote after he moved. Out of sight, out of mind.
+patience is a virtue | صبر هڪ وڏي خوبي آهي | being able to wait calmly is a good quality | The queue is long, but patience is a virtue.
+people who live in glass houses shouldn't throw stones | جنهن ۾ پاڻ عيب هجن، سو ٻين جا عيب نه ڪڍي | don't criticise others for faults you have too | You are late every day too. People who live in glass houses shouldn't throw stones.
+practice makes perfect | مشق سان ڪم ۾ مهارت ايندي آهي | you become good at something by doing it often | Play the song again. Practice makes perfect.
+practise what you preach | جيڪا نصيحت ٻين کي ڪجي، تنهن تي پاڻ به عمل ڪجي | do what you tell others to do | You tell us to be polite, so practise what you preach.
+prevention is better than cure | علاج کان پرهيز چڱي | stopping a problem is easier than fixing it | Brush your teeth. Prevention is better than cure.
+Rome wasn't built in a day | وڏا ڪم وقت وٺندا آهن | important work takes time | You can't learn a language in a week. Rome wasn't built in a day.
+silence is golden | خاموشي سون برابر آهي | sometimes it is best to say nothing | The children are asleep at last. Silence is golden.
+slow and steady wins the race | آهستي آهستي پر لاڳيتو هلڻ وارو کٽي ٿو | steady work is better than quick work that stops | Study a little every day. Slow and steady wins the race.
+still waters run deep | ماٺيڻو ماڻهو اندر ۾ گهرو هوندو آهي | a quiet person may have deep thoughts or feelings | He says little, but still waters run deep.
+strike while the iron is hot | موقعي تي ئي ڪم ڪجي | act at once while the chance is good | He is in a good mood, so ask him now. Strike while the iron is hot.
+the early bird catches the worm | سوير اٿڻ وارو فائدي ۾ رهندو آهي | people who start early have the best chance | We got the best seats. The early bird catches the worm.
+the end justifies the means | مقصد چڱو هجي ته طريقو ڪهڙو به هلي | a good result makes a bad method acceptable | He lied to help them. Does the end justify the means?
+the grass is always greener on the other side | ٻئي جي شيءِ سدائين وڌيڪ چڱي لڳندي آهي | other people's lives always seem better than yours | He changed jobs and misses the old one. The grass is always greener on the other side.
+the pen is mightier than the sword | قلم تلوار کان وڌيڪ طاقتور آهي | writing changes people more than violence does | Her book changed the law. The pen is mightier than the sword.
+the pot calling the kettle black | پاڻ ۾ ساڳيو عيب هوندي ٻئي جو عيب ڪڍڻ | criticising someone for a fault you have yourself | You call me lazy? That is the pot calling the kettle black.
+the proof of the pudding is in the eating | شيءِ جي خبر استعمال ڪرڻ سان پوندي آهي | you know if something is good only when you try it | It looks strong, but the proof of the pudding is in the eating.
+the squeaky wheel gets the grease | جيڪو دانهن ڪري، تنهن جي ٻڌي وڃي | people who complain get attention | Call them again. The squeaky wheel gets the grease.
+there is no smoke without fire | باهه بنا دونهون نه ٿئي | if people are talking about something, part of it is probably true | Many people say he cheated. There is no smoke without fire.
+there's no place like home | پنهنجي گهر جهڙي ڪا جاءِ ناهي | home is the best place | The hotel was nice, but there's no place like home.
+time and tide wait for no man | وقت ڪنهن جو به انتظار نٿو ڪري | you cannot stop time, so don't delay | Decide today. Time and tide wait for no man.
+time flies | وقت تڪڙو گذري وڃي ٿو | time seems to pass very quickly | Is your son already ten? Time flies!
+time heals all wounds | وقت هر زخم کي ڀري ڇڏيندو آهي | sad feelings become weaker as time passes | You will smile again. Time heals all wounds.
+time is money | وقت دولت آهي | don't waste time, because it is valuable | Let's start the meeting. Time is money.
+to err is human | غلطي ڪرڻ انسان جي فطرت آهي | everyone makes mistakes | Don't be angry with her. To err is human.
+too many cooks spoil the broth | گهڻا ماڻهو گڏجي هڪ ڪم کي خراب ڪري ڇڏين ٿا | when too many people work on one thing, it goes wrong | Let one person write it. Too many cooks spoil the broth.
+truth will out | سچ آخر ظاهر ٿي پوندو آهي | the truth always becomes known in the end | You can't hide it for long. Truth will out.
+two heads are better than one | هڪ کان ٻه ڀلا | two people solve a problem better than one | Let's think about it together. Two heads are better than one.
+two wrongs don't make a right | بڇڙائيءَ جي بدلي بڇڙائي صحيح ناهي | doing harm because someone harmed you is still wrong | He hit you, but don't hit him. Two wrongs don't make a right.
+united we stand, divided we fall | ٻڌيءَ ۾ طاقت آهي | people are strong only when they stay together | The workers must agree. United we stand, divided we fall.
+variety is the spice of life | تبديليءَ سان زندگيءَ ۾ مزو ايندو آهي | doing different things makes life interesting | Try a new dish today. Variety is the spice of life.
+walls have ears | ڀتين کي به ڪن هوندا آهن | be careful, because someone may be listening | Speak softly. Walls have ears.
+well begun is half done | سٺي شروعات اڌ ڪم آهي | a good start makes the rest easy | We have a clear plan. Well begun is half done.
+what goes around comes around | جيڪو ٻين سان ڪبو، سو موٽي پاڻ سان ٿيندو | the way you treat others will come back to you | He was cruel, and now he is alone. What goes around comes around.
+when in Rome, do as the Romans do | جهڙو ديس، تهڙو ويس | follow the customs of the place you are in | Everyone took off their shoes, so I did too. When in Rome, do as the Romans do.
+when the cat's away, the mice will play | وڏو نه هجي ته ننڍا من ماني ڪن ٿا | people misbehave when nobody is watching them | The teacher left, and the noise began. When the cat's away, the mice will play.
+where there's a will, there's a way | جتي چاهه، اتي راهه | if you really want to do something, you will find how | She studied by candlelight. Where there's a will, there's a way.
+where there's life, there's hope | جيستائين ساهه، تيستائين آس | don't give up while someone is still alive | The doctors are still trying. Where there's life, there's hope.
+you can lead a horse to water, but you can't make it drink | موقعو ڏئي سگهجي ٿو، پر زوريءَ ڪم نٿو ڪرائي سگهجي | you can give someone a chance, but you can't force them to take it | I bought him the books. You can lead a horse to water, but you can't make it drink.
+you can't have your cake and eat it | ٻئي فائدا هڪ ئي وقت نٿا ملي سگهن | you can't have two good things that exclude each other | You want high pay and no work? You can't have your cake and eat it.
+you can't make an omelette without breaking eggs | وڏي ڪم لاءِ ڪجهه نقصان سهڻو پوندو آهي | something useful often has a cost | The new road means losing some trees. You can't make an omelette without breaking eggs.
+you can't please everyone | سڀني کي راضي نٿو ڪري سگهجي | somebody will always be unhappy with what you do | Half of them hated the colour. You can't please everyone.
+you can't teach an old dog new tricks | پراڻيون عادتون نٿيون بدلجن | it is hard for people to change old habits | Grandfather won't use email. You can't teach an old dog new tricks.
+you scratch my back and I'll scratch yours | تون منهنجي مدد ڪر، مان تنهنجي مدد ڪندس | if you help me, I will help you | Lend me your car and I'll paint your fence. You scratch my back and I'll scratch yours.

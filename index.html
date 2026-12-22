@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mathematical Exploration Apps · ICERM showcase</title>
-<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter, the Poincaré Disk Geodesic Explorer, Sudoku, the Random Walk Maze, Mirror Sudoku, Slider Sudoku, the Sliding Puzzle, the Interactive Calculus Laboratory and an English to Sindhi Dictionary.">
+<meta name="description" content="Interactive browser apps built for the ICERM Hot Topics workshop AI-assisted coding for Mathematical Exploration: the Langevin Sampling Lab, the Hyperbolic Tiling Painter, the Poincaré Disk Geodesic Explorer, Sudoku, the Random Walk Maze, Mirror Sudoku, Slider Sudoku, the Sliding Puzzle, the Interactive Calculus Laboratory and a Sindhi Dictionary (English to Sindhi and Sindhi to English).">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111316' stroke='%23338ced' stroke-width='2'/%3E%3Cpath d='M2 16h28M16 2a14 14 0 0 1 0 28' fill='none' stroke='%23338ced' stroke-width='1.5'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -139,9 +139,9 @@
     <a class="card" href="dictionary/">
       <canvas id="thumb-dictionary" aria-hidden="true"></canvas>
       <div class="body">
-        <h2>English to Sindhi Dictionary</h2>
-        <p>Look up an English word: hear it, see what it means in Sindhi, and read an explanation in English with examples. Over 22,000 words and phrases from free sources, with suggestions as you type and help with misspellings. Install it as an app on a phone or computer and use it without internet.</p>
-        <div class="tags"><span>Language</span><span>Sindhi · سنڌي</span><span>Pronunciation</span></div>
+        <h2>Sindhi Dictionary</h2>
+        <p>Look up English words in Sindhi and Sindhi words in English. Hear 22,000 English words and read what they mean, explore hundreds of idioms and proverbs in both languages, read verses of Shah Latif, and learn the alphabet and first words. Install it as an app and use it without internet.</p>
+        <div class="tags"><span>Language</span><span>Sindhi · سنڌي</span><span>Proverbs</span></div>
         <span class="open">Look up a word →</span>
       </div>
     </a>
@@ -566,24 +566,27 @@ function drawBridge() {
 function drawDictionary() {
   const canvas = document.getElementById("thumb-dictionary");
   const { ctx, w, h } = setup(canvas);
-  ctx.fillStyle = "#1c2b5a"; ctx.fillRect(0, 0, w, h);
-  const cx = w / 2, bw = Math.min(w * 0.4, h * 0.72), top = h * 0.2, bot = h * 0.76, lift = h * 0.055;
+  ctx.fillStyle = "#842f3d"; ctx.fillRect(0, 0, w, h);
+  // a band of Ajrak diamonds above and below the book
+  const diamond = (x, y, r, fill, line) => { ctx.beginPath(); ctx.moveTo(x, y - r * 1.1); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r * 1.1); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (line) { ctx.strokeStyle = line; ctx.lineWidth = Math.max(1, r * 0.1); ctx.stroke(); } };
+  const r = h * 0.055, step = r * 2.1;
+  for (const y of [h * 0.085, h * 0.915]) for (let x = w / 2 % step - step; x < w + step; x += step) {
+    diamond(x, y, r, "#233e56", "#dfc6a0"); diamond(x, y, r * 0.52, "#faf6ed");
+    ctx.beginPath(); ctx.arc(x, y, r * 0.2, 0, 7); ctx.fillStyle = "#842f3d"; ctx.fill();
+  }
+  const cx = w / 2, bw = Math.min(w * 0.4, h * 0.72), top = h * 0.22, bot = h * 0.74, lift = h * 0.055;
   const page = s => {
     ctx.beginPath(); ctx.moveTo(cx, top + lift);
     ctx.bezierCurveTo(cx + s * bw * 0.28, top - lift * 0.4, cx + s * bw * 0.66, top - lift * 0.5, cx + s * bw, top);
     ctx.lineTo(cx + s * bw, bot);
     ctx.bezierCurveTo(cx + s * bw * 0.66, bot - lift * 0.5, cx + s * bw * 0.28, bot - lift * 0.4, cx, bot + lift); ctx.closePath();
   };
-  ctx.fillStyle = "#fbf9f4"; for (const s of [-1, 1]) { page(s); ctx.fill(); }
-  ctx.strokeStyle = "#1c2b5a"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(cx, top + lift); ctx.lineTo(cx, bot + lift); ctx.stroke();
-  ctx.strokeStyle = "#d2605a"; ctx.lineWidth = Math.max(4, h * 0.024); ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath();
-  ctx.moveTo(cx - bw, bot + h * 0.03); ctx.bezierCurveTo(cx - bw * 0.66, bot + h * 0.005, cx - bw * 0.28, bot + h * 0.01, cx, bot + h * 0.085);
-  ctx.bezierCurveTo(cx + bw * 0.28, bot + h * 0.01, cx + bw * 0.66, bot + h * 0.005, cx + bw, bot + h * 0.03); ctx.stroke();
+  ctx.fillStyle = "#faf6ed"; for (const s of [-1, 1]) { page(s); ctx.fill(); }
+  ctx.strokeStyle = "#c5a059"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(cx, top + lift); ctx.lineTo(cx, bot + lift); ctx.stroke();
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   const y = (top + bot) / 2;
-  ctx.fillStyle = "#1c2b5a"; ctx.font = `700 ${bw * 0.27}px system-ui, sans-serif`; ctx.fillText("hope", cx - bw / 2, y + bw * 0.03);
-  ctx.fillStyle = "#5b6070"; ctx.font = `400 ${bw * 0.125}px system-ui, sans-serif`; ctx.fillText("/hoʊp/", cx - bw / 2, y + bw * 0.24);
-  ctx.fillStyle = "#9c2a2a"; ctx.font = `600 ${bw * 0.44}px Lateef, "Noto Naskh Arabic", serif`; ctx.fillText("اميد", cx + bw / 2, y + bw * 0.08);
+  ctx.fillStyle = "#182a3c"; ctx.font = `700 ${bw * 0.27}px system-ui, sans-serif`; ctx.fillText("love", cx - bw / 2, y + bw * 0.09);
+  ctx.fillStyle = "#842f3d"; ctx.font = `600 ${bw * 0.4}px Lateef, "Noto Naskh Arabic", serif`; ctx.fillText("محبت", cx + bw / 2, y + bw * 0.08);
 }
 function drawAll() { drawLangevin(); drawHyperbolic(); drawPoincare(); drawSudokus(); drawMaze(); drawSliding(); drawBridge(); drawCalculus(); drawDictionary(); }
 // The Sudoku card opens whichever Sudoku game was played last.

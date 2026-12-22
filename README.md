@@ -19,7 +19,7 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `sudoku/manifest.webmanifest`, `sudoku/sw.js`, `sudoku/icons/` | Makes the Sudoku app installable and playable offline |
 | `handout/index.html` | One-page printable handout with QR codes for the Random Walk Maze and Mirror Sudoku |
 | `slides/index.html` | Showcase slide deck, "From prompt to app" |
-| `dictionary/index.html` | English to Sindhi Dictionary (`lookup.js`, `sound.js`, `app.js`, `offline.js`, word data in `dictionary/data/`, recorded words in `dictionary/audio/`, credits in `dictionary/SOURCES.md`) |
+| `dictionary/index.html` | Sindhi Dictionary, English to Sindhi and Sindhi to English (`lookup.js`, `sound.js`, `ui.js`, `pages.js`, `app.js`, `offline.js`, word data in `dictionary/data/`, recorded words in `dictionary/audio/`, credits in `dictionary/SOURCES.md`) |
 | `dictionary/tools/`, `dictionary/tests/` | Scripts that build the dictionary's word data, and its tests |
 | `calculus-lab/` | Interactive Calculus Laboratory (compiled build: `index.html` plus `assets/`) |
 | `bridge/index.html` | Bridge Master (scripts `config.js`, `engine.js`, `bidding.js`, `solver.js`, `play.js`, `game.js`, `analysis.js`, `academy.js`, `puzzles.js`, `maths.js`, `field.js`, `daily.js`, `pbn.js`, `app.js` and the Web Worker `worker.js` beside it) |
@@ -177,14 +177,16 @@ Sudoku and Mirror Sudoku (below) are one app with one card on the home page. The
 - **Phones.** All the tabs fit on a phone screen; graphs scroll the page with one finger and zoom with two. Each lab's problem generator loads only when the lab opens, so a first visit downloads about 30% less.
 - Progress, saved problems, problem sets, assignments, gradebooks and settings stay in `localStorage` under the key `mim-calculus-lab`.
 
-## English to Sindhi Dictionary
+## Sindhi Dictionary
 
-`dictionary/index.html` looks up an English word and shows its pronunciation in the style of Google's dictionary (hope /hōp/, with IPA for British English), says it with a recorded American and British computer voice (rarer words use the device's own voice), its meaning in Sindhi, and an explanation in English with examples. Plain JavaScript, no dependencies, works offline.
+`dictionary/index.html` looks up an English word and shows its pronunciation in the style of Google's dictionary (hope /hōp/, with IPA for British English), says it with a recorded American and British computer voice (rarer words use the device's own voice), its meaning in Sindhi, and an explanation in English with examples. It also looks up Sindhi words in English, and has idioms and proverbs in both languages, a word of the day, verses of Shah Latif, and first lessons. Plain JavaScript, no dependencies, works offline. The look follows the owner's "Sindhi Heritage" design: Ajrak red, indigo, gold and ivory, with a midnight-blue dark mode.
 
-- `lookup.js` holds the search rules: inflected forms (`came` finds *come*), other spellings (`organise`), hyphens and spaces, suggestions commonest first, and likely words for a misspelling. `app.js` is the page.
+- `lookup.js` holds the search rules: inflected forms (`came` finds *come*, گهوڙن finds گهوڙو), other spellings (`organise`, or ک typed for ڪ), hyphens and spaces, suggestions commonest first, and likely words for a misspelling. `app.js` has the search box, the word entries and the routing; `pages.js` the other pages and the on-screen Sindhi letters; `ui.js` the helpers they share.
+- Addresses: `#hope`, `#محبت`, `#/proverbs/sd`, `#/say/break-the-ice`, `#/explore`, `#/poetry`, `#/learn/2`, `#/browse/en/a`, `#/saved`.
 - It installs as an app from the browser (Install app button, `offline.js`; manifest and `sw.js`). The words are saved by the service worker; the recorded voices are optional downloads (`audio/packs/`, made by `tools/pack.py`), kept in a cache of their own.
 - `data/index.json` is the word list, commonest first, with the irregular forms; `data/a.json` to `data/z.json` hold the entries. An entry's Sindhi is kept apart by source: `s` Sindhi Open Lexicon, `k` Wiktionary, `m` Mewaram's 1910 dictionary, `d` drafts by Claude that nobody has checked (the page says so on each one), `c` drafts a reader has approved.
-- To correct Sindhi, edit `tools/drafts.txt` or `tools/fixes.txt` and rebuild as described in `dictionary/SOURCES.md`, which also has the credits and licences. **The word data is not under the same terms as the code**: the Wiktionary parts are CC BY-SA 4.0.
+- `data/sd/` is the Sindhi to English side (`tools/sindhi.py`), `data/sayings.json` the idioms and proverbs (`tools/idioms-en.txt`, `tools/idioms-sd.txt`, `tools/sayings.py`), `data/learn.json` the lessons, word of the day and verses (`tools/learn.txt`, `tools/learn.py`).
+- To correct Sindhi, edit `tools/drafts.txt` or `tools/fixes.txt` (words), `tools/idioms-en.txt` or `tools/idioms-sd.txt` (sayings; a `+` in front marks a line as checked) or `tools/learn.txt`, and rebuild as described in `dictionary/SOURCES.md`, which also has the credits and licences. **The word data is not under the same terms as the code**: the Wiktionary parts are CC BY-SA 4.0.
 - Tests: `node --test dictionary/tests/dictionary.test.js` (Node 22).
 
 ## Handout and slides

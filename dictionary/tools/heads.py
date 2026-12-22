@@ -35,6 +35,18 @@ def heads(raw):
     return out, list(dict.fromkeys(pos))
 
 
+# Letters torn off or lost in the source.
+TORN = {"صا ف ڪرڻ": "صاف ڪرڻ", "بهانو ي ڍونگ": "بهانو يا ڍونگ", "آرام ڪ شفا": "آرام يا شفا"}
+
+
+def mend(t):
+    t = re.sub(r"(?<!\S)ا([\u064b-\u0655]?) ([\u064b-\u0655]?)(?=[\u0620-\u06d3])", r"ا\1\2", t)       # ا بتدائي
+    t = re.sub(r"(?<=\S )ڪ$", "ڪرڻ", t)               # مرمت ڪ
+    for a, b in TORN.items():
+        t = t.replace(a, b)
+    return t
+
+
 def sindhi(raw):
     """Split a definition into terms and repair what can be repaired. Returns [] when nothing is left."""
     s = raw.replace("؛", "،").replace(";", "،").replace(",", "،").replace("”", "").replace("“", "").replace("*", "")
@@ -60,7 +72,7 @@ def sindhi(raw):
     for t in terms:
         t = re.sub(r"\s+", " ", t).strip(" .-:!/")
         t = re.sub(r"\(\s+", "(", t)
-        t = re.sub(r"\s+\)", ")", t)
+        t = mend(re.sub(r"\s+\)", ")", t))
         if t and re.search(r"[\u0620-\u06ff]", t) and t not in out:
             out.append(t)
     return out

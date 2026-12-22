@@ -39,17 +39,13 @@
   // ---------- saving for use without internet
   if (!("caches" in window && "serviceWorker" in navigator)) { $("offline").hidden = true; return; }
   $("installFirst").hidden = installed() || !(ios || safari);      // Safari gives an installed app its own storage
-  // Open on the start page, out of the way under a word.
-  const fold = () => { $("offline").open = location.hash.length < 2 || !!document.querySelector("#voices progress:not([hidden])"); };
-  addEventListener("hashchange", fold);
-  fold();
   const NAMES = { us: "American voice", uk: "British voice" }, mb = n => Math.max(1, Math.round(n / 1e6)) + "\u00a0MB";
   const address = (region, [letter, , mark]) => `audio/packs/${region}-${letter}.pack?v=${mark}`;
   const store = () => caches.open(Sound.STORE);
 
   (async function words() {
     for (let i = 0; i < 90; i++) {
-      const got = await Promise.all([..."abcdefghijklmnopqrstuvwxyz"].map(c => caches.match(`data/${c}.json`)));
+      const got = await Promise.all([...[..."abcdefghijklmnopqrstuvwxyz"].map(c => c + ".json"), "sd/index.json", "sd/0645.json", "sayings.json", "learn.json"].map(f => caches.match("data/" + f)));
       if (got.every(Boolean)) { $("wordsState").textContent = "Saved"; $("wordsState").classList.add("done"); return; }
       await new Promise(r => setTimeout(r, 1000));
     }

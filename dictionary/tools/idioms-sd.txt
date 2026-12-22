@@ -1,0 +1,205 @@
+# Sindhi proverbs and idioms, explained in English. The Sindhi wording was checked against printed collections of proverbs and the
+# Comprehensive Sindhi Dictionary; the English is written for this dictionary by Claude, an AI, and is NOT CHECKED by a Sindhi reader yet.
+# To correct a line, edit it. To mark it as checked, put a + in front. Then run sayings.py.
+# Sindhi | word for word | meaning in English | a similar English saying (linked when it is in idioms-en.txt)
+== proverb
+اڀ ۾ جو ٿڪ اڇلائي، سو پنهنجي منهن ۾ پائي | Whoever spits at the sky gets it on their own face | If you insult or harm someone better than you, it comes back to you. | what goes around comes around
+اُٺ ٻڏندو، پڇ ڏانهن تري | When the camel is drowning, it swims towards its tail | In a panic, people turn the wrong way. |
+اڌ کي ڇڏي جو سڄي ڏانهن ڀڄي، تنهن جو اڌ به وڃي | Whoever leaves the half to run after the whole loses the half too | Greed for more can lose you what you already have. | a bird in the hand is worth two in the bush
+آزمائي کي آزمائي، سو ڌوڙ منهن ۾ پائي | Whoever tests what has already been tested gets dust in the face | Do not trust again someone who has already let you down. | once bitten, twice shy
+استاد جي مار، ٻار جي سنوار | The teacher's beating is the child's grooming | An old saying that strict teaching shapes a child well. | Spare the rod and spoil the child
+انڌن وڃي ملتان لڌو | Even the blind found Multan | With patience and by asking the way, anyone can reach a far goal. | where there's a will, there's a way
+انسان خطا جو گهر آهي | A human being is the house of mistakes | Everyone makes mistakes, so be forgiving. | to err is human
+اڻ گهريو ماءُ به ٿڃ نه ڏي | Even a mother gives no milk unless asked | If you want something, you have to ask for it. | the squeaky wheel gets the grease
+اهو ڪي ڪجي، جو مينهن وسندي ڪم اچي | Do the thing that will be of use when it rains | Prepare in good times for the hard ones. | save for a rainy day
+اهو سون ئي گهوريو، جو ڪن ڇني | Away with the gold that tears the ear | A treasure that hurts you is not worth keeping. |
+اهو وڻ ئي ڪونهي، جو واءُ نه لوڏيو | There is no tree that the wind has not shaken | Everybody meets hard times at some point. |
+آئي ٽانڊي ڪاڻ، بورچياڻي ٿي ويٺي | She came for a live coal and settled in as the cook | Someone given a small favour takes over the whole place. | Give them an inch and they'll take a mile
+اڻٽيهه راتيون چور جون، ٽيهين ساڌ جي | Twenty-nine nights are the thief's, the thirtieth is the honest man's | A wrongdoer is always caught in the end. | truth will out
+اندر راضي، ٻاهر قاضي | Pleased inside, a judge outside | Someone acts stern in public but is secretly willing. |
+اڇي پڳ مَ پس، اندر مڙيئي اڳڙيون | Do not look at the white turban, inside it is all rags | A fine appearance can hide something poor. | don't judge a book by its cover
+اڏيندي ڏينهن لڳن، ڊاهيندي ويرم نه لڳي | Building takes days, pulling down takes no time | It is slow to make something and quick to ruin it. | Rome wasn't built in a day
+اڱرن پيٺي هٿ ڪارا | Go in among coals and your hands turn black | Bad company or bad business leaves its mark on you. | a man is known by the company he keeps
+آهي ته عيد، نه ته روزو | If there is something it is Eid, if not it is a fast | Enjoy it when you have it and manage without when you do not. | live from hand to mouth
+آئي کي آدر، وئي کي پادر | A welcome for what comes, a shoe for what goes | Accept what comes to you and do not grieve over what leaves. | easy come, easy go
+ايڪ پنڌ، دو ڪارج | One journey, two tasks | Get two things done with one effort. | kill two birds with one stone
+ايڪ صحت، هزار نعمت | One good health is a thousand blessings | Health matters more than any other gift. | health is wealth
+بک ۾ بصر به مٺا لڳن | In hunger even onions taste sweet | When you are hungry, any food is good. | hunger is the best sauce
+بيٺي جو هر ڪو يار | Everyone is a friend of the one still standing | People flock to you while you are doing well. | Everybody loves a winner
+بيڪار کان بيگار ڀلي | Unpaid work is better than no work | It is better to be busy for nothing than to sit idle. | an idle mind is the devil's workshop
+بک بڇڙو ٽول، دانا ديوانا ڪري | Hunger is a wicked thing, it drives wise people mad | Hunger makes even sensible people lose their judgement. |
+بسياري، خواري | Excess is ruin | Too much of anything brings trouble. | Too much of a good thing
+بندي جي من ۾ هڪڙي، صاحب جي من ۾ ٻي | One thing in the servant's mind, another in the Lord's | People make plans, but God decides. | Man proposes, God disposes
+ٻه ته ٻارهن | Two are as good as twelve | Two people who work together can do the work of many. | two heads are better than one
+ٻه گدرا مٺ ۾ نه ايندا | Two melons will not fit in one fist | You cannot have or do two big things at once. | you can't have your cake and eat it
+ٻڏي ٻيڙيءَ جو لوهه به چڱو | Even the iron from a sunken boat is good | After a loss, whatever you can save is worth having. | half a loaf is better than none
+ٻليءَ کي خواب ۾ ڇيڇڙا | The cat dreams of scraps of meat | People dream of the things they crave. |
+ٻه ڀائر ٽيون ليکو | Two brothers, and the account is the third | Keep money matters clear, even within the family. | Good accounts make good friends
+ٻه ٺڪر پيا هميشه پاڻ ۾ ٺڙڪن | Two pots always knock against each other | People who live together are bound to quarrel now and then. |
+ڀلو ڪر ته ڀلو ٿئي | Do good and good will come | Kindness is repaid with kindness. | one good turn deserves another
+ڀتين کي به ڪن آهن | Walls have ears too | Be careful what you say, someone may be listening. | walls have ears
+ڀري ٻير هيٺان ٿو بک مري | He is starving under a loaded jujube tree | Someone suffers although plenty is within reach. |
+ڀڳو شيشو ڪڏهين نه ڳنڍجي | Broken glass can never be joined | Broken trust or a broken heart is never quite the same again. |
+تاڙي هڪ هٿ سان نه وڄي | You cannot clap with one hand | A quarrel or a deal needs two sides. | it takes two to tango
+تلوار جو ڦٽ ڇٽي وڃي، زبان جو ڦٽ نه ڇٽي | A sword's wound heals, a tongue's wound does not | Cruel words hurt longer than blows. |
+تر جي گٿي، سؤ چوٽون کائي | Miss by a sesame seed and take a hundred blows | A tiny slip at the right moment can cost a great deal later. | a stitch in time saves nine
+تڪڙ ڪم شيطان جو | Hurry is the devil's work | Rushing leads to mistakes. | haste makes waste
+ترهو به ٻڌجي ته پاتڻيءَ کي به سڏجي | Tie your own raft, and call the ferryman too | Make your own effort as well as asking for help. | God helps those who help themselves
+ٿوري کٽئي گهڻي برڪت | Small earnings, great blessing | A small honest income goes further than a large dishonest one. |
+ٽٽونءَ کي ٽارو، تازيءَ کي اشارو | A whip for the pony, a hint for the thoroughbred | A clever person needs only a hint. | a word to the wise is enough
+ٺلهو گهڙو وڄي گهڻو | The empty pot rings the loudest | People who know the least often talk the most. | empty vessels make the most noise
+ٺڪر وٺجي، ته به ٺڪي ٺوڪي | Even when you buy a clay pot, tap it first | Check anything well before you accept it. | look before you leap
+پاپ جو گهڙو ڀرجي نيٺ ڦاٽي | The pot of sin fills up and bursts in the end | Wrongdoing always comes out one day. | truth will out
+پڇڻا نه منجهڻا | Those who ask do not get lost | There is no shame in asking, it saves you from mistakes. |
+پنج آڱريون برابر نه آهن | The five fingers are not equal | People differ, even within one family. |
+پنهنجي گهر ٻلي به شينهن | At home even a cat is a lion | Everyone is brave on their own ground. |
+پرايون ماڙيون ڏسي، پنهنجو ڀونگو نه ڊاهجي | Do not pull down your own hut because you have seen other people's mansions | Do not throw away what you have out of envy. | the grass is always greener on the other side
+پيٽ ۾ بک، ارهه ۾ آڪڙ | Hunger in the belly, swagger in the chest | Someone is poor but still full of pride. |
+ڦڙي ڦڙيءَ تلاءُ | Drop by drop, a lake | Small amounts add up to something big. | many a little makes a mickle
+پاڻ نه پلي، ڏوجهان متيون ڏئي | He does not restrain himself, yet gives advice to others | Someone tells others to do what they do not do themselves. | practise what you preach
+پاڻيءَ کان اڳي ٿو ڪپڙا لاهي | He takes his clothes off before he reaches the water | Someone acts long before the time is right. | jump the gun
+سلي کان اڳي ٿو سنگ ڳڻي | He counts the ears of corn before the shoot is up | Do not count on something before you have it. | don't count your chickens before they hatch
+پٺيءَ مار، پيٽ نه مار | Strike the back, do not strike the belly | Punish someone if you must, but do not take away their living. |
+پرڻ چوي ڏونگهي کي: هل ڙي ٽه ٽنگا | The sieve says to the coconut shell: off with you, you have three holes | Someone blames others for a fault they have more of. | the pot calling the kettle black
+پگهر بنا، پئسو ڪونهي | Without sweat there is no money | You have to work for what you earn. | no pain, no gain
+پنهنجي ڪئي جو، نڪو ويڄ نڪو طبيب | For what you did to yourself there is no healer and no doctor | You must live with trouble that you caused yourself. | as you make your bed, so you must lie in it
+پوکين تان ڪي پوک، جيسين پاڻي اٿيئي پاڙ ۾ | If you mean to sow, sow while there is water at the root | Act while you have the chance. | make hay while the sun shines
+پينچن ۾ پرميشور | God is in the council of five | A decision that people reach together is to be trusted. |
+پٽ سپٽ ڪپٽ، پينگهي ۾ پڌرو | A good son or a bad son shows himself in the cradle | You can see early what a child will become. |
+جتي ماکي، تتي مک، جتي گنج، تتي رنج | Where there is honey there are flies, where there is treasure there is grief | Wealth brings its own troubles. |
+جنهن جو بڻ بڇڙو، تنهن جو ميوو مٺو نه ٿئي | A tree of bad stock never bears sweet fruit | Nothing good comes from a bad beginning. | as you sow, so shall you reap
+جيئن دير، تيئن خير | The later, the better | Good things may need time. | good things come to those who wait
+جنهن جي ترهي ترجي، تنهن جو ڀلو گهرجي | Wish well to the one whose raft carries you | Be loyal to those who support you. | don't bite the hand that feeds you
+جيڪو مڙيو، سو جڙيو | Whoever gave way stayed joined | People who compromise stay together. | live and let live
+جو نه ڪڇي، سو گهڻو ڪڇي | Whoever says nothing says a great deal | Silence can say more than words. | silence is golden
+جهڙا ڪانگ، تهڙا ٻچا | As the crows, so their young | Children turn out like their parents. | like father, like son
+جهڙي نيت، تهڙي مراد | As the intention, so the reward | You get what your intentions deserve. | as you sow, so shall you reap
+جهڙو راجا، تهڙي پرجا | As the king, so the people | People follow the example of their leaders. |
+جهڙو منهن، تهڙو موچڙو | As the face, so the slipper | People get the treatment they deserve. |
+جهڙو ديس، تهڙو ويس | As the country, so the dress | Follow the customs of the place where you are. | when in Rome, do as the Romans do
+جهڙي ڪرڻي، تهڙي ڀرڻي | As you do, so you pay | You get back what your actions deserve. | as you sow, so shall you reap
+جيڪي چلهه تي، سي دل تي، جي اسريا، سي وسريا | Those at the hearth are in the heart, those who set off are forgotten | We think of the people near us and forget those who have gone. | out of sight, out of mind
+جيترا وات، اوتريون ڳالهيون | As many mouths, so many stories | Everybody tells it differently. |
+جيڏا اُٺ، تيڏا لوڏا | The bigger the camel, the bigger the sway | Important people have big troubles and big ways. |
+جيڪي ڪنيءَ ۾ هوندو، سو ئي پاٽ ۾ پوندو | Only what is in the pot will come onto the plate | You can only get out what was put in. |
+جيءُ خوش، ته جهان خوش | If the heart is happy, the world is happy | When you feel well, everything looks good. |
+جتي وڻ نه هوندو، اتي ڪانڊيرو به درخت | Where there is no tree, even a thornbush counts as one | Where nobody is any good, a poor one looks great. | in the land of the blind, the one-eyed man is king
+جنهن جو کائجي، تنهن جو ڳائجي | Sing the song of the one whose food you eat | People praise and support whoever pays them. | He who pays the piper calls the tune
+جبل کي ٿيا سور، ڄائي ڪئي | The mountain went into labour and gave birth to a mouse | A lot of noise led to a very small result. | Much ado about nothing
+چور جي ما، ڪنڊ ۾ روئي | The thief's mother cries in a corner | Those close to a wrongdoer suffer in secret. |
+چڱا سي، جن جا پويان چڱا | Good are those whose children are good | People are remembered by those they leave behind. |
+خان مان خاني، مانيءَ مان معلوم | A lord's greatness is known by the bread he serves | You know a generous person by their table, not their title. | actions speak louder than words
+خون کٿوري ڳجها ڪين رهن | Murder and musk do not stay hidden | Some things always come to light. | truth will out
+خوشي جهڙي خوراڪ ناهي، ڳڻتي جهڙو مرض ناهي | There is no food like joy and no illness like worry | Being happy keeps you well. | laughter is the best medicine
+ڏک سکن جي سونهن | Sorrow is the beauty of joys | Hard times make us value the good ones. | every cloud has a silver lining
+ڏاهو ڪانءُ، ٻه ٽنگون ڦاسي | The clever crow gets caught by both legs | Someone too clever ends up in worse trouble. |
+ڏاڍي جي لٺ کي ٻه مٿا | The strong man's stick has two heads | The powerful win whichever way it goes. | might is right
+دل کوٽي، عذر گهڻا | A false heart has many excuses | Someone who does not want to do a thing finds reasons not to. | a bad workman blames his tools
+ڌوٻيءَ جو ڪتو، نه گهر جو، نه گهاٽ جو | The washerman's dog belongs neither at home nor at the riverside | Someone who tries to belong to two places belongs to neither. | Fall between two stools
+داڻي داڻي تي مهر لڳل آهي | Every grain is stamped with a name | You get the food that is meant for you. |
+رت دانگيءَ تي به وري پئي | Blood boils up even on the griddle | Relatives feel for each other in the end, whatever happened. | blood is thicker than water
+رڌي پڪي به يا نصيب | Even when it is cooked, it depends on luck | Nothing is certain until you have it. | don't count your chickens before they hatch
+رڍن اڳيان رباب، وڄائيندي ورهه ٿيا | Years were spent playing the rubab to sheep | It is useless to give something fine to those who cannot value it. | Cast pearls before swine
+روزن پٺيان عيدون | After the fasts come the Eids | Good times follow hard ones. | every cloud has a silver lining
+رب هڪڙي لٽي، سهسين پٽي | The Lord closes one and opens thousands | When one chance is lost, others appear. | When one door closes, another opens
+سڀڪا ٻڪري، پنهنجي پائي ٽنگبي | Every goat will be hung by its own leg | Everyone answers for their own actions. |
+سوناري جا سؤ ڌڪ، لوهار جو هڪ ڌڪ | A hundred taps of the goldsmith, one blow of the blacksmith | One strong move does more than many weak ones. |
+سچ ته بيٺو نچ | If you are true, stand and dance | An honest person has nothing to fear. | honesty is the best policy
+سچ جي ٻيڙي لڏي، پر ڪڏهن نه ٻڏي | The boat of truth rocks but never sinks | Truth may be tested, but it wins. | honesty is the best policy
+سڪن گڏ آلا به ٻريو وڃن | Along with the dry wood, the green wood burns too | The innocent suffer together with the guilty. |
+سڄڻ سڄي ٻانهن ڏي، ته سڄي نه ڳڙڪائجي | If a friend offers you the whole arm, do not swallow all of it | Do not take advantage of a generous friend. | Don't wear out your welcome
+سندرو ثابوت، منزل آسان | Belt tied firmly, the journey is easy | If you are determined, the task is easy. | where there's a will, there's a way
+صبر جو ڦل مٺو آهي | The fruit of patience is sweet | If you wait, you are rewarded. | patience is a virtue
+قرض، وڏو مرض | Debt is a great disease | Owing money makes life miserable. | Neither a borrower nor a lender be
+ڪتو ڇا ڄاڻي ڪڻڪ جي مانيءَ مان | What does a dog know of wheat bread? | Some people cannot value a fine thing. | Cast pearls before swine
+ڪتي جو پڇ ٻارهن مهينا نڙ ۾ پيو هجي ته به ڏنگي جو ڏنگو | Keep a dog's tail in a pipe for twelve months and it is still crooked | Some people never change their ways. | a leopard can't change its spots
+ڪَک جو چور، سو لک جو چور | Whoever steals a straw steals a fortune | Stealing is stealing, however small. |
+ڪم پئي تي ڪل پوي | You find out when you need something | You learn who a person really is when you need help. | a friend in need is a friend indeed
+ڪن ڪن سان نه ڌوپي | Filth is not washed off with filth | You cannot put a wrong right with another wrong. | two wrongs don't make a right
+کُٽل واڻيو، پراڻيون وهيون سنڀالي | The bankrupt shopkeeper goes through his old account books | People who have lost everything look back to the past. |
+کوهن جا وات بند ٿي وڃن، ماڻهن جا وات بند نه ٿين | The mouths of wells can be closed, the mouths of people cannot | You can never stop people talking. |
+گدڙ ڊاک نه پڄي، آکي ٿو کٽا | The jackal cannot reach the grapes and says they are sour | People run down what they cannot have. | sour grapes
+گهڻن کنئي، ڇپر به کڄي وڃي | When many lift, even a roof is raised | Hard work is easy when many share it. | many hands make light work
+گهڻن هارين هر نه هلي | With too many farmers the plough does not move | When everyone is in charge, nothing gets done. | too many cooks spoil the broth
+گهر جو ڪن، گهر ۾ ڌوئجي | Wash the dirt of the house inside the house | Keep family quarrels private. | Don't wash your dirty linen in public
+لڳو ته تير، نه ته تڪو | If it hits it is an arrow, if not just a stick | Try it on chance, nothing is lost if it fails. | a shot in the dark
+من ۽ موتي، ڀڳو ته سڄو نه ٿئي | A heart and a pearl, once broken, are never whole again | Hurt feelings are very hard to mend. |
+مرض اچي گهوڙي وانگر، وڃي جون وانگر | Illness comes like a horse and goes like a louse | You fall ill quickly and get well slowly. |
+مور چڱو، پير ڏنگا | The peacock is lovely, its feet are crooked | Nothing and nobody is perfect. |
+مارڻ واري کان، رکڻ وارو ويجهو آهي | The One who protects is nearer than the one who kills | God's protection is stronger than any enemy. |
+نادان دوست کان، دانا دشمن ڀلو | A wise enemy is better than a foolish friend | A foolish friend can do you more harm than an enemy. |
+نه ڪتو ڏسندو، نه ڀؤنڪندو | If the dog does not see, it will not bark | Do not draw attention to something that may cause trouble. | let sleeping dogs lie
+ننهن سان ڇڄي، ته ڪاتي ڇو هڻي | If a fingernail will break it, why use a knife? | Do not use more force than you need. |
+هڙ سکڻي، لوڏ گهڻي | An empty purse and a great swagger | Someone with nothing shows off the most. | empty vessels make the most noise
+همت مردان، مدد خدا | Courage from people, help from God | God helps people who try hard and are brave. | God helps those who help themselves
+هاٿيءَ جا ڏند، کائڻ جا هڪڙا، ڏيکارڻ جا ٻيا | An elephant has one set of teeth for eating and another for show | What someone shows is not what they really are. | don't judge a book by its cover
+هرئي جي هير، ٽنگ ڀڄي ته به نه وڃي | An old habit does not leave even if a leg breaks | Habits are very hard to give up. | you can't teach an old dog new tricks
+يار اهو، جو اوکيءَ ويل ڪم اچي | A friend is the one who helps in a hard hour | You know your real friends when you are in trouble. | a friend in need is a friend indeed
+اول خويش بعد درويش | First your own people, then the beggar | Look after your own family first. | charity begins at home
+خير دلالي ڪندي ٿا هٿ سڙن | Hands get burned doing a good turn for others | People who try to help sometimes get hurt for it. | No good deed goes unpunished
+ماءُ سا ماءُ، ٻيو سڀ دنيا جو واءُ | A mother is a mother, the rest is only the world's wind | No love is like a mother's love. |
+ڪم خرچ، بالا نشين | Small cost, high seat | Something cheap that is also excellent. |
+شريڪت ۾ مريڪت ڇا جي | What fairness is there in a partnership? | Shared ownership often ends in trouble. |
+پنهنجي پٺ ورائي ڪنهن ڪانه ڏٺي آهي | Nobody has turned and seen their own back | We do not see our own faults. |
+ناني رڌڻ واري، ڏوهٽا کائڻ وارا | Grandmother does the cooking and the grandchildren do the eating | The good things stay within the family, so why count? |
+== idiom
+باهه تي تيل هارڻ | to pour oil on fire | to make a quarrel worse | add fuel to the fire
+پيٽ ۾ ڪوئا ڊوڙڻ | mice running in the belly | to be very hungry |
+پيٽ تي پٿر ٻڌڻ | to tie a stone on the belly | to go hungry and bear it | tighten your belt
+آسمان سر تي کڻڻ | to lift the sky onto your head | to make a great noise and fuss | make a mountain out of a molehill
+آسمان زمين هڪ ڪرڻ | to make sky and earth one | to try everything possible | move heaven and earth
+آسمان مان تارا لاهڻ | to bring down stars from the sky | to do something nearly impossible | move heaven and earth
+آسمان تان ڪري کجيءَ ۾ اٽڪڻ | to fall from the sky and get stuck in a date palm | to escape one trouble and land in another | out of the frying pan into the fire
+پاڻي ولوڙڻ | to churn water | to work hard for nothing | flog a dead horse
+پاڻي ڦيرڻ | to run water over something | to ruin work that was already done |
+ڳالهه مان ڳالهوڙو ٿيڻ | a word becoming a long tale | to have a small matter grow into a big one | a storm in a teacup
+وات پاڻي پاڻي ٿيڻ | the mouth turning to water | to want something tasty very much | make your mouth water
+هڪ ڪن کان اچڻ ٻئي ڪن کان وڃڻ | to come in at one ear and go out at the other | to be heard but not remembered | In one ear and out the other
+پنهنجي پير تي ڪهاڙو هڻڻ | to strike your own foot with an axe | to harm yourself by your own act | dig your own grave
+دهل جو آواز پري کان مٺو لڳڻ | the drum sounding sweet from far away | to seem good only because it is far away | the grass is always greener on the other side
+درياهه ڀر تي واڳن سان وير وجهڻ | to live by the river and make enemies of the crocodiles | to quarrel with the powerful people you have to live beside |
+ڪوزي ۾ درياهه بند ڪرڻ | to shut a river in a jug | to say a great deal in very few words | in a nutshell
+سر تريءَ تي رکڻ | to put your head on your palm | to risk your life | Take your life in your hands
+اکيون رستي تي رهڻ | the eyes staying on the road | to wait eagerly for someone |
+هٿ تنگ هئڻ | the hand being tight | to be short of money |
+هٿ ڪڍڻ | to take the hand out | to stop helping, to have no more to do with it | wash your hands of
+هٿ وٺڻ | to take someone's hand | to help and support someone in need | give someone a hand
+نڪ وڍائڻ | to have your nose cut off | to be disgraced | lose face
+زبان ڏيڻ | to give your tongue | to make a promise | Give your word
+زبان تي چڙهڻ | to climb onto the tongue | to come to mind and be said easily |
+مٿو کائڻ | to eat someone's head | to annoy someone with endless talk | get on someone's nerves
+مٿي جو سور ٿيڻ | to become a headache | to be a constant nuisance | a pain in the neck
+مٿو جبل سان هڻڻ | to knock your head against a mountain | to take on someone or something far too strong | bite off more than you can chew
+منهن هيٺ ڪرڻ | to lower the face | to be ashamed | lose face
+ڏند کٽا ٿيڻ | the teeth turning sour | to be thoroughly put off or put to shame |
+ڏندن جي وچ ۾ زبان وانگر رهڻ | to live like the tongue between the teeth | to live safely among enemies |
+آڱر وات ۾ وجهڻ | to put a finger in the mouth | to be amazed |
+وات ڦاڙڻ | to open the mouth wide | to stare in surprise |
+رت ٽهڪڻ | the blood boiling | to be very angry | make your blood boil
+رت سڪڻ | the blood drying up | to be weak with fear or worry |
+ننهن کان چوٽي تائين باهه لڳڻ | to catch fire from toenail to crown | to be furious all at once | hit the roof
+ٻٻرن کان ٻير گهرڻ | to ask acacia trees for jujubes | to expect something from where it can never come | Get blood from a stone
+ڪوئلن جي دلالي ڪرڻ | to be a broker of coal | to do work that brings only a bad name |
+تين ۾ نه تيرهن ۾ | not among the three nor among the thirteen | to count for nothing |
+مٿي کنهڻ جي واندڪائي نه هئڻ | to have no time to scratch your head | to be extremely busy | have your hands full
+جان جوکي ۾ وجهڻ | to put your life at risk | to do something very dangerous | play with fire
+خيالي پلاءُ پچائڻ | to cook imaginary pilau | to dream about things that will never happen | build castles in the air
+ڪنڌ ۾ ڪلي هئڻ | to have a peg in the neck | to be stiff with pride | look down your nose at
+هڪڙي اک سان سڀني کي ڏسڻ | to look at everyone with one eye | to treat everyone the same |
+گهر مٿي تي رکڻ | to put the house on your head | to make a terrible noise at home |
+پڳ لاهڻ | to take off someone's turban | to dishonour someone |
+اٽي ۾ لوڻ | salt in the flour | a very small amount | a drop in the ocean
+دل ڏيڻ | to give your heart | to fall in love, or to pay close attention | head over heels
+دل ٽٽڻ | the heart breaking | to lose courage or hope | lose heart
+اک لڳڻ | the eye catching | to fall asleep, or to fall in love |
+ڪن کولي ڇڏڻ | to open someone's ears | to warn someone plainly |
+ڪن ڀرڻ | to fill someone's ears | to turn someone against another person with tales |
+ڪن لاٽار ڪرڻ | to droop the ears | to pretend not to hear | turn a deaf ear
+پير ڪڍي وڃڻ | to pull your foot out and go | to back out when you are needed | get cold feet
+ٻيڙي ٻوڙڻ | to sink the boat | to ruin everything |
+سندرو ٻڌڻ | to tie the wrestling belt | to get ready for a hard task | pull your socks up
+ڪمر ٻڌڻ | to tie up the waist | to prepare yourself and take courage | pull your socks up
+هوا ۾ هجڻ | to be in the air | to be full of your own importance |
+ڏينهن جا تارا ڏيکارڻ | to show someone stars in the daytime | to punish someone hard |
+جتيون چٽڻ | to lick shoes | to flatter someone powerful | lick someone's boots
+روزيءَ کي لت هڻڻ | to kick your daily bread | to throw away your own job or income |
