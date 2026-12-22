@@ -48,6 +48,15 @@ test("the 2,000 commonest words all have English, sound and Sindhi", () => {
 test("small words open with their everyday use", () => {
   for (const [w, p] of Object.entries({ i: "pronoun", he: "pronoun", they: "pronoun", at: "preposition", to: "preposition", if: "conjunction", two: "number", will: "verb", this: "determiner" })) assert.strictEqual(entries[w].e[0][0], p, w);
 });
+test("ordinary words are not capitalised or explained as places, surnames or languages", () => {
+  for (const w of ["even", "go", "day", "dog", "human", "common", "gun", "male"]) assert.ok(!entries[w].h, w);
+  for (const w of ["forth", "ere", "tranquility", "each other", "as well"]) assert.ok(!entries[w].h && entries[w].e[0][0] !== "name", w);
+  for (const [w, h] of Object.entries({ canada: "Canada", english: "English", october: "October", karachi: "Karachi", i: "I" })) assert.strictEqual(entries[w].h, h);
+});
+test("words with a British everyday sense are not marked old", () => {
+  for (const w of ["railway", "favourite", "dustbin"]) assert.ok(!entries[w].o, w);
+  assert.match(entries.cheque.e[0][1][0][0], /bank/);
+});
 test("search finds words, inflected forms and other spellings", () => {
   const cases = { Hope: "hope", " hope. ": "hope", years: "year", went: "went", came: "come", studies: "study", bigger: "big", hoping: "hope", stopped: "stop", organise: "organize", "mother in law": "mother-in-law", "to run": "run", colours: "colour", boxes: "box", happiest: "happy" };
   for (const [q, want] of Object.entries(cases)) assert.strictEqual((look.find(q) || {}).word, want, q);

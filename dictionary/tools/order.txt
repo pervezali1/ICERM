@@ -11,3 +11,4 @@ number = one two three four five six seven eight nine ten eleven twelve thirteen
 verb = will would shall should can could may might must do be have
 particle = yes
 article = a an the
+name = canada satan adam neptune june

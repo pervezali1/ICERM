@@ -71,6 +71,8 @@ def one(line):
             continue
         seen.add(d)
         tags = set(s.get("tags") or [])
+        if tags & {"UK", "British", "Commonwealth", "US"}:
+            tags -= {"Ireland", "Scotland"}                 # not only used there: "railway", "favourite"
         senses.append({"d": d, "x": example(s), "bad": 2 if tags & RUDE else 1 if tags & OLD else 0})
     forms = [f["form"] for f in r.get("forms", []) if set(f.get("tags") or []) & {
         "plural", "past", "participle", "present", "third-person", "comparative", "superlative"}

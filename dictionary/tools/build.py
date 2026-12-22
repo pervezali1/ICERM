@@ -24,6 +24,15 @@ MAIN, OLDER = "English → Sindhi", "Mewaram لغت"
 MARKS = re.compile(r"[\u064b-\u0655\u0670]")
 WNPOS = {"1": "noun", "2": "verb", "3": "adjective", "5": "adjective", "4": "adverb"}
 GIVEN = re.compile(r"\b(given name|surname|nickname)\b")
+# senses of a capitalised name that never explain an ordinary word: "Ere" the language, "Forth" the programming language
+ODDNAME = re.compile(r"\b(?:surname|given name|nickname|unincorporated community|village|barangay|hamlet|townland|municipality|programming language|"
+                     r"spoken (?:on|in)|suburb|census-designated|township|locale|dialect)\b|^A placename|^A (?:small )?(?:town|river)\b", re.I)
+# words whose capitalised sense is the usual one although a small-letter word exists too
+CAPITAL = {"english", "french", "german", "spanish", "greek", "arabic", "afghan", "norman", "scotch", "welsh", "plato", "macdonald"}
+# words that are only names, whatever small-letter oddity Wiktionary also lists: "canada", a Portuguese measure
+NAMES = {"i", "canada", "neptune", "june", "satan", "adam"}
+# words whose own old senses are the right ones, not those of the word they are also a spelling of
+OWN = {"forth", "ere", "wright", "yea"}
 KEEPNAME = re.compile(r"\b(month|day of the week|country|continent|language|planet|religion|capital (?:city )?of|ocean|holiday|festival)\b", re.I)
 
 
@@ -33,7 +42,9 @@ def plain(t):
 
 def tidy(d):
     d = re.sub(r"\s*\[(?:with|from|chiefly|since|by|in|also|especially|\d)[^\]]*\]", "", d)
-    d = re.sub(r"\s+", " ", d).strip()
+    d = re.sub(r"\s*\((?:see|See)\b[^()]*(?:\([^()]*\)[^()]*)?(?:[Uu]sage notes|Wikipedia)[^()]*\)", "", d)       # pointers to other pages
+    d = re.sub(r"[;.]? [Ss]ee (?:Appendix:[^.]*|usage notes)\.?|:? [\w ]* on Wikipedia\.Wikipedia", ".", d)
+    d = re.sub(r"(?<!\.)\s*\.\s*\.$", ".", re.sub(r"\s+", " ", d).strip())
     if len(d) > 230:
         cut = max(d.rfind("; ", 0, 230), d.rfind(". ", 0, 230))
         d = d[:cut].rstrip(" ;.") + "." if cut > 60 else d[:225].rsplit(" ", 1)[0] + "…"
@@ -96,19 +107,22 @@ def pairs(name):
             yield l
 
 
-def resolve(h, titles, fix, rank):
+SPELLINGS = set()           # every spelling considered below, so that wikt.py looks them all up
+
+
+def resolve(h, titles, fix, rank, good):
     """Correct a headword's spelling, and close up or open out compounds the way Wiktionary writes them."""
     if h in fix:
         return fix[h]
-    if h in titles and (h in rank or not re.search("[ -]", h) or re.sub("[ -]", "", h) not in rank):
+    near = [x for x in (re.sub("[ -]", "", h), h.replace(" ", "-"), h.replace("-", " ")) if x in titles] if re.search("[ -]", h) else []
+    SPELLINGS.update(near)
+    if h in titles and (h in rank or not near or near[0] not in rank or near[0] not in good):
         return h
     if h.endswith(" to") and h.rsplit(" ", 1)[0] in titles and " " in h.rsplit(" ", 1)[0]:
         return h.rsplit(" ", 1)[0]
-    if " " in h or "-" in h:
-        ok = [x for x in (re.sub("[ -]", "", h), h.replace(" ", "-"), h.replace("-", " ")) if x in titles]
-        if ok:
-            return min(ok, key=lambda x: rank.get(x, 1e9))      # the commonest spelling, else the closed-up one
-    elif len(h) > 6:
+    if near:            # one that Wiktionary explains, not a "misspelling of"; then the commonest, else the closed-up one
+        return min(near, key=lambda x: (x not in good, rank.get(x, 1e9)))
+    if not re.search("[ -]", h) and len(h) > 6:
         cuts = [h[:i] + " " + h[i:] for i in range(3, len(h) - 2)]
         cuts = [x for x in cuts if x in titles]
         if len(cuts) == 1:
@@ -132,6 +146,7 @@ def main():
         r = json.loads(l)
         r["e"] = int(re.match(r"\d+", str(r["e"])).group(0))
         W[r["w"].lower()].append(r)
+    good = {w for w, rs in W.items() if any(r["w"] == w and x["bad"] == 0 for r in rs for x in r["s"])}      # has an explanation of its own
     cmu = json.load(open(cmu))
     count = collections.Counter()
     for l in open(wn):
@@ -146,7 +161,7 @@ def main():
         hs, pos = heads(w)
         terms = sindhi(d)
         for h in hs:
-            r = resolve(h, titles, fix, rank)
+            r = resolve(h, titles, fix, rank, good)
             if r != h:
                 renamed.append((h, r))
                 h = r
@@ -188,6 +203,7 @@ def main():
     if sys.argv[7:] == ["words"]:
         need = set(main_) | {l.split("=")[0].strip(" +") for l in pairs("drafts.txt")} | set(list(rank)[:20000])
         need |= {b.lower() for rs in W.values() for r in rs for b in r["b"]}
+        need |= SPELLINGS
         need |= {w for w, rs in W.items() if any(r["sd"] for r in rs)}
         open("words.txt", "w", encoding="utf-8").write("\n".join(sorted(need)))
         print(len(need), "words")
@@ -231,7 +247,10 @@ def main():
     for w in words:
         rs = [r for r in W[w] if r["w"] == w]
         caps = [r for r in W[w] if r["w"] != w and r["w"][1:] == w[1:]]
-        if w == "i":
+        if not any(r["sd"] for r in caps):
+            caps = [dict(r, s=[x for x in r["s"] if not ODDNAME.search(x["d"])]) if r["p"] == "name" else r for r in caps]
+            caps = [r for r in caps if r["s"] or r["p"] != "name"]
+        if w in NAMES and caps:
             rs = caps
         elif any(r["s"] for r in rs):
             rs += [dict(r, s=[s for s in r["s"] if KEEPNAME.search(s["d"])][:1]) for r in caps if r["p"] == "name" and any(KEEPNAME.search(s["d"]) for s in r["s"][:2])]
@@ -241,14 +260,14 @@ def main():
         if not any(x["bad"] == 0 for r in rs for x in r["s"]):         # a spelling variant or an inflected form: explain the base word
             alts = [b for r in rs for b in r["b"] if b.lower() != w and any(y["bad"] == 0 for x in W[b.lower()] if x["w"] == b for y in x["s"])]
             inflected = any(b.lower() in words for r in rs for b in r["fo"])
-            if alts and not inflected:
+            if alts and not inflected and w not in OWN:
                 e["v"] = alts[0]
                 rs = [dict(r, s=[]) for r in rs] + [dict(x, b=[], fo=[]) for x in W[alts[0].lower()] if x["w"] == alts[0]]
             elif not alts and caps and not any(r["s"] for r in rs):
                 rs = caps
         if rs and all(r["w"][0].isupper() for r in rs):
             e["h"] = rs[0]["w"]
-        elif any(r["p"] == "name" and re.search(r"\blanguage\b", r["s"][0]["d"]) for r in rs if r["s"]) and w != "polish":
+        elif w in CAPITAL:
             e["h"] = w.capitalize()
         if any(not GIVEN.search(x["d"]) for r in rs for x in r["s"]):
             rs = [dict(r, s=[x for x in r["s"] if not GIVEN.search(x["d"])]) for r in rs]
