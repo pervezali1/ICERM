@@ -1,0 +1,1 @@
+var e=[{id:`advanced`,name:`Quick review`,detail:`one line per step`},{id:`beginner`,name:`Step by step`,detail:`every step with its reason`},{id:`deep`,name:`Deep understanding`,detail:`reasons, the theorem behind each step where there is one, assumptions, and how the answer was checked`}];export{e as t};

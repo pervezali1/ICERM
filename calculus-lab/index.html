@@ -2,6 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- An empty base element changes nothing (no href, no target), but React Router's hash links
+         look one up for every link they draw; without one, each lookup searches the whole page,
+         which made pages with many links (the reference library) slow on a phone. -->
+    <base />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Math in Motion: an interactive calculus laboratory with generated practice problems, step-by-step solutions and answer checking." />
     <meta name="theme-color" content="#0f1f3a" />
@@ -16,10 +20,10 @@
         if (dark) document.documentElement.classList.add('dark');
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-Cz5b_n8I.js"></script>
+    <script type="module" crossorigin src="./assets/index-BBvKClDh.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BLXQ4ufn.js">
     <link rel="modulepreload" crossorigin href="./assets/jsx-runtime-Dxqb9Yqe.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CF-peaxR.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-DXSHNV-L.css">
   </head>
   <body>
     <div id="root"></div>
