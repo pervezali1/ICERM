@@ -50,7 +50,7 @@
     return { index: new Map(Object.entries(JSON.parse(await all.slice(4, 4 + n).text()))), clips: all.slice(4 + n) };
   }
   async function saved(url) {
-    const [, region, letter, name] = /^audio\/(us|uk)\/([a-z])\/(.+)\.mp3$/.exec(url), key = region + "-" + letter;
+    const [, region, letter, name] = /^audio\/(us|uk)\/([a-z]+)\/(.+)\.mp3$/.exec(url), key = region + "-" + letter;
     if (!api.packs.has(key)) api.packs.set(key, openPack(key).catch(() => null));
     const pack = await api.packs.get(key), at = pack && pack.index.get(decodeURIComponent(name));
     return at ? pack.clips.slice(at[0], at[0] + at[1], "audio/mpeg") : null;

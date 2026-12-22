@@ -80,7 +80,53 @@
     return { find, starts, near, has };
   }
 
-  const api = { stems, normal, distance, make, file: w => (/^[a-z]/.test(w) ? w[0] : "0") + ".json" };
+  // ---------- Sindhi words. tools/sindhi.py has the same bare(): keep the two alike.
+  const SAME = { "ھ": "ه", "ہ": "ه", "ۃ": "ه", "ە": "ه", "ۀ": "ه", "ة": "ه", "ۂ": "ه", "ی": "ي", "ى": "ي", "ې": "ي", "ك": "ڪ", "ۇ": "و", "ٱ": "ا", "إ": "ا", "ڎ": "ڏ" };
+  // No vowel marks, and one form for each letter, whatever keyboard it was typed on.
+  function bare(w) {
+    return w.normalize("NFKC").replace(/[\u064b-\u065f\u0670\u0640\u200c-\u200f]/g, "").replace(/[ھہۃەۀةۂیىېكۇٱإڎ]/g, c => SAME[c])
+      .replace(/[^\u0620-\u06ff ]|[،؛؟۔٪-٭]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  // An Urdu or Arabic keyboard has no ڪ, and many people leave out the difference between آ and ا.
+  const soft = w => w.replace(/ک/g, "ڪ").replace(/آ/g, "ا"), loose = w => soft(w).replace(/ئ/g, "ي").replace(/ء/g, "");
+  // Base forms to try for an inflected Sindhi word: گهوڙن and گهوڙا are found under گهوڙو, وڃي ٿو under وڃڻ.
+  const ENDS = [["يءَ", ["ي"]], ["يء", ["ي"]], ["ئون", ["ء", ""]], ["يون", ["ي", ""]], ["ين", ["ي", "", "و"]], ["ون", ["", "ڻ"]], ["ان", ["", "ڻ"]], ["ن", ["", "و", "ڻ"]], ["ا", ["و", ""]],
+    ["ندڙ", ["ڻ"]], ["ندو", ["ڻ"]], ["ندي", ["ڻ"]], ["ندا", ["ڻ"]], ["يندو", ["ڻ", "ائڻ"]], ["يل", ["ڻ"]], ["يو", ["ڻ"]], ["ي", ["و", "ڻ", ""]], ["و", ["ڻ", ""]], ["ء", [""]]];
+  function sindhiStems(w) {
+    const o = [];
+    for (const [end, tries] of ENDS) if (w.endsWith(end) && w.length > end.length + 1) for (const t of tries) o.push(w.slice(0, -end.length) + t);
+    return o;
+  }
+  function makeSindhi(index) {
+    const words = index.words, place = new Map(words.map((w, i) => [w, i])), plain = new Map();
+    words.forEach(w => { const k = loose(w); if (plain.has(k)) plain.get(k).push(w); else plain.set(k, [w]); });
+    const has = w => place.has(w), show = w => Object.prototype.hasOwnProperty.call(index.usual, w) ? index.usual[w] : w;
+    function find(q) {
+      const w = bare(q);
+      if (!w) return null;
+      if (has(w)) return { word: w };
+      if (plain.has(loose(w))) return { word: plain.get(loose(w))[0] };
+      for (const s of sindhiStems(w)) { const hit = has(s) ? s : (plain.get(loose(s)) || [])[0]; if (hit) return { word: hit, from: w }; }
+      return null;
+    }
+    function starts(q, n) {
+      const w = bare(q), k = soft(w), out = [];
+      if (!w) return out;
+      if (has(w)) out.push(w);
+      for (const x of words) { if (out.length >= n) break; if (x !== w && (x.startsWith(w) || soft(x).startsWith(k))) out.push(x); }
+      return out;
+    }
+    function near(q, n) {
+      const w = loose(bare(q)), max = w.length < 4 ? 1 : 2, hit = [];
+      if (w.length < 2) return [];
+      words.forEach((x, i) => { const d = distance(w, loose(x), max); if (d <= max) hit.push([d + (x[0] === w[0] ? 0 : 0.6) + Math.min(i / 90000, 0.5), x]); });
+      return hit.sort((a, b) => a[0] - b[0]).slice(0, n).map(h => h[1]);
+    }
+    const twins = w => (plain.get(loose(w)) || []).filter(x => x !== w);      // کتاب and ڪتاب
+    return { find, starts, near, has, show, twins, gloss: w => index.gloss[place.get(w)] || "" };
+  }
+
+  const api = { stems, normal, distance, make, bare, makeSindhi, file: w => (/^[a-z]/.test(w) ? w[0] : "0") + ".json", fileSindhi: w => "sd/" + w.charCodeAt(0).toString(16).padStart(4, "0") + ".json" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Lookup = api;
 })(typeof self !== "undefined" ? self : this);

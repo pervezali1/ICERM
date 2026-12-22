@@ -5,7 +5,8 @@ const Lookup = require("../lookup.js"), Sound = require("../sound.js");
 const dir = path.join(__dirname, "..", "data");
 const index = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
 const entries = {};
-for (const f of fs.readdirSync(dir)) if (f !== "index.json") for (const [w, e] of Object.entries(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")))) {
+const read = f => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")), sayings = read("sayings.json"), learn = read("learn.json");
+for (const f of fs.readdirSync(dir)) if (/^[a-z]\.json$/.test(f)) for (const [w, e] of Object.entries(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")))) {
   assert.strictEqual(Lookup.file(w), f, w);
   entries[w] = e;
 }
@@ -95,6 +96,7 @@ test("every word marked as recorded has its clips, and no clip is left over", ()
   for (const r of ["us", "uk"]) for (const l of fs.readdirSync(path.join(root, "audio", r))) for (const f of fs.readdirSync(path.join(root, "audio", r, l))) clips.add(`audio/${r}/${l}/${f}`);
   let n = 0;
   for (const [w, e] of Object.entries(entries)) if (e.a) e.p.forEach((_, i) => { for (const r of ["us", "uk"]) { assert.ok(clips.delete(decodeURIComponent(Sound.file(w, r, i))), w); n++; } });
+  for (const x of sayings.en) for (const r of ["us", "uk"]) assert.ok(clips.delete(`audio/${r}/sayings/${x.id}.mp3`), x.id);
   assert.deepStrictEqual([...clips], []);
   assert.ok(n > 17000, n);
 });
@@ -116,6 +118,8 @@ test("the packs for offline use hold the same clips", () => {
 test("the service worker saves every file of the page", () => {
   const root = path.join(dir, ".."), sw = fs.readFileSync(path.join(root, "sw.js"), "utf8"), page = JSON.parse(/const PAGE = (\[.*?\]);/.exec(sw)[1]);
   for (const f of page) assert.ok(fs.existsSync(path.join(root, f)), f);
+  const letters = /const SINDHI = "([^"]+)"/.exec(sw)[1].split(" ").map(c => c + ".json");
+  assert.deepStrictEqual([...letters, "index.json"].sort(), fs.readdirSync(path.join(dir, "sd")).sort());
   for (const [, f] of fs.readFileSync(path.join(root, "index.html"), "utf8").matchAll(/<script src="([^"]+)"/g)) assert.ok(page.includes(f), f);
 });
 test("help for the signs, and the choice of a device voice", () => {
@@ -127,6 +131,56 @@ test("help for the signs, and the choice of a device voice", () => {
   assert.strictEqual(Sound.voiceFor([mac[0], google], "en-US", true).name, "Google US English");
   assert.strictEqual(Sound.voiceFor([mac[0], google], "en-US", false).name, "Albert");
   assert.strictEqual(Sound.voiceFor([], "en-US", true), null);
+});
+// ---------- Sindhi to English
+const sdIndex = read("sd/index.json"), sdEntries = {}, lookSd = Lookup.makeSindhi(sdIndex);
+for (const f of fs.readdirSync(path.join(dir, "sd"))) if (f !== "index.json") for (const [w, e] of Object.entries(read("sd/" + f))) { assert.strictEqual(Lookup.fileSindhi(w), "sd/" + f, w); sdEntries[w] = e; }
+
+test("every Sindhi word in the index has an entry with English, under the spelling the search uses", () => {
+  assert.deepStrictEqual([...sdIndex.words].sort(), Object.keys(sdEntries).sort());
+  assert.strictEqual(sdIndex.words.length, sdIndex.gloss.length);
+  assert.strictEqual(sdIndex.stats.words, sdIndex.words.length);
+  for (const [w, e] of Object.entries(sdEntries)) {
+    assert.strictEqual(Lookup.bare(w), w);
+    assert.ok((e.n || []).length || (e.o || []).length, w);
+    for (const n of e.n || []) assert.ok(entries[n], w + " -> " + n);
+    for (const [mark, pos, defs] of e.o || []) { assert.ok(!mark || Lookup.bare(mark) === w, w + " " + mark); assert.strictEqual(typeof pos, "string"); for (const d of defs) { assert.match(d, /[A-Za-z]{2}/, w); assert.doesNotMatch(d, /[\u0900-\u097f<>{}]/, w + ": " + d); assert.ok(d.length < 280, w); } }
+    if (e.h) assert.strictEqual(Lookup.bare(e.h), w);
+  }
+});
+test("common Sindhi words give the right English first", () => {
+  const want = { "محبت": "love", "پاڻي": "water", "ڪتاب": "book", "اسڪول": "school", "ڪن": "ear", "دل": "heart", "ماءُ": "mother", "پيءُ": "father", "گاڏي": "car", "اميد": "hope", "وڻ": "tree", "۾": "in" };
+  for (const [w, n] of Object.entries(want)) assert.strictEqual(sdEntries[lookSd.find(w).word].n[0], n, w);
+});
+test("Sindhi search takes other keyboards, vowel marks and inflected forms", () => {
+  const cases = { "مُحبت": "محبت", "كتاب": "ڪتاب", "ھوا": "هوا", "اسکول": "اسڪول", "گهوڙن": "گهوڙو", "ڪتابن": "ڪتاب", "زندگيءَ": "زندگي", "وڃي": "وڃڻ", "لکندو": "لکڻ", "  دل؟ ": "دل" };
+  for (const [q, w] of Object.entries(cases)) assert.strictEqual((lookSd.find(q) || {}).word, w, q);
+  assert.strictEqual(lookSd.find("ڱڱڱڱ"), null);
+  assert.strictEqual(lookSd.find("hope"), null);
+  assert.strictEqual(lookSd.show("ماء"), "ماءُ");
+  assert.ok(lookSd.starts("محب", 8).slice(0, 2).includes("محبت"));
+  assert.ok(lookSd.near("محببت", 6).includes("محبت"));
+  assert.ok(lookSd.twins("کتاب").includes("ڪتاب"));
+});
+test("almost every Sindhi meaning on the English side can be looked up on the Sindhi side", () => {
+  let all = 0, found = 0;
+  for (const w of index.words.slice(0, 3000)) for (const t of sindhi(entries[w])) { all++; if (lookSd.find(t.replace(/\([^)]*\)/g, " "))) found++; }
+  assert.ok(found / all > 0.97, found / all);
+});
+
+// ---------- idioms, proverbs and lessons
+test("sayings are complete, and those alike point to each other", () => {
+  assert.ok(sayings.en.length > 400 && sayings.sd.length > 180);
+  const ids = new Map([...sayings.en, ...sayings.sd].map(x => [x.id, x]));
+  assert.strictEqual(ids.size, sayings.en.length + sayings.sd.length);
+  for (const x of sayings.en) { assert.match(x.id, /^[a-z0-9-]+$/); assert.match(x.s, /[\u0620-\u06ff]/, x.t); assert.doesNotMatch(x.s, /[A-Za-z]/, x.t); assert.ok(x.e && x.x && "ip".includes(x.k), x.t); for (const l of x.l || []) assert.strictEqual(ids.get(l).l, x.id); }
+  for (const x of sayings.sd) { assert.ok(isNaN(x.t) && x.w && x.e && "ip".includes(x.k), x.t); if (x.l && x.l[0] !== "=") assert.ok(ids.get(x.l).l.includes(x.id), x.t); }
+});
+test("the lessons have all 52 letters, and their words are in the dictionary", () => {
+  assert.strictEqual(new Set(learn.letters.map(x => x[0])).size, 52);
+  assert.ok(learn.days.length >= 60 && learn.sets.length >= 8 && learn.poems.length >= 6);
+  for (const w of [...learn.letters.map(x => x[2]), ...learn.sets.slice(1).flatMap(s => s.words.map(x => x[0]))]) assert.ok(lookSd.find(w), w);
+  for (const [w, how, english, line] of learn.days) { assert.ok(lookSd.find(w), w); assert.match(how, /^[a-z]+$/); assert.ok(english && line, w); }
 });
 if (process.env.FORMS) test("the page and the build script agree on every inflected form", () => {
   const all = JSON.parse(fs.readFileSync(process.env.FORMS, "utf8"));

@@ -12,6 +12,12 @@ The dictionary's word data (`data/*.json`) is put together by `tools/build.py` a
 | Pronunciation of words in neither | The CMU Pronouncing Dictionary, Carnegie Mellon University, converted to IPA | BSD-style |
 | Which part of speech comes first | Word counts from WordNet 3.1, Princeton University; for the small words of English, a list made by hand (`tools/order.txt`) | [WordNet licence](https://wordnet.princeton.edu/license-and-commercial-use) |
 | How common a word is (order of the word list) | [wordfreq](https://github.com/rspeer/wordfreq) 3.1.1, Robyn Speer | Data CC BY-SA 4.0 |
+| Sindhi to English (`data/sd/`) | The list above turned round, together with the two Sindhi to English lists of the same *Sindhi Open Lexicon*: Mewaram 1910, and an older dictionary written in Devanagari that the dataset calls "Devanagari/Sindhi → English" and does not name | Both dictionaries are in the public domain in the United States; dataset CC BY 4.0 |
+| Sindhi proverbs and idioms (`tools/idioms-sd.txt`) | Traditional sayings. Their wording was compared with printed collections of proverbs, among them Rochiram Gajumal's *Hand-Book of Sindhi Proverbs*, and with the example sayings in the Comprehensive Sindhi Dictionary. The word-for-word and English meanings were written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
+| English idioms and proverbs (`tools/idioms-en.txt`) | Traditional sayings. The Sindhi meanings, English explanations and examples were written for this dictionary by Claude, an AI. **The Sindhi is not checked by a Sindhi reader** | |
+| Verses (`tools/learn.txt`) | Shah Abdul Latif Bhittai (1689 to 1752), *Shah Jo Risalo*, in the public domain. The wording was compared with the Sindhi Adabi Board's online edition and a primer of the Sindhi Language Authority. The English was written by Claude, an AI | |
+| Lessons, word of the day (`tools/learn.txt`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
+| Look of the app | The owner's "Sindhi Heritage" design | |
 | Sindhi typeface | Lateef, SIL Global (`fonts/OFL.txt`) | SIL Open Font License 1.1 |
 | Drafts (`d`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
 
@@ -43,4 +49,10 @@ Then rebuild:
 4. `python3 tools/build.py LEXICON WIKT INDEX.SENSE CMU RANK TITLES`
 5. `python3 tools/pronounce.py MISAKI_DIR RANK say.jsonl` turns the pronunciations into signs. MISAKI_DIR holds `us_gold.json`, `us_silver.json`, `gb_gold.json` and `gb_silver.json` from Misaki. Run it after every `build.py`.
 6. If `say.jsonl` asks for clips that are not in `audio/`: `python3 tools/voice.py say.jsonl KOKORO_DIR`, then steps 4 and 5 again. All clips take about an hour on four processor cores. `--again us/h/hope` makes one anew. After any change to the clips, `python3 tools/pack.py` bundles them again for the offline download.
-7. `node --test tests/dictionary.test.js`
+7. `python3 tools/learn.py`, then `python3 tools/sindhi.py LEXICON`, for the lessons and the Sindhi to English side. Run `sindhi.py` again after every `build.py`.
+8. `python3 tools/sayings.py` for the idioms and proverbs. If an English one was added or reworded, `python3 tools/sayings.py say.jsonl` (needs the misaki package), then `voice.py` and `pack.py` as in step 6.
+9. `node --test tests/dictionary.test.js`
+
+## What was changed in the Sindhi to English side
+
+Words are found without their vowel marks, and different forms of a letter count as one. Entries whose English was torn off or only pointed elsewhere were dropped, as were words of abuse and meanings that are only about sex. Mewaram repeats much of the older dictionary, so a meaning that both give is shown once. An English word of our own list that the older dictionaries give too comes first. Apart from the few hundred words of the lessons, the entries were cleaned by rule and have not been read one by one.

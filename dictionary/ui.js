@@ -1,0 +1,109 @@
+"use strict";
+// Small helpers that app.js, pages.js and offline.js share.
+const $ = id => document.getElementById(id);
+
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) n.append(c);
+  return n;
+}
+const sd = (tag, text, more) => el(tag, { class: "sd" + (more ? " " + more : ""), lang: "sd", dir: "rtl" }, text);
+
+const ICONS = {
+  speaker: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11",
+  mark: "M6.5 3.5h11a1 1 0 0 1 1 1v16L12 16l-6.5 4.5v-16a1 1 0 0 1 1-1z",
+  book: "M12 6.5C10 4.8 7 4.2 3 4.3v14.2c4-.1 7 .6 9 2.2 2-1.6 5-2.3 9-2.2V4.3c-4-.1-7 .5-9 2.2zM12 6.5v14.2",
+  quote: "M4 13.5h5.5V7H4zM9.5 13.5c0 2.3-1.4 3.7-3.7 4M14.5 13.5H20V7h-5.5zM20 13.5c0 2.3-1.4 3.7-3.7 4",
+  feather: "M4 20 15 9M20.2 3.8c-3.6-.8-8.2.6-10.9 3.3C6.9 9.5 6.2 13 6.5 17.5c4.5.3 8-.4 10.4-2.8 2.7-2.7 4.1-7.3 3.3-10.9zM9.5 14.5H16",
+  cap: "M12 4.5 1.8 9.5 12 14.5l10.2-5zM6 11.7v4.6c1.7 1.5 3.7 2.2 6 2.2s4.3-.7 6-2.2v-4.6M22.2 9.5v5.5",
+  next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7",
+};
+function icon(name, size) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  for (const [k, v] of Object.entries({ width: size || 22, height: size || 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) s.setAttribute(k, v);
+  const p = document.createElementNS(s.namespaceURI, "path");
+  p.setAttribute("d", ICONS[name]);
+  s.append(p);
+  return s;
+}
+
+// Saved and recent words stay on the device. A saying is kept as "/say/its-name", a word as itself.
+const mem = {};
+const store = {
+  get(k) { try { const v = JSON.parse(localStorage.getItem("icerm-dictionary-" + k)); return Array.isArray(v) ? v.filter(x => typeof x === "string") : []; } catch (e) { return []; } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem("icerm-dictionary-" + k, JSON.stringify(v)); } catch (e) { /* private browsing: lists last until the page closes */ } },
+};
+mem.saved = store.get("saved");
+mem.recent = store.get("recent");
+mem.way = store.get("way");                            // ["sd"] when Sindhi to English was chosen last
+
+// Data files, each fetched once.
+const fetched = new Map();
+function data(name) {
+  if (!fetched.has(name)) {
+    fetched.set(name, fetch("data/" + name).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+    fetched.get(name).catch(() => fetched.delete(name));
+  }
+  return fetched.get(name);
+}
+
+const number = n => n.toLocaleString("en-US");
+const link = (hash, ...kids) => el("a", { href: "#" + (hash[0] === "/" ? hash.split("/").map(encodeURIComponent).join("/") : encodeURIComponent(hash)) }, kids);
+const isSindhi = t => /[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]/.test(t);
+// English with Sindhi words in it: each piece in its own letters and direction.
+const mixed = t => t.split(/([\u0600-\u06ff][\u0600-\u06ff ،]*[\u0600-\u06ff]|[\u0600-\u06ff])/).map((x, i) => i % 2 ? sd("span", x) : x);
+const failed = () => el("div", { class: "card", role: "alert" }, "This page could not be loaded. Check your internet connection and try again.");
+const draft = text => el("span", { class: "tag warn" }, text || "AI draft, not checked yet");
+
+// The round button that saves a word or a saying, and the wide one of the word of the day.
+function saver(key, name, wide) {
+  const on = () => mem.saved.includes(key);
+  const words = () => wide ? [icon("mark", 18), on() ? "Saved" : "Save word"] : [icon("mark")];
+  const b = el("button", { class: wide ? "gold" : "icon", type: "button", "aria-pressed": String(on()), "aria-label": "Save " + name, onclick() {
+    store.set("saved", on() ? mem.saved.filter(x => x !== key) : [key, ...mem.saved]);
+    b.setAttribute("aria-pressed", String(on()));
+    b.replaceChildren(...words());
+  } }, words());
+  return b;
+}
+
+const ISSUES = "https://github.com/pervezali1/ICERM/issues/new";
+// "Share" and "Report a mistake" under a word or a saying.
+function foot(name, key, shown) {
+  const url = location.origin + location.pathname + link(key).getAttribute("href");
+  const share = el("button", { type: "button", async onclick() {
+    try {
+      if (navigator.share) await navigator.share({ title: name, url });
+      else { await navigator.clipboard.writeText(url); share.textContent = "Link copied"; }
+    } catch (err) { if (err.name !== "AbortError") share.textContent = url; }
+  } }, "Share");
+  const report = ISSUES + "?" + new URLSearchParams({ title: `Dictionary: ${name}`, body: `Entry: ${name}\nShown now: ${shown}\n\nWhat should it say?\n` });
+  return el("div", { class: "foot" }, share, el("a", { href: report, target: "_blank", rel: "noopener" }, "Report a mistake (on GitHub)"));
+}
+
+// ---------- the sound of an English word or saying
+let slow = false;
+// The line under the TH of "this" is drawn by the page, because many fonts put the combining one in the wrong place.
+const ipa = text => el("span", { class: "ipa" }, text.split("T\u035fH").flatMap((t, i) => i ? [el("u", null, "TH"), t] : [t]));
+// One button: url is the recorded clip, or null when the device's own voice reads the words.
+function hear(note, words, region, url, sound, label) {
+  const uk = region === "uk";
+  if (url) Sound.ready(url).catch(() => {});
+  const b = el("button", { type: "button", "aria-label": `Hear ${words}${label ? " as " + label : ""}, ${uk ? "British" : "American"}${sound ? " " + sound : ""}`, onclick() {
+    note.hidden = true;
+    b.classList.add("on");
+    Sound.play({ url, word: words, lang: uk ? "en-GB" : "en-US", slow }, problem => { b.classList.remove("on"); if (problem) { note.textContent = problem; note.hidden = false; } });
+  } }, icon("speaker"), el("small", null, uk ? "UK" : "US"), sound ? ipa(sound) : null);
+  return b;
+}
+const slowly = () => {
+  const b = el("button", { type: "button", class: "slow", "aria-pressed": String(slow), onclick() { slow = !slow; b.setAttribute("aria-pressed", String(slow)); } }, "Slow");
+  return b;
+};
+const quiet = () => el("p", { class: "note", role: "status", hidden: true });
