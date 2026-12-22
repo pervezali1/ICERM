@@ -49,7 +49,7 @@ Then rebuild:
 3. `python3 tools/wikt.py kaikki.org-dictionary-English.jsonl.gz words.txt wikt.jsonl`
 4. `python3 tools/build.py LEXICON WIKT INDEX.SENSE CMU RANK TITLES`
 5. `python3 tools/pronounce.py MISAKI_DIR RANK say.jsonl` turns the pronunciations into signs. MISAKI_DIR holds `us_gold.json`, `us_silver.json`, `gb_gold.json` and `gb_silver.json` from Misaki. Run it after every `build.py`.
-6. If `say.jsonl` asks for clips that are not in `audio/`: `python3 tools/voice.py say.jsonl KOKORO_DIR`, then steps 4 and 5 again. All clips take about an hour on four processor cores. `--again us/h/hope` makes one anew. After any change to the clips, `python3 tools/pack.py` bundles them again for the offline download.
+6. If `say.jsonl` asks for clips that are not in `audio/`: `python3 tools/voice.py say.jsonl KOKORO_DIR`, then steps 4 and 5 again. All clips take about an hour on four processor cores. `--again us/h/hope` makes one anew. What is read before and after a word decides how cleanly it starts and ends: `voice.py` has the rule, and `tools/takes.txt` the words that came out clearer another way. After any change to the clips, `python3 tools/pack.py` bundles them again for the offline download.
 7. `python3 tools/learn.py`, then `python3 tools/sindhi.py LEXICON`, for the lessons and the Sindhi to English side. Run `sindhi.py` again after every `build.py`.
 8. `python3 tools/sayings.py` for the idioms and proverbs. If an English one was added or reworded, `python3 tools/sayings.py say.jsonl` (needs the misaki package), then `voice.py` and `pack.py` as in step 6.
 9. `node --test tests/dictionary.test.js`

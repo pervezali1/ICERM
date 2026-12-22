@@ -1,90 +1,269 @@
 # A speech checker heard these words wrongly at first. This is the start that made them come out clear: a sign to read
-# before the word, or none. See voice.py
-uk/a/age	.
-uk/a/ago	.
-uk/a/all	—
-uk/a/any	;
-uk/b/become	.
-uk/b/been	.
-uk/b/between	.
-uk/b/business	.
-uk/f/fire	.
-uk/f/fuck	.
-uk/j/job	.
-uk/l/least	.
-uk/l/living	.
-uk/m/m	.
-uk/m/me	—
-uk/m/mean	;
-uk/m/men	;
-uk/n/name	.
-uk/n/near	;
-uk/n/new	.
-uk/o/off	.
-uk/o/open	.
-uk/o/our	;
-uk/p/pay	.
-uk/p/plan	;
-uk/p/problem	.
-uk/r/read	.
-uk/r/research	;
-uk/r/run	.
-uk/s/since	.
-uk/s/such	;
-uk/s/system	.
-uk/t/thank	;
-uk/t/through	.
-uk/t/to	—
-uk/t/too	—
-uk/t/two	—
-uk/u/understand	.
-uk/w/want	.
-uk/w/was	.
-uk/w/were	.
-uk/w/where	.
-uk/w/while	.
-us/a/ahead	none
-us/a/all	none
-us/a/along	none
-us/a/among	none
-us/a/any	none
-us/a/away	none
-us/b/become	none
-us/b/been	none
-us/c/change	;
-us/e/each	none
-us/e/economic	none
-us/e/eight	none
-us/e/ever	none
-us/f/f	none
-us/f/few	none
-us/f/french	;
-us/f/full	none
-us/g/give	none
-us/g/growth	none
-us/h/h	;
-us/i/its	none
-us/k/keep	;
-us/k/key	—
-us/k/know	—
-us/l/love	none
-us/m/many	none
-us/m/men	none
-us/m/month	none
-us/n/no	—
-us/p/paid	none
-us/p/pay	none
-us/q/question	none
-us/r/rate	none
-us/s/s	none
-us/s/saw	none
-us/s/seen	;
-us/s/since	—
-us/s/six	none
-us/t/t	;
-us/t/thank	;
-us/t/third	none
-us/t/truth	none
-us/w/were	none
-us/w/wife	none
-us/w/won't	;
+# before the word, or none. A full stop at the end of the line: the word is clearer when one is read after it. See voice.py
+uk/a/act none .
+uk/a/add none .
+uk/a/age .
+uk/a/ago .
+uk/a/aid none .
+uk/a/all — .
+uk/a/ambush none .
+uk/a/among none .
+uk/a/analogous none .
+uk/a/any ;
+uk/a/armed none .
+uk/a/arms none .
+uk/a/art none .
+uk/a/as none .
+uk/a/aside none .
+uk/a/ask none .
+uk/a/assets none .
+uk/a/award none .
+uk/b/bad none .
+uk/b/ball none .
+uk/b/ban none .
+uk/b/bank none .
+uk/b/bead none .
+uk/b/become .
+uk/b/bed none .
+uk/b/been .
+uk/b/between .
+uk/b/bird none .
+uk/b/board none .
+uk/b/bob none .
+uk/b/bomb none .
+uk/b/bowl none .
+uk/b/business .
+uk/c/cable none .
+uk/c/camp none .
+uk/c/can none .
+uk/c/cat none .
+uk/c/charge none .
+uk/c/cheap none .
+uk/c/check none .
+uk/c/chief none .
+uk/c/command none .
+uk/c/cook none .
+uk/c/courtyard none .
+uk/c/crash none .
+uk/c/cup none .
+uk/d/dark none .
+uk/d/depth none .
+uk/d/disc none .
+uk/d/dog none .
+uk/d/drop none .
+uk/e/each none .
+uk/e/earth none .
+uk/e/east none .
+uk/e/edge none .
+uk/e/effort none .
+uk/e/estate none .
+uk/e/evolve none .
+uk/f/fact none .
+uk/f/fail none .
+uk/f/fake none .
+uk/f/farm none .
+uk/f/fault none .
+uk/f/feel none .
+uk/f/file none .
+uk/f/film none .
+uk/f/find none .
+uk/f/fire .
+uk/f/firm none .
+uk/f/five none .
+uk/f/flap none .
+uk/f/foot none .
+uk/f/found none .
+uk/f/fourth none .
+uk/f/fuck .
+uk/f/full none .
+uk/f/fun none .
+uk/g/gain none .
+uk/g/gas none .
+uk/g/girl none .
+uk/g/give none .
+uk/g/golf none .
+uk/g/goods none .
+uk/g/got none .
+uk/g/growth none .
+uk/h/hall none .
+uk/h/hand none .
+uk/h/happen none .
+uk/h/hard none .
+uk/h/hearing none .
+uk/h/heat none .
+uk/h/help none .
+uk/h/him none .
+uk/h/hole none .
+uk/h/hope none .
+uk/h/horse none .
+uk/i/ill none .
+uk/i/improve none .
+uk/i/indeed none .
+uk/i/interchange none .
+uk/i/iron none .
+uk/i/it none .
+uk/i/its none .
+uk/j/job . .
+uk/k/keep none .
+uk/k/kick none .
+uk/k/kiss none .
+uk/l/l none .
+uk/l/laid none .
+uk/l/lane none .
+uk/l/least . .
+uk/l/length none .
+uk/l/lights none .
+uk/l/live none .
+uk/l/living .
+uk/l/lord none .
+uk/m/m . .
+uk/m/me —
+uk/m/mean ; .
+uk/m/meaning none .
+uk/m/men ; .
+uk/m/mention none .
+uk/m/mile none .
+uk/m/mixed none .
+uk/m/month none .
+uk/m/mop none .
+uk/m/mouth none .
+uk/n/n none .
+uk/n/name . .
+uk/n/near ;
+uk/n/need none .
+uk/n/new .
+uk/n/nine none .
+uk/n/north none .
+uk/o/of none .
+uk/o/off . .
+uk/o/oil none .
+uk/o/old none .
+uk/o/on none .
+uk/o/open .
+uk/o/our ;
+uk/p/pack none .
+uk/p/part none .
+uk/p/paul none .
+uk/p/pay .
+uk/p/percent none .
+uk/p/phone none .
+uk/p/pick none .
+uk/p/picked none .
+uk/p/plan ;
+uk/p/pool none .
+uk/p/pop none .
+uk/p/port none .
+uk/p/problem .
+uk/p/put none .
+uk/r/range none .
+uk/r/read . .
+uk/r/remove none .
+uk/r/research ;
+uk/r/role none .
+uk/r/roll none .
+uk/r/room none .
+uk/r/run .
+uk/s/sad none .
+uk/s/sane none .
+uk/s/seat none .
+uk/s/seeing none .
+uk/s/seem none .
+uk/s/self none .
+uk/s/sen none .
+uk/s/serve none .
+uk/s/shall none .
+uk/s/shift none .
+uk/s/sign none .
+uk/s/since .
+uk/s/son none .
+uk/s/song none .
+uk/s/source none .
+uk/s/species none .
+uk/s/speed none .
+uk/s/sport none .
+uk/s/stop none .
+uk/s/strange none .
+uk/s/such ;
+uk/s/sun none .
+uk/s/suppose none .
+uk/s/system .
+uk/t/task none .
+uk/t/tax none .
+uk/t/tech none .
+uk/t/thank ;
+uk/t/think none .
+uk/t/third none .
+uk/t/thought none .
+uk/t/through .
+uk/t/to —
+uk/t/too —
+uk/t/top none .
+uk/t/two —
+uk/u/un none .
+uk/u/understand .
+uk/u/up none .
+uk/u/use2 none .
+uk/v/violence none .
+uk/w/want .
+uk/w/warm none .
+uk/w/warning none .
+uk/w/was .
+uk/w/wave none .
+uk/w/well none .
+uk/w/were .
+uk/w/where .
+uk/w/while . .
+uk/w/white none .
+uk/w/whole none .
+uk/w/whom none .
+uk/w/wife none .
+uk/w/worth none .
+uk/w/wrong none .
+uk/w/wrote none .
+uk/y/yard none .
+uk/z/zone none .
+us/a/ahead none
+us/a/all none
+us/a/along none
+us/a/among none
+us/a/any none
+us/a/away none
+us/b/become none
+us/b/been none
+us/c/change ;
+us/e/each none
+us/e/economic none
+us/e/eight none
+us/e/ever none
+us/f/f none
+us/f/few none
+us/f/french ;
+us/f/full none
+us/g/give none
+us/g/growth none
+us/h/h ;
+us/i/its none
+us/k/keep ;
+us/k/key —
+us/k/know —
+us/l/love none
+us/m/many none
+us/m/men none
+us/m/month none
+us/n/no —
+us/p/paid none
+us/p/pay none
+us/q/question none
+us/r/rate none
+us/s/s none
+us/s/saw none
+us/s/seen ;
+us/s/since —
+us/s/six none
+us/t/t ;
+us/t/thank ;
+us/t/third none
+us/t/truth none
+us/w/were none
+us/w/wife none
+us/w/won't ;
