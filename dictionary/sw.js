@@ -1,9 +1,10 @@
 // Service worker for the dictionary: the whole of it, word data included, opens with no connection once the page has been
 // visited. The sound clips are too many for that: those of a word are kept once the word has been looked up, and the page
 // can save all of them as packs in a cache of its own (offline.js). Network first, so a correction shows as soon as there
-// is a connection; the cache is only the fallback. Bump CACHE when the list of files changes. GitHub Pages lets browsers
+// is a connection; the cache is only the fallback. Bump CACHE when the list of files or the shape of the data
+// changes, so that the two never mix. GitHub Pages lets browsers
 // keep a file for 10 minutes, so every fetch asks the server (cache: "no-cache", a quick 304 when nothing changed).
-const CACHE = "icerm-dictionary-v7";
+const CACHE = "icerm-dictionary-v8";
 const PAGE = ["./", "lookup.js", "sound.js", "text.js", "ui.js", "grammar.js", "pages.js", "app.js", "offline.js", "data/index.json", "data/sayings.json", "data/learn.json", "data/grammar.json", "data/sd/index.json", "audio/packs/list.json", "manifest.webmanifest", "fonts/lateef-arabic-400-normal.woff2", "fonts/lateef-arabic-600-normal.woff2", "icons/talk-192.png", "icons/talk-512.png", "icons/talk-maskable-512.png", "icons/talk-apple-180.png"];
 // The words by their first letter; the Sindhi files are named after the letter's number in Unicode.
 const SINDHI = "0622 0626 0627 0628 062a 062b 062c 062d 062e 062f 0630 0631 0632 0633 0634 0635 0636 0637 0638 0639 063a 0641 0642 0644 0645 0646 0647 0648 064a 067a 067b 067d 067e 067f 0680 0684 0686 0687 068a 068c 068d 068f 0699 06a6 06a9 06aa 06af 06b3 06fd 06fe".split(" ");

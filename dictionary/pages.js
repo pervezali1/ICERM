@@ -153,13 +153,12 @@ const Pages = (function () {
   async function learning(what, part) {
     if (what === "sindhi" || !what && inSindhi()) return letters();
     if (/^\d+$/.test(what)) { await lessons(); return words(what); }
-    if (what) return await Grammar.lesson(what, part) || el("div", { class: "card" }, T("This lesson does not exist."), " ", el("a", { href: "#/learn" }, T("All lessons")));
+    if (what) return await Grammar.show(what, part) || el("div", { class: "card" }, T("This lesson does not exist."), " ", el("a", { href: "#/learn" }, T("All lessons")));
     await Promise.all([Grammar.load(), lessons()]);
     return [heading(T("Learn English")),
-      el("p", { class: "note" }, T("Each lesson explains the rules in simple English, with examples you can hear and their meaning in Sindhi. At the end there are questions to practise.")),
-      Grammar.list(),
+      Grammar.home(),
       el("div", { class: "bar" }, el("h2", null, T("Learn Sindhi"))),
-      el("div", { class: "lessons" }, el("a", { href: "#/learn/sindhi" }, sd("b", "ٻ", "n"), el("span", null, el("b", null, T("First words and the alphabet")), el("small", null, T("{0} sets of words, and 52 letters", number(learn.sets.length)))), icon("next", 20))),
+      el("div", { class: "lessons" }, el("a", { class: "red", href: "#/learn/sindhi" }, sd("b", "ٻ"), el("span", null, el("b", null, T("First words and the alphabet")), el("small", null, T("{0} sets of words, and 52 letters", number(learn.sets.length)))), icon("next", 22))),
       Grammar.by()];
   }
   // The letters, sets of first words, and cards to practise them. The cards ask in the language of the app.

@@ -6,38 +6,34 @@
 # text  a paragraph                       use   one point of a list
 # form  how to build it                   yes, no, ask   the same sentence said, denied and asked
 # with  words that often go with it       head, row   a table
-# ex    example | Sindhi                  pair  first way | second way | Sindhi | Sindhi
-# not   wrong | right | why               quiz  question | right answer | wrong | wrong | why
+# ex    example | Sindhi | why it is so   pair  first way | second way | Sindhi | Sindhi | why (the why may be left out)
+# not   wrong | right | why               versus  sentence | sentence | the difference
+# tip   a quick test                      time  marks on a line from 0 to 100, where 50 is now | what it shows
+#       dot 24 wrote = done at once, bar 10 42 was writing = goes on, to 24 50 = its result reaches there, point 27 you called = something else
+# words the words of a sentence, each with its part of speech
 # names what the two ways of a pair are called in this lesson
+# The practice questions are in practice.txt.
 # *Stars* make a word bold. The examples and pairs are recorded: run voice.py after changing the English of one.
 
 == parts-of-speech | Parts of speech | Nouns, verbs, adjectives and the other kinds of words | ڳالهائڻ جا لفظ
 text Every English word does a job in its sentence. These jobs are called the parts of speech. Most books count eight, and the little words *a*, *an* and *the* are often taught with them.
-text Look at this sentence: Wow! She quickly opened the old door and looked at him.
-head Word | Part of speech
-row wow | interjection
-row she, him | pronoun
-row quickly | adverb
-row opened, looked | verb
-row the | article
-row old | adjective
-row door | noun
-row and | conjunction
-row at | preposition
+text Tap a word to see what it is.
+words Wow! interjection; She pronoun; quickly adverb; opened verb; the articles; old adjective; door noun; and conjunction; looked verb; at preposition; him pronoun
 text The same word can do different jobs. In “I *work* here”, work is a verb. In “I like my *work*”, it is a noun. Look at what the word does in the sentence.
 
--- noun | Noun | names a person, place, thing or idea | اسم
+-- noun | Noun | Names a person, place, thing or idea | اسم
 text A noun is a naming word. It names a person (*teacher*), a place (*village*), a thing (*book*) or an idea (*love*).
 use *Proper nouns* name one special person, place or day, and begin with a capital letter: Sara, Karachi, Monday.
 use *Common nouns* name any one of a kind: girl, city, day.
 use *Countable nouns* have a plural: one book, two books. *Uncountable nouns* have none: water, rice, advice.
 use Most plurals end in -s or -es: cats, boxes. Some change in another way: child, children; man, men; foot, feet.
-ex My *sister* is a *doctor*. | منهنجي ڀيڻ ڊاڪٽر آهي.
-ex *Karachi* is a big *city*. | ڪراچي وڏو شهر آهي.
-ex *Honesty* is important. | ايمانداري ضروري آهي.
+ex My *sister* is a *doctor*. | منهنجي ڀيڻ ڊاڪٽر آهي. | Both words name a person.
+ex *Karachi* is a big *city*. | ڪراچي وڏو شهر آهي. | Karachi is the name of one city, so it takes a capital letter. City is any one of a kind.
+ex *Honesty* is important. | ايمانداري ضروري آهي. | You cannot touch honesty, but it is still the name of something.
+tip Put *the* or *my* before the word. If it makes sense, the word is a noun: the teacher, my book.
 not She gave me an advice. | She gave me some advice. | Advice cannot be counted, so it takes no *an* and has no plural.
 
--- pronoun | Pronoun | stands in place of a noun | ضمير
+-- pronoun | Pronoun | Stands in place of a noun | ضمير
 text A pronoun stands in place of a noun, so that you do not have to repeat the noun.
 head Does the action | Receives it | Before a noun | Alone
 row I | me | my | mine
@@ -49,87 +45,85 @@ row we | us | our | ours
 row they | them | their | theirs
 use The words in the third column (my, your, his) stand before a noun: *my* pen. Many books call them possessive adjectives.
 use *This*, *that*, *these* and *those* point to something. *Who*, *what* and *which* ask a question.
-ex Ahmed is my friend. *He* lives near *me*. | احمد منهنجو دوست آهي. هو منهنجي ويجهو رهي ٿو.
-ex This pen is *mine*. | هي قلم منهنجو آهي.
-ex *They* helped *us*. | انهن اسان جي مدد ڪئي.
+ex Ahmed is my friend. *He* lives near *me*. | احمد منهنجو دوست آهي. هو منهنجي ويجهو رهي ٿو. | He stands for Ahmed. Me comes after near, which is a preposition.
+ex This pen is *mine*. | هي قلم منهنجو آهي. | Mine stands alone, for “my pen”.
+ex *They* helped *us*. | انهن اسان جي مدد ڪئي. | They do the action, and we receive it.
+tip Put a name in its place. If the sentence still works, the word is a pronoun: *She* is here, *Sara* is here.
 not Me and Sara went home. | Sara and I went home. | The one who does the action is *I*, not *me*.
 
--- verb | Verb | shows an action or a state | فعل
+-- verb | Verb | Shows an action or a state | فعل
 text A verb says what somebody does, or how somebody or something is. Every full sentence has one.
 use *Action verbs*: run, eat, write, think.
 use *State verbs* say how things are: be, know, like, belong.
 use *Helping verbs* stand before the main verb: *is* running, *has* eaten, *can* swim, *will* go.
 use Learn a verb with its three forms: go, went, gone; write, wrote, written; play, played, played. The third form is called the past participle.
-ex The children *play* in the garden. | ٻار باغ ۾ راند ڪن ٿا.
-ex I *know* the answer. | مون کي جواب جي خبر آهي.
-ex She *can speak* three languages. | هوءَ ٽي ٻوليون ڳالهائي سگهي ٿي.
+ex The children *play* in the garden. | ٻار باغ ۾ راند ڪن ٿا. | Play tells what the children do.
+ex I *know* the answer. | مون کي جواب جي خبر آهي. | Know is not an action but a state.
+ex She *can speak* three languages. | هوءَ ٽي ٻوليون ڳالهائي سگهي ٿي. | Can is the helping verb, and speak is the main verb.
+tip Move the sentence from today to yesterday. The word that changes is the verb: I *play* today, I *played* yesterday.
 not She happy today. | She is happy today. | An English sentence needs a verb, even if it is only *am*, *is* or *are*.
 
--- adjective | Adjective | describes a noun | صفت
+-- adjective | Adjective | Describes a noun | صفت
 text An adjective tells you more about a noun or a pronoun: what kind, which one or how many.
 use It stands before the noun (a *cold* day), or after verbs such as be, look, feel and seem (The day is *cold*).
 use It never changes for the plural: a *big* house, two *big* houses.
 use To compare, short adjectives add -er and -est: tall, taller, the tallest. Long ones take more and most: more beautiful, the most beautiful.
 use A few are special: good, better, the best; bad, worse, the worst.
-ex We live in an *old* house. | اسان پراڻي گهر ۾ رهون ٿا.
-ex This tea is very *sweet*. | هيءَ چانهه ڏاڍي مٺي آهي.
-ex The blue shirt is *cheaper* than the red one. | نيري قميص ڳاڙهي قميص کان سستي آهي.
+ex We live in an *old* house. | اسان پراڻي گهر ۾ رهون ٿا. | What kind of house? An old one.
+ex This tea is very *sweet*. | هيءَ چانهه ڏاڍي مٺي آهي. | Sweet comes after is, but it still describes the tea.
+ex The blue shirt is *cheaper* than the red one. | نيري قميص ڳاڙهي قميص کان سستي آهي. | Two things are compared, so cheap takes -er, and than follows.
+tip Ask about the noun: what kind? which one? how many? The answer is an adjective.
 not This book is more better. | This book is better. | Use *more* or *-er*, never both.
 
--- adverb | Adverb | tells how, when, where or how much | ظرف
+-- adverb | Adverb | Tells how, when, where or how much | ظرف
 text An adverb tells you more about a verb, an adjective or another adverb.
 use How: slowly, well. When: today, soon. Where: here, outside. How often: always, never. How much: very, quite.
 use Many are made from an adjective with -ly: quick, quickly; happy, happily. Some stay the same: fast, hard, late.
 use Always, usually, often and never stand before the main verb, but after be: I *always* walk. I am *always* late.
-ex She speaks *slowly*. | هوءَ آهستي ڳالهائي ٿي.
-ex We *often* eat fish. | اسان اڪثر مڇي کائون ٿا.
-ex It is *very* hot *today*. | اڄ ڏاڍي گرمي آهي.
+ex She speaks *slowly*. | هوءَ آهستي ڳالهائي ٿي. | How does she speak? Slowly.
+ex We *often* eat fish. | اسان اڪثر مڇي کائون ٿا. | How often do we eat it? The word stands before the main verb.
+ex It is *very* hot *today*. | اڄ ڏاڍي گرمي آهي. | Very makes hot stronger, and today tells when.
+tip Ask about the verb: how? when? where? how often? The answer is an adverb.
 not He sings good. | He sings well. | *Good* describes a noun. *Well* tells how somebody does something.
 
--- preposition | Preposition | shows place, time or connection | حرف جر
+-- preposition | Preposition | Shows place, time or connection | حرف جر
 text A preposition stands before a noun or pronoun and connects it with the rest of the sentence. In Sindhi such a word comes after the noun: “on the table” is ميز تي.
 use Place: *in* the room, *on* the table, *at* the door, *under* the bed, *between* the houses.
 use Time: *at* five o'clock, *on* Monday, *in* June, *for* two hours, *since* morning.
 use After a preposition use me, him, her, us, them: *with me*. A verb takes -ing: good *at cooking*.
-ex The book is *on* the table. | ڪتاب ميز تي آهي.
-ex The shop opens *at* eight. | دڪان اٺين وڳي کلي ٿو.
-ex She sat *between* her parents. | هوءَ پنهنجي ماءُ پيءُ جي وچ ۾ ويٺي.
+ex The book is *on* the table. | ڪتاب ميز تي آهي. | On shows the place.
+ex The shop opens *at* eight. | دڪان اٺين وڳي کلي ٿو. | At goes with the time on the clock.
+ex She sat *between* her parents. | هوءَ پنهنجي ماءُ پيءُ جي وچ ۾ ويٺي. | Between is for two: here her mother and her father.
+tip Think of a ball and a box. The word that tells where the ball is, is a preposition: *in* the box, *under* the box, *behind* the box.
 not She is married with a doctor. | She is married to a doctor. | Many words have their own preposition. Learn the two together: married to, afraid of, good at.
 
--- conjunction | Conjunction | joins words or sentences | حرف جملو
+-- conjunction | Conjunction | Joins words or sentences | حرف جملو
 text A conjunction is a joining word.
 use *And*, *but*, *or* and *so* join two equal parts: tea *or* coffee.
 use *Because*, *when*, *if*, *although* and *while* begin a part that cannot stand alone.
 use Some come in pairs: *both* … *and*, *either* … *or*, *neither* … *nor*.
-ex I was tired, *but* I finished the work. | مان ٿڪل هوس، پر مون ڪم پورو ڪيو.
-ex We stayed at home *because* it was raining. | اسان گهر ۾ رهياسين، ڇو ته مينهن وسي رهيو هو.
-ex Take an umbrella *or* a coat. | ڇٽي يا ڪوٽ کڻي وڃو.
+ex I was tired, *but* I finished the work. | مان ٿڪل هوس، پر مون ڪم پورو ڪيو. | But joins two things that do not seem to go together.
+ex We stayed at home *because* it was raining. | اسان گهر ۾ رهياسين، ڇو ته مينهن وسي رهيو هو. | Because gives the reason.
+ex Take an umbrella *or* a coat. | ڇٽي يا ڪوٽ کڻي وڃو. | Or gives a choice.
+tip Take the word out. If two words or two sentences fall apart, it was a conjunction.
 not Although it was late, but we went out. | Although it was late, we went out. | Use *although* or *but*, not both.
 
--- interjection | Interjection | shows a sudden feeling | حرف ندا
+-- interjection | Interjection | Shows a sudden feeling | حرف ندا
 text An interjection is a short word that shows a feeling: joy, surprise, pain or regret. It does not belong to the rest of the sentence, so a comma or an exclamation mark follows it.
 use Wow, oh, ah, ouch, hey, well, alas (an old word for sorrow).
-ex *Wow!* What a beautiful view. | واهه! ڪيڏو سهڻو نظارو آهي.
-ex *Oh no*, I forgot my keys. | اڙي، مون کان چاٻيون وسري ويون.
+ex *Wow!* What a beautiful view. | واهه! ڪيڏو سهڻو نظارو آهي. | It shows surprise and joy.
+ex *Oh no*, I forgot my keys. | اڙي، مون کان چاٻيون وسري ويون. | It shows regret.
 
--- articles | Articles: a, an, the | come before a noun | آرٽيڪل
+-- articles | Articles: a, an, the | Come before a noun | آرٽيڪل
 text *A*, *an* and *the* are called articles. Many books count them as adjectives, others as determiners. Sindhi has no such words, so they need practice.
 use *A* and *an* mean one of many, or something new to the listener: *a* dog, *an* apple.
 use Use *an* before a vowel sound, not before a vowel letter: *an* hour, but *a* university.
 use *The* means that both of you know which one: *the* sun, *the* door behind you.
 use Use no article for things in general and for most names: I like tea. She lives in Pakistan.
-ex I saw *a* bird. *The* bird was green. | مون هڪ پکي ڏٺو. پکي سائو هو.
-ex He is *an* honest man. | هو ايماندار ماڻهو آهي.
+ex I saw *a* bird. *The* bird was green. | مون هڪ پکي ڏٺو. پکي سائو هو. | The first time the bird is new, so it takes a. The second time you know which bird, so it takes the.
+ex He is *an* honest man. | هو ايماندار ماڻهو آهي. | The h is silent, so honest begins with a vowel sound.
+tip Ask: does the listener know which one? If yes, say *the*. If no, say *a* or *an*.
 not The life is beautiful. | Life is beautiful. | Life in general takes no article.
-
-quiz She sings *beautifully*. What part of speech is beautifully? | adverb | adjective | noun | It tells how she sings.
-quiz We walked to the *old* bridge. What part of speech is old? | adjective | adverb | noun | It describes the noun bridge.
-quiz The keys are *in* the box. What part of speech is in? | preposition | conjunction | pronoun | It stands before a noun and shows the place.
-quiz I called, *but* nobody answered. What part of speech is but? | conjunction | preposition | adverb | It joins two sentences.
-quiz I like my *work*. What part of speech is work here? | noun | verb | adjective | After my comes a noun. In “I work here” the same word is a verb.
-quiz Nobody knows *them*. What part of speech is them? | pronoun | noun | adjective | It stands in place of the people's names.
-quiz He drives very ___. | carefully | careful | care | An adverb tells how he drives.
-quiz She is ___ honest person. | an | a | no word | The h of honest is silent, so the word begins with a vowel sound.
 
 == tenses | Tenses | All twelve, with their forms and examples | زمان
 text A tense tells you when something happens. English has three times, *present*, *past* and *future*, and each of them has four forms. That makes twelve tenses.
@@ -140,35 +134,45 @@ row Continuous | I am writing >present-continuous | I was writing >past-continuo
 row Perfect | I have written >present-perfect | I had written >past-perfect | I will have written >future-perfect
 row Perfect continuous | I have been writing >present-perfect-continuous | I had been writing >past-perfect-continuous | I will have been writing >future-perfect-continuous
 
--- present-simple | Present simple | I write every day. | زمان حال
+-- present-simple | Present simple | I *write* every day. | زمان حال
+text Use this tense for what is *usual* or *always true*. It does not mean “at this moment”: I write every day, but perhaps I am not writing now.
+time dot 8; dot 22; dot 36; dot 50; dot 64; dot 78; dot 92 | Again and again: before now, now and after now.
 use Habits, and things that happen again and again: She walks to school.
 use Facts that are always true: Water boils at 100 degrees.
 use Timetables: The train leaves at six.
-form verb, with -s or -es after he, she and it
+use Most verbs add -s: works, writes. After s, sh, ch, x and o they add -es: washes, goes. After a consonant, -y becomes -ies: study, studies.
+form verb (+ -s or -es after he, she and it)
 yes She works here.
 no She does not (doesn't) work here.
 ask Does she work here?
 with always, usually, often, sometimes, never, every day
-ex My father *drinks* tea every morning. | منهنجو پيءُ روز صبح جو چانهه پيئي ٿو.
-ex The sun *rises* in the east. | سج اوڀر مان اڀري ٿو.
-ex I *don't like* cold weather. | مون کي ٿڌي موسم پسند ناهي.
+ex My father *drinks* tea every morning. | منهنجو پيءُ روز صبح جو چانهه پيئي ٿو. | It is his habit. My father is one person, like he, so the verb takes -s.
+ex The sun *rises* in the east. | سج اوڀر مان اڀري ٿو. | It is always true.
+ex I *don't like* cold weather. | مون کي ٿڌي موسم پسند ناهي. | The negative takes do not, and the verb stays in its base form.
+versus I *drink* tea. | I *am drinking* tea. | The first is my habit. The second is what I am doing at this moment.
 not He go to school. | He goes to school. | After he, she and it the verb takes -s or -es.
 
--- present-continuous | Present continuous | I am writing now. | حال استمراري
+-- present-continuous | Present continuous | I *am writing* now. | حال استمراري
+text Use this tense for something that has begun and is not finished yet. It is going on now, or around now.
+time bar 38 62 am writing | It began before now and is not finished.
 use Something that is happening at this moment.
 use Something that is going on around these days: I am reading a good book.
 use A plan that is already arranged: We are meeting at seven tonight.
+use A silent -e drops out before -ing: write, writing. Short verbs double the last letter: sit, sitting.
 form am, is or are + verb with -ing
 yes She is working.
 no She is not (isn't) working.
 ask Is she working?
 with now, right now, at the moment, today
-ex The children *are playing* outside. | ٻار ٻاهر راند ڪري رهيا آهن.
-ex I *am learning* English. | مان انگريزي سکي رهيو آهيان.
-ex We *are visiting* my uncle tomorrow. | سڀاڻي اسان چاچي وٽ وڃي رهيا آهيون.
+ex The children *are playing* outside. | ٻار ٻاهر راند ڪري رهيا آهن. | They began before now and have not stopped.
+ex I *am learning* English. | مان انگريزي سکي رهيو آهيان. | It is going on these days, even if I am not studying at this minute.
+ex We *are visiting* my uncle tomorrow. | سڀاڻي اسان چاچي وٽ وڃي رهيا آهيون. | The visit is already arranged, so this tense can speak of tomorrow.
+versus She *works* in a bank. | She *is working* late today. | The first is her regular job. The second is only for today.
 not I am knowing him. | I know him. | Verbs of state, such as know, like, want and need, are not used in this form.
 
--- present-perfect | Present perfect | I have written the letter. | ماضي قريب
+-- present-perfect | Present perfect | I *have written* the letter. | ماضي قريب
+text This tense joins the past with the present. Something happened before now, and we look at the result *now*. The exact time is not important, so we do not say it.
+time dot 24 have written; to 24 50 | Done at some time before now. The result is here now.
 use Something that happened before now and matters now. You do not say when: I have lost my key.
 use Experience in your life so far: I have never seen snow.
 use Something that began in the past and is still true: She has lived here since 2020.
@@ -177,12 +181,15 @@ yes She has finished.
 no She has not (hasn't) finished.
 ask Has she finished?
 with just, already, yet, ever, never, since, for
-ex I *have finished* my homework. | مون پنهنجو هوم ورڪ پورو ڪري ڇڏيو آهي.
-ex *Have* you ever *seen* the sea? | ڇا توهان ڪڏهن سمنڊ ڏٺو آهي؟
-ex She *has lived* here for ten years. | هوءَ ڏهن سالن کان هتي رهي ٿي.
+ex I *have finished* my homework. | مون پنهنجو هوم ورڪ پورو ڪري ڇڏيو آهي. | The work is done now. It does not matter when I did it.
+ex *Have* you ever *seen* the sea? | ڇا توهان ڪڏهن سمنڊ ڏٺو آهي؟ | Ever means at any time in your life, up to now.
+ex She *has lived* here for ten years. | هوءَ ڏهن سالن کان هتي رهي ٿي. | She came ten years ago and is still here.
+versus I *have lost* my key. | I *lost* my key yesterday. | The first says that I have no key now. The second tells what happened yesterday. Perhaps I have found it since.
 not I have seen him yesterday. | I saw him yesterday. | With a finished time, such as yesterday or last week, use the past simple.
 
--- present-perfect-continuous | Present perfect continuous | I have been writing for an hour.
+-- present-perfect-continuous | Present perfect continuous | I *have been writing* for an hour.
+text Use this tense to say *how long* something has been going on. It began in the past and comes right up to now.
+time bar 18 50 have been writing | It began before now and comes up to now.
 use Something that began earlier and is still going on, or has only just stopped. It tells how long.
 use *For* goes with a length of time (for two days), *since* with the starting point (since Monday).
 form have or has + been + verb with -ing
@@ -190,25 +197,31 @@ yes It has been raining.
 no It has not (hasn't) been raining.
 ask Has it been raining?
 with for, since, all day, how long
-ex I *have been waiting* for an hour. | مان هڪ ڪلاڪ کان انتظار ڪري رهيو آهيان.
-ex It *has been raining* since morning. | صبح کان مينهن وسي رهيو آهي.
+ex I *have been waiting* for an hour. | مان هڪ ڪلاڪ کان انتظار ڪري رهيو آهيان. | I began an hour ago and am still waiting.
+ex It *has been raining* since morning. | صبح کان مينهن وسي رهيو آهي. | Since tells when it began: in the morning.
+versus I *have read* the book. | I *have been reading* the book. | In the first the book is finished. In the second perhaps it is not.
 not I am waiting since morning. | I have been waiting since morning. | For something that began earlier and still goes on, English needs *have been*.
 
--- past-simple | Past simple | I wrote a letter yesterday. | ماضي مطلق
+-- past-simple | Past simple | I *wrote* a letter yesterday. | ماضي مطلق
+text Use this tense for something that is over. It happened at a time that is finished, such as yesterday or last year.
+time dot 24 wrote | Finished, at a time that is over.
 use Something that is finished, at a time that is over.
 use One thing after another in a story: She came in, sat down and smiled.
 use How things were in the past: We lived in Hyderabad then.
-form past form of the verb: -ed for most verbs, a form of their own for many common ones (go, went; see, saw)
+use For went, saw, wrote and other special forms, look at *Irregular verbs* at the end of this lesson.
+form verb with -ed (worked) or its own past form (went)
 yes She worked.
 no She did not (didn't) work.
 ask Did she work?
 with yesterday, last week, two years ago, in 2010
-ex We *visited* our village last week. | اسان گذريل هفتي پنهنجي ڳوٺ وياسين.
-ex She *bought* a new phone. | هن نئون فون خريد ڪيو.
-ex I *didn't see* you at the party. | مون توهان کي دعوت ۾ نه ڏٺو.
+ex We *visited* our village last week. | اسان گذريل هفتي پنهنجي ڳوٺ وياسين. | Last week is over.
+ex She *bought* a new phone. | هن نئون فون خريد ڪيو. | Buy has a past form of its own: bought.
+ex I *didn't see* you at the party. | مون توهان کي دعوت ۾ نه ڏٺو. | The past is already in did, so the verb is see, not saw.
 not I didn't went. | I didn't go. | After did and didn't, the verb stays in its base form.
 
--- past-continuous | Past continuous | I was writing when you called. | ماضي استمراري
+-- past-continuous | Past continuous | I *was writing* when you called. | ماضي استمراري
+text This tense sets the scene. Something had already begun and was still going on at a moment in the past.
+time bar 10 42 was writing; point 27 you called | The long action was going on when the short one happened.
 use Something that was going on at a certain time in the past.
 use A long action that a short one breaks into: I was sleeping *when* the phone rang.
 use Two long actions at the same time: She was reading *while* he was cooking.
@@ -217,33 +230,41 @@ yes She was working.
 no She was not (wasn't) working.
 ask Was she working?
 with while, when, at that time, all evening
-ex I *was cooking* when the phone rang. | جڏهن فون جي گهنٽي وڳي تڏهن مان کاڌو پچائي رهيو هوس.
-ex They *were watching* a film at eight. | اٺين وڳي اهي فلم ڏسي رهيا هئا.
+ex I *was cooking* when the phone rang. | جڏهن فون جي گهنٽي وڳي تڏهن مان کاڌو پچائي رهيو هوس. | The cooking was going on. The phone rang in the middle of it.
+ex They *were watching* a film at eight. | اٺين وڳي اهي فلم ڏسي رهيا هئا. | They began before eight and were not finished at eight.
+versus When she came, I *was cooking*. | When she came, I *cooked*. | In the first I was already cooking. In the second I began after she came.
 not They was playing. | They were playing. | Use *was* after I, he, she and it, and *were* after you, we and they.
 
--- past-perfect | Past perfect | I had written the letter before you came. | ماضي بعيد
+-- past-perfect | Past perfect | I *had written* the letter before you came. | ماضي بعيد
+text When you speak of two things in the past, this tense shows which one came *first*. The first takes had. The later one takes the past simple.
+time dot 12 had written; point 33 you came | One thing was finished before the other happened.
 use The earlier one of two things in the past. It shows clearly which came first.
 form had + past participle
 yes She had left.
 no She had not (hadn't) left.
 ask Had she left?
 with before, after, already, by the time
-ex The train *had left* before we arrived. | اسان جي پهچڻ کان اڳ ريل گاڏي وڃي چڪي هئي.
-ex She was sad because she *had lost* her ring. | هوءَ اداس هئي، ڇو ته هن جي منڊي گم ٿي وئي هئي.
+ex The train *had left* before we arrived. | اسان جي پهچڻ کان اڳ ريل گاڏي وڃي چڪي هئي. | First the train left. Then we arrived.
+ex She was sad because she *had lost* her ring. | هوءَ اداس هئي، ڇو ته هن جي منڊي گم ٿي وئي هئي. | First she lost the ring. Then she was sad.
+versus When I arrived, the bus *left*. | When I arrived, the bus *had left*. | In the first I saw the bus go. In the second it was already gone.
 not I had gone to Karachi last year. | I went to Karachi last year. | For one single event use the past simple. *Had* needs a later event in the past.
 
--- past-perfect-continuous | Past perfect continuous | I had been writing for an hour when you came.
+-- past-perfect-continuous | Past perfect continuous | I *had been writing* for an hour when you came.
+text This is the past perfect with a length of time. It tells *how long* something had been going on before another moment in the past.
+time bar 6 33 had been writing; point 33 you came | It went on for some time, up to a moment in the past.
 use How long something had been going on before another thing happened in the past.
 form had + been + verb with -ing
 yes She had been waiting.
 no She had not (hadn't) been waiting.
 ask Had she been waiting?
 with for, since, before, when
-ex They *had been walking* for two hours when they saw the river. | اهي ٻن ڪلاڪن کان هلي رهيا هئا، جڏهن هنن درياهه ڏٺو.
-ex He was tired because he *had been working* all day. | هو ٿڪل هو، ڇو ته هن سڄو ڏينهن ڪم ڪيو هو.
+ex They *had been walking* for two hours when they saw the river. | اهي ٻن ڪلاڪن کان هلي رهيا هئا، جڏهن هنن درياهه ڏٺو. | They walked for two hours. Then they saw the river.
+ex He was tired because he *had been working* all day. | هو ٿڪل هو، ڇو ته هن سڄو ڏينهن ڪم ڪيو هو. | The work came first, and it made him tired.
 not I was waiting for an hour when the bus came. | I had been waiting for an hour when the bus came. | To say how long, up to another event in the past, use *had been*.
 
--- future-simple | Future simple | I will write tomorrow. | زمان مستقبل
+-- future-simple | Future simple | I *will write* tomorrow. | زمان مستقبل
+text Use *will* for what you expect, what you promise, and what you decide at the moment of speaking.
+time dot 76 will write | It comes after now.
 use What you decide while you speak: The phone is ringing. I will answer it.
 use What you expect or promise: It will be hot tomorrow.
 use For a plan that you already have, *going to* is more usual: I am going to buy a car.
@@ -252,68 +273,108 @@ yes She will come.
 no She will not (won't) come.
 ask Will she come?
 with tomorrow, soon, next week, I think
-ex I *will call* you tonight. | مان توهان کي اڄ رات فون ڪندس.
-ex It *will rain* tomorrow. | سڀاڻي مينهن وسندو.
-ex We *are going to build* a house. | اسان گهر ٺاهڻ وارا آهيون.
+ex I *will call* you tonight. | مان توهان کي اڄ رات فون ڪندس. | It is a promise.
+ex It *will rain* tomorrow. | سڀاڻي مينهن وسندو. | It is what I expect.
+ex We *are going to build* a house. | اسان گهر ٺاهڻ وارا آهيون. | The plan was made before now, so going to fits better than will.
+versus I *will help* you. | I *am going to help* him tomorrow. | With will I decide now, while I speak. With going to I decided before.
 not I will call you when I will arrive. | I will call you when I arrive. | After when, before, until and if, use the present, not *will*.
 
--- future-continuous | Future continuous | This time tomorrow I will be writing.
+-- future-continuous | Future continuous | This time tomorrow I *will be writing*.
+text Think of a moment in the future, and imagine what will be going on in the middle of it.
+time bar 60 92 will be writing; point 76 this time tomorrow | It will have begun before that moment and will not be finished.
 use Something that will be going on at a certain time in the future.
 form will be + verb with -ing
 yes She will be working.
 no She will not (won't) be working.
 ask Will she be working?
 with this time tomorrow, at six tomorrow, all evening
-ex This time tomorrow we *will be flying* to Karachi. | سڀاڻي هن وقت اسان جهاز ۾ ڪراچي وڃي رهيا هونداسين.
-ex Don't call at eight. I *will be sleeping*. | اٺين وڳي فون نه ڪجو. مان ستل هوندس.
+ex This time tomorrow we *will be flying* to Karachi. | سڀاڻي هن وقت اسان جهاز ۾ ڪراچي وڃي رهيا هونداسين. | At that moment we will be in the air.
+ex Don't call at eight. I *will be sleeping*. | اٺين وڳي فون نه ڪجو. مان ستل هوندس. | At eight I will already be asleep.
 
--- future-perfect | Future perfect | I will have written it by Friday.
+-- future-perfect | Future perfect | I *will have written* it by Friday.
+text Look back from a moment in the future. By then, the thing will be finished.
+time dot 65 will have written; point 86 Friday | Finished before a moment in the future.
 use Something that will be finished before a certain time in the future.
 form will have + past participle
 yes She will have left.
 no She will not (won't) have left.
 ask Will she have left?
 with by tomorrow, by Friday, by the time
-ex I *will have finished* the book by Friday. | مان جمعي تائين ڪتاب پورو ڪري چڪو هوندس.
-ex The shop *will have closed* by the time we arrive. | اسان جي پهچڻ تائين دڪان بند ٿي چڪو هوندو.
+ex I *will have finished* the book by Friday. | مان جمعي تائين ڪتاب پورو ڪري چڪو هوندس. | Friday is the last moment. Perhaps I will finish earlier.
+ex The shop *will have closed* by the time we arrive. | اسان جي پهچڻ تائين دڪان بند ٿي چڪو هوندو. | First the shop closes. Then we arrive.
 not By the time you will come, I will have left. | By the time you come, I will have left. | After *by the time* use the present.
 
--- future-perfect-continuous | Future perfect continuous | By noon I will have been writing for three hours.
+-- future-perfect-continuous | Future perfect continuous | By noon I *will have been writing* for three hours.
+text Look back from a moment in the future, and say *how long* something will have been going on by then.
+time bar 57 86 will have been writing; point 86 noon | It will go on for some time, up to a moment in the future.
 use How long something will have been going on at a certain time in the future. People seldom need it in everyday speech.
 form will have been + verb with -ing
 yes She will have been waiting.
 no She will not (won't) have been waiting.
 ask Will she have been waiting?
 with by … for …, by the end of
-ex By June she *will have been teaching* for ten years. | جون تائين هن کي پڙهائيندي ڏهه سال ٿي چڪا هوندا.
+ex By June she *will have been teaching* for ten years. | جون تائين هن کي پڙهائيندي ڏهه سال ٿي چڪا هوندا. | She began teaching ten years before that June.
 
-quiz Be quiet, please. The baby ___ now. | is sleeping | sleeps | slept | It is happening at this moment.
-quiz Water ___ at 100 degrees. | boils | is boiling | has boiled | It is a fact that is always true.
-quiz She ___ tea every morning. | drinks | drink | is drinking | It is a habit, and the verb takes -s after she.
-quiz I ___ him yesterday. | saw | have seen | see | Yesterday is a finished time.
-quiz She ___ here since 2020. | has lived | lives | is living | It began in 2020 and is still true.
-quiz We ___ dinner when the lights went out. | were having | are having | have had | A long action was going on when a short one broke in.
-quiz The train ___ before we reached the station, so we missed it. | had left | has left | leaves | It is the earlier one of two things in the past.
-quiz I ___ for an hour, and the bus is still not here. | have been waiting | am waiting | wait | It began an hour ago and still goes on.
-quiz I will phone you when I ___ home. | get | will get | got | After when, use the present for the future.
-quiz By next Friday I ___ this book. | will have finished | have finished | finished | It will be finished before a time in the future.
+-- irregular | Irregular verbs | Go, went, gone
+text Most verbs add -ed for the past: work, worked, worked. These common verbs have forms of their own. Learn the three together.
+text You need the third form, the past participle, after have and had, and in the passive.
+head Verb | Past | Past participle
+row be | was / were | been
+row become | became | become
+row begin | began | begun
+row break | broke | broken
+row bring | brought | brought
+row buy | bought | bought
+row catch | caught | caught
+row come | came | come
+row do | did | done
+row drink | drank | drunk
+row drive | drove | driven
+row eat | ate | eaten
+row find | found | found
+row forget | forgot | forgotten
+row get | got | got
+row give | gave | given
+row go | went | gone
+row have | had | had
+row know | knew | known
+row leave | left | left
+row lose | lost | lost
+row make | made | made
+row read | read | read
+row say | said | said
+row see | saw | seen
+row send | sent | sent
+row sleep | slept | slept
+row speak | spoke | spoken
+row take | took | taken
+row teach | taught | taught
+row tell | told | told
+row think | thought | thought
+row write | wrote | written
+use Read looks the same in all three forms, but the last two sound like red.
+use Get, got, got is British. Many Americans say gotten for the third form.
 
 == active-passive | Active and passive voice | Who does it, and what is done | فعل معروف ۽ فعل مجهول
 names Active | Passive
-text In an *active* sentence the subject does the action: *Sara* wrote the letter. In a *passive* sentence the subject receives it: *The letter* was written by Sara.
-text Both say the same thing. The active looks at the person who does it, the passive at what is done.
+text In an *active* sentence the subject does the action. In a *passive* sentence the action is done to the subject.
+versus *Sara* wrote the letter. | *The letter* was written by Sara. | In the first, Sara does something. In the second, something is done to the letter.
+text Both say the same thing. Ask yourself what you want to talk about: the one who does it (active), or the thing that is done (passive).
 
--- change | From active to passive | three steps
+-- change | From active to passive | Three steps
+head | First | Verb | Last
+row Active | Sara | wrote | the letter.
+row Passive | The letter | was written | by Sara.
 text Only a verb with an object can become passive. In “Sara wrote the letter”, the object is *the letter*.
 use *Step 1.* The object becomes the subject: The letter …
 use *Step 2.* Put *be* in the same tense as the active verb, and add the past participle: … was written …
 use *Step 3.* If it matters who did it, add *by*: … by Sara.
 form object + form of be + past participle (+ by …)
-pair Sara wrote the letter. | The letter was written by Sara. | سارا خط لکيو. | خط سارا طرفان لکيو ويو.
-pair The police caught the thief. | The thief was caught by the police. | پوليس چور کي پڪڙيو. | چور پوليس هٿان پڪڙيو ويو.
+pair Sara wrote the letter. | The letter was written by Sara. | سارا خط لکيو. | خط سارا طرفان لکيو ويو. | Wrote is past simple, so be becomes *was*. Written is the past participle of write.
+pair The police caught the thief. | The thief was caught by the police. | پوليس چور کي پڪڙيو. | چور پوليس هٿان پڪڙيو ويو. | Caught is past simple, so be becomes *was*.
 not The letter was wrote by Sara. | The letter was written by Sara. | The passive needs the past participle: write, wrote, *written*.
 
--- each-tense | The passive in each tense | clean, is cleaned, was cleaned
+-- each-tense | The passive in each tense | Clean, is cleaned, was cleaned
 text Only the form of *be* changes. The past participle stays the same.
 head Tense | Active | Passive
 row Present simple | She cleans the room. | The room *is cleaned*.
@@ -326,109 +387,115 @@ row Future simple | She will clean the room. | The room *will be cleaned*.
 row Future perfect | She will have cleaned the room. | The room *will have been cleaned*.
 row can, must, should | She must clean the room. | The room *must be cleaned*.
 use The future continuous and the three perfect continuous tenses are hardly ever used in the passive.
+tip Say the sentence with *be* in the same tense. “She is cleaning” is present continuous, and there be is *is being*. So: the room is being cleaned.
 
--- when | When to use the passive | the doer is unknown or not important
+-- when | When to use the passive | The doer is unknown or not important
 use You do not know who did it: My phone *was stolen*.
 use It is not important, or everybody knows: The road *is being repaired*.
 use In news, science and rules: Smoking *is not allowed* here.
 use If you know who did it and it matters, the active is shorter and clearer.
-ex My phone *was stolen* yesterday. | ڪالهه منهنجو فون چوري ٿي ويو.
-ex This road *is being repaired*. | هن رستي جي مرمت ٿي رهي آهي.
-ex English *is spoken* in many countries. | انگريزي ڪيترن ئي ملڪن ۾ ڳالهائي وڃي ٿي.
+ex My phone *was stolen* yesterday. | ڪالهه منهنجو فون چوري ٿي ويو. | I do not know who took it.
+ex This road *is being repaired*. | هن رستي جي مرمت ٿي رهي آهي. | Everybody knows that road workers do it.
+ex English *is spoken* in many countries. | انگريزي ڪيترن ئي ملڪن ۾ ڳالهائي وڃي ٿي. | People in general speak it, so nobody is named.
+versus Somebody *stole* my phone. | My phone *was stolen*. | Both are right. The second begins with what matters to me, the phone.
 
 -- questions | Questions and “not” | Was it broken? It was not broken.
 use *Not* comes after the first helping verb: The room *was not* cleaned.
 use In a question the first helping verb comes before the subject: *Was* the room cleaned?
-pair They did not invite her. | She was not invited. | انهن هن کي دعوت نه ڏني. | هن کي دعوت نه ڏني وئي.
-pair Did Ahmed break the window? | Was the window broken by Ahmed? | ڇا احمد دري ڀڳي؟ | ڇا دري احمد هٿان ڀڳي؟
+pair They did not invite her. | She was not invited. | انهن هن کي دعوت نه ڏني. | هن کي دعوت نه ڏني وئي. | Did not invite is past simple, so it becomes was not invited.
+pair Did Ahmed break the window? | Was the window broken by Ahmed? | ڇا احمد دري ڀڳي؟ | ڇا دري احمد هٿان ڀڳي؟ | Was comes before the subject, the window.
 
--- two-objects | Verbs with two objects | give, send, show, tell
+-- two-objects | Verbs with two objects | Give, send, show, tell
 text Verbs such as give have two objects: a person and a thing. Either can become the subject. The person is more usual.
 use Sara was given a prize.
 use A prize was given to Sara.
-pair They gave Sara a prize. | Sara was given a prize. | انهن سارا کي انعام ڏنو. | سارا کي انعام ڏنو ويو.
+pair They gave Sara a prize. | Sara was given a prize. | انهن سارا کي انعام ڏنو. | سارا کي انعام ڏنو ويو. | The one who gave the prize is not important, so there is no by.
 
 -- commands | Commands | Let the door be opened.
 text School books turn a command into the passive with *let*. You will meet it in exams, but people seldom say it.
 form let + object + be + past participle
 pair Open the door. | Let the door be opened. | در کوليو. | در کوليو وڃي.
 
-quiz The letter ___ by Sara yesterday. | was written | wrote | was wrote | The passive is a form of be with the past participle.
-quiz This house ___ in 1950. | was built | built | has built | The house did not build. It was built, at a finished time.
-quiz The bridge ___ now, so we cannot use it. | is being repaired | is repairing | was repaired | It is happening now, so be is in the present continuous.
-quiz The work must ___ today. | be finished | finish it | be finishing | After must comes be and the past participle.
-quiz Say it in the passive: Ahmed opened the door. | The door was opened by Ahmed. | The door is opened by Ahmed. | The door had opened Ahmed. | Opened is past simple, so be becomes was.
-quiz Say it in the passive: They have sold the car. | The car has been sold. | The car was been sold. | The car have sold. | Have sold is present perfect, so be becomes has been.
-quiz Which sentence cannot become passive? | He sleeps well. | She wrote a poem. | They built a wall. | Sleep has no object.
-quiz English ___ in many countries. | is spoken | speaks | is speaking | English does not speak. People speak it.
-
 == conditionals | Conditional sentences | If it rains, we will stay at home | شرطيه جملا
-text A conditional sentence has two parts: the *condition*, which begins with *if*, and the *result*.
+text A conditional sentence says that one thing depends on another. It has two parts: the *condition*, which begins with *if*, and the *result*.
+versus *If it rains,* | *we will stay at home.* | We stay only when there is rain.
 text Either part can come first. When the if part comes first, put a comma after it: If it rains, we will stay. We will stay if it rains.
-head Type | If part | Result | Meaning
-row Zero >zero | present simple | present simple | always true
-row First >first | present simple | will + verb | possible
-row Second >second | past simple | would + verb | not real now
-row Third >third | had + past participle | would have + past participle | too late to change
+text To choose the right type, ask two questions. Can it really happen? Is it about now, the future or the past?
 
--- zero | Zero conditional | If you heat ice, it melts.
+-- compare | The four types side by side | One situation, four meanings
+text The words are almost the same, but each type says something different about my time.
+head Sentence | What it tells you
+row If I *have* time, I *cook*. | I cook every time I am free.
+row If I *have* time, I *will cook*. | Perhaps I will be free today.
+row If I *had* time, I *would cook*. | I have no time now, so I do not cook.
+row If I *had had* time, I *would have cooked*. | I had no time then, so I did not cook.
+head Type | If part | Result | Meaning
+row Zero | present simple | present simple | always true
+row First | present simple | will + verb | possible
+row Second | past simple | would + verb | not real now
+row Third | had + past participle | would have + past participle | too late to change
+
+-- zero | Zero conditional | If you *heat* ice, it *melts*.
+text The result comes *every time*. Here if and whenever mean the same.
 use Things that are always true: facts, rules and habits. You can say *when* in place of *if*.
 form if + present simple, present simple
-ex If you *heat* ice, it *melts*. | جيڪڏهن برف کي گرم ڪجي ته اها ڳري ٿي وڃي.
-ex If I *drink* coffee at night, I *don't sleep* well. | جيڪڏهن مان رات جو ڪافي پيئان ٿو ته مون کي چڱي ننڊ نٿي اچي.
+ex If you *heat* ice, it *melts*. | جيڪڏهن برف کي گرم ڪجي ته اها ڳري ٿي وڃي. | Ice always melts in the heat.
+ex If I *drink* coffee at night, I *don't sleep* well. | جيڪڏهن مان رات جو ڪافي پيئان ٿو ته مون کي چڱي ننڊ نٿي اچي. | It happens to me every time.
 
--- first | First conditional | If it rains, we will stay at home.
+-- first | First conditional | If it *rains*, we *will stay* at home.
+text It may happen or it may not, but it is a *real possibility*.
 use Something that can really happen, and its result.
 use In place of will you can use can, may, should or a command: If you see Sara, tell her.
 form if + present simple, will + verb
-ex If it *rains*, we *will stay* at home. | جيڪڏهن مينهن وسيو ته اسان گهر ۾ رهنداسين.
-ex If you *study* hard, you *will pass*. | جيڪڏهن توهان محنت سان پڙهندا ته پاس ٿي ويندا.
+ex If it *rains*, we *will stay* at home. | جيڪڏهن مينهن وسيو ته اسان گهر ۾ رهنداسين. | We do not know yet if it will rain.
+ex If you *study* hard, you *will pass*. | جيڪڏهن توهان محنت سان پڙهندا ته پاس ٿي ويندا. | The studying is possible, and passing is its result.
 not If it will rain, we will stay at home. | If it rains, we will stay at home. | *Will* belongs in the result, not in the if part.
 
--- second | Second conditional | If I had more time, I would learn French.
+-- second | Second conditional | If I *had* more time, I *would learn* French.
+text You *imagine* something that is different from how things are now.
 use Something that is not real now, or not likely. The verb looks past, but the meaning is now.
 use With be, careful English has *were* for everybody: If I *were* rich. In everyday speech you also hear “if I was”.
 use In place of would you can use *could* (be able to) or *might* (perhaps).
 form if + past simple, would + verb
-ex If I *had* more time, I *would learn* French. | جيڪڏهن مون وٽ وڌيڪ وقت هجي ها ته مان فرينچ سکان ها.
-ex If I *were* you, I *would wait*. | جيڪڏهن مان توهان جي جاءِ تي هجان ها ته انتظار ڪريان ها.
+ex If I *had* more time, I *would learn* French. | جيڪڏهن مون وٽ وڌيڪ وقت هجي ها ته مان فرينچ سکان ها. | In fact I do not have more time.
+ex If I *were* you, I *would wait*. | جيڪڏهن مان توهان جي جاءِ تي هجان ها ته انتظار ڪريان ها. | I am not you. This is a polite way to give advice.
+versus If I *win*, I *will buy* a house. | If I *won*, I *would buy* a house. | In the first I think that I may win. In the second I am only dreaming.
 not If I would have a car, I would drive. | If I had a car, I would drive. | *Would* belongs in the result, not in the if part.
 
--- third | Third conditional | If you had called me, I would have helped you.
+-- third | Third conditional | If you *had called* me, I *would have helped* you.
+text You look back and imagine a *different past*. Nothing can be changed any more.
 use Something in the past that did not happen. It is too late to change it. We often use it for regret.
 form if + had + past participle, would have + past participle
-ex If you *had called* me, I *would have helped* you. | جيڪڏهن توهان مون کي فون ڪريو ها ته مان توهان جي مدد ڪريان ها.
-ex If they *had left* earlier, they *would have caught* the train. | جيڪڏهن اهي سوير نڪرن ها ته کين ريل گاڏي ملي وڃي ها.
+ex If you *had called* me, I *would have helped* you. | جيڪڏهن توهان مون کي فون ڪريو ها ته مان توهان جي مدد ڪريان ها. | In fact you did not call, and I did not help you.
+ex If they *had left* earlier, they *would have caught* the train. | جيڪڏهن اهي سوير نڪرن ها ته کين ريل گاڏي ملي وڃي ها. | In fact they left late and missed the train.
 not If he would have studied, he would have passed. | If he had studied, he would have passed. | The if part takes *had*, not *would have*.
 
--- mixed | Mixed conditional | If I had eaten breakfast, I would not be hungry now.
+-- mixed | Mixed conditional | If I *had eaten* breakfast, I *would not be* hungry now.
+text The cause is in the past, but you feel the result now.
 use The condition is in the past, and the result is now.
 form if + had + past participle, would + verb
-ex If I *had eaten* breakfast, I *would not be* hungry now. | جيڪڏهن مان ناشتو ڪريان ها ته هاڻي مون کي بک نه لڳي ها.
+ex If I *had eaten* breakfast, I *would not be* hungry now. | جيڪڏهن مان ناشتو ڪريان ها ته هاڻي مون کي بک نه لڳي ها. | I ate nothing this morning, and now I am hungry.
 
--- unless | Unless and as long as | other words for if
+-- unless | Unless and as long as | Other words for if
+text These words can stand in place of if.
 use *Unless* means if not: You will miss the bus unless you hurry.
 use *As long as* and *provided that* mean only if.
-ex You will miss the bus *unless* you hurry. | جيڪڏهن توهان تڪڙ نه ڪئي ته بس نڪري ويندي.
-ex You can borrow my book *as long as* you return it. | توهان منهنجو ڪتاب کڻي سگهو ٿا، بشرطيڪ واپس ڪريو.
+ex You will miss the bus *unless* you hurry. | جيڪڏهن توهان تڪڙ نه ڪئي ته بس نڪري ويندي. | If you do not hurry, the bus will go without you.
+ex You can borrow my book *as long as* you return it. | توهان منهنجو ڪتاب کڻي سگهو ٿا، بشرطيڪ واپس ڪريو. | Only if you return it.
 not Unless you don't hurry, you will be late. | Unless you hurry, you will be late. | *Unless* already has not in it.
-
-quiz If it rains tomorrow, we ___ at home. | will stay | stayed | would have stayed | It can really happen, so the result takes will.
-quiz If you ___ ice, it melts. | heat | heated | will heat | It is always true: present simple in both parts.
-quiz If he ___ a car, he would drive to work. | had | has | will have | Would in the result shows that it is not real now, so the if part is past simple.
-quiz If I ___ you, I would wait. | were | am | will be | In sentences that are not real, careful English uses were.
-quiz If she had studied, she ___ the exam last year. | would have passed | will pass | passes | It is in the past and cannot change.
-quiz If I had eaten breakfast, I ___ hungry now. | would not be | will not be | am not | The condition is past and the result is now.
-quiz You will be late ___ you hurry. | unless | if | because | Unless means if not.
-quiz Which sentence is right? | If you see Sara, tell her. | If you will see Sara, tell her. | If you would see Sara, tell her. | The if part takes the present, without will or would.
 
 == direct-indirect | Direct and indirect speech | Telling what somebody said | سڌو ۽ اڻ سڌو بيان
 names Direct | Indirect
-text *Direct speech* gives the exact words, inside quotation marks: Sara said, “I am tired.”
-text *Indirect speech* tells what somebody said without the exact words: Sara said that she was tired. It is also called reported speech. It has no quotation marks, and you may leave out *that*.
+text *Direct speech* gives the exact words, inside quotation marks. *Indirect speech* tells what somebody said without the exact words. It is also called reported speech.
+versus Sara said, *“I am tired.”* | Sara said that *she was tired*. | The person changed (I, she) and the tense moved back (am, was).
+text Four things can change:
+use The *quotation marks* go. You can put *that* in their place, or leave it out.
+use The *person* changes: I becomes she.
+use The *tense* moves back: am becomes was.
+use Words of *time and place* move too: tomorrow becomes the next day.
 
--- tense | The tense moves back | am becomes was, will becomes would
-text When the reporting verb is in the past (said, told, asked), the other verb usually moves one step back into the past.
+-- tense | The tense moves back | Am becomes was, will becomes would
+text When the reporting verb is in the past (said, told, asked), the other verb usually moves one step back into the past. The words were true when Sara spoke, and that moment is over.
 head Direct | Indirect
 row “I *like* tea.” | She said she *liked* tea.
 row “I *am reading*.” | She said she *was reading*.
@@ -441,7 +508,7 @@ row “I *may* come.” | She said she *might* come.
 row “I *must* go.” | She said she *had to* go.
 use It does not move when the reporting verb is in the present: Sara *says* she *is* tired.
 use It may stay when the words are still true: The teacher said that the earth *goes* round the sun.
-pair Sara said, “I am tired.” | Sara said that she was tired. | سارا چيو: ”مان ٿڪل آهيان.“ | سارا چيو ته هوءَ ٿڪل آهي.
+pair Sara said, “I am tired.” | Sara said that she was tired. | سارا چيو: ”مان ٿڪل آهيان.“ | سارا چيو ته هوءَ ٿڪل آهي. | I becomes she, and am becomes was.
 
 -- words | Other words change too | I, today, tomorrow, here
 text Think about who is speaking now, and when and where. *I* becomes he or she, *my* becomes his or her, and words of time and place move as well.
@@ -456,39 +523,34 @@ row two days ago | two days before
 row here | there
 row this, these | that, those
 use If you tell it on the same day or in the same place, these words can stay.
-pair Ahmed said, “I will come tomorrow.” | Ahmed said that he would come the next day. | احمد چيو: ”مان سڀاڻي ايندس.“ | احمد چيو ته هو ٻئي ڏينهن ايندو.
+pair Ahmed said, “I will come tomorrow.” | Ahmed said that he would come the next day. | احمد چيو: ”مان سڀاڻي ايندس.“ | احمد چيو ته هو ٻئي ڏينهن ايندو. | I becomes he, will becomes would, and tomorrow becomes the next day.
 
 -- questions | Questions | He asked where I lived.
+text First look at the kind of question: can the answer be yes or no?
 use A question with yes or no as its answer takes *if* or *whether*.
 use Other questions keep their question word: who, what, where, when, why, how.
 use The words stand in the order of a plain sentence. There is no do, does or did, and no question mark.
-pair She asked, “Do you like fish?” | She asked if I liked fish. | هن پڇيو: ”ڇا توهان کي مڇي پسند آهي؟“ | هن پڇيو ته ڇا مون کي مڇي پسند آهي.
-pair He asked, “Where do you live?” | He asked where I lived. | هن پڇيو: ”توهان ڪٿي رهو ٿا؟“ | هن پڇيو ته مان ڪٿي رهان ٿو.
+pair She asked, “Do you like fish?” | She asked if I liked fish. | هن پڇيو: ”ڇا توهان کي مڇي پسند آهي؟“ | هن پڇيو ته ڇا مون کي مڇي پسند آهي. | The answer is yes or no, so it takes if. Do disappears, and like becomes liked.
+pair He asked, “Where do you live?” | He asked where I lived. | هن پڇيو: ”توهان ڪٿي رهو ٿا؟“ | هن پڇيو ته مان ڪٿي رهان ٿو. | Where stays. Do disappears, and live becomes lived.
 not He asked where did I live. | He asked where I lived. | First the person, then the verb, as in a plain sentence.
 
 -- commands | Commands and requests | She told me to wait.
+text A command has no tense, so nothing moves back. Put *to* before the verb.
 form told or asked + person + to + verb
 use For “don't”, put *not* before to: told us *not to* go.
 use *Ask* is for a polite request, *tell* and *order* are for a command.
-pair The doctor said, “Drink more water.” | The doctor told me to drink more water. | ڊاڪٽر چيو: ”وڌيڪ پاڻي پيئو.“ | ڊاڪٽر مون کي وڌيڪ پاڻي پيئڻ لاءِ چيو.
-pair Mother said, “Don't go out.” | Mother told us not to go out. | ماءُ چيو: ”ٻاهر نه وڃو.“ | ماءُ اسان کي چيو ته ٻاهر نه وڃو.
+pair The doctor said, “Drink more water.” | The doctor told me to drink more water. | ڊاڪٽر چيو: ”وڌيڪ پاڻي پيئو.“ | ڊاڪٽر مون کي وڌيڪ پاڻي پيئڻ لاءِ چيو. | Drink becomes to drink.
+pair Mother said, “Don't go out.” | Mother told us not to go out. | ماءُ چيو: ”ٻاهر نه وڃو.“ | ماءُ اسان کي چيو ته ٻاهر نه وڃو. | Don't go becomes not to go.
 
--- say-tell | Say or tell? | say something, tell somebody
+-- say-tell | Say or tell? | Say something, tell somebody
+text Both mean the same, but the words after them are different.
 use *Say* needs no person: She *said* that she was busy.
 use *Tell* needs a person after it: She *told me* that she was busy.
 use Other verbs say more in one word: promise, explain, warn, advise, suggest, admit.
-ex She *told me* that the shop was closed. | هن مون کي ٻڌايو ته دڪان بند هو.
+ex She *told me* that the shop was closed. | هن مون کي ٻڌايو ته دڪان بند هو. | Me is the person, so the verb is told.
+versus She *said* that she was busy. | She *told me* that she was busy. | After said comes the message. After told comes the person, and then the message.
 not She said me to wait. | She told me to wait. | *Say* cannot take the person directly after it.
 
 -- exclamations | Exclamations | What a beautiful garden!
 text Words such as what a and how disappear. Use *exclaimed*, or say the feeling: said with joy, said sadly.
-pair Ahmed said, “What a beautiful garden!” | Ahmed exclaimed that it was a very beautiful garden. | احمد چيو: ”ڪيڏو سهڻو باغ آهي!“ | احمد خوش ٿي چيو ته باغ ڏاڍو سهڻو آهي.
-
-quiz “I am tired.” Sara said that she ___ tired. | was | am | were | After said, the verb moves one step back: am becomes was.
-quiz “I will come.” He said that he ___ come. | would | had | did | Will becomes would.
-quiz “I have lost my key.” She said that she ___ her key. | had lost | loses | will lose | Have lost becomes had lost.
-quiz “Where do you live?” He asked me ___. | where I lived | where did I live | where do I live | The order is that of a plain sentence, without do or did.
-quiz “Do you like tea?” She asked ___ I liked tea. | if | that | do | A question with yes or no as its answer takes if or whether.
-quiz “Sit down.” The teacher told us ___ down. | to sit | sit | sitting | A command becomes to and the verb.
-quiz “I will call tomorrow.” A week ago he said he would call ___. | the next day | tomorrow | yesterday | Seen from a week later, tomorrow is the next day.
-quiz She ___ me that she was busy. | told | said | asked | Tell takes a person after it. Say does not.
+pair Ahmed said, “What a beautiful garden!” | Ahmed exclaimed that it was a very beautiful garden. | احمد چيو: ”ڪيڏو سهڻو باغ آهي!“ | احمد خوش ٿي چيو ته باغ ڏاڍو سهڻو آهي. | Exclaimed shows the feeling, and very takes the place of what a.
