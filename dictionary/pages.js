@@ -117,14 +117,14 @@ const Pages = (function () {
     const parts = inSindhi() ? [] : [translator()];
     if (learn) {
       const own = inSindhi(), first = x => x[2].split(",")[0], days = own ? learn.days : learn.days.filter(x => look.has(first(x)));
-      const x = days[today() % days.length], [w, , english, s, e] = x, word = first(x);
+      const x = days[today() % days.length], [w, , english, s, e, checked] = x, word = first(x);
       parts.push(el("section", { class: "day", "aria-label": T("Word of the day") },
         el("div", { class: "labels" }, el("span", null, T("Word of the day"))),
         el("p", { class: "word" }, link(own ? Lookup.bare(w) : word, own ? sd("b", w) : en("b", capital(word)))),
         el("p", { class: "how" }, own ? en("bdi", capital(english)) : sd("span", w)),
         el("div", { class: "line" }, own ? [sd("p", s), en("p", e)] : [en("p", e), sd("p", s)]),
         own ? saver(Lookup.bare(w), w, true) : saver(word, word, true),
-        el("p", { class: "tiny" }, T("Example sentence by AI, not checked yet"))));
+        checked ? null : el("p", { class: "tiny" }, T("Example sentence by AI, not checked yet"))));
     }
     parts.push(el("div", { class: "bar" }, el("h2", null, explored())), el("div", { class: "tiles home" }, tiles()));
     if (mem.recent.length) parts.push(await recent(8));

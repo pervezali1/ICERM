@@ -20,9 +20,10 @@ def main():
         elif l.startswith("== "):
             rows, width = out[l[3:]], WIDTH[l[3:]]
         elif l and not l.startswith("#"):
-            row = [x.strip() for x in l.split("|")]
+            checked = rows is out["days"] and l.startswith("+ ")
+            row = [x.strip() for x in l[2 * checked:].split("|")]
             assert len(row) == width and all(row), (i, l)
-            rows.append(row)
+            rows.append(row + [1] * checked)       # 1: a Sindhi reader has checked the sentence
     for p in out["poems"]:
         p[0] = [x.strip() for x in p[0].split("/")]
     assert len(out["letters"]) == 52
