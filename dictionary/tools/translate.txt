@@ -43,6 +43,11 @@ say maybe | ٿي سگهي ٿو
 say of course | بلڪل
 say how are you | توهان ڪيئن آهيو؟
 say how are you doing | توهان ڪيئن آهيو؟
+# the Sindhi of the next four is a Sindhi reader's own (Dec 23, 2026)
+say how is everything going on | سڀ ڪجهه ڪيئن پيو هلي؟
+say how is everything going | سڀ ڪجهه ڪيئن پيو هلي؟
+say how's everything going on | سڀ ڪجهه ڪيئن پيو هلي؟
+say how's everything going | سڀ ڪجهه ڪيئن پيو هلي؟
 say i am fine | مان ٺيڪ آهيان
 say i'm fine | مان ٺيڪ آهيان
 say i am fine thank you | مان ٺيڪ آهيان، مهرباني
@@ -178,6 +183,12 @@ name Google | گوگل
 
 use farmer | cultivator
 use farmers | peasants
+
+# "How is your work going?" asks about now, so پيو هلي, as in the reader's sentence "How is everything going on?" above
+when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلندو آهي|هلي ٿو | پيو هلي
+when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلندي آهي|هلي ٿي | پئي هلي
+when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلندا آهن|هلن ٿا | پيا هلن
+when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلنديون آهن|هلن ٿيون | پيون هلن
 
 # "He is copying me" is هو منهنجي نقل ڪري رهيو آهي, not مون کي (corrected by a Sindhi reader, Dec 23, 2026).
 # So whoever is copied takes جي, as the model itself writes after "imitate", and the verb goes with نقل, a feminine word.
