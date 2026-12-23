@@ -150,7 +150,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   .say button.on { border-color: var(--accent); background: var(--card); }
   .say button.on svg { animation: beat .6s ease-in-out infinite alternate; }
   @keyframes beat { to { opacity: .35; } }
-  @media (prefers-reduced-motion: reduce) { .say button.on svg, .example .icon.on svg, #mic.on { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .say button.on svg, .play.on svg, #mic.on { animation: none; } }
   .say .slow { padding: 6px 16px; background: none; }
   .say .slow[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .say .as { flex-basis: 100%; font-style: italic; font-weight: 600; color: var(--accent); margin-bottom: -4px; }
@@ -293,72 +293,189 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   [data-way="en"] .in-sd, [data-way="sd"] .in-en { display: none; }
   .in-sd a { direction: ltr; unicode-bidi: isolate; }
 
-  /* the grammar lessons */
-  .lessons { display: grid; gap: 10px; margin-top: 12px; }
-  .lessons a { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); text-decoration: none; }
-  .lessons a:hover { border-color: var(--accent); }
-  .lessons .n { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--gold); color: var(--on-gold); font-size: 18px; line-height: 1; }
-  .lessons .n.sd { font-size: 27px; }
+  /* the grammar lessons: each has a colour of its own, --field for areas under white text and --tint for text and lines */
+  .indigo { --field: #243d53; --tint: #2b5680; --wash: #e9eff5; }
+  .red { --field: #842f3d; --tint: #9a3041; --wash: #f8e9ea; }
+  .teal { --field: #1d5750; --tint: #1f665d; --wash: #e4f1ee; }
+  .earth { --field: #75491a; --tint: #8a5210; --wash: #f8eedd; }
+  .plum { --field: #57345f; --tint: #74427f; --wash: #f3eaf5; }
+  @media (prefers-color-scheme: dark) {
+    .indigo { --field: #2b4d6b; --tint: #a5cbec; --wash: #1f3750; }
+    .red { --field: #7d2e3b; --tint: #f2a9b1; --wash: #3b2532; }
+    .teal { --field: #1f5f57; --tint: #8fd6c9; --wash: #17393f; }
+    .earth { --field: #754a1c; --tint: #eec084; --wash: #37301f; }
+    .plum { --field: #61406a; --tint: #dcb2e6; --wash: #322a45; }
+  }
+  .lead { font-size: 18px; line-height: 1.55; margin-top: 14px; }
+  .title + .grammar > .lead:first-child { margin-top: 0; }
+  .grammar h3 { margin: 28px 0 10px; padding: 0; border: 0; font-size: 18px; color: var(--ink); }
+  .grammar p .sd { font-size: 1.35em; line-height: 1.2; }
+  .grammar .label { display: block; font-size: 14px; font-weight: 650; color: var(--soft); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-top: 12px; }
+  .progress { margin-top: 16px; }
+  .progress p { font-size: 15px; font-weight: 600; }
+  .progress div { height: 10px; margin-top: 6px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+  .progress i { display: block; height: 100%; background: var(--gold); }
+  .lessons { display: grid; gap: 12px; margin-top: 16px; }
+  .lessons a { display: flex; align-items: center; gap: 16px; min-height: 92px; padding: 16px 14px 16px 18px; border-radius: 20px; background: var(--field); color: #ffffff; text-decoration: none; }
+  .lessons a > .sd { width: 30px; font-size: 44px; line-height: 1; text-align: center; color: var(--gold); }
+  .lessons a:hover { filter: brightness(1.12); }
+  .lessons svg { flex: none; }
+  .lessons svg:first-child { color: var(--gold); }
   .lessons span { flex: 1; min-width: 0; }
-  .lessons span b { display: block; font-size: 17px; line-height: 1.35; }
-  .lessons small { color: var(--soft); font-size: 14px; }
-  .lessons svg { flex: none; color: var(--accent); }
-  .grammar .card { margin-top: 0; }
-  .grammar .card > p, .grammar .in > p { margin-top: 10px; }
-  .grammar .card > :first-child, .grammar .in > :first-child { margin-top: 0; }
-  .grammar ul { margin: 10px 0 0; padding-inline-start: 20px; }
-  .grammar li { padding: 3px 0; }
-  .grammar li::marker { color: var(--accent); }
-  .grammar p .sd { font-size: 23px; line-height: 1.2; }
-  .grammar .row { scroll-margin-top: 10px; content-visibility: visible; }
-  .grammar .row summary { flex-wrap: wrap; padding: 14px 16px; }
-  .grammar .row summary:focus-visible { outline-offset: -3px; border-radius: 0; }
-  .grammar .row summary::after { content: ""; flex: none; order: 2; width: 8px; height: 8px; margin-inline-start: auto; border: solid var(--accent); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
-  .grammar .row[open] summary::after { transform: translateY(2px) rotate(225deg); }
-  .grammar .row summary small { order: 3; flex-basis: 100%; }
-  .grammar .row .in { padding: 12px 16px 18px; }
-  .grammar .label { font-size: 13px; font-weight: 650; color: var(--soft); margin-top: 14px; }
-  .grammar .label + p { margin-top: 2px; }
-  .grammar .form { margin: 14px 0 8px; padding: 10px 14px 12px; border-radius: 12px; background: var(--chip); }
-  .grammar .form .label { margin-top: 0; }
-  .grammar .form p + p { font-weight: 600; }
-  .grammar .way { display: flex; gap: 10px; margin-top: 4px; }
-  .grammar .way b { width: 14px; text-align: center; color: var(--accent); }
-  .example { display: flex; align-items: flex-start; gap: 12px; margin-top: 14px; }
-  .example .icon { width: 44px; height: 44px; }
-  .example .icon.on { border-color: var(--accent); }
-  .example .icon.on svg { animation: beat .6s ease-in-out infinite alternate; }
+  .lessons span b { display: block; font-size: 19px; line-height: 1.3; }
+  .lessons small { display: block; font-size: 14.5px; line-height: 1.4; color: #f0e8dc; }
+  .lessons .dots { display: flex; gap: 6px; margin-top: 9px; }
+  .dots i { width: 22px; height: 6px; border-radius: 9px; background: rgba(255, 255, 255, .28); }
+  .dots .on { background: var(--gold); }
+  .hero { position: relative; display: flex; align-items: center; gap: 18px; padding: 20px 20px 34px; border-radius: 22px; background: var(--field); color: #ffffff; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; opacity: .55; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='14' viewBox='0 0 22 14'%3E%3Cpath d='M11 1l9 6-9 6-9-6z' fill='none' stroke='%23e7c38c'/%3E%3Cpath d='M11 4.500l4 2.500-4 2.500-4-2.500z' fill='%23e7c38c'/%3E%3C/svg%3E") center / 22px 14px repeat-x; }
+  .hero > svg { flex: none; color: var(--gold); }
+  .hero .sd { font-size: 32px; line-height: 1.2; text-align: left; color: var(--gold); }
+  .hero.big { display: block; }
+  .hero.big > small { float: left; font-size: 14px; line-height: 32px; color: #f0e8dc; }
+  .hero.big > .sd { text-align: right; font-size: 28px; }
+  .hero .phrase { clear: both; padding-top: 10px; font-size: clamp(24px, 6.6vw, 32px); line-height: 1.25; font-weight: 650; letter-spacing: -.01em; }
+  .hero .phrase b { color: var(--gold); }
+  .time .line { position: relative; height: 82px; margin-top: 8px; font-size: 14px; line-height: 1; }
+  .time .line::before { content: ""; position: absolute; left: 0; right: 0; top: 40px; height: 2px; background: rgba(255, 255, 255, .45); }
+  .time i { position: absolute; font-style: normal; }
+  .time span { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  .time .now { top: 29px; height: 24px; border-left: 2px solid #ffffff; }
+  .time .now span { top: 32px; left: -1px; }
+  .time .dot { top: 33px; }
+  .time .dot::before { content: ""; position: absolute; left: -8px; width: 16px; height: 16px; border-radius: 50%; background: var(--gold); }
+  .time .during { top: 34px; height: 14px; margin: 0; border-radius: 9px; background: var(--gold); }
+  .time .dot span, .time .during span { top: -24px; color: var(--gold); font-weight: 650; }
+  .time .dot span { top: -23px; }
+  .time .to { top: 40px; height: 2px; background: var(--gold); }
+  .time .to::after { content: ""; position: absolute; right: 1px; top: -5px; border: 6px solid transparent; border-left-color: var(--gold); border-right: 0; }
+  .time .point { top: 31px; }
+  .time .point::before { content: ""; position: absolute; left: -10px; width: 20px; height: 20px; border-radius: 50%; background: var(--field); border: 3px solid #ffffff; }
+  .time .point span { top: 30px; font-weight: 650; }
+  .time .low { height: 102px; }
+  .time .low .point span { top: 50px; }
+  .time > p { font-size: 15px; color: #f0e8dc; }
+  .topics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .topic { display: flex; flex-direction: column; min-width: 0; padding: 14px; border-radius: 16px; border: 1px solid var(--line); border-top: 5px solid var(--field); background: var(--card); color: var(--ink); text-decoration: none; }
+  .topic:hover { border-color: var(--tint); }
+  .topic > b { font-size: 17px; line-height: 1.3; }
+  .topic .sd { font-size: 23px; line-height: 1.3; color: var(--tint); text-align: left; }
+  .topic small { margin-top: 4px; color: var(--soft); font-size: 14.5px; line-height: 1.4; }
+  .topic small b { color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .grid > b { text-align: center; font-size: 15px; }
+  .grid > p { grid-column: 1 / -1; margin: 8px 0 -3px; font-size: 14px; font-weight: 600; color: var(--soft); }
+  .grid a { display: grid; place-items: center; min-width: 0; min-height: 66px; padding: 8px 6px; border-radius: 14px; background: var(--field); color: #ffffff; font-size: 15px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; }
+  .grid a:hover { filter: brightness(1.12); }
+  .sentence { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sentence a { padding: 7px 11px 8px; border-radius: 12px; background: var(--wash); color: var(--ink); text-decoration: none; text-align: center; }
+  .sentence a:hover { background: var(--field); color: #ffffff; }
+  .sentence b { display: block; font-size: 19px; line-height: 1.3; }
+  .sentence small { font-size: 13px; color: var(--tint); }
+  .sentence a:hover small { color: inherit; }
+  .path { list-style: none; margin: 0; padding: 0; }
+  .path li { position: relative; padding: 0 0 10px; }
+  .path li:not(:last-child)::before { content: ""; position: absolute; left: 36px; top: 40px; bottom: -24px; width: 3px; background: var(--line); }
+  .path .done:not(:last-child)::before { background: var(--field); }
+  .path a { position: relative; display: flex; align-items: center; gap: 14px; min-height: 70px; padding: 10px 14px 10px 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; }
+  .path a:hover { border-color: var(--tint); }
+  .path .n { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--tint); color: var(--tint); font-size: 18px; }
+  .path .done .n { background: var(--field); border-color: var(--field); color: #ffffff; }
+  .path span { flex: 1; min-width: 0; }
+  .path span b { display: block; font-size: 17px; line-height: 1.35; }
+  .path small { color: var(--soft); font-size: 14.5px; }
+  .path a > small { font-weight: 650; color: var(--tint); white-space: nowrap; }
+  .path svg { flex: none; color: var(--tint); }
+  .points { list-style: none; margin: 12px 0 0; padding: 0; }
+  .points li { position: relative; padding: 5px 0 5px 24px; font-size: 17px; }
+  .points li::before { content: ""; position: absolute; left: 4px; top: 13px; width: 9px; height: 9px; background: var(--tint); transform: rotate(45deg); border-radius: 2px; }
+  .grammar .form { margin-top: 18px; background: var(--wash); border: 0; }
+  .form .label + p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; font-weight: 700; }
+  .form p span { padding: 6px 12px; border-radius: 10px; background: var(--field); color: #ffffff; font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .ways { display: grid; gap: 8px; margin-top: 10px; }
+  .ways p { display: flex; align-items: center; gap: 12px; font-size: 17px; }
+  .ways b { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--wash); color: var(--tint); font-size: 18px; line-height: 1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { padding: 5px 13px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); font-size: 15.5px; }
+  .grammar .bar { align-items: center; flex-wrap: wrap; gap: 8px; margin: 28px 0 0; }
+  .grammar .bar h3 { margin: 0; }
+  .grammar .bar .say { margin: 0; gap: 6px; }
+  .grammar .bar .say button { min-height: 40px; padding: 4px 14px; font-size: 15px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); }
+  .grammar .bar .say [aria-pressed="true"] { background: var(--field); border-color: var(--field); color: #ffffff; }
+  .example { display: flex; align-items: flex-start; gap: 14px; }
   .example > div { flex: 1; min-width: 0; }
-  .example p { margin: 0; font-size: 17px; }
-  .example p b { color: var(--accent); }
-  .example .sd { font-size: 25px; line-height: 1.35; text-align: right; color: var(--soft); }
-  .example .label { margin: 0; font-size: 13px; }
-  .pair { margin-top: 16px; padding: 0 0 4px; border-top: 1px dashed var(--line); }
-  .wrong { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: var(--warn-bg); color: var(--warn-ink); }
-  .grammar .wrong .label { margin: 0; color: inherit; }
-  .wrong p { margin: 6px 0 0; }
-  .wrong span { display: inline-block; width: 24px; font-weight: 700; }
-  .wrong s { text-decoration-thickness: 1px; }
-  .wide-table { overflow-x: auto; margin: 14px 0 4px; }
-  .grammar table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.4; }
-  .grammar th, .grammar td { padding: 9px 8px; border-top: 1px solid var(--line); text-align: start; vertical-align: top; }
-  .grammar thead th { border-top: 0; color: var(--soft); font-size: 13px; font-weight: 650; }
+  .play { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--field); color: #ffffff; cursor: pointer; }
+  .play:hover { filter: brightness(1.15); }
+  .play.on svg { animation: beat .6s ease-in-out infinite alternate; }
+  .example p { font-size: 19px; line-height: 1.4; }
+  .example p b, .versus p b { color: var(--tint); }
+  .example .sd { margin-top: 4px; font-size: 27px; line-height: 1.35; text-align: left; }
+  .example .label { line-height: 1.4; }
+  .why { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--soft); }
+  .why b { color: var(--tint); }
+  .turn { padding: 8px 14px; color: var(--tint); }
+  .turn svg { display: block; }
+  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; }
+  .versus p { padding: 12px; border-radius: 12px; background: var(--wash); font-size: 17px; line-height: 1.4; }
+  .versus p:last-child { grid-column: 1 / -1; padding: 2px 6px 6px; background: none; font-size: 16px; line-height: 1.5; }
+  .tip { display: flex; gap: 14px; margin-top: 24px; padding: 16px; border-radius: 18px; background: var(--gold); color: var(--on-gold); }
+  .tip svg { flex: none; }
+  .grammar .tip .label { color: inherit; }
+  .not p { display: flex; gap: 10px; padding: 4px 0; font-size: 17px; }
+  .not p:last-child { display: block; margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 16px; }
+  .not .no span { color: var(--bad); font-weight: 700; }
+  .not .yes span { color: var(--good); font-weight: 700; }
+  .not s { text-decoration-color: var(--bad); }
+  .wide-table { overflow-x: auto; padding: 6px 16px; }
+  .grammar table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.4; }
+  .grammar th, .grammar td { padding: 10px 8px; border-top: 1px solid var(--line); text-align: start; vertical-align: top; }
+  .grammar thead th { border-top: 0; color: var(--tint); font-size: 14px; font-weight: 650; }
   .grammar tbody th { font-weight: 600; }
+  .grammar tbody b { color: var(--tint); }
   .grammar :is(th, td):first-child { padding-inline-start: 0; }
   .grammar :is(th, td):last-child { padding-inline-end: 0; }
-  .voice { align-items: center; margin: 18px 0 12px; }
-  .voice > svg { color: var(--accent); }
-  .grammar > .gold { display: flex; width: 100%; min-height: 50px; margin-top: 18px; text-decoration: none; }
-  .grammar .quiz { margin-top: 10px; }
-  @media (min-width: 760px) { .grammar .row { scroll-margin-top: 64px; } }
-  .options { display: grid; gap: 10px; margin-top: 18px; }
-  .options button { min-height: 50px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-size: 17px; text-align: start; cursor: pointer; }
-  .options button:not(:disabled):hover { border-color: var(--accent); }
-  .options .good { border: 2px solid var(--good); font-weight: 650; }
-  .options .bad { border: 2px solid var(--bad); }
-  .result p { margin: 14px 0 0; }
-  .result .gold { width: 100%; min-height: 50px; margin-top: 16px; }
-  .two a { flex: 1; display: grid; place-items: center; min-height: 50px; margin: 0; color: inherit; text-decoration: none; }
+  .grammar nav.two { margin-top: 28px; }
+  .two a { flex: 1; display: grid; place-items: center; min-height: 52px; margin: 0; padding: 6px 14px; text-align: center; line-height: 1.3; text-decoration: none; }
+  .two a.wide { flex: .5; color: inherit; }
+  .two .wide { width: auto; margin: 0; }
+  .steps p { font-size: 15px; font-weight: 600; color: var(--soft); }
+  .steps div { display: flex; gap: 5px; margin-top: 8px; }
+  .steps i { flex: 1; height: 8px; border-radius: 9px; background: var(--line); }
+  .steps .on { background: var(--field); }
+  .quiz { padding: 20px 18px; }
+  .quiz .question { margin-top: 10px; font-size: 22px; line-height: 1.4; font-weight: 600; }
+  .quiz .question b { color: var(--tint); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  .options { display: grid; gap: 10px; margin-top: 20px; }
+  .options button, .bank button, .tray button { border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-size: 18px; cursor: pointer; }
+  .options button { min-height: 54px; padding: 10px 16px; text-align: start; }
+  :is(.options, .bank, .tray) button:not(:disabled):hover { border-color: var(--tint); }
+  .options .good, .tray.good button { border-color: var(--good); font-weight: 650; }
+  .options .bad, .bank .bad, .tray.bad button { border-color: var(--bad); }
+  .bank, .tray { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .bank button, .tray button { min-height: 46px; padding: 6px 13px; }
+  .bank .mistake { border-color: var(--bad); text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
+  .tray { min-height: 68px; padding: 10px; border-radius: 16px; background: var(--wash); }
+  .quiz > .gold { width: 100%; min-height: 52px; margin-top: 18px; }
+  .gold:disabled { opacity: .45; cursor: default; }
+  .result.good, .result.bad { margin-top: 18px; padding: 16px; border-radius: 16px; background: color-mix(in srgb, var(--good) 13%, var(--card)); }
+  .result.bad { background: color-mix(in srgb, var(--bad) 11%, var(--card)); }
+  .result p { margin: 0 0 6px; }
+  .result.good p:first-child { color: var(--good); }
+  .result.bad p:first-child { color: var(--bad); }
+  .result .answer { font-size: 18px; font-weight: 600; }
+  .result .answer b { color: var(--good); }
+  .result .gold { width: 100%; min-height: 52px; margin-top: 10px; scroll-margin-bottom: 96px; }
+  .hero.end { display: block; padding: 28px 20px 42px; text-align: center; }
+  .end .score { font-size: 46px; line-height: 1.15; font-weight: 700; color: var(--gold); }
+  .end p + p { margin-top: 6px; font-size: 18px; }
+  .missed div { padding: 10px 0; border-top: 1px solid var(--line); }
+  .missed div:first-child { padding-top: 0; border-top: 0; }
+  .missed div:last-child { padding-bottom: 0; }
+  .missed span, .missed p:last-child b { color: var(--good); }
+  .missed p:last-child { font-weight: 600; }
+  .topic:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  @media (min-width: 680px) { .topics { grid-template-columns: repeat(3, 1fr); } .topic:last-child:nth-child(odd):not(:only-child) { grid-column: auto; } }
 
   /* installing, offline, about */
   dialog h2 { font-size: 19px; letter-spacing: 0; font-weight: 650; }
@@ -384,7 +501,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   .row p { margin: 8px 0 0; }
   .row .mean p { margin: 0; }
   @media (max-width: 480px) { .card { padding: 18px 16px; } }
-  @media (max-width: 350px) { .grammar table { font-size: 13.5px; } .grammar th, .grammar td { padding: 8px 5px; } .grammar thead th { font-size: 12px; } .seg button, .seg a { font-size: 13px; } #q { font-size: 16px; } }
+  @media (max-width: 350px) { .grammar table { font-size: 13.5px; } .grammar th, .grammar td { padding: 8px 4px; } .wide-table { padding: 4px 10px; } .grid a { font-size: 14px; } .topic { padding: 12px; } .seg button, .seg a { font-size: 13px; } #q { font-size: 16px; } }
 </style>
 </head>
 <body data-view="home">
@@ -446,11 +563,11 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
     <p id="signs" class="key"></p>
     <div class="in-en">
     <p><b>Sources.</b> Sindhi meanings, and the older dictionaries on the Sindhi side: <a href="https://zenodo.org/records/20175520">Sindhi Open Lexicon</a> by <a href="https://sindhilanguage.org/">SindhiLanguage.org</a>, prepared and curated by Amar Fayaz Buriro (<span class="sd" lang="sd">امر فياض ٻرڙو</span>), CC BY 4.0. Entries marked “1910 dictionary”: Parmanand Mewaram, <i>A Sindhi-English Dictionary</i>, from the same collection and the Digital Dictionaries of South Asia, University of Chicago. The Sindhi sayings are traditional, and the verses are by Shah Abdul Latif Bhittai; their wording was compared with printed collections. English explanations, examples, some pronunciations and some Sindhi: <a href="https://en.wiktionary.org/">Wiktionary</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Pronunciations and voice: <a href="https://github.com/hexgrad/misaki">Misaki</a> and <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a> by hexgrad, Apache 2.0. All of it was shortened, cleaned and rearranged. Full credits and licences: <a href="https://github.com/pervezali1/ICERM/blob/HEAD/dictionary/SOURCES.md">SOURCES.md</a>.</p>
-    <p>Your saved and recent words, and the voices you download, stay on this device. The microphone is used only while you speak a word, and it is your browser that turns the sound into text; some browsers send it to their own service for that.</p>
+    <p>Your saved and recent words, your practice results and the voices you download stay on this device. The microphone is used only while you speak a word, and it is your browser that turns the sound into text; some browsers send it to their own service for that.</p>
     </div>
     <div class="in-sd">
     <p><b>ذريعا.</b> سنڌي معنائون ۽ پراڻيون لغتون: <a href="https://sindhilanguage.org/">SindhiLanguage.org</a> جو <a href="https://zenodo.org/records/20175520">Sindhi Open Lexicon</a>، جيڪو امر فياض ٻرڙو تيار ڪيو، <bdi>CC BY 4.0</bdi>. &rlm;”1910ع جي لغت“: پرمانند ميوارام جي سنڌي-انگريزي لغت، ساڳئي ذخيري مان. سنڌي پهاڪا روايتي آهن ۽ بيت شاهه عبداللطيف ڀٽائي جا آهن؛ انهن جا لفظ ڇپيل ڪتابن سان ڀيٽيا ويا آهن. انگريزي وضاحتون، مثال، ڪجهه اچار ۽ ڪجهه سنڌي: <a href="https://en.wiktionary.org/">Wiktionary</a>، <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. اچار ۽ آواز: hexgrad جا <a href="https://github.com/hexgrad/misaki">Misaki</a> ۽ <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>، <bdi>Apache 2.0</bdi>. سڄو مواد ننڍو، صاف ۽ نئين سر ترتيب ڏنل آهي. پورا حوالا ۽ اجازت ناما: <a href="https://github.com/pervezali1/ICERM/blob/HEAD/dictionary/SOURCES.md">SOURCES.md</a>.</p>
-    <p>اوهان جا محفوظ ۽ تازا ڏٺل لفظ، ۽ ڊائون لوڊ ڪيل آواز، رڳو هن ڊوائيس تي رهن ٿا. مائڪروفون رڳو تڏهن هلي ٿو جڏهن اوهان لفظ چئو ٿا، ۽ آواز کي لکت ۾ اوهان جو برائوزر بدلائي ٿو؛ ڪجهه برائوزر ان لاءِ آواز پنهنجي سروس ڏانهن موڪلين ٿا.</p>
+    <p>اوهان جا محفوظ ۽ تازا ڏٺل لفظ، مشق جا نتيجا ۽ ڊائون لوڊ ڪيل آواز رڳو هن ڊوائيس تي رهن ٿا. مائڪروفون رڳو تڏهن هلي ٿو جڏهن اوهان لفظ چئو ٿا، ۽ آواز کي لکت ۾ اوهان جو برائوزر بدلائي ٿو؛ ڪجهه برائوزر ان لاءِ آواز پنهنجي سروس ڏانهن موڪلين ٿا.</p>
     </div>
   </details>
   </div>

@@ -97,7 +97,7 @@ test("every word marked as recorded has its clips, and no clip is left over", ()
   let n = 0;
   for (const [w, e] of Object.entries(entries)) if (e.a) e.p.forEach((_, i) => { for (const r of ["us", "uk"]) { assert.ok(clips.delete(decodeURIComponent(Sound.file(w, r, i))), w); n++; } });
   for (const x of sayings.en) for (const r of ["us", "uk"]) assert.ok(clips.delete(`audio/${r}/sayings/${x.id}.mp3`), x.id);
-  for (const l of grammar) for (const p of l.parts) for (const x of p.body) if (x[0] === "ex" || x[0] === "pair") for (const name of x.slice(x[0] === "ex" ? 3 : 5)) for (const r of ["us", "uk"]) assert.ok(clips.delete(`audio/${r}/grammar/${name}.mp3`), name);
+  for (const l of grammar) for (const p of l.parts) for (const x of p.body) if (x[0] === "ex" || x[0] === "pair") for (const name of x[0] === "ex" ? [x[3]] : x.slice(5, 7)) for (const r of ["us", "uk"]) assert.ok(clips.delete(`audio/${r}/grammar/${name}.mp3`), name);
   assert.deepStrictEqual([...clips], []);
   assert.ok(n > 17000, n);
 });
@@ -185,22 +185,37 @@ test("the lessons have all 52 letters, and their words are in the dictionary", (
 });
 test("the grammar lessons are complete, and their links lead somewhere", () => {
   assert.deepStrictEqual(grammar.map(l => l.id), ["parts-of-speech", "tenses", "active-passive", "conditionals", "direct-indirect"]);
-  assert.strictEqual(grammar[1].parts.length, 12);
+  assert.strictEqual(grammar[1].parts.length, 13);
   for (const l of grammar) {
-    const parts = new Set(l.parts.map(p => p.id)), kinds = new Set(["text", "use", "table", "form", "with", "yes", "no", "ask", "ex", "pair", "not"]);
+    const parts = new Set(l.parts.map(p => p.id)), kinds = new Set(["text", "use", "table", "form", "with", "yes", "no", "ask", "ex", "pair", "not", "versus", "tip", "time", "words"]);
     assert.strictEqual(parts.size, l.parts.length);
-    assert.ok(!parts.has("practise") && !["sindhi"].includes(l.id) && isNaN(l.id));
+    assert.ok(![...parts].some(p => p.startsWith("level-")) && !["sindhi"].includes(l.id) && isNaN(l.id));
     for (const p of [l, ...l.parts]) {
       assert.ok(p.name && p.line && p.body.length, p.id);
       for (const x of p.body) {
         assert.ok(kinds.has(x[0]), x[0]);
         if (x[0] === "pair") assert.strictEqual(l.names.length, 2);
         if (x[0] === "table") for (const c of x[2].flat()) { const to = c.split(" >")[1]; if (to) assert.ok(parts.has(to), to); }
+        if (x[0] === "words") for (const [, to] of x[1]) assert.ok(parts.has(to), to);
+        if (x[0] === "time") for (const [, from, to] of x[1]) assert.ok(from >= 0 && to >= from && to <= 100, p.id);
+        if (x[0] === "ex") assert.ok(x[4], `no reason for: ${x[1]}`);
       }
     }
     for (const p of l.parts) assert.ok(p.body.some(x => ["ex", "pair", "table"].includes(x[0])), p.id);
-    assert.ok(l.quiz.length >= 8, l.id);
-    for (const q of l.quiz) { assert.strictEqual(q.length, 5); assert.strictEqual(new Set(q.slice(1, 4)).size, 3, q[0]); }
+  }
+});
+test("every lesson has five levels of eight questions, each with one right answer and a reason", () => {
+  const seen = new Set();
+  for (const l of grammar) {
+    assert.deepStrictEqual(l.levels.map(v => v.ask.length), [8, 8, 8, 8, 8], l.id);
+    for (const [kind, q, ...rest] of l.levels.flatMap(v => v.ask)) {
+      const why = rest.pop(), key = l.id + kind + q;
+      assert.ok(why && !seen.has(key), key);
+      seen.add(key);
+      if (kind === "pick") assert.ok(rest.length >= 2 && new Set(rest).size === rest.length, q);
+      else if (kind === "order") for (const other of q) assert.deepStrictEqual(other.split(" ").sort(), q[0].split(" ").sort());
+      else { assert.strictEqual(kind, "fix"); assert.strictEqual(q.split("*").length, 3, q); assert.ok(rest[0] && rest[0] !== q.split("*")[1], q); }
+    }
   }
 });
 if (process.env.FORMS) test("the page and the build script agree on every inflected form", () => {
@@ -217,6 +232,7 @@ test("every label of the app has its Sindhi", () => {
     const code = file(f);
     for (const m of code.matchAll(/\bT\(((?:[^()"]|\([^()]*\))*?)"((?:[^"\\]|\\.)*)"(?:\s*:\s*[^"()]*"((?:[^"\\]|\\.)*)")?/g)) for (const t of [m[2], m[3]]) if (t) used.add(JSON.parse(`"${t}"`));
   }
+  for (const m of file("grammar.js").matchAll(/"([A-Z][^"]* [^"]*[.?!])"/g)) used.add(m[1]);      // chosen before they reach T()
   for (const m of page.matchAll(/data-ta?="([^"]*)"/g)) used.add(m[1]);
   assert.ok(used.size > 110, `${used.size} labels found`);
   for (const t of used) if (/[a-z]{3}/i.test(t) && !["en", "sd"].includes(t)) assert.ok(SINDHI[t], `no Sindhi for: ${t}`);
