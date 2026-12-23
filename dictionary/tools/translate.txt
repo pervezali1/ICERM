@@ -1,5 +1,5 @@
 # The lists of the translator. Then run translate.py, which writes data/translate.json.
-# Written by Claude, an AI. No Sindhi reader has checked them yet: the page says so.
+# Written by Claude, an AI. No Sindhi reader has checked them yet, apart from what is noted below: the page says so.
 #
 # say    a whole sentence | its Sindhi. Used in place of the model, and without downloading it
 # name   a name | its Sindhi | the form before ۾, کي, جو and so on, if it has another one
@@ -178,6 +178,16 @@ name Google | گوگل
 
 use farmer | cultivator
 use farmers | peasants
+
+# "He is copying me" is هو منهنجي نقل ڪري رهيو آهي, not مون کي (corrected by a Sindhi reader, Dec 23, 2026).
+# So whoever is copied takes جي, as the model itself writes after "imitate", and the verb goes with نقل, a feminine word.
+when cop(?:y|ies|ied|ying)|imitat(?:e|es|ed|ing)|mimic(?:s|ked|king)? | مونکي(?= نقل) | مون کي
+when cop(?:y|ies|ied|ying)|imitat(?:e|es|ed|ing)|mimic(?:s|ked|king)? | توکي(?= نقل) | تو کي
+when cop(?:y|ies|ied|ying)|imitat(?:e|es|ed|ing)|mimic(?:s|ked|king)? | (?<=کي نقل (?:نه )?)ڪيو هو | ڪئي هئي
+when cop(?:y|ies|ied|ying)|imitat(?:e|es|ed|ing)|mimic(?:s|ked|king)? | (?<=کي نقل (?:نه )?)ڪيو(?! وي) | ڪئي
+when cop(?:y|ies|ied|ying)|imitat(?:e|es|ed|ing)|mimic(?:s|ked|king)? | کي(?= نقل (?:نه )?ڪ(?:ر|ن|ئي)(?!ي ڏ)) | جي
+when cop(?:y|ies|ied|ying)|imitat(?:e|es|ed|ing)|mimic(?:s|ked|king)? | مون جي(?= نقل) | منهنجي
+when cop(?:y|ies|ied|ying)|imitat(?:e|es|ed|ing)|mimic(?:s|ked|king)? | تو جي(?= نقل) | تنهنجي
 
 when windows? | در | دري
 when open (?:the|my|this|that|your|a) | کلي(?= سگه) | کولي

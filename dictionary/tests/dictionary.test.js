@@ -295,6 +295,13 @@ test("the model's spelling is put right", () => {
   assert.strictEqual(right("در کلي سگهو ٿا؟", "Can you open the window?"), "دري کولي سگهو ٿا؟");
   assert.strictEqual(right("در بند ڪريو.", "Close the door."), "در بند ڪريو.");
 });
+test("whoever is copied takes جي, and نقل is feminine", () => {
+  const right = (raw, t) => Text.sindhi(raw, [], t, lists);
+  assert.strictEqual(right("هو مون کي نقل ڪري رهيو آهي.", "He is copying me."), "هو منهنجي نقل ڪري رهيو آهي.");   // a Sindhi reader's own sentence
+  assert.strictEqual(right("مان توکي نقل ڪندس.", "I will copy you."), "مان تنهنجي نقل ڪندس.");
+  assert.strictEqual(right("هن هن کي نقل ڪيو هو.", "She had copied him."), "هن هن جي نقل ڪئي هئي.");
+  for (const [t, e] of [["مون کي نقل ڪري ڏيو.", "Copy it for me."], ["مون کي نقل موڪليو.", "Send me a copy."], ["خط کي نقل ڪيو ويو.", "The letter was copied."]]) assert.strictEqual(right(t, e), t);
+});
 test("the translator's lists are clean Sindhi, and no correction undoes another", () => {
   const all = [...Object.values(lists.say), ...Object.values(lists.name).flat(), ...lists.when.map(x => x[2]), ...Object.values(lists.spell)];
   for (const t of all) { assert.match(t, /^[\u0600-\u06ff ،؟!]+$/, t); assert.doesNotMatch(t, /[\u06cc\u06d2\u06c1\u06be\u0643]/, t); }
