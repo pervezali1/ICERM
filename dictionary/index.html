@@ -150,7 +150,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   .say button.on { border-color: var(--accent); background: var(--card); }
   .say button.on svg { animation: beat .6s ease-in-out infinite alternate; }
   @keyframes beat { to { opacity: .35; } }
-  @media (prefers-reduced-motion: reduce) { .say button.on svg, .play.on svg, #mic.on { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .say button.on svg, .play.on svg, #mic.on, .frame.reading { animation: none; } }
   .say .slow { padding: 6px 16px; background: none; }
   .say .slow[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .say .as { flex-basis: 100%; font-style: italic; font-weight: 600; color: var(--accent); margin-bottom: -4px; }
@@ -303,6 +303,31 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   .typed textarea::placeholder { color: var(--soft); opacity: 1; }
   .typed-foot { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 6px 10px 10px; }
   .gold:disabled { opacity: .6; cursor: default; }
+  .fixes { margin-top: 10px; padding: 12px 14px 8px; border: 1px solid var(--line); border-inline-start: 4px solid var(--gold, #c9973f); border-radius: 12px; background: var(--card); }
+  .fixes h2 { margin: 0 0 4px; font-size: .85rem; color: var(--soft); }
+  .fix p { margin: 0; font-size: 1.1rem; line-height: 1.5; text-align: left; }
+  .fix ins { text-decoration: none; font-weight: 700; color: var(--accent); border-bottom: 2px solid currentColor; }
+  .fix del { opacity: .55; }
+  .fix > div { display: flex; align-items: center; gap: 14px; margin: 6px 0 8px; }
+  .fix + .fix { border-top: 1px solid var(--line); padding-top: 8px; }
+  .fix .use { min-height: 40px; padding: 4px 18px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-weight: 600; cursor: pointer; }
+  .more { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .more > p { margin-top: 0; }
+  .photo { display: flex; gap: 10px; margin-top: 10px; }
+  .photo button { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; }
+  .photo svg { flex: none; color: var(--accent); }
+  .shot { margin-top: 12px; padding: 12px; }
+  .shot .note { margin: 8px 4px 0; }
+  .shot .note:empty { display: none; }
+  .frame { overflow: auto; max-height: 46vh; border-radius: 10px; background: #0002; text-align: center; }
+  .frame > canvas { display: block; max-width: 100%; max-height: 34vh; margin: auto; }
+  .frame.reading { animation: reading 1.2s ease-in-out infinite alternate; }
+  @keyframes reading { to { opacity: .55; } }
+  .window { overflow: hidden; }
+  .sheet { position: relative; }
+  .sheet canvas { display: block; width: 100%; }
+  .sheet button { position: absolute; padding: 0; border: 2px solid #fff; border-radius: 6px; background: #0a1a2a66; box-shadow: 0 0 0 1px #0a1a2a; cursor: pointer; }
+  .sheet button[aria-pressed="true"] { border: 3px solid #c9973f; background: none; }
   .small-act { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; }
   .translated .labels { align-items: center; }
   .translated .labels .small-act { margin-block: -10px; margin-inline-end: -8px; }
@@ -314,6 +339,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   .get .save { border: 0; }
   .get > p + .save { margin-top: 8px; }
   .get:has(> p[hidden]) { padding: 4px 20px; }
+  .get:has(> p[hidden]) .more { margin-top: 4px; padding: 4px 0; }
   .get.wanted { border: 2px solid var(--accent); }
 
   [data-way="en"] .in-sd, [data-way="sd"] .in-en { display: none; }
@@ -580,21 +606,21 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
     <p id="counts"></p>
     <div class="in-en">
     <p><b>How far to trust it.</b> The Sindhi comes from free sources and has not been proofread as a whole. Some entries are old-fashioned or have mistakes. The Sindhi of the English idioms, the English of the Sindhi sayings and verses, the lessons, the everyday phrases of the translator, the Sindhi labels of this app and the words marked <span class="tag warn">AI draft, not checked yet</span> were written by Claude, an AI, because free sources did not have them. A Sindhi reader has begun to check the words, and a checked word loses its label. The rest has not been checked so far.</p>
-    <p><b>Translator.</b> English sentences are put into Sindhi by a computer model, IndicTrans2, that runs on your own device. Most everyday sentences come out understandable. Names, long sentences and imagined ones (“If I had known”) often have mistakes, so have important texts checked by a person.</p>
+    <p><b>Translator.</b> English sentences are put into Sindhi by a computer model, IndicTrans2, that runs on your own device. Most everyday sentences come out understandable. Names, long sentences and imagined ones (“If I had known”) often have mistakes, so have important texts checked by a person. A photo of printed English is read on your device too (Tesseract), and the photo is not kept or sent. Sharp photos taken straight from above work best; handwriting mostly does not. The English checker is a second model (gec-t5) on your device. It suggests corrections, changes nothing by itself, misses some mistakes, and is now and then wrong.</p>
     <p><b>Pronunciation.</b> American words are written with the signs that Google's dictionary uses, British ones in the International Phonetic Alphabet (IPA). ˈ comes before the part that is said strongest, ˌ before a part with a lighter stress. The voice is a computer voice (Kokoro), one American and one British, recorded for this dictionary for the most common words. Rarer words are read by the voice built into your phone or computer.</p>
     </div>
     <div class="in-sd">
     <p><b>ڪيترو ڀروسو ڪجي.</b> سنڌي مفت ذريعن مان ورتل آهي ۽ سڄي جاچيل ناهي. ڪجهه لفظ پراڻا آهن يا انهن ۾ غلطيون آهن. انگريزي اصطلاحن جي سنڌي، سنڌي پهاڪن ۽ بيتن جي انگريزي، سبق، مترجم جا روزاني جملا، هن ايپ جا سنڌي ليبل ۽ اهي لفظ جن تي <span class="tag warn">اي آءِ جو لکيل، اڃا جاچيل ناهي</span> لکيل آهي، سي Claude نالي اي آءِ لکيا آهن، ڇو ته مفت ذريعن ۾ نه هئا. لفظن جي جاچ شروع ٿي چڪي آهي، ۽ جيڪو لفظ جاچجي وڃي ٿو، ان تان اهو نشان هٽي وڃي ٿو. باقي شيون اڃا جاچيل ناهن.</p>
-    <p><b>مترجم.</b> انگريزي جملن جو سنڌي ترجمو ڪمپيوٽر جو ماڊل IndicTrans2 ڪري ٿو، جيڪو اوهان جي پنهنجي ڊوائيس تي هلي ٿو. روزاني جا گهڻا جملا سمجهه ۾ اچن ٿا، پر نالن، ڊگهن جملن ۽ خيالي ڳالهين ۾ اڪثر غلطيون ٿين ٿيون، تنهن ڪري اهم لکت ڪنهن ماڻهوءَ کان جاچرايو.</p>
+    <p><b>مترجم.</b> انگريزي جملن جو سنڌي ترجمو ڪمپيوٽر جو ماڊل IndicTrans2 ڪري ٿو، جيڪو اوهان جي پنهنجي ڊوائيس تي هلي ٿو. روزاني جا گهڻا جملا سمجهه ۾ اچن ٿا، پر نالن، ڊگهن جملن ۽ خيالي ڳالهين ۾ اڪثر غلطيون ٿين ٿيون، تنهن ڪري اهم لکت ڪنهن ماڻهوءَ کان جاچرايو. ڇپيل انگريزيءَ جو فوٽو به اوهان جي ڊوائيس تي ئي پڙهجي ٿو (<bdi>Tesseract</bdi>)، ۽ فوٽو نه رکيو وڃي ٿو نه موڪليو وڃي ٿو. صفحي جي مٿان سڌو ڪڍيل چٽو فوٽو سڀ کان بهتر پڙهجي ٿو؛ هٿ جي لکت گهڻو ڪري نه. انگريزي جاچيندڙ اوهان جي ڊوائيس تي ٻيو ماڊل آهي (<bdi>gec-t5</bdi>). اهو رڳو درستيون ٻڌائي ٿو، پاڻمرادو ڪجهه نٿو بدلائي، ڪي غلطيون ڇڏي ڏئي ٿو، ۽ ڪڏهن پاڻ به غلط هوندو آهي.</p>
     <p><b>اچار.</b> آمريڪي اچار انهن نشانين سان لکيل آهن جيڪي گوگل جي لغت ۾ آهن، ۽ برطانوي اچار عالمي صوتي الف ب (IPA) ۾. نشاني ˈ لفظ جي سڀ کان وڌيڪ زور واري حصي کان اڳ ايندي آهي، ۽ ˌ گهٽ زور واري حصي کان اڳ. آواز ڪمپيوٽر جو آهي (Kokoro)، هڪ آمريڪي ۽ هڪ برطانوي، ۽ وڌيڪ عام لفظن لاءِ رڪارڊ ٿيل آهي. ٻيا لفظ اوهان جي فون يا ڪمپيوٽر جو پنهنجو آواز پڙهي ٿو.</p>
     </div>
     <p id="signs" class="key"></p>
     <div class="in-en">
-    <p><b>Sources.</b> Sindhi meanings, and the older dictionaries on the Sindhi side: <a href="https://zenodo.org/records/20175520">Sindhi Open Lexicon</a> by <a href="https://sindhilanguage.org/">SindhiLanguage.org</a>, prepared and curated by Amar Fayaz Buriro (<span class="sd" lang="sd">امر فياض ٻرڙو</span>), CC BY 4.0. Entries marked “1910 dictionary”: Parmanand Mewaram, <i>A Sindhi-English Dictionary</i>, from the same collection and the Digital Dictionaries of South Asia, University of Chicago. The Sindhi sayings are traditional, and the verses are by Shah Abdul Latif Bhittai; their wording was compared with printed collections. English explanations, examples, some pronunciations and some Sindhi: <a href="https://en.wiktionary.org/">Wiktionary</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Pronunciations and voice: <a href="https://github.com/hexgrad/misaki">Misaki</a> and <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a> by hexgrad, Apache 2.0. Translator: <a href="https://github.com/AI4Bharat/IndicTrans2">IndicTrans2</a> by AI4Bharat and <a href="https://onnxruntime.ai/">ONNX Runtime</a> by Microsoft, MIT licence. All of it was shortened, cleaned and rearranged. Full credits and licences: <a href="https://github.com/pervezali1/ICERM/blob/HEAD/dictionary/SOURCES.md">SOURCES.md</a>.</p>
+    <p><b>Sources.</b> Sindhi meanings, and the older dictionaries on the Sindhi side: <a href="https://zenodo.org/records/20175520">Sindhi Open Lexicon</a> by <a href="https://sindhilanguage.org/">SindhiLanguage.org</a>, prepared and curated by Amar Fayaz Buriro (<span class="sd" lang="sd">امر فياض ٻرڙو</span>), CC BY 4.0. Entries marked “1910 dictionary”: Parmanand Mewaram, <i>A Sindhi-English Dictionary</i>, from the same collection and the Digital Dictionaries of South Asia, University of Chicago. The Sindhi sayings are traditional, and the verses are by Shah Abdul Latif Bhittai; their wording was compared with printed collections. English explanations, examples, some pronunciations and some Sindhi: <a href="https://en.wiktionary.org/">Wiktionary</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Pronunciations and voice: <a href="https://github.com/hexgrad/misaki">Misaki</a> and <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a> by hexgrad, Apache 2.0. Translator: <a href="https://github.com/AI4Bharat/IndicTrans2">IndicTrans2</a> by AI4Bharat and <a href="https://onnxruntime.ai/">ONNX Runtime</a> by Microsoft, MIT licence. English checker: <a href="https://huggingface.co/Unbabel/gec-t5_small">gec-t5</a> by Unbabel. Photos: <a href="https://github.com/tesseract-ocr/tesseract">Tesseract</a> and <a href="https://github.com/naptha/tesseract.js-core">tesseract.js</a>. Both Apache 2.0. All of it was shortened, cleaned and rearranged. Full credits and licences: <a href="https://github.com/pervezali1/ICERM/blob/HEAD/dictionary/SOURCES.md">SOURCES.md</a>.</p>
     <p>Your saved and recent words, your practice results, what you translate and what you download stay on this device. Only the link “Compare in Google Translate” sends your text away, to Google, when you tap it. The microphone is used only while you speak a word, and it is your browser that turns the sound into text; some browsers send it to their own service for that.</p>
     </div>
     <div class="in-sd">
-    <p><b>ذريعا.</b> سنڌي معنائون ۽ پراڻيون لغتون: <a href="https://sindhilanguage.org/">SindhiLanguage.org</a> جو <a href="https://zenodo.org/records/20175520">Sindhi Open Lexicon</a>، جيڪو امر فياض ٻرڙو تيار ڪيو، <bdi>CC BY 4.0</bdi>. &rlm;”1910ع جي لغت“: پرمانند ميوارام جي سنڌي-انگريزي لغت، ساڳئي ذخيري مان. سنڌي پهاڪا روايتي آهن ۽ بيت شاهه عبداللطيف ڀٽائي جا آهن؛ انهن جا لفظ ڇپيل ڪتابن سان ڀيٽيا ويا آهن. انگريزي وضاحتون، مثال، ڪجهه اچار ۽ ڪجهه سنڌي: <a href="https://en.wiktionary.org/">Wiktionary</a>، <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. اچار ۽ آواز: hexgrad جا <a href="https://github.com/hexgrad/misaki">Misaki</a> ۽ <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>، <bdi>Apache 2.0</bdi>. مترجم: AI4Bharat جو <a href="https://github.com/AI4Bharat/IndicTrans2">IndicTrans2</a> ۽ Microsoft جو <a href="https://onnxruntime.ai/">ONNX Runtime</a>، <bdi>MIT</bdi>. سڄو مواد ننڍو، صاف ۽ نئين سر ترتيب ڏنل آهي. پورا حوالا ۽ اجازت ناما: <a href="https://github.com/pervezali1/ICERM/blob/HEAD/dictionary/SOURCES.md">SOURCES.md</a>.</p>
+    <p><b>ذريعا.</b> سنڌي معنائون ۽ پراڻيون لغتون: <a href="https://sindhilanguage.org/">SindhiLanguage.org</a> جو <a href="https://zenodo.org/records/20175520">Sindhi Open Lexicon</a>، جيڪو امر فياض ٻرڙو تيار ڪيو، <bdi>CC BY 4.0</bdi>. &rlm;”1910ع جي لغت“: پرمانند ميوارام جي سنڌي-انگريزي لغت، ساڳئي ذخيري مان. سنڌي پهاڪا روايتي آهن ۽ بيت شاهه عبداللطيف ڀٽائي جا آهن؛ انهن جا لفظ ڇپيل ڪتابن سان ڀيٽيا ويا آهن. انگريزي وضاحتون، مثال، ڪجهه اچار ۽ ڪجهه سنڌي: <a href="https://en.wiktionary.org/">Wiktionary</a>، <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. اچار ۽ آواز: hexgrad جا <a href="https://github.com/hexgrad/misaki">Misaki</a> ۽ <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>، <bdi>Apache 2.0</bdi>. مترجم: AI4Bharat جو <a href="https://github.com/AI4Bharat/IndicTrans2">IndicTrans2</a> ۽ Microsoft جو <a href="https://onnxruntime.ai/">ONNX Runtime</a>، <bdi>MIT</bdi>. انگريزي جاچيندڙ: Unbabel جو <a href="https://huggingface.co/Unbabel/gec-t5_small">gec-t5</a>. فوٽو: <a href="https://github.com/tesseract-ocr/tesseract">Tesseract</a> ۽ <a href="https://github.com/naptha/tesseract.js-core">tesseract.js</a>، <bdi>Apache 2.0</bdi>. سڄو مواد ننڍو، صاف ۽ نئين سر ترتيب ڏنل آهي. پورا حوالا ۽ اجازت ناما: <a href="https://github.com/pervezali1/ICERM/blob/HEAD/dictionary/SOURCES.md">SOURCES.md</a>.</p>
     <p>اوهان جا محفوظ ۽ تازا ڏٺل لفظ، مشق جا نتيجا، ترجمي لاءِ لکيل لکت ۽ ڊائون لوڊ ڪيل شيون رڳو هن ڊوائيس تي رهن ٿيون. رڳو ”گوگل ٽرانسليٽ ۾ ڀيٽ ڪريو“ وارو لنڪ، جڏهن اوهان ان کي ڇهو ٿا، اوهان جي لکت گوگل ڏانهن موڪلي ٿو. مائڪروفون رڳو تڏهن هلي ٿو جڏهن اوهان لفظ چئو ٿا، ۽ آواز کي لکت ۾ اوهان جو برائوزر بدلائي ٿو؛ ڪجهه برائوزر ان لاءِ آواز پنهنجي سروس ڏانهن موڪلين ٿا.</p>
     </div>
   </details>
@@ -608,7 +634,9 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
 <script src="grammar.js"></script>
 <script src="pages.js"></script>
 <script src="packs.js"></script>
+<script src="photo.js"></script>
 <script src="translate-text.js"></script>
+<script src="english.js"></script>
 <script src="translate.js"></script>
 <script src="app.js"></script>
 <script src="offline.js"></script>

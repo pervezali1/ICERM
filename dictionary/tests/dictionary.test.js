@@ -325,8 +325,8 @@ test("the translator's lists are clean Sindhi, and no correction undoes another"
   for (const t of Object.values(lists.spell)) assert.ok(!lists.spell[t], t);
   for (const [a, b] of lists.when) { new RegExp(`\\b(?:${a})\\b`, "i"); new RegExp(b); }
 });
-test("the translator's files are all there, and each is small enough for GitHub", () => {
-  const root = path.join(__dirname, "..", "translator"), list = JSON.parse(fs.readFileSync(path.join(root, "list.json"), "utf8"));
+for (const [what, folder] of [["translator", "translator"], ["English checker", "english"], ["photo reader", "photo"]]) test(`the files of the ${what} are all there, and each is small enough for GitHub`, () => {
+  const root = path.join(__dirname, "..", folder), list = JSON.parse(fs.readFileSync(path.join(root, "list.json"), "utf8"));
   assert.deepStrictEqual(list.map(x => x[0] + ".pack").sort(), fs.readdirSync(root).filter(f => f.endsWith(".pack")).sort());
   for (const [name, bytes, mark] of list) {
     const raw = fs.readFileSync(path.join(root, name + ".pack"));
@@ -334,4 +334,71 @@ test("the translator's files are all there, and each is small enough for GitHub"
     assert.ok(bytes < 2e7, name);
     assert.strictEqual(require("node:crypto").createHash("sha256").update(raw).digest("hex").slice(0, 10), mark, name);
   }
+});
+
+// ---------- corrections of the English
+const English = require("../english.js"), fix = (t, right) => English.apply(t, English.changes(t, right));
+test("corrections change words, and leave spaces, marks, numbers, names and British spelling alone", () => {
+  assert.deepStrictEqual(English.changes("She don't like tea.", "She doesn't like tea."), [{ at: 4, end: 9, text: "doesn't" }]);
+  assert.strictEqual(fix("He is  going to home, Ali.", "He is going home, Ali."), "He is  going home, Ali.");           // a word less
+  assert.strictEqual(fix("I want come.", "I want to come."), "I want to come.");                                        // a word more
+  assert.strictEqual(fix("Yesterday I go", "Yesterday I go there."), "Yesterday I go there");                           // at the end
+  assert.strictEqual(fix("What you are doing?", "What are you doing?"), "What are you doing?");
+  assert.strictEqual(fix("He don’t know", "He doesn't know"), "He doesn’t know");                                       // the writer's own apostrophe
+  assert.strictEqual(fix("i am comming home", "I am coming home."), "I am coming home");
+  for (const [t, r] of [["It costs $45 , he said", "It costs $4, he said"], ["I live in Larkana.", "I live in Laredo."], ["My favourite colour, organised", "My favorite color, organized"], ["Hello , how are you", "Hello, how are you?"], ["Thanks, Zoë", "Thanks, Zo ⁇"]]) assert.strictEqual(fix(t, r), t);
+});
+test("a correction is only suggested when the model is sure of it", () => {
+  const say = (t, ...found) => English.suggest(t, found.map(([v, text]) => ({ v, text })));
+  assert.strictEqual(say("Your late.", [-.2, "Your late."], [-1.9, "You're late."]), null);
+  assert.strictEqual(say("Your late.", [-.7, "You're late."], [-.9, "Your late."]), null);
+  assert.deepStrictEqual(say("Your late.", [-.2, "You're late."], [-1.9, "Your late."]), [{ at: 0, end: 4, text: "You're" }]);
+});
+test("a sentence is cut into its likeliest pieces", () => {
+  const cut = English.splitter([["<pad>", 0], ["</s>", 0], ["<unk>", 0], ["▁", -2], ["▁go", -3], ["▁g", -5], ["o", -4], ["es", -3], ["▁goes", -9], ["s", -3]]);
+  assert.deepStrictEqual(cut("go"), [4]);
+  assert.deepStrictEqual(cut(" goes  go"), [4, 7, 4]);
+  assert.deepStrictEqual(cut("goژژs"), [4, 2, 9]);                       // letters that are not known count as one
+});
+test("the numbers of the checker's model come out of 4 bits as they went in", () => {
+  // one matrix of 2 rows and 32 columns in 4 bits, one of 1 row and 4 columns in 8 bits
+  const q = Uint8Array.from({ length: 32 }, (_, i) => i < 16 ? 0x19 : 0x80), packed = new Uint8Array([...new Uint8Array(Float32Array.of(2, 1).buffer), 127, 254, ...q, ...new Uint8Array(Float32Array.of(3).buffer), 127, 0, 129, 1]);
+  const n = English.numbers(packed, [[2, 32, 4], [1, 4, 8]]), near = (a, b) => assert.ok(a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < .02), a + " " + b);
+  near([...n.rows(0)([0])].slice(0, 4), [2, -14, 2, -14]);
+  near([...n.rows(0)([1])].slice(0, 2), [8 * 2 / 127, 0]);
+  near([...n.rows(1)([0])], [3, 0, -3, 3 / 127]);
+  const out = n.block(), whole = new Int8Array(out.buffer, 0, 64), scale = new Float32Array(out.buffer, 64, 2);
+  near([whole[0] * scale[0], whole[2] * scale[0], whole[1] * scale[1]], [2, -14, 8 * 2 / 127]);
+  assert.strictEqual(out.length, 64 + 16 + 16 + 16);
+});
+
+// ---------- photos
+const Reader = require("../photo-worker.js"), Photo = require("../photo.js");
+test("lines of a photo are joined, also a word that was divided", () => {
+  assert.strictEqual(Reader.join(["The teacher ex-", "plained it", "again ."]), "The teacher explained it again.");
+  assert.strictEqual(Reader.join(["the well-known", "Shah Latif"]), "the well-known Shah Latif");
+});
+test("a page is found in its photo, and its shadow goes away", () => {
+  // a dark table, and a page on it that gets darker to the right, with four lines of print
+  const w = 400, h = 300, g = new Uint8Array(w * h).fill(40), paper = x => 230 - x * .3;
+  for (let y = 40; y < 260; y++) for (let x = 50; x < 350; x++) g[y * w + x] = paper(x);
+  for (let line = 0; line < 4; line++) for (let y = 0; y < 8; y++) for (let x = 90; x < 310; x++) if (x % 6 < 3) g[(100 + line * 24 + y) * w + x] = paper(x) * .3;
+  const light = Reader.even({ g, w, h });
+  for (const x of [80, 200, 330]) assert.ok(Math.abs(light.g[90 * w + x] - 245) < 12, "paper at " + x + ": " + light.g[90 * w + x]);
+  const [x0, y0, x1, y1] = Reader.print(light);
+  assert.ok(x0 <= 90 && x0 > 40 && x1 >= 309 && x1 < 360 && y0 <= 100 && y0 > 60 && y1 >= 180 && y1 < 230, String([x0, y0, x1, y1]));
+});
+test("a photo is turned by quarters", () => {
+  const pic = { g: Uint8Array.of(1, 2, 3, 4, 5, 6), w: 3, h: 2 };
+  assert.deepStrictEqual([1, 2, 3].map(q => { const t = Reader.turned(pic, q); return [t.w, t.h, ...t.g]; }), [[2, 3, 4, 1, 5, 2, 6, 3], [3, 2, 6, 5, 4, 3, 2, 1], [2, 3, 3, 6, 2, 5, 1, 4]]);
+});
+test("a short text is taken whole, and one paragraph of a long page", () => {
+  const p = (n, y) => ({ text: "x".repeat(n), box: [10, y, 90, y + 10] }), page = (...ps) => ({ width: 100, height: 100, paragraphs: ps });
+  assert.deepStrictEqual(Photo.choose(page(p(20, 10), p(300, 40))), [true, true]);
+  assert.deepStrictEqual(Photo.choose(page(p(500, 0), p(500, 45), p(40, 90))), [false, true, false]);
+});
+
+test("honest is no adverb here, and honestly shows how to say it", () => {
+  assert.deepStrictEqual(entries.honest.e.map(x => x[0]), ["adjective"]);
+  assert.ok(entries.honestly.e.some(([p, list]) => p === "adverb" && list.some(x => x[1] === "It wasn’t my fault, honestly.")));
 });

@@ -19,6 +19,8 @@ The dictionary's word data (`data/*.json`) is put together by `tools/build.py` a
 | Lessons, word of the day (`tools/learn.txt`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
 | Grammar lessons of "Learn English" (`tools/grammar.txt`) and their practice (`tools/practice.txt`) | Written for this dictionary by Claude, an AI: the explanations, the examples, their Sindhi and the questions. **Not checked by a teacher or a Sindhi reader** | |
 | Translator (`translator/`) | [IndicTrans2](https://github.com/AI4Bharat/IndicTrans2) by AI4Bharat, the distilled English to Indic model with 200 million parameters, made smaller by `tools/translator.py`. It runs in [ONNX Runtime Web](https://onnxruntime.ai/) by Microsoft | Both MIT (`translator/LICENSES.txt`) |
+| English checker (`english/`) | [gec-t5_small](https://huggingface.co/Unbabel/gec-t5_small) by Unbabel, based on [T5](https://huggingface.co/google-t5/t5-small) by Google, made smaller by `tools/english.py`. It runs in the engine of the translator | Apache 2.0 (`english/LICENSES.txt`) |
+| Photo reader (`photo/`) | [Tesseract](https://github.com/tesseract-ocr/tesseract) in the browser build [tesseract.js-core](https://github.com/naptha/tesseract.js-core) 7.0.0, with the English data of [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) | Apache 2.0; Leptonica BSD 2-clause (`photo/LICENSES.txt`) |
 | Everyday phrases, names and corrections of the translator (`tools/translate.txt`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
 | Sindhi labels and texts of the app itself (`text.js`, `index.html`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
 | Look of the app | The owner's "Sindhi Heritage" design | |
@@ -45,6 +47,7 @@ Single words among the 20,000 commonest in English, words that are said in two w
 
 - `tools/drafts.txt` holds the drafts, one word per line. Correct the Sindhi there. Put `+` in front of a word once a Sindhi reader has approved it: the "not checked yet" label disappears, and the line comes first on the page, exactly as it is written there.
 - `tools/fixes.txt` moves terms of a Lexicon entry to the front or drops them.
+- `tools/explain.txt` leaves out or adds an English explanation, for example where Wiktionary shows an informal use without saying so.
 
 Then rebuild:
 
@@ -57,7 +60,7 @@ Then rebuild:
 7. `python3 tools/learn.py`, then `python3 tools/sindhi.py LEXICON`, for the lessons and the Sindhi to English side. Run `sindhi.py` again after every `build.py`.
 8. `python3 tools/sayings.py` for the idioms and proverbs. If an English one was added or reworded, `python3 tools/sayings.py say.jsonl` (needs the misaki package), then `voice.py` and `pack.py` as in step 6.
 9. `python3 tools/grammar.py` for the grammar lessons and the practice questions. If the English of an example was added or changed, `python3 tools/grammar.py say.jsonl` (needs the misaki package), delete the clip of the old sentence in `audio/*/grammar/`, then `voice.py` and `pack.py` as in step 6.
-10. `python3 tools/translate.py` for the lists of the translator. The model itself only has to be built again when it changes: `python3 tools/translator.py MODEL PIECES ENGINE` (the script says where to get the three), about half a minute.
+10. `python3 tools/translate.py` for the lists of the translator. The model itself only has to be built again when it changes: `python3 tools/translator.py MODEL PIECES ENGINE` (the script says where to get the three), about half a minute. The same goes for the English checker, `python3 tools/english.py MODEL`, and for the photo reader, `python3 tools/photo.py CORE ENGLISH`.
 11. `node --test tests/dictionary.test.js`
 
 ## The translator
@@ -68,6 +71,17 @@ English sentences become Sindhi on the reader's own device. The page asks before
 - Places, some names, addresses, phone numbers and times do not go through the model, which would spell them wrongly. They are put into the Sindhi sentence afterwards.
 - The model's spelling follows Urdu in places. `translate-text.js` and the lists `spell`, `when` and `use` in `tools/translate.txt` put the repeated slips right. To correct another one, add a line there and run `tools/translate.py`.
 - How good it is: on 60 sentences of the FLORES test set, the smaller model scores 47.1 (chrF++) against 47.5 for the full one. The score compares with one human translation and does not say how many sentences are right. About 65 everyday sentences were read by Claude, an AI: most were understandable. Imagined conditions ("If I had known"), names that are not in the list and rare words are where it goes wrong most.
+
+## The English checker
+
+While somebody types, and when they tap Translate, a second model looks at each sentence and the page suggests what it would change. Nothing changes until "Use this" is tapped. It is a download of its own (39 MB), offered once the translator is there.
+
+- `english.js` compares the model's sentence with the one that was typed. Only changes of words are shown: spaces, commas, numbers, names and British or American spelling stay as they are, and a suggestion is dropped when the model finds the original almost as likely.
+- How good it is: of 60 typical learners' mistakes, written for this test by Claude, an AI, it put 49 right exactly as expected and six in another acceptable way. It left 104 of 108 correct sentences alone. It misses, among others, "Where he lives?" and "Can you borrow me your pen?".
+
+## The photo reader
+
+`photo.js` opens a photo and shows its paragraphs, `photo-worker.js` takes away the shadow of the hand, finds the print, straightens lines that lean, and lets Tesseract read it. The first photo downloads its files (3 MB); they are also fetched after the translator, so that photos work without internet. The photo itself is neither kept nor sent. On 1,065 words of 30 made-up photos (tilted, dark, small, blurred), 21 words were wrong, all of them in dark or blurred ones. On real photos from a public test set, sharp ones were read almost without mistakes and badly blurred ones poorly.
 
 ## What was changed in the Sindhi to English side
 
