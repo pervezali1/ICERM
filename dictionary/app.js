@@ -30,7 +30,7 @@ function meanings(e) {
   return rows;
 }
 function entry(w, e, from) {
-  const head = e.h || w, sindhi = [...(e.s || []).map(x => x[1]), e.k, e.d, e.m, e.c].flat().filter(Boolean).join("، ");
+  const head = e.h || w, sindhi = [e.c, ...(e.s || []).map(x => x[1]), e.k, e.d, e.m].flat().filter(Boolean).join("، ");
   return el("article", { class: "card" },
     el("div", { class: "head" }, el("h2", { lang: "en" }, head), saver(w, head)),
     from ? el("p", { class: "note" }, T("Showing {0} for “{1}”.", en("b", head), en("bdi", from))) : null,
