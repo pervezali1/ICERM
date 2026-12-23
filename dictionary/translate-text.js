@@ -1,0 +1,120 @@
+"use strict";
+// The text side of the translator: English is made ready for the model, and its Sindhi is put right. No page and no model
+// in here, so that translate-worker.js, pages and tests can all use it. The lists come from tools/translate.txt.
+const Text = (function () {
+  const every = (t, rules) => rules.reduce((x, [a, b]) => x.replace(a, b), t);
+  // The same sentence written in another way: no capitals, no marks at the end, straight quotes.
+  const key = t => t.toLowerCase().replace(/[‘’`´]/g, "'").replace(/[“”"]/g, "").replace(/[\s,]+/g, " ").replace(/[\s.!?…]+$/, "").trim();
+
+  // ---------- a text into sentences: [sentence, what stands after it]. "Dr. Khan" and "3.5" stay whole
+  const SHORT = /(?:^|[\s(])(?:Mr|Mrs|Ms|Dr|Prof|St|Rs|No|vs|etc|e\.g|i\.e|a\.m|p\.m|[A-Z])\.$/;
+  function sentences(text) {
+    const out = [];
+    for (const line of text.replace(/\r/g, "").split(/(\n+)/)) {
+      if (!line.trim()) { if (out.length && line) out[out.length - 1][1] = line; continue; }
+      let from = 0;
+      for (const m of line.matchAll(/[.!?…]+["”’')\]]*(?=\s+\S)/g)) {
+        const to = m.index + m[0].length;
+        if (SHORT.test(line.slice(from, to)) || /^\s+[a-z]/.test(line.slice(to))) continue;
+        out.push([line.slice(from, to).trim(), " "]);
+        from = to;
+      }
+      out.push([line.slice(from).trim(), ""]);
+    }
+    return out.filter(x => x[0]).flatMap(long);
+  }
+  // The model reads up to 256 pieces: a very long sentence is cut at a comma, or else between words.
+  function long([t, after]) {
+    const words = t.split(/\s+/), out = [];
+    while (words.length > 90) {
+      let n = 80;
+      while (n > 40 && !/[,;:]$/.test(words[n - 1])) n--;
+      out.push([words.splice(0, n > 40 ? n : 80).join(" "), " "]);
+    }
+    return [...out, [words.join(" "), after]];
+  }
+
+  // ---------- names, addresses and numbers go round the model: it sees <ID1>, and the real thing is put back afterwards
+  const ASIS = /https?:\/\/\S*[\w/]|www\.\S*[\w/]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|[@#]\w+|\+?\d[\d-]{5,}\d|\d{1,2}(?::\d\d)?\s?[ap]\.?m\b(?:\.(?=\s+[a-z]))?|\d{1,2}:\d\d|\d+[/.]\d+[/.]\d+/gi;
+  // 8:30 pm is "8:30 at night" in Sindhi
+  function clock(t) {
+    const m = /^(\d{1,2})(:\d\d)?\s*([ap])/i.exec(t);
+    if (!m) return t;
+    const h = +m[1] % 12, part = m[3].toLowerCase() === "a" ? (h < 4 ? "رات" : "صبح") : h < 4 ? "منجهند" : h < 8 ? "شام" : "رات";
+    return `${part} جو ${m[1]}${m[2] || ""} وڳي`;
+  }
+  const quote = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function ready(lists) {                       // once: the names as one pattern, the longest first
+    const all = Object.keys(lists.name).sort((a, b) => b.length - a.length);
+    return { ...lists, names: new RegExp("(?<![\\w-])(?:" + all.map(quote).join("|") + ")(?![\\w-])", "gi"), swap: Object.entries(lists.use).map(([a, b]) => [new RegExp(`\\b${a}\\b`, "gi"), b]) };
+  }
+  function hide(text, lists) {
+    const kept = [], low = Object.fromEntries(Object.entries(lists.name).map(([k, v]) => [k.toLowerCase(), v]));
+    const put = x => { kept.push(x); return `<ID${kept.length}>`; };
+    let t = text.replace(ASIS, m => kept.length < 9 ? put([clock(m), clock(m)]) : m);
+    t = t.replace(lists.names, m => kept.length < 9 ? put(low[m.toLowerCase()]) : m);
+    return { text: every(t, lists.swap), kept };
+  }
+
+  // ---------- as the model was taught: marks stand apart, don't is don 't (after the Moses tokenizer)
+  const DOTTED = new Set("Adj Adm Adv Asst Bart Bldg Brig Bros Capt Cmdr Col Comdr Con Corp Cpl DR Dr Drs Ens Gen Gov Hon Hr Hosp Insp Lt MM MR MRS MS Maj Messrs Mlle Mme Mr Mrs Ms Msgr Op Ord Pfc Ph Prof Pvt Rep Reps Res Rev Rt Sen Sens Sfc Sgt Sr St Supt Surg v vs i.e rev e.g Rs Nos Jan Feb Mar Apr Jun Jul Aug Sep Oct Nov Dec".split(" "));
+  const A = "\\p{L}\\p{M}", N = "\\p{Nd}", MARKS = [
+    [/[“”„]/g, '"'], [/–/g, "-"], [/—/g, " - "], [/[‘’‚´`]/g, "'"], [/''/g, '"'], [/…/g, "..."], [/[«»]/g, '"'], [/\u00a0/g, " "], [/[\u200b-\u200f\ufeff]/g, ""],
+    [/\s+/g, " "], [/\) ([.!:?;,])/g, ")$1"], [/\( /g, "("], [/ \)/g, ")"], [/(\d) %/g, "$1%"], [/ ([:;])/g, "$1"], [/"([,.]+)/g, '$1"']];
+  const APART = [[new RegExp(`([^${A}${N}\\s.'\`,-])`, "gu"), " $1 "], [/\.{2,}/g, m => ` ${"\u0001".repeat(m.length)} `],
+    [new RegExp(`([^${N}]),`, "gu"), "$1 , "], [new RegExp(`,([^${N}])`, "gu"), " , $1"], [new RegExp(`([${N}]),$`, "gu"), "$1 , "],
+    [new RegExp(`([^${A}])'([^${A}])`, "gu"), "$1 ' $2"], [new RegExp(`([^${A}${N}])'([${A}])`, "gu"), "$1 ' $2"], [new RegExp(`([${A}])'([^${A}])`, "gu"), "$1 ' $2"], [new RegExp(`([${A}])'([${A}])`, "gu"), "$1 '$2"], [new RegExp(`([${N}])'s`, "gu"), "$1 's"]];
+  function plain(english) {
+    const words = every(every(english, MARKS).trim(), APART).trim().split(/\s+/);
+    const t = words.map((w, i) => {
+      const m = /^(\S+)\.$/.exec(w), next = words[i + 1];
+      return !m || (/\./.test(m[1]) && /\p{L}/u.test(m[1])) || DOTTED.has(m[1]) || /^\p{Lu}$/u.test(m[1]) || (next && /^\p{Ll}/u.test(next)) || (/^(No|Art|pp)$/.test(m[1]) && /^\d/.test(next || "")) ? w : m[1] + " .";
+    }).join(" ");
+    return t.replace(/\u0001+/g, m => ".".repeat(m.length)).replace(/\.' ?$/, " . '").replace(/< ?ID(\d) ?>/g, "<ID$1>").replace(/\s+/g, " ").trim();
+  }
+
+  // ---------- words into the pieces that the model knows: the pair that was learnt first is joined first
+  function splitter(pieces) {                   // [piece, number in the model], in the order in which they were learnt
+    const rank = new Map(pieces.map(([p], i) => [p, i])), id = new Map(pieces), known = new Map();
+    const one = word => {
+      if (known.has(word)) return known.get(word);
+      const x = [...word];
+      for (;;) {
+        let best = Infinity, at = -1;
+        for (let i = 0; i + 1 < x.length; i++) { const r = rank.get(x[i] + x[i + 1]); if (r < best) { best = r; at = i; } }
+        if (at < 0) break;
+        x.splice(at, 2, x[at] + x[at + 1]);
+      }
+      const ids = x.map(p => id.get(p) ?? 3);
+      known.set(word, ids);
+      return ids;
+    };
+    return t => t.normalize("NFKC").split(" ").filter(Boolean).flatMap(w => one("▁" + w));
+  }
+
+  // ---------- the model's Sindhi: Urdu letters become Sindhi ones, marks join their word, known slips are put right
+  const LETTERS = [[/[یىې]/g, "ي"], [/ے/g, "ي"], [/ۓ/g, "ي"], [/[ہھۀۂ]/g, "ه"], [/ۃ/g, "ة"], [/ك/g, "ڪ"], [/ٹ/g, "ٽ"], [/ڈ/g, "ڊ"], [/ڑ/g, "ڙ"], [/ں/g, "ن"], [/۔/g, "."], [/(^|[^\u0600-\u06ff]),|,(?=$|\s)/g, "$1،"], [/\?/g, "؟"], [/;/g, "؛"], [/[\u200c\u200d]/g, ""]];
+  const JOIN = [[/\s+([.،؟!:؛)\]%])/g, "$1"], [/([([])\s+/g, "$1"], [/(\d)\s*([:/.,-])\s*(?=\d)/g, "$1$2"], [/\.\s*\.\s*\./g, "…"], [/([.،؟!:؛])(?=[\u0620-\u06ff])/g, "$1 "], [/\s+/g, " "]];
+  const HOURS = { "هڪ": "هڪ", "ٻ": "ٻين", "ٻه": "ٻين", "ٽي": "ٽين", "چار": "چئين", "پنج": "پنجين", "ڇه": "ڇهين", "ڇهه": "ڇهين", "ست": "ستين", "اٺ": "اٺين", "نو": "نائين", "نوَ": "نائين", "ڏه": "ڏهين", "ڏهه": "ڏهين", "يارهن": "يارهين", "يارنهن": "يارهين", "ٻارهن": "ٻارهين", "ٻارنهن": "ٻارهين" };
+  const AFTER = /^(?:۾|کي|کان|مان|تي|جو|جي|جا|جون|تائين|ڏانهن|وٽ|سان|وڃ\S*|وي\S*|اچ\S*|آي\S*|لاءِ)(?=$|[\s.،؟!])/;
+  function sindhi(raw, kept, english, lists) {
+    let t = every(every(raw.replace(/▁/g, " "), LETTERS), JOIN).trim();
+    t = t.replace(/(\S+) (?:بجه|بجي|بجا)( تي)?(?= |[.،؟!]|$)/g, (m, n) => HOURS[n] ? HOURS[n] + " وڳي" : /\d$/.test(n) ? n + " وڳي" : m);
+    t = t.replace(/[\u0620-\u06d3\u0610-\u061a\u064b-\u065f]+/g, w => lists.spell[w] || (/.يء$/.test(w) ? w + "َ" : w)).replace(/پئي پئي/g, "پئي");
+    for (const [word, wrong, right] of lists.when) if (new RegExp(`\\b(?:${word})\\b`, "i").test(english)) t = t.replace(new RegExp(`(?<![\\u0620-\\u06ff])(?:${wrong})(?![\\u0620-\\u06ff])`, "g"), right);
+    // quotation marks in pairs, as Sindhi books print them
+    let open = false;
+    t = t.replace(/\s*"\s*/g, () => (open = !open) ? " ”" : "“ ").replace(/ +([.،؟!])/g, "$1").trim();
+    t = t.replace(/<\s*ID\s*(\d)\s*>?/gi, (m, n, at, all) => { const x = kept[n - 1]; return !x ? "" : ` ${AFTER.test(all.slice(at + m.length).trim()) ? x[1] : x[0]} `; });
+    t = t.replace(/وڳي\s+تي(?= )/g, "وڳي").replace(/([(”])\s+/g, "$1").replace(/\s+([.،؟!:؛)“])/g, "$1").replace(/\s+/g, " ").trim();
+    const end = /([.!?])["”’')\]]*$/.exec(english.trim());
+    if (end && t && !/[.؟!…][“)]?$/.test(t)) t += { ".": ".", "!": "!", "?": "؟" }[end[1]];
+    if (!end) t = t.replace(/\.$/, "");
+    return t.replace(/\s+/g, " ").trim();
+  }
+  // Nothing got lost: a name that the model swallowed is worth knowing about.
+  const whole = (raw, kept) => kept.every((_, i) => new RegExp(`ID\\s*${i + 1}`, "i").test(raw));
+
+  return { key, sentences, ready, hide, plain, splitter, sindhi, whole };
+})();
+if (typeof module !== "undefined") module.exports = Text;

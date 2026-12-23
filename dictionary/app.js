@@ -65,8 +65,10 @@ function entrySd(w, e, from) {
 }
 
 // ---------- showing a word
-const missing = (typed, near, name) => el("div", { class: "card" }, el("p", { style: "margin:0" }, T("{0} is not in this dictionary yet.", name)),
-  near.length ? [el("p", { class: "note" }, T("Did you mean:")), el("div", { class: "words", style: "margin-top:10px" }, near.map(chip))] : null);
+const missing = (typed, near, name, raw) => el("div", { class: "card" }, el("p", { style: "margin:0" }, T("{0} is not in this dictionary yet.", name)),
+  near.length ? [el("p", { class: "note" }, T("Did you mean:")), el("div", { class: "words", style: "margin-top:10px" }, near.map(chip))] : null,
+  // Several English words: that may be a sentence.
+  /\S\s+\S/.test(typed) && !isSindhi(typed) ? el("button", { type: "button", class: "gold", style: "margin-top:14px", onclick: () => Translate.open(raw.trim()) }, icon("letters", 20), T("Translate the sentence")) : null);
 const chip = w => w.startsWith("/say/") ? Pages.sayChip(w) : isSindhi(w)
   ? el("button", { type: "button", class: "sd", lang: "sd", dir: "rtl", onclick: () => go(w) }, lookSd ? lookSd.show(w) : w)
   : el("button", { type: "button", lang: "en", onclick: () => go(w) }, w);
@@ -92,7 +94,7 @@ async function show(raw) {
     const typed = other ? Lookup.bare(raw) : Lookup.normal(raw), near = (other ? lookSd : look).near(typed, 6);
     shown = null;
     document.title = T("Sindhi Dictionary");
-    view.replaceChildren(missing(typed, near, other ? sd("b", typed) : en("b", typed || raw.trim())));
+    view.replaceChildren(missing(typed, near, other ? sd("b", typed) : en("b", typed || raw.trim()), raw));
     return;
   }
   shown = r.word;
@@ -162,6 +164,7 @@ async function suggest() {
     const also = Pages.findSayings(t, 3);
     if (!picks.length && !also.length && t.length > 2) for (const w of side.near(t, 6)) add(w, other ? "" : T("did you mean"));
     picks = [...picks.slice(0, 8 - also.length), ...also];
+    if (!other && /\S\s+\S/.test(raw)) picks.push({ go: "/translate", text: raw.trim(), note: T("Translate the sentence") });
   }
   active = -1;
   draw();
@@ -179,7 +182,7 @@ function choose(p) {
   shut();
   Keys.close();
   q.blur();
-  go(p.go);
+  if (p.go === "/translate") Translate.open(p.text); else go(p.go);
 }
 q.addEventListener("input", suggest);
 q.addEventListener("focus", () => { if (q.value) q.select(); });
@@ -230,7 +233,7 @@ function route() {
   let w = location.hash.slice(1);
   try { w = decodeURIComponent(w); } catch (e) { /* kept as it is */ }
   const [name, ...rest] = w.startsWith("/") ? w.slice(1).split("/") : [w.trim() ? "word" : "home"];
-  const tab = { home: "home", word: "home", say: "explore", proverbs: "explore", poetry: "explore", browse: "explore" }[name] || name;
+  const tab = { home: "home", word: "home", say: "explore", proverbs: "explore", poetry: "explore", browse: "explore", translate: "home" }[name] || name;
   document.body.dataset.view = name in Pages.all || name === "word" ? name : "home";
   document.body.classList.toggle("small", document.body.dataset.view !== "home");
   Keys.close();

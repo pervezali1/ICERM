@@ -228,11 +228,12 @@ if (process.env.FORMS) test("the page and the build script agree on every inflec
 test("every label of the app has its Sindhi", () => {
   const file = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
   const SINDHI = require("../text.js"), page = file("index.html"), used = new Set();
-  for (const f of ["ui.js", "grammar.js", "pages.js", "app.js", "offline.js"]) {
+  for (const f of ["ui.js", "grammar.js", "pages.js", "packs.js", "translate.js", "app.js", "offline.js"]) {
     const code = file(f);
     for (const m of code.matchAll(/\bT\(((?:[^()"]|\([^()]*\))*?)"((?:[^"\\]|\\.)*)"(?:\s*:\s*[^"()]*"((?:[^"\\]|\\.)*)")?/g)) for (const t of [m[2], m[3]]) if (t) used.add(JSON.parse(`"${t}"`));
   }
   for (const m of file("grammar.js").matchAll(/"([A-Z][^"]* [^"]*[.?!])"/g)) used.add(m[1]);      // chosen before they reach T()
+  for (const f of ["translate.js", "packs.js"]) for (const m of file(f).matchAll(/\bsay\("([^"]+)"\)|draft\("([^"]+)"\)|note = .*?"([^"]{9,})" : .*?"([^"]{9,})" : "([^"]{9,})"/g)) m.slice(1).filter(t => t && / /.test(t)).forEach(t => used.add(t));
   for (const m of page.matchAll(/data-ta?="([^"]*)"/g)) used.add(m[1]);
   assert.ok(used.size > 110, `${used.size} labels found`);
   for (const t of used) if (/[a-z]{3}/i.test(t) && !["en", "sd"].includes(t)) assert.ok(SINDHI[t], `no Sindhi for: ${t}`);
@@ -241,5 +242,59 @@ test("every label of the app has its Sindhi", () => {
     assert.equal(holes(english), holes(sindhi), english);
     assert.match(sindhi, /[\u0600-\u06ff]/, english);
     assert.doesNotMatch(sindhi, /[\u06a9](?=[\u0600-\u06ff]*)\u0647\u06d2|[\u06cc\u06d2\u06c1\u06be]/, `Urdu letters in: ${sindhi}`);
+  }
+});
+
+// ---------- the translator
+const Text = require("../translate-text.js"), lists = read("translate.json"), names = Text.ready(lists);
+test("a text is cut into sentences, and short forms and numbers stay whole", () => {
+  const cut = t => Text.sentences(t).map(x => x[0]);
+  assert.deepStrictEqual(cut("Dr. Khan is here. He came at 3.5 km/h! Why? I don't know"), ["Dr. Khan is here.", "He came at 3.5 km/h!", "Why?", "I don't know"]);
+  assert.deepStrictEqual(Text.sentences("One.\n\nTwo lines\nhere."), [["One.", "\n\n"], ["Two lines", "\n"], ["here.", ""]]);
+  const long = Text.sentences("word ".repeat(300));
+  assert.ok(long.length > 3 && long.every(([t]) => t.split(" ").length <= 90));
+  assert.strictEqual(long.map(x => x.join("")).join("").trim(), "word ".repeat(300).trim());
+  assert.deepStrictEqual(cut("  \n "), []);
+});
+test("English is written for the model as it was taught", () => {
+  for (const [t, want] of [["I don't know, Mr. Khan.", "I don 't know , Mr. Khan ."], ["He said, “Come here.”", 'He said , " Come here . "'], ["It costs 1,500.50 (about $5).", "It costs 1,500.50 ( about $ 5 ) ."], ["Wait... what?", "Wait ... what ?"], ["Ali’s 2 books", "Ali 's 2 books"]]) assert.strictEqual(Text.plain(t), want);
+});
+test("words are split into pieces in the order of learning", () => {
+  const cut = Text.splitter([["he", 10], ["▁t", 11], ["▁the", 12], ["re", 13], ["r", 14], ["e", 15], ["▁", 16]]);
+  assert.deepStrictEqual(cut("the there"), [12, 12, 13]);
+  assert.deepStrictEqual(cut("q"), [16, 3]);
+});
+test("names, addresses and times go round the model and come back", () => {
+  const back = (t, raw) => { const { text, kept } = Text.hide(t, names); return [text, Text.sindhi(raw, kept, t, names)]; };
+  assert.deepStrictEqual(back("I live in Larkana.", "مان <ID1 ۾ رهان ٿو۔"), ["I live in <ID1>.", "مان لاڙڪاڻي ۾ رهان ٿو."]);
+  assert.deepStrictEqual(back("Larkana is big.", "< ID1 > وڏو آهي."), ["<ID1> is big.", "لاڙڪاڻو وڏو آهي."]);
+  assert.deepStrictEqual(back("Come at 8:30 pm.", "<ID1> تي اچو."), ["Come at <ID1>.", "رات جو 8:30 وڳي اچو."]);
+  assert.deepStrictEqual(back("At 9 a.m. we start.", "<ID1> شروع ڪنداسين."), ["At <ID1> we start.", "صبح جو 9 وڳي شروع ڪنداسين."]);
+  assert.deepStrictEqual(back("Write to info@example.com", "<ID1> کي لکو."), ["Write to <ID1>", "info@example.com کي لکو"]);
+  assert.ok(Text.whole("مان <ID1", [1]) && !Text.whole("مان ڪراچي", [1]));
+});
+test("the model's spelling is put right", () => {
+  const right = (raw, t) => Text.sindhi(raw, [], t, names);
+  assert.strictEqual(right("ہوء اسڪول ویندی آهی ۔", "She goes to school."), "هوءَ اسڪول ويندي آهي.");
+  assert.strictEqual(right("ڇا توهان ٺيڪ آهيو ?", "Are you all right?"), "ڇا توهان ٺيڪ آهيو؟");
+  assert.strictEqual(right("مان پنج بجي ايندس", "I will come at five"), "مان پنجين وڳي ايندس");
+  assert.strictEqual(right("در کلي سگهو ٿا؟", "Can you open the window?"), "دري کولي سگهو ٿا؟");
+  assert.strictEqual(right("در بند ڪريو.", "Close the door."), "در بند ڪريو.");
+});
+test("the translator's lists are clean Sindhi, and no correction undoes another", () => {
+  const all = [...Object.values(lists.say), ...Object.values(lists.name).flat(), ...lists.when.map(x => x[2]), ...Object.values(lists.spell)];
+  for (const t of all) { assert.match(t, /^[\u0600-\u06ff ،؟!]+$/, t); assert.doesNotMatch(t, /[\u06cc\u06d2\u06c1\u06be\u0643]/, t); }
+  for (const k of Object.keys(lists.say)) assert.strictEqual(Text.key(k), k);
+  for (const t of Object.values(lists.spell)) assert.ok(!lists.spell[t], t);
+  for (const [a, b] of lists.when) { new RegExp(`\\b(?:${a})\\b`, "i"); new RegExp(b); }
+});
+test("the translator's files are all there, and each is small enough for GitHub", () => {
+  const root = path.join(__dirname, "..", "translator"), list = JSON.parse(fs.readFileSync(path.join(root, "list.json"), "utf8"));
+  assert.deepStrictEqual(list.map(x => x[0] + ".pack").sort(), fs.readdirSync(root).filter(f => f.endsWith(".pack")).sort());
+  for (const [name, bytes, mark] of list) {
+    const raw = fs.readFileSync(path.join(root, name + ".pack"));
+    assert.strictEqual(raw.length, bytes, name);
+    assert.ok(bytes < 2e7, name);
+    assert.strictEqual(require("node:crypto").createHash("sha256").update(raw).digest("hex").slice(0, 10), mark, name);
   }
 });

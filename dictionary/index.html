@@ -290,6 +290,32 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   .az small { color: var(--soft); }
   .inline svg { vertical-align: -3px; color: var(--accent); }
 
+  /* the translator */
+  .wide-tile { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 12px 14px 12px 18px; min-height: 68px; border-radius: 18px; background: var(--accent); color: var(--on-accent); text-decoration: none; }
+  .wide-tile:hover { filter: brightness(1.08); }
+  .wide-tile svg { flex: none; }
+  .wide-tile span { flex: 1; min-width: 0; }
+  .wide-tile b { display: block; font-size: 18px; line-height: 1.3; font-weight: 650; }
+  .wide-tile small { font-size: 14px; opacity: .88; }
+  .typed { border: 1px solid var(--line); border-radius: 18px; background: var(--card); overflow: hidden; }
+  .typed:focus-within { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .typed textarea { display: block; width: 100%; min-height: 104px; padding: 16px 18px 6px; border: 0; outline: none; resize: none; background: none; color: inherit; font: inherit; font-size: 20px; line-height: 1.45; }
+  .typed textarea::placeholder { color: var(--soft); opacity: 1; }
+  .typed-foot { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 6px 10px 10px; }
+  .gold:disabled { opacity: .6; cursor: default; }
+  .small-act { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; }
+  .translated .labels { align-items: center; }
+  .translated .labels .small-act { margin-block: -10px; margin-inline-end: -8px; }
+  .translated > .sd { margin-top: 6px; font-size: clamp(30px, 8.4vw, 36px); line-height: 1.45; text-align: right; white-space: pre-line; overflow-wrap: anywhere; }
+  .translated bdi { font: 500 .7em/1 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .google { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .after { margin-top: 8px; }
+  .after small { display: block; margin-top: -8px; color: var(--soft); font-size: 13px; }
+  .get .save { border: 0; }
+  .get > p + .save { margin-top: 8px; }
+  .get:has(> p[hidden]) { padding: 4px 20px; }
+  .get.wanted { border: 2px solid var(--accent); }
+
   [data-way="en"] .in-sd, [data-way="sd"] .in-en { display: none; }
   .in-sd a { direction: ltr; unicode-bidi: isolate; }
 
@@ -553,21 +579,23 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
     <summary data-t="About this dictionary">About this dictionary</summary>
     <p id="counts"></p>
     <div class="in-en">
-    <p><b>How far to trust it.</b> The Sindhi comes from free sources and has not been proofread as a whole. Some entries are old-fashioned or have mistakes. The Sindhi of the English idioms, the English of the Sindhi sayings and verses, the lessons, the Sindhi labels of this app and the words marked <span class="tag warn">AI draft, not checked yet</span> were written by Claude, an AI, because free sources did not have them. No Sindhi reader has checked them so far.</p>
+    <p><b>How far to trust it.</b> The Sindhi comes from free sources and has not been proofread as a whole. Some entries are old-fashioned or have mistakes. The Sindhi of the English idioms, the English of the Sindhi sayings and verses, the lessons, the everyday phrases of the translator, the Sindhi labels of this app and the words marked <span class="tag warn">AI draft, not checked yet</span> were written by Claude, an AI, because free sources did not have them. No Sindhi reader has checked them so far.</p>
+    <p><b>Translator.</b> English sentences are put into Sindhi by a computer model, IndicTrans2, that runs on your own device. Most everyday sentences come out understandable. Names, long sentences and imagined ones (“If I had known”) often have mistakes, so have important texts checked by a person.</p>
     <p><b>Pronunciation.</b> American words are written with the signs that Google's dictionary uses, British ones in the International Phonetic Alphabet (IPA). ˈ comes before the part that is said strongest, ˌ before a part with a lighter stress. The voice is a computer voice (Kokoro), one American and one British, recorded for this dictionary for the most common words. Rarer words are read by the voice built into your phone or computer.</p>
     </div>
     <div class="in-sd">
-    <p><b>ڪيترو ڀروسو ڪجي.</b> سنڌي مفت ذريعن مان ورتل آهي ۽ سڄي جاچيل ناهي. ڪجهه لفظ پراڻا آهن يا انهن ۾ غلطيون آهن. انگريزي اصطلاحن جي سنڌي، سنڌي پهاڪن ۽ بيتن جي انگريزي، سبق، هن ايپ جا سنڌي ليبل ۽ اهي لفظ جن تي <span class="tag warn">اي آءِ جو لکيل، اڃا جاچيل ناهي</span> لکيل آهي، سي Claude نالي اي آءِ لکيا آهن، ڇو ته مفت ذريعن ۾ نه هئا. اڃا ڪنهن سنڌي پڙهندڙ نه جاچيا آهن.</p>
+    <p><b>ڪيترو ڀروسو ڪجي.</b> سنڌي مفت ذريعن مان ورتل آهي ۽ سڄي جاچيل ناهي. ڪجهه لفظ پراڻا آهن يا انهن ۾ غلطيون آهن. انگريزي اصطلاحن جي سنڌي، سنڌي پهاڪن ۽ بيتن جي انگريزي، سبق، مترجم جا روزاني جملا، هن ايپ جا سنڌي ليبل ۽ اهي لفظ جن تي <span class="tag warn">اي آءِ جو لکيل، اڃا جاچيل ناهي</span> لکيل آهي، سي Claude نالي اي آءِ لکيا آهن، ڇو ته مفت ذريعن ۾ نه هئا. اڃا ڪنهن سنڌي پڙهندڙ نه جاچيا آهن.</p>
+    <p><b>مترجم.</b> انگريزي جملن جو سنڌي ترجمو ڪمپيوٽر جو ماڊل IndicTrans2 ڪري ٿو، جيڪو اوهان جي پنهنجي ڊوائيس تي هلي ٿو. روزاني جا گهڻا جملا سمجهه ۾ اچن ٿا، پر نالن، ڊگهن جملن ۽ خيالي ڳالهين ۾ اڪثر غلطيون ٿين ٿيون، تنهن ڪري اهم لکت ڪنهن ماڻهوءَ کان جاچرايو.</p>
     <p><b>اچار.</b> آمريڪي اچار انهن نشانين سان لکيل آهن جيڪي گوگل جي لغت ۾ آهن، ۽ برطانوي اچار عالمي صوتي الف ب (IPA) ۾. نشاني ˈ لفظ جي سڀ کان وڌيڪ زور واري حصي کان اڳ ايندي آهي، ۽ ˌ گهٽ زور واري حصي کان اڳ. آواز ڪمپيوٽر جو آهي (Kokoro)، هڪ آمريڪي ۽ هڪ برطانوي، ۽ وڌيڪ عام لفظن لاءِ رڪارڊ ٿيل آهي. ٻيا لفظ اوهان جي فون يا ڪمپيوٽر جو پنهنجو آواز پڙهي ٿو.</p>
     </div>
     <p id="signs" class="key"></p>
     <div class="in-en">
-    <p><b>Sources.</b> Sindhi meanings, and the older dictionaries on the Sindhi side: <a href="https://zenodo.org/records/20175520">Sindhi Open Lexicon</a> by <a href="https://sindhilanguage.org/">SindhiLanguage.org</a>, prepared and curated by Amar Fayaz Buriro (<span class="sd" lang="sd">امر فياض ٻرڙو</span>), CC BY 4.0. Entries marked “1910 dictionary”: Parmanand Mewaram, <i>A Sindhi-English Dictionary</i>, from the same collection and the Digital Dictionaries of South Asia, University of Chicago. The Sindhi sayings are traditional, and the verses are by Shah Abdul Latif Bhittai; their wording was compared with printed collections. English explanations, examples, some pronunciations and some Sindhi: <a href="https://en.wiktionary.org/">Wiktionary</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Pronunciations and voice: <a href="https://github.com/hexgrad/misaki">Misaki</a> and <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a> by hexgrad, Apache 2.0. All of it was shortened, cleaned and rearranged. Full credits and licences: <a href="https://github.com/pervezali1/ICERM/blob/HEAD/dictionary/SOURCES.md">SOURCES.md</a>.</p>
-    <p>Your saved and recent words, your practice results and the voices you download stay on this device. The microphone is used only while you speak a word, and it is your browser that turns the sound into text; some browsers send it to their own service for that.</p>
+    <p><b>Sources.</b> Sindhi meanings, and the older dictionaries on the Sindhi side: <a href="https://zenodo.org/records/20175520">Sindhi Open Lexicon</a> by <a href="https://sindhilanguage.org/">SindhiLanguage.org</a>, prepared and curated by Amar Fayaz Buriro (<span class="sd" lang="sd">امر فياض ٻرڙو</span>), CC BY 4.0. Entries marked “1910 dictionary”: Parmanand Mewaram, <i>A Sindhi-English Dictionary</i>, from the same collection and the Digital Dictionaries of South Asia, University of Chicago. The Sindhi sayings are traditional, and the verses are by Shah Abdul Latif Bhittai; their wording was compared with printed collections. English explanations, examples, some pronunciations and some Sindhi: <a href="https://en.wiktionary.org/">Wiktionary</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Pronunciations and voice: <a href="https://github.com/hexgrad/misaki">Misaki</a> and <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a> by hexgrad, Apache 2.0. Translator: <a href="https://github.com/AI4Bharat/IndicTrans2">IndicTrans2</a> by AI4Bharat and <a href="https://onnxruntime.ai/">ONNX Runtime</a> by Microsoft, MIT licence. All of it was shortened, cleaned and rearranged. Full credits and licences: <a href="https://github.com/pervezali1/ICERM/blob/HEAD/dictionary/SOURCES.md">SOURCES.md</a>.</p>
+    <p>Your saved and recent words, your practice results, what you translate and what you download stay on this device. Only the link “Compare in Google Translate” sends your text away, to Google, when you tap it. The microphone is used only while you speak a word, and it is your browser that turns the sound into text; some browsers send it to their own service for that.</p>
     </div>
     <div class="in-sd">
-    <p><b>ذريعا.</b> سنڌي معنائون ۽ پراڻيون لغتون: <a href="https://sindhilanguage.org/">SindhiLanguage.org</a> جو <a href="https://zenodo.org/records/20175520">Sindhi Open Lexicon</a>، جيڪو امر فياض ٻرڙو تيار ڪيو، <bdi>CC BY 4.0</bdi>. &rlm;”1910ع جي لغت“: پرمانند ميوارام جي سنڌي-انگريزي لغت، ساڳئي ذخيري مان. سنڌي پهاڪا روايتي آهن ۽ بيت شاهه عبداللطيف ڀٽائي جا آهن؛ انهن جا لفظ ڇپيل ڪتابن سان ڀيٽيا ويا آهن. انگريزي وضاحتون، مثال، ڪجهه اچار ۽ ڪجهه سنڌي: <a href="https://en.wiktionary.org/">Wiktionary</a>، <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. اچار ۽ آواز: hexgrad جا <a href="https://github.com/hexgrad/misaki">Misaki</a> ۽ <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>، <bdi>Apache 2.0</bdi>. سڄو مواد ننڍو، صاف ۽ نئين سر ترتيب ڏنل آهي. پورا حوالا ۽ اجازت ناما: <a href="https://github.com/pervezali1/ICERM/blob/HEAD/dictionary/SOURCES.md">SOURCES.md</a>.</p>
-    <p>اوهان جا محفوظ ۽ تازا ڏٺل لفظ، مشق جا نتيجا ۽ ڊائون لوڊ ڪيل آواز رڳو هن ڊوائيس تي رهن ٿا. مائڪروفون رڳو تڏهن هلي ٿو جڏهن اوهان لفظ چئو ٿا، ۽ آواز کي لکت ۾ اوهان جو برائوزر بدلائي ٿو؛ ڪجهه برائوزر ان لاءِ آواز پنهنجي سروس ڏانهن موڪلين ٿا.</p>
+    <p><b>ذريعا.</b> سنڌي معنائون ۽ پراڻيون لغتون: <a href="https://sindhilanguage.org/">SindhiLanguage.org</a> جو <a href="https://zenodo.org/records/20175520">Sindhi Open Lexicon</a>، جيڪو امر فياض ٻرڙو تيار ڪيو، <bdi>CC BY 4.0</bdi>. &rlm;”1910ع جي لغت“: پرمانند ميوارام جي سنڌي-انگريزي لغت، ساڳئي ذخيري مان. سنڌي پهاڪا روايتي آهن ۽ بيت شاهه عبداللطيف ڀٽائي جا آهن؛ انهن جا لفظ ڇپيل ڪتابن سان ڀيٽيا ويا آهن. انگريزي وضاحتون، مثال، ڪجهه اچار ۽ ڪجهه سنڌي: <a href="https://en.wiktionary.org/">Wiktionary</a>، <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. اچار ۽ آواز: hexgrad جا <a href="https://github.com/hexgrad/misaki">Misaki</a> ۽ <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>، <bdi>Apache 2.0</bdi>. مترجم: AI4Bharat جو <a href="https://github.com/AI4Bharat/IndicTrans2">IndicTrans2</a> ۽ Microsoft جو <a href="https://onnxruntime.ai/">ONNX Runtime</a>، <bdi>MIT</bdi>. سڄو مواد ننڍو، صاف ۽ نئين سر ترتيب ڏنل آهي. پورا حوالا ۽ اجازت ناما: <a href="https://github.com/pervezali1/ICERM/blob/HEAD/dictionary/SOURCES.md">SOURCES.md</a>.</p>
+    <p>اوهان جا محفوظ ۽ تازا ڏٺل لفظ، مشق جا نتيجا، ترجمي لاءِ لکيل لکت ۽ ڊائون لوڊ ڪيل شيون رڳو هن ڊوائيس تي رهن ٿيون. رڳو ”گوگل ٽرانسليٽ ۾ ڀيٽ ڪريو“ وارو لنڪ، جڏهن اوهان ان کي ڇهو ٿا، اوهان جي لکت گوگل ڏانهن موڪلي ٿو. مائڪروفون رڳو تڏهن هلي ٿو جڏهن اوهان لفظ چئو ٿا، ۽ آواز کي لکت ۾ اوهان جو برائوزر بدلائي ٿو؛ ڪجهه برائوزر ان لاءِ آواز پنهنجي سروس ڏانهن موڪلين ٿا.</p>
     </div>
   </details>
   </div>
@@ -579,6 +607,9 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
 <script src="ui.js"></script>
 <script src="grammar.js"></script>
 <script src="pages.js"></script>
+<script src="packs.js"></script>
+<script src="translate-text.js"></script>
+<script src="translate.js"></script>
 <script src="app.js"></script>
 <script src="offline.js"></script>
 </body>
