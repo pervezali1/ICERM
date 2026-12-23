@@ -295,6 +295,14 @@ test("the model's spelling is put right", () => {
   assert.strictEqual(right("در کلي سگهو ٿا؟", "Can you open the window?"), "دري کولي سگهو ٿا؟");
   assert.strictEqual(right("در بند ڪريو.", "Close the door."), "در بند ڪريو.");
 });
+test("I wanted to go is مان وڃڻ چاهيان پيو", () => {
+  const right = (raw, t) => Text.sindhi(raw, [], t, lists);
+  assert.strictEqual(Text.hide("I wanted to go, and I really wanted to stay.", names).text, "I wish to go, and I really wish to stay.");
+  assert.strictEqual(Text.hide("She wanted to go. I wanted to.", names).text, "She wanted to go. I wanted to.");
+  for (const raw of ["مون کي وڃڻو آهي.", "مان وڃڻ ٿو گهران.", "مان وڃڻ گهران ٿو."]) assert.strictEqual(right(raw, "I wanted to go."), "مان وڃڻ چاهيان پيو.");      // a Sindhi reader's own words
+  assert.strictEqual(right("گهر وڃڻو آهي، پر مون کي ڪم ڪرڻو هو.", "I wanted to go home, but I had to work."), "مان گهر وڃڻ چاهيان پيو، پر مون کي ڪم ڪرڻو هو.");
+  assert.strictEqual(right("مون کي وڃڻو آهي.", "I have to go."), "مون کي وڃڻو آهي.");
+});
 test("whoever is copied takes جي, and نقل is feminine", () => {
   const right = (raw, t) => Text.sindhi(raw, [], t, lists);
   assert.strictEqual(right("هو مون کي نقل ڪري رهيو آهي.", "He is copying me."), "هو منهنجي نقل ڪري رهيو آهي.");   // a Sindhi reader's own sentence
@@ -302,15 +310,17 @@ test("whoever is copied takes جي, and نقل is feminine", () => {
   assert.strictEqual(right("هن هن کي نقل ڪيو هو.", "She had copied him."), "هن هن جي نقل ڪئي هئي.");
   for (const [t, e] of [["مون کي نقل ڪري ڏيو.", "Copy it for me."], ["مون کي نقل موڪليو.", "Send me a copy."], ["خط کي نقل ڪيو ويو.", "The letter was copied."]]) assert.strictEqual(right(t, e), t);
 });
-test("how something is going now is پيو هلي", () => {
+test("a Sindhi reader's own sentences are kept, and how something is going now is پيو هلي", () => {
   const right = (raw, t) => Text.sindhi(raw, [], t, lists);
   for (const t of ["How is everything going on?", "How’s everything going?"]) assert.strictEqual(lists.say[Text.key(t)], "سڀ ڪجهه ڪيئن پيو هلي؟");   // a Sindhi reader's own sentence
+  assert.deepStrictEqual(lists.checked.filter(k => !lists.say[k] || Text.key(k) !== k), []);
+  assert.ok(lists.checked.includes(Text.key("I wanted to come, but I got some urgent work.")) && !lists.checked.includes("hello"));
   assert.strictEqual(right("توهان جو ڪم ڪيئن هلندو آهي؟", "How is your work going?"), "توهان جو ڪم ڪيئن پيو هلي؟");
   assert.strictEqual(right("هي گاڏي ڪيئن هلندي آهي؟", "How does this car run?"), "هي گاڏي ڪيئن هلندي آهي؟");
 });
 test("the translator's lists are clean Sindhi, and no correction undoes another", () => {
   const all = [...Object.values(lists.say), ...Object.values(lists.name).flat(), ...lists.when.map(x => x[2]), ...Object.values(lists.spell)];
-  for (const t of all) { assert.match(t, /^[\u0600-\u06ff ،؟!]+$/, t); assert.doesNotMatch(t, /[\u06cc\u06d2\u06c1\u06be\u0643]/, t); }
+  for (const t of all) { assert.match(t, /^(?:[\u0600-\u06ff ،؟!]|\$1)+$/, t); assert.doesNotMatch(t, /[\u06cc\u06d2\u06c1\u06be\u0643]/, t); }
   for (const k of Object.keys(lists.say)) assert.strictEqual(Text.key(k), k);
   for (const t of Object.values(lists.spell)) assert.ok(!lists.spell[t], t);
   for (const [a, b] of lists.when) { new RegExp(`\\b(?:${a})\\b`, "i"); new RegExp(b); }

@@ -2,6 +2,7 @@
 # Written by Claude, an AI. No Sindhi reader has checked them yet, apart from what is noted below: the page says so.
 #
 # say    a whole sentence | its Sindhi. Used in place of the model, and without downloading it
+# say+   the same, in the words of a Sindhi reader: the page does not call it unchecked
 # name   a name | its Sindhi | the form before ۾, کي, جو and so on, if it has another one
 # use    a word that the model gets wrong | a word of the same meaning that it knows
 # when   English words | what the model writes | what it should be
@@ -43,11 +44,12 @@ say maybe | ٿي سگهي ٿو
 say of course | بلڪل
 say how are you | توهان ڪيئن آهيو؟
 say how are you doing | توهان ڪيئن آهيو؟
-# the Sindhi of the next four is a Sindhi reader's own (Dec 23, 2026)
-say how is everything going on | سڀ ڪجهه ڪيئن پيو هلي؟
+say+ how is everything going on | سڀ ڪجهه ڪيئن پيو هلي؟
 say how is everything going | سڀ ڪجهه ڪيئن پيو هلي؟
 say how's everything going on | سڀ ڪجهه ڪيئن پيو هلي؟
 say how's everything going | سڀ ڪجهه ڪيئن پيو هلي؟
+say+ he is copying me | هو منهنجي نقل ڪري رهيو آهي
+say+ i wanted to come but i got some urgent work | مان اچڻ چاهيان پيو، پر مان ضروري ڪم ۾ ڦاسي پيس
 say i am fine | مان ٺيڪ آهيان
 say i'm fine | مان ٺيڪ آهيان
 say i am fine thank you | مان ٺيڪ آهيان، مهرباني
@@ -183,6 +185,17 @@ name Google | گوگل
 
 use farmer | cultivator
 use farmers | peasants
+# "I wanted to go" is مان وڃڻ چاهيان پيو (a Sindhi reader, Dec 23, 2026). The model has a dozen ways of saying "wanted to",
+# and nearly one of saying "wish to", so it gets the second, and the lines under "when" put the right words in.
+use I( really| just| also)? wanted to(?= [a-z]) | I$1 wish to
+
+# "I wanted to ...": see "use" above
+when I(?: really| just| also)? wanted to(?= [a-z]) | دعا (?:ٿو گهران|گهران ٿو) | دعا گهرڻ چاهيان پيو
+when I(?: really| just| also)? wanted to(?= [a-z]) | ٿ[ويا] گهران|گهران ٿ[ويا]|گهرندس|گهرندو آهيان|چاهيان ٿ[ويا]|ٿ[ويا] چاهيان | چاهيان پيو
+when I(?: really| just| also)? wanted to(?= [a-z]) | ٿو وڃان|وڃان ٿو | چاهيان پيو
+when I(?: really| just| also)? wanted to(?= [a-z]) | ٿو ڪريان|ڪريان ٿو | ڪرڻ چاهيان پيو
+when I(?: really| just| also)? wanted to(?= [a-z]) | مون کي ([^،.؟!]*?ڻ)(?:[ويا] آه(?:ي|ن)| کپي) | مان $1 چاهيان پيو
+when I(?: really| just| also)? wanted to(?= [a-z]) | ^([^،.؟!]*?ڻ)[ويا] آه(?:ي|ن) | مان $1 چاهيان پيو
 
 # "How is your work going?" asks about now, so پيو هلي, as in the reader's sentence "How is everything going on?" above
 when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلندو آهي|هلي ٿو | پيو هلي

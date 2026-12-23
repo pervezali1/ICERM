@@ -73,12 +73,12 @@ const Translate = (function () {
     if (isSindhi(text) && !/[A-Za-z]{2}/.test(text)) { say("This translator reads English. For a Sindhi word, use the search on the first page."); return; }
     const all = Text.sentences(text), done = await Promise.all(all.map(([s]) => known(s))), left = done.flatMap((t, i) => t === null ? [i] : []);
     if (me !== job) return;
-    const answer = sd("p", ""), byHand = !left.length;
+    const answer = sd("p", ""), byHand = !left.length, checked = all.every(([s]) => lists.checked.includes(Text.key(s)));
     // Numbers, addresses and Latin letters keep their own direction, and their own size: the Sindhi letters are drawn larger.
     const show = () => { answer.replaceChildren(...done.map((t, i) => t === null ? "" : t + all[i][1]).join("").split(/([A-Za-z0-9+@#](?:[\w.:,/@%+&' -]*[\w%])?)/).map((x, i) => i % 2 ? el("bdi", null, x) : x)); };
     const card = () => page.out.replaceChildren(el("section", { class: "card translated", "aria-label": T("In Sindhi") },
       el("div", { class: "labels" }, el("span", null, T("In Sindhi")), copy(answer)), answer,
-      el("p", { class: "note" }, byHand ? draft() : draft("Translated by a computer, can be wrong"))), el("div", { class: "after" }, google(), el("small", null, T("Opens Google's page with your text. It needs internet.")), inside()));
+      checked ? null : el("p", { class: "note" }, byHand ? draft() : draft("Translated by a computer, can be wrong"))), el("div", { class: "after" }, google(), el("small", null, T("Opens Google's page with your text. It needs internet.")), inside()));
     if (byHand) { show(); card(); return; }
     if (!able) { say("This browser can't run the translator. Update the browser, or use Google Translate:"); page.out.replaceChildren(google()); return; }
     if (!await Packs.full(pack)) {
