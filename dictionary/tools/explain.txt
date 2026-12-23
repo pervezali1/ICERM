@@ -1,0 +1,5 @@
+# Repairs to the English explanations, which come from Wiktionary.
+# word | part of speech | -                                 this part of speech is left out
+# word | part of speech | explanation | example             one more explanation for it
+honest | adverb | -
+honestly | adverb | Really; used to stress that what you say is true. | It wasn’t my fault, honestly.
