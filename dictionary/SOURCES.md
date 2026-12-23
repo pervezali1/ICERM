@@ -18,6 +18,8 @@ The dictionary's word data (`data/*.json`) is put together by `tools/build.py` a
 | Verses (`tools/learn.txt`) | Shah Abdul Latif Bhittai (1689 to 1752), *Shah Jo Risalo*, in the public domain. The wording was compared with the Sindhi Adabi Board's online edition and a primer of the Sindhi Language Authority. The English was written by Claude, an AI | |
 | Lessons, word of the day (`tools/learn.txt`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
 | Grammar lessons of "Learn English" (`tools/grammar.txt`) and their practice (`tools/practice.txt`) | Written for this dictionary by Claude, an AI: the explanations, the examples, their Sindhi and the questions. **Not checked by a teacher or a Sindhi reader** | |
+| Translator (`translator/`) | [IndicTrans2](https://github.com/AI4Bharat/IndicTrans2) by AI4Bharat, the distilled English to Indic model with 200 million parameters, made smaller by `tools/translator.py`. It runs in [ONNX Runtime Web](https://onnxruntime.ai/) by Microsoft | Both MIT (`translator/LICENSES.txt`) |
+| Everyday phrases, names and corrections of the translator (`tools/translate.txt`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
 | Sindhi labels and texts of the app itself (`text.js`, `index.html`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
 | Look of the app | The owner's "Sindhi Heritage" design | |
 | Sindhi typeface | Lateef, SIL Global (`fonts/OFL.txt`) | SIL Open Font License 1.1 |
@@ -54,7 +56,17 @@ Then rebuild:
 7. `python3 tools/learn.py`, then `python3 tools/sindhi.py LEXICON`, for the lessons and the Sindhi to English side. Run `sindhi.py` again after every `build.py`.
 8. `python3 tools/sayings.py` for the idioms and proverbs. If an English one was added or reworded, `python3 tools/sayings.py say.jsonl` (needs the misaki package), then `voice.py` and `pack.py` as in step 6.
 9. `python3 tools/grammar.py` for the grammar lessons and the practice questions. If the English of an example was added or changed, `python3 tools/grammar.py say.jsonl` (needs the misaki package), delete the clip of the old sentence in `audio/*/grammar/`, then `voice.py` and `pack.py` as in step 6.
-10. `node --test tests/dictionary.test.js`
+10. `python3 tools/translate.py` for the lists of the translator. The model itself only has to be built again when it changes: `python3 tools/translator.py MODEL PIECES ENGINE` (the script says where to get the three), about half a minute.
+11. `node --test tests/dictionary.test.js`
+
+## The translator
+
+English sentences become Sindhi on the reader's own device. The page asks before it downloads the model (109 MB, once), keeps it in the browser's storage, and sends nothing that is typed anywhere. The link to Google Translate opens Google's page with the text, and only when it is tapped.
+
+- A sentence in `tools/translate.txt`, an idiom or proverb, or a single word of the dictionary is shown from there, without the model.
+- Places, some names, addresses, phone numbers and times do not go through the model, which would spell them wrongly. They are put into the Sindhi sentence afterwards.
+- The model's spelling follows Urdu in places. `translate-text.js` and the lists `spell`, `when` and `use` in `tools/translate.txt` put the repeated slips right. To correct another one, add a line there and run `tools/translate.py`.
+- How good it is: on 60 sentences of the FLORES test set, the smaller model scores 47.1 (chrF++) against 47.5 for the full one. The score compares with one human translation and does not say how many sentences are right. About 65 everyday sentences were read by Claude, an AI: most were understandable. Imagined conditions ("If I had known"), names that are not in the list and rare words are where it goes wrong most.
 
 ## What was changed in the Sindhi to English side
 

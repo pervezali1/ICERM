@@ -1,0 +1,297 @@
+# The lists of the translator. Then run translate.py, which writes data/translate.json.
+# Written by Claude, an AI. No Sindhi reader has checked them yet: the page says so.
+#
+# say    a whole sentence | its Sindhi. Used in place of the model, and without downloading it
+# name   a name | its Sindhi | the form before ۾, کي, جو and so on, if it has another one
+# use    a word that the model gets wrong | a word of the same meaning that it knows
+# when   English words | what the model writes | what it should be
+# spell  a spelling of the model | the usual one, wherever it stands
+
+say hello | سلام
+say hi | سلام
+say good morning | صبح بخير
+say good afternoon | سلام
+say good evening | شام جو سلام
+say good night | شب بخير
+say goodbye | خدا حافظ
+say bye | خدا حافظ
+say welcome | ڀلي ڪري آيا
+say welcome to our home | اسان جي گهر ۾ ڀلي ڪري آيا
+say see you tomorrow | سڀاڻي ملنداسين
+say see you later | پوءِ ملنداسين
+say see you soon | جلد ملنداسين
+say thanks | مهرباني
+say thank you | مهرباني
+say thank you very much | توهان جي وڏي مهرباني
+say thanks a lot | وڏي مهرباني
+say thank you for your help | مدد ڪرڻ لاءِ توهان جي مهرباني
+say you're welcome | ڪا ڳالهه ناهي
+say you are welcome | ڪا ڳالهه ناهي
+say please | مهرباني ڪري
+say excuse me | معاف ڪجو
+say sorry | معاف ڪجو
+say i am sorry | مون کي معاف ڪجو
+say i'm sorry | مون کي معاف ڪجو
+say yes | ها
+say no | نه
+say yes please | ها، مهرباني
+say no thank you | نه، مهرباني
+say no thanks | نه، مهرباني
+say ok | ٺيڪ آهي
+say okay | ٺيڪ آهي
+say maybe | ٿي سگهي ٿو
+say of course | بلڪل
+say how are you | توهان ڪيئن آهيو؟
+say how are you doing | توهان ڪيئن آهيو؟
+say i am fine | مان ٺيڪ آهيان
+say i'm fine | مان ٺيڪ آهيان
+say i am fine thank you | مان ٺيڪ آهيان، مهرباني
+say what is your name | توهان جو نالو ڇا آهي؟
+say what's your name | توهان جو نالو ڇا آهي؟
+say nice to meet you | توهان سان ملي خوشي ٿي
+say where are you from | توهان ڪٿان جا آهيو؟
+say how old are you | توهان جي عمر ڪيتري آهي؟
+say where are you | توهان ڪٿي آهيو؟
+say where are you going | توهان ڪيڏانهن وڃي رهيا آهيو؟
+say what are you doing | توهان ڇا ڪري رهيا آهيو؟
+say what do you do | توهان ڇا ڪم ڪندا آهيو؟
+say do you speak english | ڇا توهان انگريزي ڳالهائيندا آهيو؟
+say do you speak sindhi | ڇا توهان سنڌي ڳالهائيندا آهيو؟
+say can you speak sindhi | ڇا توهان سنڌي ڳالهائي سگهو ٿا؟
+say i don't know | مون کي خبر ناهي
+say i do not know | مون کي خبر ناهي
+say i don't understand | مون کي سمجهه ۾ نٿو اچي
+say i do not understand | مون کي سمجهه ۾ نٿو اچي
+say i understand | مون کي سمجهه ۾ اچي ويو
+say please speak slowly | مهرباني ڪري آهستي ڳالهايو
+say can you help me | ڇا توهان منهنجي مدد ڪري سگهو ٿا؟
+say i need help | مون کي مدد جي ضرورت آهي
+say help | مدد ڪريو
+say help me | منهنجي مدد ڪريو
+say call a doctor | ڊاڪٽر کي سڏيو
+say call the police | پوليس کي فون ڪريو
+say i am hungry | مون کي بک لڳي آهي
+say i'm hungry | مون کي بک لڳي آهي
+say i am thirsty | مون کي اڃ لڳي آهي
+say i'm thirsty | مون کي اڃ لڳي آهي
+say i am tired | مان ٿڪل آهيان
+say i'm tired | مان ٿڪل آهيان
+say i am sick | منهنجي طبيعت خراب آهي
+say i am not well | منهنجي طبيعت ٺيڪ ناهي
+say what time is it | ڪيترا وڳا آهن؟
+say what is the time | ڪيترا وڳا آهن؟
+say what day is it today | اڄ ڪهڙو ڏينهن آهي؟
+say how much is this | هي گهڻي جو آهي؟
+say how much does it cost | ان جي قيمت ڪيتري آهي؟
+say how much is it | اهو گهڻي جو آهي؟
+say where is the bathroom | غسل خانو ڪٿي آهي؟
+say where is the toilet | غسل خانو ڪٿي آهي؟
+say what is this | هي ڇا آهي؟
+say who is this | هي ڪير آهي؟
+say who are you | توهان ڪير آهيو؟
+say what happened | ڇا ٿيو؟
+say what's wrong | ڇا ٿيو آهي؟
+say come here | هيڏانهن اچو
+say come in | اندر اچو
+say please come in | مهرباني ڪري اندر اچو
+say sit down | ويهو
+say please sit down | مهرباني ڪري ويهو
+say wait | ترسو
+say please wait | مهرباني ڪري ترسو
+say stop | بيهو
+say let's go | هلو، هلون
+say let us go | هلو، هلون
+say don't worry | فڪر نه ڪريو
+say be careful | خيال ڪجو
+say take care | پنهنجو خيال رکجو
+say get well soon | شل جلد ٺيڪ ٿي وڃو
+say good luck | شل ڪامياب ٿيو
+say well done | شاباس
+say very good | تمام سٺو
+say congratulations | مبارڪ هجي
+say congratulations on your wedding | شاديءَ جي مبارڪ هجي
+say happy birthday | سالگره مبارڪ هجي
+say happy birthday to you | توهان کي سالگره مبارڪ هجي
+say happy anniversary | شاديءَ جي سالگره مبارڪ هجي
+say happy new year | نئون سال مبارڪ هجي
+say eid mubarak | عيد مبارڪ
+say happy eid | عيد مبارڪ
+say ramadan mubarak | رمضان مبارڪ
+say happy diwali | ڏياري مبارڪ هجي
+say happy holi | هولي مبارڪ هجي
+say merry christmas | ڪرسمس مبارڪ هجي
+say have a nice day | شل توهان جو ڏينهن سٺو گذري
+say i love you | مون کي توسان پيار آهي
+say i miss you | مون کي تنهنجي ياد اچي ٿي
+
+name Karachi | ڪراچي
+name Larkana | لاڙڪاڻو | لاڙڪاڻي
+name Thatta | ٺٽو | ٺٽي
+name Shikarpur | شڪارپور
+name Jacobabad | جيڪب آباد
+name Khairpur | خيرپور
+name Nawabshah | نوابشاهه
+name Mirpur Khas | ميرپورخاص
+name Mirpurkhas | ميرپورخاص
+name Badin | بدين
+name Mithi | مٺي
+name Tharparkar | ٿرپارڪر
+name Umerkot | عمرڪوٽ
+name Umarkot | عمرڪوٽ
+name Sehwan | سيوهڻ
+name Jamshoro | ڄامشورو | ڄامشوري
+name Kotri | ڪوٽڙي
+name Tando Adam | ٽنڊو آدم
+name Tando Allahyar | ٽنڊو الهيار
+name Tando Muhammad Khan | ٽنڊو محمد خان
+name Ghotki | گهوٽڪي
+name Kashmore | ڪشمور
+name Kandhkot | ڪنڌڪوٽ
+name Shahdadkot | شهدادڪوٽ
+name Shahdadpur | شهدادپور
+name Sanghar | سانگهڙ
+name Naushahro Feroze | نوشهروفيروز
+name Matiari | مٽياري
+name Hala | هالا
+name Bhit Shah | ڀٽ شاهه
+name Rohri | روهڙي
+name Mohenjo-daro | موهن جو دڙو | موهن جي دڙي
+name Mohenjo Daro | موهن جو دڙو | موهن جي دڙي
+name Moenjodaro | موهن جو دڙو | موهن جي دڙي
+name Makli | مڪلي
+name Quetta | ڪوئيٽا
+name Peshawar | پشاور
+name Rawalpindi | راولپنڊي
+name Khyber Pakhtunkhwa | خيبر پختونخوا
+name Shah Abdul Latif Bhittai | شاهه عبداللطيف ڀٽائي
+name Shah Abdul Latif | شاهه عبداللطيف
+name Shah Latif | شاهه لطيف
+name Shah Jo Risalo | شاهه جو رسالو | شاهه جي رسالي
+name Sachal Sarmast | سچل سرمست
+name Shaikh Ayaz | شيخ اياز
+name WhatsApp | واٽس ايپ
+name Facebook | فيس بوڪ
+name YouTube | يوٽيوب
+name Instagram | انسٽاگرام
+name TikTok | ٽڪ ٽاڪ
+name Google | گوگل
+
+use farmer | cultivator
+use farmers | peasants
+
+when windows? | در | دري
+when open (?:the|my|this|that|your|a) | کلي(?= سگه) | کولي
+when farmers | مزدورن | هارين
+when farmers | مزدور | هاري
+when taxi | ٽيڪس | ٽيڪسي
+when kitchen | رڌڻو(?= (?:۾|جو|جي|جا|جون|کي|کان|مان|تي)) | رڌڻي
+when new year | نئون سال(?= ج) | نئين سال
+when legs? | منهنجو پير | منهنجي ٽنگ
+when legs? | هن جو پير | هن جي ٽنگ
+when legs? | پير | ٽنگ
+when cheese | ڀاجي|چيز | پنير
+when butter | تيل|مکهن | مکڻ
+when (?:of|the|black|white|and|no) smoke | باهه|سگريٽ | دونهون
+when shoulder | گوٺ | ڪلهو
+when bone | هينڊ | هڏو
+when honey | مهنه | ماکي
+when wednesday | بڌاريه|بڌاري|بڌر|بڌ | اربع
+when tuesday | منگل|منگلوار | اڱاري
+when last night | (?:ڪل|کل|ڪله) رات | ڪالهه رات
+when stove | چوله | چلهي
+when thank you|thanks | شڪر | مهرباني
+when saturday | سنيچر|شنيچر | ڇنڇر
+when yesterday | کل|ڪل|ڪله | ڪالهه
+
+spell لاء | لاءِ
+spell پوء | پوءِ
+spell جاء | جاءِ
+spell راء | راءِ
+spell شيء | شيءِ
+spell هيء | هيءَ
+spell هوء | هوءَ
+spell ماء | ماءُ
+spell پيء | پيءُ
+spell ڀاء | ڀاءُ
+spell واء | واءُ
+spell دٻاء | دٻاءُ
+spell وڌاء | وڌاءُ
+spell مونکي | مون کي
+spell مونکان | مون کان
+spell مونسان | مون سان
+spell توهانجو | توهان جو
+spell توهانجي | توهان جي
+spell توهانجا | توهان جا
+spell توهانجون | توهان جون
+spell توهانکي | توهان کي
+spell اسانجو | اسان جو
+spell اسانجي | اسان جي
+spell اسانجا | اسان جا
+spell اسانجون | اسان جون
+spell اسانکي | اسان کي
+spell انهنجو | انهن جو
+spell انهنجي | انهن جي
+spell دهن | ڏينهن
+spell پلس | پوليس
+spell ممي | ماءُ
+spell سجو | سڄو
+spell ڪاله | ڪالهه
+spell ڪله | ڪالهه
+spell سمجه | سمجهه
+spell ڪجه | ڪجهه
+spell چانه | چانهه
+spell شاه | شاهه
+spell بادشاه | بادشاهه
+spell جڳه | جڳهه
+spell ڏه | ڏهه
+spell ڇه | ڇهه
+spell ويه | ويهه
+spell گاه | گاهه
+spell باه | باهه
+spell واه | واهه
+spell ساه | ساهه
+spell پناه | پناهه
+spell گناه | گناهه
+spell وياه | وياهه
+spell همراه | همراهه
+spell تنخواه | تنخواهه
+spell ڳاله | ڳالهه
+spell گاله | ڳالهه
+spell پڙه | پڙهه
+spell مينه | مينهن
+spell منه | منهن
+spell انڊه | آنو
+spell انڊا | آنا
+spell چاول | چانور
+spell انگلي | آڱر
+spell انگوٽي | منڊي
+spell چابي | چاٻي
+spell چابيون | چاٻيون
+spell کرسي | ڪرسي
+spell کرسيون | ڪرسيون
+spell کتو | ڪتو
+spell کتا | ڪتا
+spell کتي | ڪتي
+spell کچن | رڌڻو
+spell کپٽين | ڪپتان
+spell چاکليٽ | چاڪليٽ
+spell رواز | رويو
+spell سٽيج | اسٽيج
+spell سٽوڊيو | اسٽوڊيو
+spell سڪول | اسڪول
+spell سکور | اسڪور
+spell گيان | علم
+spell سينا | فوج
+spell ڊڻ | ڊپ
+spell پليز | مهرباني ڪري
+spell ويئي | وئي
+spell سالگراه | سالگره
+spell ڊيان | ڏيان
+spell ڊيو | ڏيو
+spell ڊئي | ڏئي
+spell ڊيڻ | ڏيڻ
+spell ڊنو | ڏنو
+spell ڊني | ڏني
+spell مکهن | مکڻ
+spell ٻ | ٻه
+spell وکٽون | وڪيٽن

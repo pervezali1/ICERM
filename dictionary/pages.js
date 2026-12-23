@@ -109,10 +109,12 @@ const Pages = (function () {
     tile("#/proverbs/en/idioms", "bubble", T("Idioms"), full && T("{0} with their meaning", number(say.en.filter(x => x.k === "i").length))),
     tile("#/proverbs/en/proverbs", "quote", T("Proverbs"), full && T("{0} with their meaning", number(say.en.filter(x => x.k === "p").length))),
     tile("#/learn", "cap", T("Learn English"), full && T("Grammar, step by step"))];
+  // English sentences into Sindhi (translate.js): the wide button on the first page.
+  const translator = () => el("a", { class: "wide-tile", href: "#/translate" }, icon("letters", 30), el("span", null, el("b", null, T("Translate a sentence")), el("small", null, T("English to Sindhi"))), icon("next"));
   const explored = () => T(inSindhi() ? "Explore Sindhi" : "Explore English");
   async function home() {
     await lessons().catch(() => {});
-    const parts = [];
+    const parts = inSindhi() ? [] : [translator()];
     if (learn) {
       const own = inSindhi(), first = x => x[2].split(",")[0], days = own ? learn.days : learn.days.filter(x => look.has(first(x)));
       const x = days[today() % days.length], [w, , english, s, e] = x, word = first(x);
@@ -132,10 +134,10 @@ const Pages = (function () {
     const [d] = await Promise.all([data("sd/index.json"), sayings(), lessons()]), own = inSindhi();
     const from = own ? say.sd.filter(x => x.k === "p") : say.en, x = from[today() * (own ? 7 : 11) % from.length];
     return [heading(explored()),
-      el("div", { class: "tiles" }, tiles({ sd: d.stats.words })),
+      el("div", { class: "tiles" }, tiles({ sd: d.stats.words })), own ? null : translator(),
       el("section", { class: "card today" }, el("div", { class: "labels" }, el("span", null, T("Saying of the day"))), el("p", { class: own ? "word" : "phrase" }, sayLink(x)), own ? en("p", x.e, "what") : [en("p", capital(x.e) + ".", "what"), sd("p", x.s, "same")]),
       el("div", { class: "bar" }, el("h2", null, T(own ? "English, explained in Sindhi" : "Sindhi, explained in English"))),
-      el("div", { class: "tiles" }, own ? [tile("#/browse/en", "book", T("English words")), tile("#/proverbs/en", "quote", T("English sayings"))]
+      el("div", { class: "tiles" }, own ? [tile("#/browse/en", "book", T("English words")), tile("#/proverbs/en", "quote", T("English sayings")), tile("#/translate", "letters", T("Translate a sentence"), T("English to Sindhi"))]
         : [tile("#/proverbs/sd", "quote", T("Sindhi sayings")), tile("#/poetry", "feather", T("Poetry")), tile("#/learn/sindhi", "cap", T("Learn Sindhi"))])];
   }
 
