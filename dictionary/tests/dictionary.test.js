@@ -182,6 +182,8 @@ test("the lessons have all 52 letters, and their words are in the dictionary", (
   assert.ok(learn.days.length >= 60 && learn.sets.length >= 8 && learn.poems.length >= 6);
   for (const w of [...learn.letters.map(x => x[2]), ...learn.sets.slice(1).flatMap(s => s.words.map(x => x[0]))]) assert.ok(lookSd.find(w), w);
   for (const [w, how, english, line] of learn.days) { assert.ok(lookSd.find(w), w); assert.match(how, /^[a-z]+$/); assert.ok(english && line, w); }
+  // "is playing" is ڪن پيا; ڪن ٿا would be "play"
+  for (const [, , , line, english] of learn.days) if (/ (is|are) \w+ing\b/.test(english)) assert.doesNotMatch(line, / (ٿو|ٿي|ٿا|ٿيون)\.$/, english);
 });
 test("the grammar lessons are complete, and their links lead somewhere", () => {
   assert.deepStrictEqual(grammar.map(l => l.id), ["parts-of-speech", "tenses", "active-passive", "conditionals", "direct-indirect"]);

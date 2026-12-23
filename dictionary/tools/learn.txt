@@ -4,6 +4,8 @@
 
 == days
 # word | how to say it | English | a sentence in Sindhi | the sentence in English
+# A + in front: a Sindhi reader has checked the sentence, and the page no longer says "not checked yet".
+# What is going on now ends in پيو, پئي, پيا or پيون, not in ٿو or ٿا: ٻار راند ڪن پيا, the children are playing.
 محبت | muhabbat | love | محبت زندگيءَ جو حسن آهي. | Love is the beauty of life.
 اميد | umeed | hope | اميد تي دنيا قائم آهي. | The world stands on hope.
 دوستي | dosti | friendship | سچي دوستي وڏي نعمت آهي. | True friendship is a great blessing.
@@ -21,8 +23,8 @@
 گل | gul | flower | باغ ۾ گل ٽڙيا آهن. | Flowers have bloomed in the garden.
 آسمان | aasmaan | sky | اڄ آسمان صاف آهي. | The sky is clear today.
 چنڊ | chand | moon | رات جو چنڊ چمڪي ٿو. | The moon shines at night.
-تارو | taaro | star | آسمان ۾ هڪ تارو چمڪي ٿو. | A star is shining in the sky.
-مينهن | meenhn | rain | اڄ مينهن وسي ٿو. | It is raining today.
+تارو | taaro | star | آسمان ۾ هڪ تارو چمڪي پيو. | A star is shining in the sky.
+مينهن | meenhn | rain | اڄ مينهن وسي پيو. | It is raining today.
 درياهه | daryaah | river | سنڌو وڏو درياهه آهي. | The Indus is a great river.
 سمنڊ | samund | sea | سمنڊ تمام اونهو آهي. | The sea is very deep.
 استاد | ustaad | teacher | استاد ٻارن کي پڙهائي ٿو. | The teacher teaches the children.
@@ -40,21 +42,21 @@
 خواب | khwaab | dream | مون هڪ سهڻو خواب ڏٺو. | I saw a beautiful dream.
 روشني | roshni | light | ڪمري ۾ روشني آهي. | There is light in the room.
 وڻ | wan | tree | وڻ اسان کي ڇانوَ ڏين ٿا. | Trees give us shade.
-پکي | pakhi | bird | پکي آسمان ۾ اڏامي ٿو. | The bird is flying in the sky.
+پکي | pakhi | bird | پکي آسمان ۾ اڏامي پيو. | The bird is flying in the sky.
 صحت | sehat | health | صحت وڏي دولت آهي. | Health is great wealth.
 سفر | safar | journey | اسان جو سفر ڊگهو آهي. | Our journey is long.
 شاعر | shaair | poet | شاهه لطيف سنڌ جو وڏو شاعر آهي. | Shah Latif is the great poet of Sindh.
 آزادي | aazaadi | freedom | آزادي هر انسان جو حق آهي. | Freedom is every person's right.
 ڀاءُ | bhaau | brother | منهنجو ڀاءُ ڊاڪٽر آهي. | My brother is a doctor.
 ڀيڻ | bhen | sister | منهنجي ڀيڻ ڪتاب پڙهي ٿي. | My sister reads books.
-ٻار | baar | child | ٻار راند ڪن ٿا. | The children are playing.
++ ٻار | baar | child | ٻار راند ڪن پيا. | The children are playing.
 راند | raand | game | هيءَ راند آسان آهي. | This game is easy.
 سوال | sawaal | question | توهان جو سوال سٺو آهي. | Your question is good.
 جواب | jawaab | answer | مون کي جواب خبر آهي. | I know the answer.
 خط | khat | letter | مون دوست کي خط لکيو. | I wrote a letter to a friend.
 قلم | qalam | pen | هي قلم منهنجو آهي. | This pen is mine.
 سج | sij | sun | سج اوڀر مان اڀري ٿو. | The sun rises in the east.
-هوا | hawaa | wind, air | ٿڌي هوا لڳي ٿي. | A cool wind is blowing.
+هوا | hawaa | wind, air | ٿڌي هوا لڳي پئي. | A cool wind is blowing.
 ماني | maani | bread, meal | اچو، ماني کائو. | Come, eat with us.
 چانهه | chaanh | tea | مون کي چانهه پسند آهي. | I like tea.
 نئون | naon | new | هي نئون گهر آهي. | This is a new house.
