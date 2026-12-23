@@ -314,24 +314,31 @@ def main():
             us = cmu_ipa(cmu[w])
         if us or uk:
             e["i"] = [us or uk] if (us or uk) == (uk or us) else [us, uk]
-        if w in main_:
-            e["s"] = main_[w]
-        have = {plain(t) for _, ts in main_.get(w, []) for t in ts}
+        have = set()
+        if w in checked:                            # what a Sindhi reader approved comes first, whole; the sources add the rest
+            e["c"] = drafts[w]
+            have = {plain(t) for t in drafts[w]}
+        x = [[p, [t for t in ts if plain(t) not in have]] for p, ts in main_.get(w, [])]
+        x = [[p, ts] for p, ts in x if ts]
+        if x:
+            e["s"] = x
+        have |= {plain(t) for _, ts in x for t in ts}
         x = [t for t in extra.get(w, []) if plain(t) not in have][:5]
         if x:
             e["k"] = x
             have |= {plain(t) for t in x}
-        if w in older:
-            e["m"] = older[w]
-            have |= {plain(t) for t in older[w]}
-        x = [t for t in drafts.get(w, []) if plain(t) not in have]
+        x = [t for t in older.get(w, []) if w not in checked or plain(t) not in have]
         if x:
-            e["c" if w in checked else "d"] = x
+            e["m"] = x
+            have |= {plain(t) for t in x}
+        x = [t for t in drafts.get(w, []) if plain(t) not in have]
+        if x and w not in checked:
+            e["d"] = x
         assert any(k in e for k in "skmcd"), w
         noeng += "e" not in e and "b" not in e
         noipa += "i" not in e
         entries[w] = e
-    for w in entries:
+    for w in sorted(entries, key=lambda w: (len(w), w)):         # between equally rare words the shorter one wins: phalanges -> phalanx
         for r in W[w]:
             if r["w"].lower() != w or (r["w"] != w and "h" not in entries[w]):
                 continue

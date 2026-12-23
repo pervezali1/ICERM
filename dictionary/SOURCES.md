@@ -24,6 +24,7 @@ The dictionary's word data (`data/*.json`) is put together by `tools/build.py` a
 | Look of the app | The owner's "Sindhi Heritage" design | |
 | Sindhi typeface | Lateef, SIL Global (`fonts/OFL.txt`) | SIL Open Font License 1.1 |
 | Drafts (`d`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
+| Checked drafts (`c`) | Written for this dictionary by Claude, an AI, then approved or corrected by a Sindhi reader | |
 
 Because parts of it come from Wiktionary, the combined word data in `data/` is shared under CC BY-SA 4.0. Anyone who reuses it must credit the sources above.
 
@@ -42,7 +43,7 @@ Single words among the 20,000 commonest in English, words that are said in two w
 
 ## Correcting the Sindhi
 
-- `tools/drafts.txt` holds the drafts, one word per line. Correct the Sindhi there. Put `+` in front of a word once a Sindhi reader has approved it, and the "not checked yet" label disappears.
+- `tools/drafts.txt` holds the drafts, one word per line. Correct the Sindhi there. Put `+` in front of a word once a Sindhi reader has approved it: the "not checked yet" label disappears, and the line comes first on the page, exactly as it is written there.
 - `tools/fixes.txt` moves terms of a Lexicon entry to the front or drops them.
 
 Then rebuild:

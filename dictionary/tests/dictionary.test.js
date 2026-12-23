@@ -31,7 +31,19 @@ test("every entry has clean Sindhi text under a source", () => {
   }
 });
 test("no entry lists the same Sindhi term twice in a source", () => {
-  for (const [w, e] of Object.entries(entries)) for (const g of [(e.s || []).flatMap(x => x[1]), e.k || [], e.d || [], e.m || []]) assert.strictEqual(g.length, new Set(g).size, w);
+  for (const [w, e] of Object.entries(entries)) for (const g of [(e.s || []).flatMap(x => x[1]), e.k || [], e.d || [], e.m || [], e.c || []]) assert.strictEqual(g.length, new Set(g).size, w);
+});
+test("words a Sindhi reader has checked stand first, as in drafts.txt, without the label", () => {
+  const lines = fs.readFileSync(path.join(__dirname, "..", "tools", "drafts.txt"), "utf8").split("\n").filter(l => l.startsWith("+")).map(l => l.slice(1).split("=").map(x => x.trim()));
+  assert.ok(lines.length > 150);
+  for (const [w, text] of lines) {
+    const e = entries[w], rest = [...(e.s || []).flatMap(x => x[1]), ...(e.k || []), ...(e.m || [])];
+    assert.strictEqual((e.c || []).join("، "), text, w);
+    assert.ok(!e.d, w);
+    for (const t of e.c) assert.ok(!rest.includes(t), w + ": " + t);
+  }
+  assert.strictEqual(index.stats.checked, lines.length);
+  assert.strictEqual(index.stats.drafts, Object.values(entries).filter(e => e.d).length);
 });
 test("form and spelling links lead somewhere", () => {
   for (const [w, e] of Object.entries(entries)) if (e.b) assert.ok(entries[e.b], w + " -> " + e.b);
