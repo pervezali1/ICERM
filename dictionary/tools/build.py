@@ -244,6 +244,10 @@ def main():
     for l in pairs("order.txt"):
         for w in l.split("=", 1)[1].split():
             lead[w].append(l.split("=", 1)[0].strip())
+    repairs = collections.defaultdict(list)
+    for l in pairs("explain.txt"):
+        w, *l = [x.strip() for x in l.split("|")]
+        repairs[w].append(l)
     for w in words:
         rs = [r for r in W[w] if r["w"] == w]
         caps = [r for r in W[w] if r["w"] != w and r["w"][1:] == w[1:]]
@@ -297,6 +301,11 @@ def main():
                 if level:
                     e["o"] = level          # 1: only old or rare senses, 2: only slang or rude ones
                 break
+        for l in repairs[w]:
+            if l[1] == "-":
+                eng = [x for x in eng if x[0] != l[0]]
+            else:
+                next(x for x in eng if x[0] == l[0])[1].append(l[1:])
         base = [b.lower() for r in W[w] if r["w"] == w for b in r["fo"] if b.lower() != w and b.lower() in words]
         if base and (e.get("o") or not any(count[w, p] for p in WNPOS.values())):                 # "went", "feet": the old senses would only confuse
             eng = []
