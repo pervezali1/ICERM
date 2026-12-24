@@ -24,8 +24,8 @@ The dictionary's word data (`data/*.json`) is put together by `tools/build.py` a
 | Sindhi labels and texts of the app itself (`text.js`, `index.html`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
 | Look of the app | The owner's "Sindhi Heritage" design | |
 | Sindhi typeface | Lateef, SIL Global (`fonts/OFL.txt`) | SIL Open Font License 1.1 |
-| Drafts (`d`), 689 everyday words added on 24 December 2026 | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
-| Checked drafts (`c`), 791 words | Written for this dictionary by Claude, an AI, then approved or corrected by a Sindhi reader: 246 one by one, the others as a whole | |
+| Drafts (`d`), none at present | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
+| Checked drafts (`c`), 1,480 words | Written for this dictionary by Claude, an AI, then approved or corrected by a Sindhi reader: 272 one by one, the others as a whole | |
 
 Because parts of it come from Wiktionary, the combined word data in `data/` is shared under CC BY-SA 4.0. Anyone who reuses it must credit the sources above.
 

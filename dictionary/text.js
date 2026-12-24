@@ -54,7 +54,6 @@ const SINDHI = {
   "1910 dictionary": "1910ع جي لغت",
   "AI draft, not checked yet": "اي آءِ جو لکيل، اڃا جاچيل ناهي",
   "English by AI, not checked yet": "انگريزي اي آءِ جي لکيل، اڃا جاچيل ناهي",
-  "Example sentence by AI, not checked yet": "مثال اي آءِ جو لکيل، اڃا جاچيل ناهي",
   "A form of {0}.": "{0} جي هڪ صورت.",
   "Another spelling of {0}.": "{0} جي ٻي صورتخطي.",
   "Old or rare word": "پراڻو يا گهٽ استعمال ٿيندڙ لفظ",
