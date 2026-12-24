@@ -35,7 +35,7 @@ test("no entry lists the same Sindhi term twice in a source", () => {
 });
 test("words a Sindhi reader has checked stand first, as in drafts.txt, without the label", () => {
   const lines = fs.readFileSync(path.join(__dirname, "..", "tools", "drafts.txt"), "utf8").split("\n").filter(l => l.startsWith("+")).map(l => l.slice(1).split("=").map(x => x.trim()));
-  assert.ok(lines.length > 150);
+  assert.ok(lines.length > 780);
   for (const [w, text] of lines) {
     const e = entries[w], rest = [...(e.s || []).flatMap(x => x[1]), ...(e.k || []), ...(e.m || [])];
     assert.strictEqual((e.c || []).join("، "), text, w);
@@ -44,6 +44,7 @@ test("words a Sindhi reader has checked stand first, as in drafts.txt, without t
   }
   assert.strictEqual(index.stats.checked, lines.length);
   assert.strictEqual(index.stats.drafts, Object.values(entries).filter(e => e.d).length);
+  assert.strictEqual(index.stats.drafts, 0);          // a new draft may come, but not unnoticed
 });
 test("form and spelling links lead somewhere", () => {
   for (const [w, e] of Object.entries(entries)) if (e.b) assert.ok(entries[e.b], w + " -> " + e.b);
@@ -186,12 +187,16 @@ test("sayings are complete, and those alike point to each other", () => {
   assert.ok(sayings.en.length > 400 && sayings.sd.length > 180);
   const ids = new Map([...sayings.en, ...sayings.sd].map(x => [x.id, x]));
   assert.strictEqual(ids.size, sayings.en.length + sayings.sd.length);
-  for (const x of sayings.en) { assert.match(x.id, /^[a-z0-9-]+$/); assert.match(x.s, /[\u0620-\u06ff]/, x.t); assert.doesNotMatch(x.s, /[A-Za-z]/, x.t); assert.ok(x.e && x.x && "ip".includes(x.k), x.t); for (const l of x.l || []) assert.strictEqual(ids.get(l).l, x.id); }
+  for (const x of sayings.en) { assert.match(x.id, /^[a-z0-9-]+$/); assert.match(x.s, /[\u0620-\u06ff]/, x.t); assert.doesNotMatch(x.s, /[A-Za-z]/, x.t); assert.ok(x.e && x.x && "ips".includes(x.k), x.t); for (const l of x.l || []) assert.strictEqual(ids.get(l).l, x.id); }
   for (const x of sayings.sd) { assert.ok(isNaN(x.t) && x.w && x.e && "ip".includes(x.k), x.t); if (x.l && x.l[0] !== "=") assert.ok(ids.get(x.l).l.includes(x.id), x.t); }
+});
+test("the English sayings come in three kinds, the slang in the order of the alphabet", () => {
+  const kinds = { i: 370, p: 175, s: 100 }, name = x => x.t.toLowerCase();
+  for (const [k, least] of Object.entries(kinds)) { const l = sayings.en.filter(x => x.k === k); assert.ok(l.length >= least, k); if (k === "s") assert.deepStrictEqual(l.map(name), l.map(name).sort()); }
 });
 test("the lessons have all 52 letters, and their words are in the dictionary", () => {
   assert.strictEqual(new Set(learn.letters.map(x => x[0])).size, 52);
-  assert.ok(learn.days.length >= 60 && learn.sets.length >= 8 && learn.poems.length >= 6);
+  assert.ok(learn.days.length >= 60 && learn.sets.length >= 8);
   for (const w of [...learn.letters.map(x => x[2]), ...learn.sets.slice(1).flatMap(s => s.words.map(x => x[0]))]) assert.ok(lookSd.find(w), w);
   for (const [w, how, english, line] of learn.days) { assert.ok(lookSd.find(w), w); assert.match(how, /^[a-z]+$/); assert.ok(english && line, w); }
   // "is playing" is ڪن پيا; ڪن ٿا would be "play"

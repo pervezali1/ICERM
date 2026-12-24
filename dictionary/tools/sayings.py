@@ -1,4 +1,4 @@
-"""Build data/sayings.json, the idioms and proverbs, from idioms-en.txt and idioms-sd.txt.
+"""Build data/sayings.json, the idioms, proverbs and slang, from idioms-en.txt and idioms-sd.txt.
 
 usage: python3 sayings.py [say.jsonl]
 
@@ -14,7 +14,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "data", "sayings.json")
 # words that misaki does not know, or says too weakly: American, British
 SOUNDS = {"spilt": ("spˈɪlt", "spˈɪlt"), "favours": ("fˈAvəɹz", "fˈAvəz"), "Practise": ("pɹˈæktɪs", "pɹˈaktɪs"),
-          "omelette": ("ˈɑmlət", "ˈɒmlət"), "mightier": ("mˈIɾiəɹ", "mˈItɪə"), "can of": ("kˈæn ʌv", "kˈan ɒv")}
+          "omelette": ("ˈɑmlət", "ˈɒmlət"), "mightier": ("mˈIɾiəɹ", "mˈItɪə"), "can of": ("kˈæn ʌv", "kˈan ɒv"),
+          "merrier": ("mˈɛɹiəɹ", "mˈɛɹɪə"), "6-7": ("sˈɪks sˈɛvən", "sˈɪks sˈɛvᵊn"), "on read": ("ˌɔn ɹˈɛd", "ˌɒn ɹˈɛd"),
+          "Live rent-free": ("lˈɪv ɹˌɛntfɹˈi", "lˈɪv ɹˌɛntfɹˈiː"), "Bussin": ("bˈʌsᵊn", "bˈʌsɪn"), "Delulu": ("dəlˈulu", "dɪlˈuːluː"),
+          "Rizz": ("ɹˈɪz", "ɹˈɪz"), "Unc": ("ˈʌŋk", "ˈʌŋk")}
 MARKS = re.compile(r"[\u064b-\u0655\u0670]")
 
 

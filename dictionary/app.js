@@ -91,6 +91,8 @@ async function show(raw) {
   }
   if (me !== turn) return;
   if (!r) {
+    const saying = Pages.sayingNamed(raw);            // "rizz", "break the ice": no word, but a saying
+    if (saying) { location.replace("#/say/" + saying.id); return; }
     const typed = other ? Lookup.bare(raw) : Lookup.normal(raw), near = (other ? lookSd : look).near(typed, 6);
     shown = null;
     document.title = T("Sindhi Dictionary");
@@ -138,8 +140,8 @@ for (const b of document.querySelectorAll("#ways button")) b.addEventListener("c
 let sizes = null;
 function counts() {
   const s = index && index.stats;
-  if (s) $("counts").textContent = T("{0} English words and phrases with their meaning in Sindhi. {1} of them have an explanation in English. {2} have an AI draft that is still to be checked.", number(s.words), number(s.english), number(s.drafts))
-    + (sizes ? " " + T("The Sindhi side has {0} words and phrases, {1} of them from two older dictionaries. There are {2} English and {3} Sindhi idioms and proverbs.", ...sizes.map(number)) : "");
+  if (s) $("counts").textContent = T("{0} English words and phrases with their meaning in Sindhi. {1} of them have an explanation in English.", number(s.words), number(s.english))
+    + (sizes ? " " + T("The Sindhi side has {0} words and phrases, {1} of them from two older dictionaries. There are {2} English sayings, with Gen Z slang among them, and {3} Sindhi ones.", ...sizes.map(number)) : "");
 }
 $("about").addEventListener("toggle", () => Promise.all([data("sd/index.json"), Pages.sayings()]).then(([d, x]) => { sizes = [d.stats.words, d.stats.older, x.en.length, x.sd.length]; counts(); }).catch(() => {}), { once: true });
 
@@ -233,7 +235,7 @@ function route() {
   let w = location.hash.slice(1);
   try { w = decodeURIComponent(w); } catch (e) { /* kept as it is */ }
   const [name, ...rest] = w.startsWith("/") ? w.slice(1).split("/") : [w.trim() ? "word" : "home"];
-  const tab = { home: "home", word: "home", say: "explore", proverbs: "explore", poetry: "explore", browse: "explore", translate: "home" }[name] || name;
+  const tab = { home: "home", word: "home", say: "explore", proverbs: "explore", browse: "explore", translate: "home" }[name] || name;
   document.body.dataset.view = name in Pages.all || name === "word" ? name : "home";
   document.body.classList.toggle("small", document.body.dataset.view !== "home");
   Keys.close();
