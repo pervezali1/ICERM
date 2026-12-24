@@ -326,7 +326,7 @@ def main():
         have = set()
         if w in checked:                            # what a Sindhi reader approved comes first, whole; the sources add the rest
             e["c"] = drafts[w]
-            have = {plain(t) for t in drafts[w]}
+            have = {plain(x) for t in drafts[w] for x in (t, re.sub(r"\([^)]*\)", "", t))}
         x = [[p, [t for t in ts if plain(t) not in have]] for p, ts in main_.get(w, [])]
         x = [[p, ts] for p, ts in x if ts]
         if x:

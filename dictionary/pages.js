@@ -1,11 +1,11 @@
 "use strict";
-// Everything around the word search: the home page, idioms and proverbs, verses, learning, saved words and the A to Z lists.
+// Everything around the word search: the home page, idioms, proverbs and slang, learning, saved words and the A to Z lists.
 // Each page is a function that gives back what to show. app.js calls it for the address #/name/rest.
 // The labels follow the switch (text.js). Lists show the English side in the English app and the Sindhi side in the Sindhi one.
 const Pages = (function () {
   const DAY = 864e5, today = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / DAY); };
-  let say = null, learn = null;                        // the idioms and proverbs, and the lessons, once they are here
-  const KIND = { i: "idiom", p: "proverb" };
+  let say = null, learn = null;                        // the sayings and the lessons, once they are here
+  const KIND = { i: "idiom", p: "proverb", s: "Gen Z slang" };
 
   async function sayings() {
     if (!say) {
@@ -29,7 +29,7 @@ const Pages = (function () {
   const roman = w => learn && learn.how.get(w);
   const capital = t => t[0].toUpperCase() + t.slice(1);
 
-  // ---------- idioms and proverbs
+  // ---------- idioms, proverbs and slang
   const name = x => x.sindhi ? sd("span", x.t) : en("span", capital(x.t));
   const sayLink = (x, ...kids) => link("/say/" + x.id, kids.length ? kids : name(x));
   // What a saying means: the same inside the list, on its own page and under a word.
@@ -52,7 +52,7 @@ const Pages = (function () {
 
   async function proverbs(side, kind) {
     await sayings();
-    const sindhi = side !== "en", all = sindhi ? say.sd : say.en, only = kind === "idioms" ? "i" : kind === "proverbs" ? "p" : "";
+    const sindhi = side !== "en", all = sindhi ? say.sd : say.en, only = { idioms: "i", proverbs: "p", slang: "s" }[kind] || "";
     const box = el("div", { class: "rows" }), count = el("p", { class: "note", role: "status" });
     const find = el("input", { type: "search", class: "filter", placeholder: T(sindhi ? "Search them: friend, water" : "Search them: friend, money"), "aria-label": T("Search the sayings"), oninput: () => fill() });
     function fill() {
@@ -61,16 +61,17 @@ const Pages = (function () {
       count.textContent = hit.length ? "" : T("None of them has that word.");
       box.replaceChildren(...hit.map(x => {
         const d = el("details", { class: "row", ontoggle() { if (d.open && d.children.length < 2) d.append(el("div", { class: "in" }, about(x), keep(x))); } },
-          el("summary", null, name(x), x.sindhi ? en("small", x.e) : el("small", null, T(KIND[x.k]))));
+          el("summary", null, name(x), x.sindhi ? en("small", x.e) : only ? null : el("small", null, T(KIND[x.k]))));
         return d;
       }));
     }
     fill();
     const way = (on, to, text) => el("a", { href: "#/proverbs/" + to, "aria-current": on ? "true" : null }, text);
     const own = sindhi ? "sd" : "en", n = k => number(all.filter(x => !k || x.k === k).length);
-    return [heading(T(sindhi === inSindhi() ? "Idioms and proverbs" : sindhi ? "Sindhi sayings" : "English sayings"), "#/explore"),
-      el("div", { class: "pick" }, way(!only, own, T("All {0}", n())), way(only === "p", own + "/proverbs", T("Proverbs {0}", n("p"))), way(only === "i", own + "/idioms", T("Idioms {0}", n("i")))),
+    return [heading(T(only === "s" ? "Gen Z slang" : sindhi === inSindhi() ? "Idioms and proverbs" : sindhi ? "Sindhi sayings" : "English sayings"), "#/explore"),
+      el("div", { class: "pick" }, way(!only, own, T("All {0}", n())), way(only === "p", own + "/proverbs", T("Proverbs {0}", n("p"))), way(only === "i", own + "/idioms", T("Idioms {0}", n("i"))), sindhi ? null : way(only === "s", own + "/slang", T("Gen Z slang {0}", n("s")))),
       find, el("p", { class: "note" }, T(sindhi ? "Sindhi sayings explained in English. The sayings are traditional. The English was written by an AI and no Sindhi reader has checked it yet."
+        : only === "s" ? "What young people say among friends and online. It changes fast, and it does not belong in formal writing. The Sindhi was written by an AI and no Sindhi reader has checked it yet."
         : "English sayings with their meaning in Sindhi. The Sindhi was written by an AI and no Sindhi reader has checked it yet.")), count, box,
       el("p", { class: "note" }, el("a", { href: "#/proverbs/" + (sindhi ? "en" : "sd") }, T(sindhi ? "See the English sayings" : "See the Sindhi sayings")))];
   }
@@ -79,7 +80,7 @@ const Pages = (function () {
     const x = say.all.get(id.join("/"));
     if (!x) return el("div", { class: "card" }, T("This saying is not in the dictionary."), " ", el("a", { href: "#/proverbs" }, T("See all of them")));
     document.title = `${x.sindhi ? x.t : capital(x.t)} · ${T("Sindhi Dictionary")}`;
-    return [heading(T(x.k === "p" ? "Proverb" : "Idiom"), `#/proverbs/${x.sindhi ? "sd" : "en"}`),
+    return [heading(T({ p: "Proverb", i: "Idiom", s: "Gen Z slang" }[x.k]), `#/proverbs/${x.sindhi ? "sd" : x.k === "s" ? "en/slang" : "en"}`),
       el("article", { class: "card saying" }, el("div", { class: "head" + (x.sindhi ? " sindhi" : "") }, x.sindhi ? sd("h2", x.t) : en("h2", capital(x.t)), saver("/say/" + x.id, x.t)), about(x), foot(x.t, "/say/" + x.id, x.s || x.e))];
   }
   // For the search box: sayings that begin with what was typed, or have it as whole words.
@@ -89,6 +90,9 @@ const Pages = (function () {
     for (const x of other ? say.sd : say.en) { const s = text(x); if (s.startsWith(t)) start.push(x); else if ((" " + s.replace(/[,.!?]/g, "") + " ").includes(" " + t + " ")) inside.push(x); }
     return [...start, ...inside].slice(0, n).map(x => ({ go: "/say/" + x.id, text: other ? x.t : capital(x.t), note: T(KIND[x.k]), sd: other }));
   }
+  // The saying that was typed whole, with or without its "a" or "the" and its marks.
+  const named = t => isSindhi(t) ? Lookup.bare(t) : t.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(a|an|the) (?=.)/, "");
+  const sayingNamed = t => { const x = named(t); return say && x ? [...say.en, ...say.sd].find(s => named(s.t) === x) : null; };
   // Under a word: the sayings it is in. Little words such as "the" are in too many to be of use.
   const LITTLE = new Set("a an the to of in on at by for with and or but is are be am was were it its as you your one's someone someone's not no don't can can't that this what when where there have has do does get go up down out off over from into than his he i me my their than so if all more too will جو جي جا جنهن سو سي ته ۾ تي کي کان سان ۽ نه به ڪو هڪ ٻه اهو آهي پنهنجي پنهنجو مان ئي ٿو جيڪي هڻڻ ڪرڻ وجهڻ ٿيڻ ڏيڻ".split(" "));
   function withWord(w) {
@@ -100,14 +104,16 @@ const Pages = (function () {
 
   // ---------- home and Explore: English things in the English app, Sindhi things in the Sindhi one
   const tile = (href, pic, text, more) => el("a", { class: "tile", href }, icon(pic, 26), el("b", null, text), more ? el("small", null, more) : null);
+  const many = (list, kind) => T("{0} with their meaning", number(list.filter(x => x.k === kind).length));
   const tiles = full => inSindhi() ? [
     tile("#/browse/sd", "book", T("Dictionary"), full && T("A to Z, {0} words", number(full.sd))),
-    tile("#/proverbs/sd", "quote", T("Idioms and proverbs"), full && T("{0} with their meaning", number(say.sd.length))),
-    tile("#/poetry", "feather", T("Poetry"), full && T("{0} verses of Shah Latif", number(learn.poems.length))),
+    tile("#/proverbs/sd/proverbs", "quote", T("Proverbs"), full && many(say.sd, "p")),
+    tile("#/proverbs/sd/idioms", "bubble", T("Idioms"), full && many(say.sd, "i")),
     tile("#/learn", "cap", T("Learn Sindhi"), full && T("{0} sets, and the alphabet", number(learn.sets.length)))] : [
     tile("#/browse/en", "book", T("Dictionary"), full && T("A to Z, {0} words", number(index.stats.words))),
-    tile("#/proverbs/en/idioms", "bubble", T("Idioms"), full && T("{0} with their meaning", number(say.en.filter(x => x.k === "i").length))),
-    tile("#/proverbs/en/proverbs", "quote", T("Proverbs"), full && T("{0} with their meaning", number(say.en.filter(x => x.k === "p").length))),
+    tile("#/proverbs/en/idioms", "bubble", T("Idioms"), full && many(say.en, "i")),
+    tile("#/proverbs/en/proverbs", "quote", T("Proverbs"), full && many(say.en, "p")),
+    tile("#/proverbs/en/slang", "spark", T("Gen Z slang"), full && many(say.en, "s")),
     tile("#/learn", "cap", T("Learn English"), full && T("Grammar, step by step"))];
   // English sentences into Sindhi (translate.js): the wide button on the first page.
   const translator = () => el("a", { class: "wide-tile", href: "#/translate" }, icon("letters", 30), el("span", null, el("b", null, T("Translate a sentence")), el("small", null, T("English to Sindhi"))), icon("next"));
@@ -138,16 +144,7 @@ const Pages = (function () {
       el("section", { class: "card today" }, el("div", { class: "labels" }, el("span", null, T("Saying of the day"))), el("p", { class: own ? "word" : "phrase" }, sayLink(x)), own ? en("p", x.e, "what") : [en("p", capital(x.e) + ".", "what"), sd("p", x.s, "same")]),
       el("div", { class: "bar" }, el("h2", null, T(own ? "English, explained in Sindhi" : "Sindhi, explained in English"))),
       el("div", { class: "tiles" }, own ? [tile("#/browse/en", "book", T("English words")), tile("#/proverbs/en", "quote", T("English sayings")), tile("#/translate", "letters", T("Translate a sentence"), T("English to Sindhi"))]
-        : [tile("#/proverbs/sd", "quote", T("Sindhi sayings")), tile("#/poetry", "feather", T("Poetry")), tile("#/learn/sindhi", "cap", T("Learn Sindhi"))])];
-  }
-
-  // ---------- verses
-  async function poetry() {
-    await lessons();
-    return [heading(T("Poetry"), "#/explore"),
-      el("p", { class: "note" }, T("Verses of Shah Abdul Latif Bhittai (1689 to 1752) from his book, Shah Jo Risalo. Each chapter is called a sur and has its own melody.")),
-      learn.poems.map(([verse, sur, english, help]) => el("article", { class: "card poem" }, el("div", { class: "verse sd", lang: "sd", dir: "rtl" }, verse.map(l => el("p", null, l))), en("p", english, "what"), en("p", help, "note"), el("p", { class: "note" }, sur.split(" · ")[inSindhi() ? 0 : 1]))),
-      el("p", { class: "note" }, draft("English by AI, not checked yet"), " ", T("The English says what each verse means. It is not a poetic translation. The Sindhi follows printed editions, and editions differ a little."))];
+        : [tile("#/proverbs/sd", "quote", T("Sindhi sayings")), tile("#/learn/sindhi", "cap", T("Learn Sindhi"))])];
   }
 
   // ---------- learning: English grammar in the English app (grammar.js), Sindhi in the Sindhi one
@@ -249,7 +246,7 @@ const Pages = (function () {
       el("p", { class: "note" }, el("a", { href: "#/browse/" + (other ? "en" : "sd") }, T(other ? "See the English words" : "See the Sindhi words")))];
   }
 
-  return { sayings, lessons, roman, withWord, findSayings, sayChip, all: { home, explore, proverbs: (side, kind) => proverbs(side || (inSindhi() ? "sd" : "en"), kind), say: one, poetry, learn: learning, saved, browse } };
+  return { sayings, lessons, roman, withWord, findSayings, sayingNamed, sayChip, all: { home, explore, proverbs: (side, kind) => proverbs(side || (inSindhi() ? "sd" : "en"), kind), say: one, learn: learning, saved, browse } };
 })();
 
 // ---------- Sindhi letters on the screen, for people whose keyboard has none

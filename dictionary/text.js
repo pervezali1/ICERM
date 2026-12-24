@@ -84,10 +84,8 @@ const SINDHI = {
   "Idioms": "اصطلاح",
   "Proverbs": "پهاڪا",
   "First words": "پهريان لفظ",
-  "Poetry": "شاعري",
   "A to Z, {0} words": "الف ب موجب، {0} لفظ",
   "{0} with their meaning": "{0}، معنيٰ سان",
-  "{0} verses of Shah Latif": "شاهه لطيف جا {0} بيت",
   "{0} sets, and the alphabet": "{0} سبق، ۽ الف ب",
   "Grammar, step by step": "گرامر، قدم به قدم",
   "English sayings": "انگريزي پهاڪا",
@@ -101,6 +99,8 @@ const SINDHI = {
   "All {0}": "سڀ {0}",
   "Proverbs {0}": "پهاڪا {0}",
   "Idioms {0}": "اصطلاح {0}",
+  "Gen Z slang": "جين زي جي ٻولي",
+  "Gen Z slang {0}": "جين زي جي ٻولي {0}",
   "Search them: friend, money": "ڳوليو: friend, money",
   "Search them: friend, water": "ڳوليو: دوست، پاڻي",
   "Search the sayings": "پهاڪن ۾ ڳوليو",
@@ -114,10 +114,8 @@ const SINDHI = {
   "See all of them": "سڀ ڏسو",
   "This saying is not in the dictionary.": "هي پهاڪو لغت ۾ ناهي.",
   "Sindhi sayings explained in English. The sayings are traditional. The English was written by an AI and no Sindhi reader has checked it yet.": "سنڌي پهاڪا ۽ اصطلاح، انگريزي معنيٰ سان. پهاڪا روايتي آهن. انگريزي اي آءِ لکي آهي ۽ اڃا ڪنهن سنڌي پڙهندڙ نه جاچي آهي.",
+  "What young people say among friends and online. It changes fast, and it does not belong in formal writing. The Sindhi was written by an AI and no Sindhi reader has checked it yet.": "جيڪو نوجوان دوستن سان ۽ آن لائين ڳالهائيندا آهن. هي ٻولي جلد بدلجي ٿي ۽ رسمي لکت لاءِ ناهي. سنڌي اي آءِ لکي آهي ۽ اڃا ڪنهن سنڌي پڙهندڙ نه جاچي آهي.",
   "English sayings with their meaning in Sindhi. The Sindhi was written by an AI and no Sindhi reader has checked it yet.": "انگريزي پهاڪا ۽ اصطلاح، سنڌي معنيٰ سان. سنڌي اي آءِ لکي آهي ۽ اڃا ڪنهن سنڌي پڙهندڙ نه جاچي آهي.",
-  // verses
-  "Verses of Shah Abdul Latif Bhittai (1689 to 1752) from his book, Shah Jo Risalo. Each chapter is called a sur and has its own melody.": "شاهه عبداللطيف ڀٽائي (1689ع کان 1752ع) جا بيت، سندس ڪتاب ”شاهه جو رسالو“ مان. رسالي جي هر باب کي سُر چئبو آهي ۽ هر سُر جو پنهنجو راڳ آهي.",
-  "The English says what each verse means. It is not a poetic translation. The Sindhi follows printed editions, and editions differ a little.": "انگريزيءَ ۾ هر بيت جو مطلب ڏنل آهي، شاعراڻو ترجمو ناهي. سنڌي متن ڇپيل نسخن موجب آهي، ۽ نسخن ۾ ٿورو فرق ٿيندو آهي.",
   // learning
   "Learn Sindhi": "سنڌي سکو",
   "The alphabet: 52 letters": "الف ب: 52 اکر",
@@ -274,8 +272,8 @@ const SINDHI = {
   "The translator could not start. Close other apps or tabs and try again, or use Google Translate:": "مترجم شروع نه ٿي سگهيو. ٻيون ايپس يا ٽيب بند ڪري وري ڪوشش ڪريو، يا گوگل ٽرانسليٽ استعمال ڪريو:",
   // about
   "About this dictionary": "هن لغت بابت",
-  "{0} English words and phrases with their meaning in Sindhi. {1} of them have an explanation in English. {2} have an AI draft that is still to be checked.": "{0} انگريزي لفظ ۽ فقرا، سنڌي معنيٰ سان. انهن مان {1} جي انگريزي وضاحت به ڏنل آهي. {2} جي سنڌي اي آءِ لکي آهي ۽ اڃا جاچڻي آهي.",
-  "The Sindhi side has {0} words and phrases, {1} of them from two older dictionaries. There are {2} English and {3} Sindhi idioms and proverbs.": "سنڌي پاسي {0} لفظ ۽ فقرا آهن، جن مان {1} ٻن پراڻين لغتن مان آهن. {2} انگريزي ۽ {3} سنڌي پهاڪا ۽ اصطلاح آهن.",
+  "{0} English words and phrases with their meaning in Sindhi. {1} of them have an explanation in English.": "{0} انگريزي لفظ ۽ فقرا، سنڌي معنيٰ سان. انهن مان {1} جي انگريزي وضاحت به ڏنل آهي.",
+  "The Sindhi side has {0} words and phrases, {1} of them from two older dictionaries. There are {2} English sayings, with Gen Z slang among them, and {3} Sindhi ones.": "سنڌي پاسي {0} لفظ ۽ فقرا آهن، جن مان {1} ٻن پراڻين لغتن مان آهن. {2} انگريزي پهاڪا ۽ اصطلاح آهن، جن ۾ جين زي جي ٻولي به آهي، ۽ {3} سنڌي پهاڪا ۽ اصطلاح.",
 };
 
 const inSindhi = () => document.documentElement.dataset.way === "sd";
