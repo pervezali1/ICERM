@@ -17,8 +17,8 @@ function said(w, e, head) {
     e.a ? null : el("span", null, T("Read by your device's own voice"))) : null];
 }
 
-// Each Sindhi meaning is a way into the Sindhi side.
-const terms = list => list.map((t, i) => [i ? "، " : "", el("a", { href: "#" + encodeURIComponent(Lookup.bare(t.replace(/\([^)]*\)/g, " ")) || t) }, t)]);
+// Each Sindhi meaning is a way into the Sindhi side, apart from explanations in many words.
+const terms = list => list.map((t, i) => { const w = Lookup.target(t); return [i ? "، " : "", w ? el("a", { href: "#" + encodeURIComponent(w) }, t) : t]; });
 function meanings(e) {
   const rows = [];
   const add = (words, label, warn) => rows.push(el("div", { class: "mean" }, sd("p", terms(words)), label ? el("span", { class: warn ? "tag warn" : "tag", dir: "auto" }, labelled(label)) : null));
@@ -90,9 +90,11 @@ async function show(raw) {
     return;
   }
   if (me !== turn) return;
-  if (!r) {
-    const saying = Pages.sayingNamed(raw);            // "rizz", "break the ice": no word, but a saying
+  if (!r || r.from) {
+    const saying = Pages.sayingNamed(raw);            // "rizz", "break the ice": no word, but a saying. "banger" too, although it looks like a form of bang
     if (saying) { location.replace("#/say/" + saying.id); return; }
+  }
+  if (!r) {
     const typed = other ? Lookup.bare(raw) : Lookup.normal(raw), near = (other ? lookSd : look).near(typed, 6);
     shown = null;
     document.title = T("Sindhi Dictionary");

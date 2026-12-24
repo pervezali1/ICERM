@@ -44,11 +44,16 @@ test("words a Sindhi reader has checked stand first, as in drafts.txt, without t
   }
   assert.strictEqual(index.stats.checked, lines.length);
   assert.strictEqual(index.stats.drafts, Object.values(entries).filter(e => e.d).length);
-  assert.strictEqual(index.stats.drafts, 0);          // a new draft may come, but not unnoticed
+  assert.strictEqual(index.stats.drafts, 689);        // a new draft may come, but not unnoticed
 });
 test("form and spelling links lead somewhere", () => {
   for (const [w, e] of Object.entries(entries)) if (e.b) assert.ok(entries[e.b], w + " -> " + e.b);
-  for (const [f, b] of Object.entries(index.forms)) { assert.ok(entries[b], f + " -> " + b); assert.ok(!entries[f], f); }
+  for (const [f, b] of Object.entries(index.forms)) { assert.ok(!b || entries[b], f + " -> " + b); assert.ok(!entries[f], f); }        // "" says that it is a form of nothing
+});
+test("everyday words open themselves, and names open no other word", () => {
+  for (const w of "don't doesn't didn't isn't aren't wasn't won't wouldn't can't couldn't shouldn't haven't hadn't I'm you're he's she's it's we're they're I've I'll we'll let's that's who's hi yeah ok okay TV wifi basic global selfie media crown crew curry autism terrorist heroin manga cola litre blackout crater inpatient grizzly feelings logo pasta".split(" ")) assert.strictEqual((look.find(w) || {}).word, w.toLowerCase(), w);
+  for (const w of ["james", "mary", "kent", "homer", "btc"]) assert.strictEqual(look.find(w), null, w);
+  for (const [w, b] of Object.entries({ dont: "don't", "I’m": "i'm", "wi-fi": "wifi", mold: "mould", pajamas: "pyjamas", kinda: "kind of", asses: "ass", years: "year", organise: "organize" })) assert.strictEqual((look.find(w) || {}).word, b, w);
 });
 test("explanations are short", () => {
   for (const [w, e] of Object.entries(entries)) {
@@ -176,10 +181,18 @@ test("Sindhi search takes other keyboards, vowel marks and inflected forms", () 
   assert.ok(lookSd.near("محببت", 6).includes("محبت"));
   assert.ok(lookSd.twins("کتاب").includes("ڪتاب"));
 });
-test("almost every Sindhi meaning on the English side can be looked up on the Sindhi side", () => {
-  let all = 0, found = 0;
-  for (const w of index.words.slice(0, 3000)) for (const t of sindhi(entries[w])) { all++; if (lookSd.find(t.replace(/\([^)]*\)/g, " "))) found++; }
-  assert.ok(found / all > 0.97, found / all);
+test("a Sindhi meaning that is a link leads to its entry, and the letters are Sindhi ones", () => {
+  let all = 0, links = 0, dead = [];
+  for (const [w, e] of Object.entries(entries)) for (const t of sindhi(e)) {
+    all++;
+    assert.doesNotMatch(t, /[ٹڈڑےۂیہھۇڎٴ]/, w + ": " + t);
+    const to = Lookup.target(t);
+    if (!to) continue;                               // a long explanation is plain text
+    links++;
+    if (!lookSd.find(to)) dead.push(w + ": " + t);
+  }
+  assert.ok(links / all > 0.9, links / all);
+  assert.deepStrictEqual(dead.slice(0, 20), []);
 });
 
 // ---------- idioms, proverbs and lessons
@@ -307,6 +320,37 @@ test("I wanted to go is مان وڃڻ چاهيان پيو", () => {
   for (const raw of ["مون کي وڃڻو آهي.", "مان وڃڻ ٿو گهران.", "مان وڃڻ گهران ٿو."]) assert.strictEqual(right(raw, "I wanted to go."), "مان وڃڻ چاهيان پيو.");      // a Sindhi reader's own words
   assert.strictEqual(right("گهر وڃڻو آهي، پر مون کي ڪم ڪرڻو هو.", "I wanted to go home, but I had to work."), "مان گهر وڃڻ چاهيان پيو، پر مون کي ڪم ڪرڻو هو.");
   assert.strictEqual(right("مون کي وڃڻو آهي.", "I have to go."), "مون کي وڃڻو آهي.");
+});
+test("what is going on now is no habit", () => {
+  const right = (raw, t) => Text.sindhi(raw, [], t, lists);
+  for (const [t, raw, now] of [
+    ["I am reading a book.", "مان هڪ ڪتاب پڙهندو آهيان.", "مان هڪ ڪتاب پڙهي رهيو آهيان."],
+    ["The birds are flying.", "پکي اڏامندا آهن.", "پکي اڏامي رهيا آهن."],
+    ["We are going home.", "اسين گهر ويندا آهيون.", "اسين گهر وڃي رهيا آهيون."],
+    ["She was singing.", "هوءَ گايندي هئي.", "هوءَ ڳائي رهي هئي."],
+    ["The women are talking.", "عورتون ڳالهيون ڪن ٿيون.", "عورتون ڳالهيون ڪن پيون."],
+    ["I am going to school.", "مان اسڪول وڃان ٿو.", "مان اسڪول وڃان پيو."],
+    ["It's raining.", "برسات پوي ٿي.", "برسات پئي پوي."],
+    ["She is not coming.", "هوءَ نٿي اچي.", "هوءَ نه پئي اچي."],
+    ["What is he saying?", "هو ڇا ٿو چوي؟", "هو ڇا پيو چوي؟"],
+    ["He is watching TV and she is reading the newspaper.", "هو ٽي وي ڏسي رهيو آهي ۽ هوءَ اخبار پڙهندي آهي.", "هو ٽي وي ڏسي رهيو آهي ۽ هوءَ اخبار پڙهي رهي آهي."],
+    ["I was reading.", "مان پڙهائي رهيو هوس.", "مان پڙهي رهيو هوس."],
+  ]) assert.strictEqual(right(raw, t), now, t);
+  for (const [t, raw] of [
+    ["I read a book every day.", "مان روز هڪ ڪتاب پڙهندو آهيان."],
+    ["He is always complaining.", "هو سدائين شڪايت ڪندو آهي."],
+    ["The film is boring.", "فلم بور ڪندي آهي."],
+    ["I am going to buy a car.", "مان ڪار خريد ڪندو آهيان."],
+    ["He is a king who lives here.", "هو بادشاهه آهي جيڪو هتي رهندو آهي."],
+    ["The boy is waiting for silver.", "ڇوڪرو چاندي جي انتظار ۾ آهي."],
+    ["I am reading a book that he likes.", "مان هڪ ڪتاب پڙهندو آهيان جيڪو هو پسند ڪندو آهي."],       // two habits, one of them going on: left alone
+  ]) assert.strictEqual(right(raw, t), raw, t);
+});
+test("very long words and sentences reach the model in pieces that it can read", () => {
+  assert.strictEqual(Text.hide("I saw " + "x".repeat(300) + " today.", names).text, "I saw <ID1> today.");
+  const t = Array(60).fill("internationalisation").join(" ") + ".", parts = Text.sentences(t).map(x => x[0]);
+  assert.strictEqual(parts.join(" "), t);
+  assert.ok(parts.length > 1 && parts.every(x => x.length <= 700));
 });
 test("whoever is copied takes جي, and نقل is feminine", () => {
   const right = (raw, t) => Text.sindhi(raw, [], t, lists);

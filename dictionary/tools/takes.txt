@@ -9,6 +9,7 @@ uk/a/all — .
 uk/a/ambush none .
 uk/a/among none .
 uk/a/analogous none .
+uk/a/antenna — .
 uk/a/any ;
 uk/a/armed none .
 uk/a/arms none .
@@ -18,6 +19,7 @@ uk/a/aside none .
 uk/a/ask none .
 uk/a/assets none .
 uk/a/award none .
+uk/b/backstage none .
 uk/b/bad none .
 uk/b/ball none .
 uk/b/ban none .
@@ -36,11 +38,13 @@ uk/b/business .
 uk/c/cable none .
 uk/c/camp none .
 uk/c/can none .
+uk/c/can't — .
 uk/c/cat none .
 uk/c/charge none .
 uk/c/cheap none .
 uk/c/check none .
 uk/c/chief none .
+uk/c/citation — .
 uk/c/command none .
 uk/c/cook none .
 uk/c/courtyard none .
@@ -48,6 +52,7 @@ uk/c/crash none .
 uk/c/cup none .
 uk/d/dark none .
 uk/d/depth none .
+uk/d/dioxide none .
 uk/d/disc none .
 uk/d/dog none .
 uk/d/drop none .
@@ -70,6 +75,7 @@ uk/f/find none .
 uk/f/fire .
 uk/f/firm none .
 uk/f/five none .
+uk/f/fixture — .
 uk/f/flap none .
 uk/f/foot none .
 uk/f/found none .
@@ -85,10 +91,13 @@ uk/g/golf none .
 uk/g/goods none .
 uk/g/got none .
 uk/g/growth none .
+uk/h/hadn't . .
+uk/h/halftime none .
 uk/h/hall none .
 uk/h/hand none .
 uk/h/happen none .
 uk/h/hard none .
+uk/h/hassle none .
 uk/h/hearing none .
 uk/h/heat none .
 uk/h/help none .
@@ -96,12 +105,16 @@ uk/h/him none .
 uk/h/hole none .
 uk/h/hope none .
 uk/h/horse none .
+uk/h/huh none .
+uk/i/i'll . .
 uk/i/ill none .
 uk/i/improve none .
 uk/i/indeed none .
 uk/i/interchange none .
 uk/i/iron none .
+uk/i/ironic none .
 uk/i/it none .
+uk/i/it's none .
 uk/i/its none .
 uk/j/job . .
 uk/k/keep none .
@@ -134,6 +147,7 @@ uk/n/need none .
 uk/n/new .
 uk/n/nine none .
 uk/n/north none .
+uk/n/noticeable . .
 uk/o/of none .
 uk/o/off . .
 uk/o/oil none .
@@ -142,14 +156,18 @@ uk/o/on none .
 uk/o/open .
 uk/o/our ;
 uk/p/pack none .
+uk/p/paperback none .
 uk/p/part none .
+uk/p/pasta . .
 uk/p/paul none .
 uk/p/pay .
+uk/p/peek none .
 uk/p/percent none .
 uk/p/phone none .
 uk/p/pick none .
 uk/p/picked none .
 uk/p/plan ;
+uk/p/playoff none .
 uk/p/pool none .
 uk/p/pop none .
 uk/p/port none .
@@ -173,6 +191,7 @@ uk/s/sen none .
 uk/s/serve none .
 uk/s/shall none .
 uk/s/shift none .
+uk/s/shutdown . .
 uk/s/sign none .
 uk/s/since .
 uk/s/son none .
@@ -198,10 +217,13 @@ uk/t/through .
 uk/t/to —
 uk/t/too —
 uk/t/top none .
+uk/t/tractor — .
+uk/t/traumatic none .
 uk/t/two —
 uk/u/un none .
 uk/u/understand .
 uk/u/up none .
+uk/u/upbeat ;
 uk/u/use2 none .
 uk/v/violence none .
 uk/w/want .
@@ -221,6 +243,7 @@ uk/w/worth none .
 uk/w/wrong none .
 uk/w/wrote none .
 uk/y/yard none .
+uk/y/yeah — .
 uk/z/zone none .
 us/a/ahead none
 us/a/all none
@@ -231,6 +254,7 @@ us/a/away none
 us/b/become none
 us/b/been none
 us/c/change ;
+us/c/cheeky none .
 us/e/each none
 us/e/economic none
 us/e/eight none
@@ -242,6 +266,7 @@ us/f/full none
 us/g/give none
 us/g/growth none
 us/h/h ;
+us/i/italy none .
 us/i/its none
 us/k/keep ;
 us/k/key —
@@ -253,6 +278,7 @@ us/m/month none
 us/n/no —
 us/p/paid none
 us/p/pay none
+us/p/plaque none .
 us/q/question none
 us/r/rate none
 us/s/s none

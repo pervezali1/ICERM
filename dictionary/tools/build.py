@@ -17,18 +17,21 @@ import sqlite3
 import sys
 
 from heads import heads, sindhi
+from sindhi import URDU, marked, mewaram
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "data")
 MAIN, OLDER = "English → Sindhi", "Mewaram لغت"
 MARKS = re.compile(r"[\u064b-\u0655\u0670]")
 WNPOS = {"1": "noun", "2": "verb", "3": "adjective", "5": "adjective", "4": "adverb"}
+NOTSINDHI = re.compile("[ٹۇڎہیٴ]")               # letters of an old way of writing, or damaged ones
 GIVEN = re.compile(r"\b(given name|surname|nickname)\b")
 # senses of a capitalised name that never explain an ordinary word: "Ere" the language, "Forth" the programming language
 ODDNAME = re.compile(r"\b(?:surname|given name|nickname|unincorporated community|village|barangay|hamlet|townland|municipality|programming language|"
                      r"spoken (?:on|in)|suburb|census-designated|township|locale|dialect)\b|^A placename|^A (?:small )?(?:town|river)\b", re.I)
 # words whose capitalised sense is the usual one although a small-letter word exists too
-CAPITAL = {"english", "french", "german", "spanish", "greek", "arabic", "afghan", "norman", "scotch", "welsh", "plato", "macdonald"}
+CAPITAL = {"english", "french", "german", "spanish", "greek", "arabic", "afghan", "norman", "scotch", "welsh", "plato", "macdonald", "dutch", "arab", "brazil"}
+SPELT = {"ok": "OK", "tv": "TV", "uk": "UK", "usa": "USA", "wifi": "Wi-Fi", "ms": "Ms"}
 # words that are only names, whatever small-letter oddity Wiktionary also lists: "canada", a Portuguese measure
 NAMES = {"i", "canada", "neptune", "june", "satan", "adam"}
 # words whose own old senses are the right ones, not those of the word they are also a spelling of
@@ -218,7 +221,7 @@ def main():
         assert w not in drafts, w
         drafts[w] = split(t)
         assert drafts[w], w
-    extra = {w: list(dict.fromkeys(t for r in rs for t in r["sd"])) for w, rs in W.items() if any(r["sd"] for r in rs)}
+    extra = {w: list(dict.fromkeys(t.translate(URDU) for r in rs for t in r["sd"])) for w, rs in W.items() if any(r["sd"] for r in rs)}
 
     def common(w):
         return w in rank and w.isalpha() and len(w) > 2 and any(r["w"] == w and r["p"] != "name" and any(s["bad"] == 0 for s in r["s"]) for r in W[w])
@@ -232,8 +235,8 @@ def main():
         for i, x in enumerate(gl[:2]):
             verb = x.startswith("to ")
             x = re.sub(r"^(a|an|the|to) ", "", x)
-            if x not in main_ and x not in extra and common(x) and not any(b.lower() in main_ or b.lower() in drafts for r in W[x] for b in r["fo"]):
-                older[x].append((i, len(gl), len(w), w))
+            if x != "cor" and x not in main_ and x not in extra and common(x) and not any(b.lower() in main_ or b.lower() in drafts for r in W[x] for b in r["fo"]):        # "cor." is Mewaram's "corruption of"
+                older[x].append((i, len(gl), len(w), marked(mewaram(w)) if NOTSINDHI.search(w) else w))
     older = {x: list(dict.fromkeys(t[3] for t in sorted(v)))[:4] for x, v in older.items()}
 
     words = set(main_) | set(drafts) | set(extra) | set(older)
@@ -273,6 +276,8 @@ def main():
             e["h"] = rs[0]["w"]
         elif w in CAPITAL:
             e["h"] = w.capitalize()
+        if w in SPELT:
+            e["h"] = SPELT[w]
         if any(not GIVEN.search(x["d"]) for r in rs for x in r["s"]):
             rs = [dict(r, s=[x for x in r["s"] if not GIVEN.search(x["d"])]) for r in rs]
         groups = collections.defaultdict(list)
@@ -302,16 +307,26 @@ def main():
                     e["o"] = level          # 1: only old or rare senses, 2: only slang or rude ones
                 break
         for l in repairs[w]:
-            if l[1] == "-":
+            if l[0] == "*":
+                eng = []
+                e.pop("o", None)
+                e.pop("v", None)
+            elif l[1] == "-":
                 eng = [x for x in eng if x[0] != l[0]]
             else:
+                if l[0] not in [x[0] for x in eng]:
+                    eng.append([l[0], []])
                 next(x for x in eng if x[0] == l[0])[1].append(l[1:])
         base = [b.lower() for r in W[w] if r["w"] == w for b in r["fo"] if b.lower() != w and b.lower() in words]
+        if ["*"] in repairs[w]:                      # explained by hand
+            base = []
         if base and (e.get("o") or not any(count[w, p] for p in WNPOS.values())):                 # "went", "feet": the old senses would only confuse
             eng = []
             e.pop("o", None)
         if not base and not eng and "v" not in e:
             base = [b.lower() for r in W[w] for b in r["b"] if b.lower() != w and b.lower() in words]
+        if w in drafts and w not in checked and eng:    # a crown is no form of crow
+            base = []
         if base:
             base = min(base, key=lambda b: rank.get(b, 1e9))
             e["b"] = base
@@ -353,16 +368,26 @@ def main():
                 continue
             for f in r["f"]:
                 f = f.lower()
-                if f not in entries and re.fullmatch(r"[a-z'-]+", f) and f != w:
+                if f not in entries and re.fullmatch(r"[a-z'-]+", f) and f != w and len(w) > 1:        # "es" is no plural of e that anyone looks up
                     if f not in forms or rank.get(w, 1e9) < rank.get(forms[f], 1e9):
                         forms[f] = w
     for w in W:                                 # other spellings: organise -> organize
-        if w not in entries and w not in forms and re.fullmatch(r"[a-z'-]+", w):
+        if w not in entries and w not in forms and re.fullmatch(r"[a-z'-]+", w) and len(w) > 3:
             b = [b.lower() for r in W[w] if r["w"] == w for b in r["b"] if b.lower() in entries]
             if b:
                 forms[w] = min(b, key=lambda x: rank.get(x, 1e9))
-    # forms the app works out by rule need no entry
-    irregular = {f: b for f, b in forms.items() if next((x for x in stems(f) if x in entries), None) != b}
+    for l in pairs("forms.txt"):
+        f, b = [x.strip() for x in l.split("=", 1)]
+        assert not b or b in entries, l
+        if f not in entries:
+            forms[f] = b
+    byrule = lambda f: next((x for x in stems(f) if x in entries), None)
+    # James is no form of jam: a name that only looks like a form of a word opens nothing
+    for f in rank:
+        if f not in entries and f not in forms and byrule(f) and "'" not in f and W[f] and not any(r["w"] == f for r in W[f]):
+            forms[f] = ""
+    # forms the app works out by rule need no entry; "" says that the rule is wrong
+    irregular = {f: b for f, b in forms.items() if (byrule(f) or "") != b}
 
     for f in os.listdir(OUT):
         if f.endswith(".json"):

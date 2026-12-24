@@ -49,7 +49,7 @@ def mend(t):
 
 def sindhi(raw):
     """Split a definition into terms and repair what can be repaired. Returns [] when nothing is left."""
-    s = raw.replace("؛", "،").replace(";", "،").replace(",", "،").replace("”", "").replace("“", "").replace("*", "")
+    s = raw.replace("ھ", "ه").replace("؛", "،").replace(";", "،").replace(",", "،").replace("”", "").replace("“", "").replace("*", "")
     s = re.sub(r"\(?\b(?:v\.? ?[ti]?|n|adj|adv|a)\b\.?\s*-?\s*\)?", "،", s, flags=re.I)   # stray notes such as "(v.t" or "(n)"
     s = re.sub(r"\[?\{\(\)\}\]?", " ", s)               # bare bracket symbols
     s = re.sub(r"[\[{]", "(", s)
