@@ -4,7 +4,7 @@
 
 == days
 # word | how to say it | English | a sentence in Sindhi | the sentence in English
-# A + in front: a Sindhi reader has checked the sentence, and the page no longer says "not checked yet".
+# A + in front: a Sindhi reader has checked the sentence, which is only noted here: the page puts no label on these sentences.
 # What is going on now ends in پيو, پئي, پيا or پيون, not in ٿو or ٿا: ٻار راند ڪن پيا, the children are playing.
 محبت | muhabbat | love | محبت زندگيءَ جو حسن آهي. | Love is the beauty of life.
 اميد | umeed | hope | اميد تي دنيا قائم آهي. | The world stands on hope.
