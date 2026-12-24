@@ -61,6 +61,8 @@ say how old are you | توهان جي عمر ڪيتري آهي؟
 say where are you | توهان ڪٿي آهيو؟
 say where are you going | توهان ڪيڏانهن وڃي رهيا آهيو؟
 say what are you doing | توهان ڇا ڪري رهيا آهيو؟
+say why are you laughing | توهان ڇو کلي رهيا آهيو؟
+say are they coming | ڇا اهي اچي رهيا آهن؟
 say what do you do | توهان ڇا ڪم ڪندا آهيو؟
 say do you speak english | ڇا توهان انگريزي ڳالهائيندا آهيو؟
 say do you speak sindhi | ڇا توهان سنڌي ڳالهائيندا آهيو؟
@@ -329,3 +331,29 @@ spell ڊني | ڏني
 spell مکهن | مکڻ
 spell ٻ | ٻه
 spell وکٽون | وڪيٽن
+
+# Found with "is ...ing" and "was ...ing" (24 December 2026). The change from a habit to something going on now, پڙهندو آهي to
+# پڙهي رهيو آهي, is made in translate-text.js.
+when (?=read)(?!read.*teach)read(?:s|ing)? | پڙهائي(?= ره) | پڙهي
+when (?=read)(?!read.*teach)read(?:s|ing)? | پڙهائيند([ويا]|يون) | پڙهند$1
+when laugh(?:s|ed|ing)? | مسڪرائي | کلي
+when laugh(?:s|ed|ing)? | مسڪرائيند([ويا]|يون) | کلند$1
+when laugh(?:s|ed|ing)? | مسڪرايو | کليو
+when boil(?:s|ing)? | ڦڪي(?= رهي) | ٽهڪي
+when vegetables? | ڀاڙي|ڀاڙيون | ڀاڄيون
+when (?:the|these|those|some|two|three|many) girls | ڌيئرون|ڌيئر|ڌيون | ڇوڪريون
+when (?:the|these|those|some|two|three|many) boys | پٽ(?! (?:کي|جو|جي|جا|جون|سان|وٽ|تي|کان|لاءِ|۽)) | ڇوڪرا
+when (?:the|this|that|a) boy(?! and) | پٽ(?! (?:کي|جو|جي|جا|جون|سان|وٽ|تي|کان|لاءِ|۽)) | ڇوڪرو
+when waiting for you | توکي انتظار | تنهنجو انتظار
+spell گائي | ڳائي
+spell گاي | ڳائي
+spell گائيندو | ڳائيندو
+spell گائيندي | ڳائيندي
+spell گائندو | ڳائيندو
+spell گائندي | ڳائيندي
+spell گائندا | ڳائيندا
+spell گايندو | ڳائيندو
+spell گايندي | ڳائيندي
+spell گائيندا | ڳائيندا
+spell گائينديون | ڳائينديون
+spell ٺائي | ٺاهي

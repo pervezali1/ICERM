@@ -21,6 +21,8 @@ ALPHABET = "ابٻڀتٿٽٺثپجڄجهڃچڇحخدڌڏڊڍذرڙزسشصضطظ
 LETTERS = set(ALPHABET) | set("آأؤئ۽۾ ")
 MARKS = re.compile(r"[\u064b-\u065f\u0670\u0640\u200c-\u200f]")
 SAME = str.maketrans({"ھ": "ه", "ہ": "ه", "ۃ": "ه", "ە": "ه", "ۀ": "ه", "ة": "ه", "ۂ": "ه", "ی": "ي", "ى": "ي", "ې": "ي", "ك": "ڪ", "ۇ": "و", "ٱ": "ا", "إ": "ا", "ڎ": "ڏ", "\u00a0": " "})
+# Urdu letters in a Sindhi word of Wiktionary.
+URDU = str.maketrans({"ہ": "ه", "ۂ": "ه", "ھ": "ه", "ی": "ي", "ې": "ي", "ك": "ڪ", "ٹ": "ٽ", "ڈ": "ڊ", "ڑ": "ڙ"})
 # Left out: meanings that are only about sex, and words of abuse for people.
 RUDE = re.compile(r"\b(venery|coitus|coition|copulat\w*|penis|vulva|vagina|pudend\w*|testicle\w*|prostitut\w*|whore\w*|harlot\w*|strumpet\w*|catamite\w*|sodom\w*|pederast\w*|semen|masturb\w*|fornicat\w*|carnal\w*|bastard\w*|nigg\w*|negro\w*|pimp\w*|procuress|pathic|lewd\w*|privities|privy parts|genital\w*|bawd\w*|cuckold\w*|anus|posteriors|fart\w*)\b", re.I)
 JUNK = re.compile(r"^\W*((from|under|for|cor|pro|fem|mas|or|of|with|to|the plu\. ?\w*|p\. ?p\.? of|pres|past)|etc\.)$", re.I)     # torn-off beginnings
@@ -39,6 +41,11 @@ def marked(w):
     w = re.sub("ي\u0650", "\u0650ي", w).replace("\u0640", "")
     w = re.sub("([\u064b-\u0655])\\1+", r"\1", w)
     return re.sub(r"\s+", " ", "".join(c for c in w if c in LETTERS or MARKS.match(c))).strip()
+
+
+def mewaram(w):
+    """Two letters that the copy of Mewaram's dictionary has wrong throughout: سڀاٹو for سڀاڻو, ڇاتيٴ for ڇاتيء."""
+    return w.replace("ٹ", "ڻ").replace("ٴ", "ء")
 
 
 def balance(t):
@@ -144,7 +151,7 @@ def main():
             if not t or RUDE.search(t):
                 dropped += 1
                 continue
-            shown = variant if source == 1 and variant and bare(variant) == bare(word) else word
+            shown = variant if source == 1 and variant and bare(variant) == bare(word) else mewaram(word)
             for part in re.split(r"\s+يا\s+", shown):
                 b = bare(part)
                 if not ok(b):

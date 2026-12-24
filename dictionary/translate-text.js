@@ -26,16 +26,19 @@ const Text = (function () {
   // The model reads up to 256 pieces: a very long sentence is cut at a comma, or else between words.
   function long([t, after]) {
     const words = t.split(/\s+/), out = [];
-    while (words.length > 90) {
-      let n = 80;
-      while (n > 40 && !/[,;:]$/.test(words[n - 1])) n--;
-      out.push([words.splice(0, n > 40 ? n : 80).join(" "), " "]);
+    while (words.length > 90 || (words.length > 1 && words.join(" ").length > 700)) {
+      let most = 1, letters = words[0].length;
+      while (most < 80 && letters + words[most].length < 600) letters += words[most++].length + 1;
+      let n = most;
+      while (n > most / 2 && !/[,;:]$/.test(words[n - 1])) n--;
+      out.push([words.splice(0, n > most / 2 ? n : most).join(" "), " "]);
     }
     return [...out, [words.join(" "), after]];
   }
 
   // ---------- names, addresses and numbers go round the model: it sees <ID1>, and the real thing is put back afterwards
-  const ASIS = /https?:\/\/\S*[\w/]|www\.\S*[\w/]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|[@#]\w+|\+?\d[\d-]{5,}\d|\d{1,2}(?::\d\d)?\s?[ap]\.?m\b(?:\.(?=\s+[a-z]))?|\d{1,2}:\d\d|\d+[/.]\d+[/.]\d+/gi;
+  // (so does anything over 45 letters, which no English word has)
+  const ASIS = /https?:\/\/\S*[\w/]|www\.\S*[\w/]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|[@#]\w+|\+?\d[\d-]{5,}\d|\d{1,2}(?::\d\d)?\s?[ap]\.?m\b(?:\.(?=\s+[a-z]))?|\d{1,2}:\d\d|\d+[/.]\d+[/.]\d+|[^\s<>]{46,}/gi;
   // 8:30 pm is "8:30 at night" in Sindhi
   function clock(t) {
     const m = /^(\d{1,2})(:\d\d)?\s*([ap])/i.exec(t);
@@ -92,6 +95,30 @@ const Text = (function () {
     return t => t.normalize("NFKC").split(" ").filter(Boolean).flatMap(w => one("▁" + w));
   }
 
+  // ---------- going on now: "I am reading" is پڙهي رهيو آهيان or پڙهان پيو. The model often writes پڙهندو آهيان, which is "I read"
+  // -ing words that say what something is like, or that are no verbs: "The film is boring"
+  const NOVERB = /^(?:.*thing|(?:even|morn|cl|k|r|st|w|str|spr|sw|sibl|ceil|wedd|build|dur|underst|outst)ing|(?:interest|bor|excit|amaz|surpris|charm|will|miss|disgust|annoy|confus|tir|shock|frighten|terrify|scar|demand|lack|relax|entertain|outgo|lov|car|touch|refresh|depress|encourag|disappoint|embarrass|fascinat|challeng|convinc|promis|press|mislead|satisfy|thrill|worry|follow|be|liv|stay|feel|hav|want|need|know|lik|accord|concern|regard|includ|understand)ing)$/;
+  const NOW = /\b(?:(?:i|he|she|it|they|we|you|who|what|there|that)['’](?:m|s|re)|am|is|are|was|were)(?:n['’]t)?((?: (?:he|she|it|they|we|you|i|not|also|still|just|now|only|really|already|currently|all|both|quietly|slowly|happily|busy|(?:the|my|your|his|her|our|their|these|those|this|that)(?: \w+){1,2}))*) (\w+ing)\b(?=( to [a-z]+)?)/gi;
+  const HABIT = /\b(?:always|usually|often|every|never|sometimes|used to|tomorrow|tonight|next (?:week|month|year|time|\w+day)|soon|would|if)\b/i;
+  const going = english => HABIT.test(english) ? 0 : [...english.replace(/\s+/g, " ").matchAll(NOW)].filter(m => !NOVERB.test(m[2].toLowerCase()) && !(/^going$/i.test(m[2]) && m[3] && !/^ to (?:school|work|college|university|bed|the|a|an|my|your|his|her|our|their|town|church)$/i.test(m[3]))).length;
+  const NOW_IS = { "ٿو": "پيو", "ٿي": "پئي", "ٿا": "پيا", "ٿيون": "پيون", "ندو": "رهيو", "ندي": "رهي", "ندا": "رهيا", "نديون": "رهيون" };
+  const STEM = { "ڪ": "ڪري", "اي": "اچي", "وي": "وڃي", "ڏي": "ڏئي", "ني": "نئي", "چو": "چئي", "پو": "پئي", "ٿي": "ٿي" };
+  const NOUN = /^(?:پابندي|بلندي|چاندي|مهندي|پسندي|(?:نمائ|باش|پر|در|آئي|ڪار|گ|ز|ه|س|ب|چ)ند[ويا]|هوند(?:[ويا]|يون)|سگهند(?:[ويا]|يون)|رهند(?:[ويا]|يون))$/;
+  const IS = "(?:آه(?:يان|ين|ي|يون|يو|ن)|ناه(?:يان|ين|ي|يون|يو|ن)|هو|هوس|هئي|هئس|هئين|هئا|هئاسين|هئاسون|هئو|هيس|هيون|هئيون)", L = "[\\u0620-\\u06d3\\u0610-\\u061a\\u064b-\\u065f]";
+  const HABITUAL = new RegExp(`(?<!${L})(?:(${L}+?)(ند(?:يون|[ويا]))(?=(?: نه)? ${IS}(?!${L}))|(${L}*(?:[ينو])) (ٿيون|ٿ[ويا])(?!${L}| (?:رهي|وي|وڃ|سگه|چڪ|پئي|پيو))|(ٿيون|ٿ[ويا]) (${L}+)(?!${L})|نٿ(يون|[ويا]) (${L}+)(?!${L}))`, "g");
+  const PERSON = /[ينو]$/, SWAP = /^(?:ڪري|اچي|وڃي|پوي)$/;
+  function now(t, english) {
+    const n = going(english) - (t.match(new RegExp(`(?<!${L})(?:رهي(?:و|ا|ون)?(?= (?:نه )?${IS})|پيو|پئي|پيا|پيون|بيٺ[ويا]|ويٺ[ويا]|ستل|انتظار ۾)(?!${L})`, "g")) || []).length;
+    if (n < 1) return t;
+    const found = [...t.matchAll(HABITUAL)].filter(m => m[1] ? !NOUN.test(m[1] + m[2]) && (m[1].length > 1 || STEM[m[1]]) : (m[3] || PERSON.test(m[6] || m[8])) && !/^رهي$/.test(m[3] || m[6]));
+    if (found.length !== n) return t;             // which of them is going on is anyone's guess
+    for (const m of found.reverse()) {
+      const x = m[1] ? `${STEM[m[1]] || (/ي$/.test(m[1]) ? m[1] : m[1] + "ي")} ${NOW_IS[m[2]]}` : m[3] ? (SWAP.test(m[3]) ? `${NOW_IS[m[4]]} ${m[3]}` : `${m[3]} ${NOW_IS[m[4]]}`) : m[5] ? `${NOW_IS[m[5]]} ${m[6]}` : `نه ${NOW_IS["ٿ" + m[7]]} ${m[8]}`;
+      t = t.slice(0, m.index) + x + t.slice(m.index + m[0].length);
+    }
+    return t;
+  }
+
   // ---------- the model's Sindhi: Urdu letters become Sindhi ones, marks join their word, known slips are put right
   const LETTERS = [[/[یىې]/g, "ي"], [/ے/g, "ي"], [/ۓ/g, "ي"], [/[ہھۀۂ]/g, "ه"], [/ۃ/g, "ة"], [/ك/g, "ڪ"], [/ٹ/g, "ٽ"], [/ڈ/g, "ڊ"], [/ڑ/g, "ڙ"], [/ں/g, "ن"], [/۔/g, "."], [/(^|[^\u0600-\u06ff]),|,(?=$|\s)/g, "$1،"], [/\?/g, "؟"], [/;/g, "؛"], [/[\u200c\u200d]/g, ""]];
   const JOIN = [[/\s+([.،؟!:؛)\]%])/g, "$1"], [/([([])\s+/g, "$1"], [/(\d)\s*([:/.,-])\s*(?=\d)/g, "$1$2"], [/\.\s*\.\s*\./g, "…"], [/([.،؟!:؛])(?=[\u0620-\u06ff])/g, "$1 "], [/\s+/g, " "]];
@@ -102,6 +129,7 @@ const Text = (function () {
     t = t.replace(/(\S+) (?:بجه|بجي|بجا)( تي)?(?= |[.،؟!]|$)/g, (m, n) => HOURS[n] ? HOURS[n] + " وڳي" : /\d$/.test(n) ? n + " وڳي" : m);
     t = t.replace(/[\u0620-\u06d3\u0610-\u061a\u064b-\u065f]+/g, w => lists.spell[w] || (/.يء$/.test(w) ? w + "َ" : w)).replace(/پئي پئي/g, "پئي");
     for (const [word, wrong, right] of lists.when) if (new RegExp(`\\b(?:${word})\\b`, "i").test(english)) t = t.replace(new RegExp(`(?<![\\u0620-\\u06ff])(?:${wrong})(?![\\u0620-\\u06ff])`, "g"), right);
+    t = now(t, english);
     // quotation marks in pairs, as Sindhi books print them
     let open = false;
     t = t.replace(/\s*"\s*/g, () => (open = !open) ? " ”" : "“ ").replace(/ +([.،؟!])/g, "$1").trim();

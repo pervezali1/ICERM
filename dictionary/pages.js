@@ -217,10 +217,10 @@ const Pages = (function () {
   async function saved() {
     await ready(mem.saved);
     const group = (title, keys) => keys.length ? [el("div", { class: "bar" }, el("h2", null, title)), el("div", { class: "words" }, keys.map(chip))] : null;
-    const say = mem.saved.filter(k => k.startsWith("/say/")), plain = mem.saved.filter(k => !k.startsWith("/"));
+    const kept = mem.saved.filter(k => k.startsWith("/say/") && (!say || say.all.has(k.slice(5)))), plain = mem.saved.filter(k => !k.startsWith("/"));
     const sindhiOnes = () => group(T("Sindhi words"), plain.filter(isSindhi)), englishOnes = () => group(T("English words"), plain.filter(k => !isSindhi(k)));
     return [heading(T("Saved words")),
-      mem.saved.length ? [...(inSindhi() ? [sindhiOnes, englishOnes] : [englishOnes, sindhiOnes]).map(f => f()), group(T("Idioms and proverbs"), say)]
+      kept.length || plain.length ? [...(inSindhi() ? [sindhiOnes, englishOnes] : [englishOnes, sindhiOnes]).map(f => f()), group(T("Idioms and proverbs"), kept)]
         : el("div", { class: "card" }, el("p", { style: "margin:0" }, T("Nothing saved yet. Tap {0} beside a word or a proverb to keep it here.", el("span", { class: "inline" }, icon("mark", 18))))),
       await recent(20), el("p", { class: "note" }, T("They stay on this device."))];
   }

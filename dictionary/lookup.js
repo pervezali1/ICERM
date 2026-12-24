@@ -45,14 +45,14 @@
   function make(index) {
     const words = index.words, place = new Map(words.map((w, i) => [w, i])), forms = index.forms;
     const has = w => place.has(w);
-    const own = f => Object.prototype.hasOwnProperty.call(forms, f) ? forms[f] : null;
+    const own = f => Object.prototype.hasOwnProperty.call(forms, f) ? forms[f] : null;      // "" for a name: James is no form of jam
     // The headword for what was typed: the word itself, a spelling with or without hyphen or space, or its base form.
     function find(q) {
       const w = normal(q);
       if (!w) return null;
       if (has(w)) return { word: w };
       for (const x of [w.replace(/ /g, "-"), w.replace(/-/g, " "), w.replace(/[ -]/g, "")]) if (has(x)) return { word: x };
-      const b = own(w) || stems(w).find(has);
+      const b = own(w) ?? stems(w).find(has);
       if (b) return { word: b, from: w };
       if (/^to /.test(w)) return find(w.slice(3));
       return null;
@@ -86,6 +86,13 @@
   function bare(w) {
     return w.normalize("NFKC").replace(/[\u064b-\u065f\u0670\u0640\u200c-\u200f]/g, "").replace(/[ھہۃەۀةۂیىېكۇٱإڎ]/g, c => SAME[c])
       .replace(/[^\u0620-\u06ff ]|[،؛؟۔٪-٭]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  // The word of the Sindhi side that a Sindhi meaning leads to, or "" for an explanation in many words, which has no page
+  // of its own. tools/sindhi.py has the same rule (ok).
+  const WORD = /^[ابٻڀتٿٽٺثپجڄهڃچڇحخدڌڏڊڍذرڙزسشصضطظعغفڦقڪکگڳڱلمنڻوءيآأؤئ۽۾ ]{1,40}$/;
+  function target(t) {
+    const w = bare(t.replace(/\([^)]*\)/g, " ")), parts = w.split(" ");
+    return WORD.test(w) && parts.length <= 4 && parts.every(x => x.length > 1 || "۾۽و".includes(x)) ? w : "";
   }
   // An Urdu or Arabic keyboard has no ڪ, and many people leave out the difference between آ and ا.
   const soft = w => w.replace(/ک/g, "ڪ").replace(/آ/g, "ا"), loose = w => soft(w).replace(/ئ/g, "ي").replace(/ء/g, "");
@@ -126,7 +133,7 @@
     return { find, starts, near, has, show, twins, gloss: w => index.gloss[place.get(w)] || "" };
   }
 
-  const api = { stems, normal, distance, make, bare, makeSindhi, file: w => (/^[a-z]/.test(w) ? w[0] : "0") + ".json", fileSindhi: w => "sd/" + w.charCodeAt(0).toString(16).padStart(4, "0") + ".json" };
+  const api = { stems, normal, distance, make, bare, target, makeSindhi, file: w => (/^[a-z]/.test(w) ? w[0] : "0") + ".json", fileSindhi: w => "sd/" + w.charCodeAt(0).toString(16).padStart(4, "0") + ".json" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Lookup = api;
 })(typeof self !== "undefined" ? self : this);

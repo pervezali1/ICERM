@@ -24,7 +24,7 @@ The dictionary's word data (`data/*.json`) is put together by `tools/build.py` a
 | Sindhi labels and texts of the app itself (`text.js`, `index.html`) | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
 | Look of the app | The owner's "Sindhi Heritage" design | |
 | Sindhi typeface | Lateef, SIL Global (`fonts/OFL.txt`) | SIL Open Font License 1.1 |
-| Drafts (`d`), none at present | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
+| Drafts (`d`), 689 everyday words added on 24 December 2026 | Written for this dictionary by Claude, an AI. **Not checked by a Sindhi reader** | |
 | Checked drafts (`c`), 791 words | Written for this dictionary by Claude, an AI, then approved or corrected by a Sindhi reader: 246 one by one, the others as a whole | |
 
 Because parts of it come from Wiktionary, the combined word data in `data/` is shared under CC BY-SA 4.0. Anyone who reuses it must credit the sources above.
@@ -46,7 +46,9 @@ Single words among the 20,000 commonest in English, words that are said in two w
 
 - `tools/drafts.txt` holds the drafts, one word per line. Correct the Sindhi there. Put `+` in front of a word once a Sindhi reader has approved it: the "not checked yet" label disappears, and the line comes first on the page, exactly as it is written there.
 - `tools/fixes.txt` moves terms of a Lexicon entry to the front or drops them.
-- `tools/explain.txt` leaves out or adds an English explanation, for example where Wiktionary shows an informal use without saying so.
+- `tools/explain.txt` leaves out or adds an English explanation, for example where Wiktionary shows an informal use without saying so. A few explanations of everyday words (*don't*, *panda*, *TV*) were written there by Claude.
+- `tools/forms.txt` says which entry a typed form opens (*wi-fi* → *wifi*), or that it opens none: *James* is no form of *jam*.
+- The translator changes a habit into something going on now where the English says "is … -ing" (`now` in `translate-text.js`), after a Sindhi reader's own sentences.
 
 Then rebuild:
 

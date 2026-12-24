@@ -1,5 +1,286 @@
 # Repairs to the English explanations, which come from Wiktionary.
 # word | part of speech | -                                 this part of speech is left out
 # word | part of speech | explanation | example             one more explanation for it
+# word | *                                                  Wiktionary's explanations are all left out; the lines after it give new ones
 honest | adverb | -
 honestly | adverb | Really; used to stress that what you say is true. | It wasn’t my fault, honestly.
+mustn't | verb | Must not; used to say that something is forbidden. | You mustn't touch it.
+ice cream | noun | A sweet frozen food made from milk or cream. | Would you like some ice cream?
+kilogram | noun | A unit of weight equal to 1,000 grams. | She bought a kilogram of rice.
+pyjamas | noun | Loose trousers and a top worn in bed. | He was still in his pyjamas at noon.
+
+# Everyday words added on 24 December 2026 whose first explanation in Wiktionary is a rare use or belongs to another word.
+don't | *
+don't | verb | Do not. | I don't like tea.
+doesn't | *
+doesn't | verb | Does not. | She doesn't eat meat.
+didn't | *
+didn't | verb | Did not. | They didn't come yesterday.
+isn't | *
+isn't | verb | Is not. | He isn't at home.
+aren't | *
+aren't | verb | Are not. | We aren't ready yet.
+wasn't | *
+wasn't | verb | Was not. | It wasn't my fault.
+weren't | *
+weren't | verb | Were not. | They weren't at school.
+haven't | *
+haven't | verb | Have not. | I haven't seen him today.
+hasn't | *
+hasn't | verb | Has not. | The bus hasn't arrived.
+hadn't | *
+hadn't | verb | Had not. | I hadn't met her before.
+wouldn't | *
+wouldn't | verb | Would not. | He wouldn't tell me his name.
+can't | *
+can't | verb | Cannot; am, is or are not able to. | I can't hear you.
+couldn't | *
+couldn't | verb | Could not. | She couldn't open the door.
+shouldn't | *
+shouldn't | verb | Should not. | You shouldn't drive so fast.
+i'm | *
+i'm | short form | I am. | I'm tired.
+i've | *
+i've | short form | I have. | I've finished my work.
+i'll | *
+i'll | short form | I will. | I'll call you tonight.
+i'd | *
+i'd | short form | I would, or I had. | I'd like a cup of tea.
+you're | *
+you're | short form | You are. | You're right.
+you'll | *
+you'll | short form | You will. | You'll be late.
+you've | *
+you've | short form | You have. | You've grown so tall!
+he's | *
+he's | short form | He is, or he has. | He's my brother.
+she's | *
+she's | short form | She is, or she has. | She's a doctor.
+it's | *
+it's | short form | It is, or it has. | It's raining.
+we're | *
+we're | short form | We are. | We're going home.
+we'll | *
+we'll | short form | We will. | We'll meet at the station.
+we've | *
+we've | short form | We have. | We've sold our car.
+they're | *
+they're | short form | They are. | They're my friends.
+they'll | *
+they'll | short form | They will. | They'll come tomorrow.
+they've | *
+they've | short form | They have. | They've moved to Karachi.
+that's | *
+that's | short form | That is, or that has. | That's my book.
+there's | *
+there's | short form | There is, or there has. | There's a cat on the roof.
+what's | *
+what's | short form | What is, or what has. | What's your name?
+who's | *
+who's | short form | Who is, or who has. | Who's at the door?
+where's | *
+where's | short form | Where is, or where has. | Where's my phone?
+let's | *
+let's | short form | Let us; used to suggest doing something together. | Let's go.
+dunno | *
+dunno | short form | Do not know; used when speaking informally. | “Where is he?” “I dunno.”
+gonna | *
+gonna | short form | Going to; used when speaking informally. | It's gonna rain.
+wanna | *
+wanna | short form | Want to; used when speaking informally. | Do you wanna play?
+gotta | *
+gotta | short form | Have got to, must; used when speaking informally. | I gotta go.
+hi | *
+hi | exclamation | A friendly word said when you meet someone. | Hi, how are you?
+yeah | *
+yeah | exclamation | Yes; used when speaking informally. | Yeah, I know him.
+yup | *
+yup | exclamation | Yes; used when speaking informally.
+nope | *
+nope | exclamation | No; used when speaking informally.
+ok | *
+ok | adjective | All right; good enough. | Is everything OK?
+ok | exclamation | Used to agree or to say yes. | OK, I'll do it.
+okay | *
+okay | adjective | All right; good enough. | The food was okay.
+okay | exclamation | Used to agree or to say yes. | Okay, let's start.
+wow | *
+wow | exclamation | Said when something surprises or pleases you very much. | Wow, what a view!
+oops | *
+oops | exclamation | Said after a small mistake or accident. | Oops, I dropped it.
+tv | *
+tv | noun | Television; a television set. | We watched the match on TV.
+wifi | *
+wifi | noun | A way to connect phones and computers to the internet without wires. | The café has free Wi-Fi.
+media | *
+media | noun | Newspapers, radio, television and the internet, as ways of giving news to many people. | The story was all over the media.
+ms | *
+ms | title | Used before a woman's name when you do not say whether she is married. | Ms Khan is our teacher.
+aka | *
+aka | adverb | Also known as; used before another name of the same person or thing.
+usa | *
+usa | name | The United States of America, a country in North America.
+uk | *
+uk | name | The United Kingdom: England, Scotland, Wales and Northern Ireland.
+america | *
+america | name | The United States of America; also the continents of North and South America.
+brazil | *
+brazil | name | The largest country in South America.
+switzerland | *
+switzerland | name | A country in Western and Central Europe.
+arab | *
+arab | noun | A person from the Middle East or North Africa whose people speak Arabic.
+arab | adjective | Of or relating to Arabs and their countries. | the Arab world
+islamic | *
+islamic | adjective | Of or relating to Islam. | Islamic history
+irish | *
+irish | adjective | From or relating to Ireland. | Irish music
+panda | *
+panda | noun | A large black and white animal like a bear, which lives in China and eats bamboo.
+cola | *
+cola | noun | A sweet, brown, fizzy drink.
+plaid | *
+plaid | noun | Cloth with a pattern of crossed coloured lines and squares. | a plaid shirt
+blonde | *
+blonde | adjective | Having light yellow hair; used mostly of a woman. | a blonde actress
+cellphone | *
+cellphone | noun | A mobile phone.
+cockpit | *
+cockpit | noun | The place where the pilot of an aeroplane sits.
+bot | *
+bot | noun | A computer program that does a job by itself, such as answering messages.
+fax | *
+fax | noun | A copy of a document sent through a telephone line; the machine that sends it.
+coup | *
+coup | noun | A sudden seizing of power from a government, often by the army. | The army took power in a coup.
+mic | *
+mic | noun | A microphone. | Speak into the mic.
+moron | *
+moron | noun | A very foolish person. This is a rude word.
+soundtrack | *
+soundtrack | noun | The recorded music of a film.
+rapper | *
+rapper | noun | A person who performs rap music.
+dorm | *
+dorm | noun | A large building where students live; a dormitory.
+recycled | *
+recycled | adjective | Made from things that were used before. | recycled paper
+recycling | *
+recycling | noun | The work of making used things such as paper and glass ready to be used again.
+skiing | *
+skiing | noun | The sport of moving over snow on skis.
+vinyl | *
+vinyl | noun | A kind of strong plastic, used for floors, covers and old music records.
+crew | *
+crew | noun | The people who work on a ship, an aeroplane or a train; a team that does a job together. | The crew saved every passenger.
+amenities | *
+amenities | noun | Useful things in a place that make life easier, such as shops, parks and hospitals.
+auto | *
+auto | noun | A car.
+auto | adjective | Working by itself; automatic. | auto focus
+citation | *
+citation | noun | Words taken from a book or article, or a note that says where they come from.
+checkout | *
+checkout | noun | The place in a shop where you pay.
+corps | *
+corps | noun | A large part of an army, or a group of people who do a special job. | the medical corps
+coordinate | *
+coordinate | verb | To make people or things work well together. | She coordinates the work of three teams.
+startup | *
+startup | noun | A new, small company. | He works for a startup.
+swipe | *
+swipe | verb | To move a finger across a screen. | Swipe left to see the next picture.
+tweet | *
+tweet | noun | A short message on social media.
+tweet | noun | The short, high sound of a small bird.
+turnout | *
+turnout | noun | The number of people who come to an event or vote in an election. | The turnout was low.
+template | *
+template | noun | A model that you copy or fill in to make something. | a letter template
+savvy | *
+savvy | adjective | Having practical knowledge and good sense.
+halftime | *
+halftime | noun | The short rest between the two halves of a match.
+hydraulic | *
+hydraulic | adjective | Worked by the pressure of water or oil. | hydraulic brakes
+sneaky | *
+sneaky | adjective | Doing things in a secret and not quite honest way.
+feelings | *
+feelings | noun | What a person feels, such as love, anger or sadness. | I didn't want to hurt her feelings.
+thriller | *
+thriller | noun | An exciting story or film about crime or danger.
+scanner | *
+scanner | noun | A machine that makes a digital copy of a paper or a picture, or that looks inside something.
+timer | *
+timer | noun | A device that measures time or starts and stops a machine at a set time.
+adapter | *
+adapter | noun | A device that joins two things that do not fit together, such as a plug and a socket.
+chicken | *
+chicken | noun | A bird kept on farms for its eggs and meat; its meat. | We had chicken and rice.
+crown | *
+crown | noun | The ornament, often of gold, that a king or queen wears on the head.
+rid | *
+rid | adjective | Free of something unwanted, in “get rid of”. | We got rid of the old chairs.
+soy | *
+soy | noun | A plant whose beans are used as food and for making oil and sauce.
+silicon | *
+silicon | noun | A chemical element used to make computer chips and glass.
+convey | *
+convey | verb | To make an idea or a feeling known. | Please convey my thanks to him.
+convey | verb | To carry from one place to another.
+cooperate | *
+cooperate | verb | To work together with others for the same purpose.
+procurement | *
+procurement | noun | The buying of goods or services for a company or a government.
+reactor | *
+reactor | noun | A large machine in which nuclear energy is made.
+combo | *
+combo | noun | A combination of things, for example food sold together. | a burger combo
+decor | *
+decor | noun | The way a room is decorated.
+invasive | *
+invasive | adjective | Spreading into places where it is not wanted and doing harm. | an invasive plant
+continuity | *
+continuity | noun | The state of going on without a break.
+contagious | *
+contagious | adjective | Passed easily from one person to another. | a contagious disease
+plasma | *
+plasma | noun | The clear, yellowish liquid part of blood.
+convoy | *
+convoy | noun | A group of vehicles or ships travelling together.
+constructive | *
+constructive | adjective | Useful and meant to help. | constructive advice
+breakthrough | *
+breakthrough | noun | An important discovery or success after much work.
+getaway | *
+getaway | noun | An escape; also a short holiday.
+developmental | *
+developmental | adjective | Relating to growth or development.
+deluxe | *
+deluxe | adjective | Of a better and more expensive kind. | a deluxe room
+gateway | *
+gateway | noun | An opening with a gate; a way to reach something. | the gateway to success
+emergence | *
+emergence | noun | The act of coming out or beginning to be seen or known. | the emergence of new ideas
+inbox | *
+inbox | noun | The place in an email program where new messages arrive.
+tempo | *
+tempo | noun | The speed of a piece of music.
+narrowly | *
+narrowly | adverb | Only just; by a small amount. | He narrowly escaped.
+evenly | *
+evenly | adverb | In equal amounts, or all over in the same way. | Spread the butter evenly.
+incidentally | *
+incidentally | adverb | By the way; used to add something less important.
+thankfully | *
+thankfully | adverb | Used to say that you are glad about something. | Thankfully, nobody was hurt.
+crust | *
+crust | noun | The hard outer part of bread, a pie or the earth.
+tactic | *
+tactic | noun | A planned way of doing something.
+indefinitely | *
+indefinitely | adverb | For a period with no fixed end. | The match was put off indefinitely.
+offline | *
+offline | adjective | Not connected to the internet. | You can use this app offline.
+methodology | *
+methodology | noun | The set of methods used in a kind of work or study.
