@@ -1,12 +1,13 @@
 """Build translator/, the files that the page downloads to turn English into Sindhi on the device.
 
-usage: python3 translator.py MODEL PIECES ENGINE        (needs: pip install numpy onnx sentencepiece)
+usage: python3 translator.py MODEL PIECES ENGINE TAUGHT.npz        (needs: pip install numpy onnx sentencepiece)
 
 MODEL   folder with encoder_model.onnx, decoder_model.onnx, their .data files, dict.SRC.json and dict.TGT.json of
         https://huggingface.co/hari31416/indictrans2-en-indic-dist-200M-ONNX (revision a84d6e48), a copy of IndicTrans2
         by AI4Bharat (https://github.com/AI4Bharat/IndicTrans2, MIT licence)
 PIECES  model.SRC, its list of English word pieces (SentencePiece), from the original model
 ENGINE  the dist folder of the npm package onnxruntime-web 1.31.1 (Microsoft, MIT licence)
+TAUGHT  the numbers that changed when teach.py taught the model natural Sindhi, each matrix with its scales
 
 The model is made small enough for a phone: its numbers get 4 bits instead of 32, and of the 122,672 word pieces of the
 output only those in Arabic letters or plain ASCII are kept, because the others belong to India's other scripts. Encoder and
@@ -25,7 +26,7 @@ import onnx
 import sentencepiece
 from onnx import TensorProto as TP, helper as h, numpy_helper as nh
 
-MODEL, PIECES, ENGINE = sys.argv[1:4]
+MODEL, PIECES, ENGINE, TAUGHT = sys.argv[1:5]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "translator")
 D, H, L = 512, 8, 18                    # size of a word, heads, layers
 BLOCK = 32                              # this many numbers share one scale
@@ -46,23 +47,30 @@ def weights(file):
 
 
 E, Dc = weights("encoder_model.onnx"), weights("decoder_model.onnx")
+taught, SCALES = dict(np.load(TAUGHT)), {}
+for W in (E, Dc):
+    W.update((k, v) for k, v in taught.items() if k in W)
+    SCALES.update((id(W[k]), taught[k + " scale"]) for k in W if k + " scale" in taught)
 # The pieces of the output that are kept: Arabic letters, and plain ASCII for numbers, marks and names in Latin letters.
 tgt = json.load(open(os.path.join(MODEL, "dict.TGT.json"), encoding="utf-8"))
 piece = sorted(tgt, key=tgt.get)
 assert [tgt[p] for p in piece] == list(range(len(piece)))
 OK = re.compile(r"[\x20-\x7e\u2581\u0600-\u06ff\u0750-\u077f\u200c\u200d\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u00a3\u20ac\u20b9\u00b0]+")
 keep = [i for i, p in enumerate(piece) if i < 4 or OK.fullmatch(p)]
+Dc["lm_head.weight"] = np.array(Dc["lm_head.weight"])
+Dc["lm_head.weight"][keep] = taught["table"]
 
 
 def quant(w, done={}):
-    """4 bits for each number and one scale for every BLOCK of them: out of a few scales, the one with the smallest error."""
+    """4 bits for each number and one scale for every BLOCK of them: the one it was taught with, or else out of a few the one
+    with the smallest error."""
     if id(w) not in done:
         n, k = w.shape
         b = w.reshape(n, k // BLOCK, BLOCK).astype(np.float32)
         top = np.take_along_axis(b, np.abs(b).argmax(-1, keepdims=True), -1)
         top[top == 0] = 1e-9
-        best, scale = np.full(top.shape, np.inf, np.float32), top / -8
-        for f in np.linspace(.6, 1.06, 12, dtype=np.float32):
+        best, scale = np.full(top.shape, np.inf, np.float32), SCALES.get(id(w), top / -8)
+        for f in [] if id(w) in SCALES else np.linspace(.6, 1.06, 12, dtype=np.float32):
             c = top * f / -8
             e = np.square(np.clip(np.round(b / c), -8, 7) * c - b).sum(-1, keepdims=True)
             scale, best = np.where(e < best, c, scale), np.minimum(e, best)

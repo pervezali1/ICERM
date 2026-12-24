@@ -41,13 +41,14 @@ const Translate = (function () {
       return me;
     }
     function close() { if (worker) { worker.w.terminate(); worker = null; } }
-    // Asks for some sentences: each(number, answer) as they come, and an end when all are here.
+    // Asks for some sentences: each(number, answer) as they come, and an end when all are here. With a third value the answer
+    // is not complete yet: so many sentences of it.
     async function ask(id, sentences, each) {
       const { w, ready, jobs } = open();
       await ready;
       let n = 0;
       await new Promise((yes, no) => {
-        jobs.set(id, m => { if (m.problem) { no(new Error(m.problem)); return; } each(m.at, m.text); if (++n === sentences.length) yes(); });
+        jobs.set(id, m => { if (m.problem) { no(new Error(m.problem)); return; } each(m.at, m.text, m.part); if (!m.part && ++n === sentences.length) yes(); });
         w.postMessage({ id, sentences });
       }).finally(() => jobs.delete(id));
     }
@@ -122,6 +123,21 @@ const Translate = (function () {
     return seen.size ? [el("h3", null, T("Words in it")), el("div", { class: "words" }, [...seen].map(chip))] : null;
   }
 
+  // The text in parts: [English, what stands after it, its sentences], and the Sindhi of those that are already there.
+  // A whole paragraph can be in our lists, and so can each of its sentences. What is left between them is read together.
+  async function parts(text) {
+    const all = [], done = [];
+    let open = [];
+    const shut = () => { for (const x of Text.together(open)) { all.push(x); done.push(null); } open = []; };
+    for (const p of Text.paragraphs(text)) {
+      const whole = p.length > 1 ? lists.say[Text.key(p.map(x => x[0]).join(" "))] : null, ours = whole ? [] : await Promise.all(p.map(([s]) => known(s)));
+      if (whole) { all.push([p.map(x => x[0]).join(" "), p[p.length - 1][1], p.map(x => x[0])]); done.push(whole); continue; }
+      p.forEach((x, i) => { if (ours[i] === null) { open.push(x); return; } shut(); all.push([...x, [x[0]]]); done.push(ours[i]); });
+      shut();
+    }
+    return { all, done };
+  }
+
   async function run() {
     const me = ++job, page = here;
     text = page.area.value.trim();
@@ -130,9 +146,9 @@ const Translate = (function () {
     check();
     if (!text) { page.area.focus(); return; }
     if (isSindhi(text) && !/[A-Za-z]{2}/.test(text)) { say("This translator reads English. For a Sindhi word, use the search on the first page."); return; }
-    const all = Text.sentences(text), done = await Promise.all(all.map(([s]) => known(s))), left = done.flatMap((t, i) => t === null ? [i] : []);
+    const { all, done } = await parts(text), left = done.flatMap((t, i) => t === null ? [i] : []);
     if (me !== job) return;
-    const answer = sd("p", ""), byHand = !left.length, checked = all.every(([s]) => lists.checked.includes(Text.key(s)));
+    const answer = sd("p", ""), byHand = !left.length, checked = all.every(([s]) => lists.checked.includes(Text.key(s))), many = left.reduce((n, i) => n + all[i][2].length, 0);
     // Numbers, addresses and Latin letters keep their own direction, and their own size: the Sindhi letters are drawn larger.
     const show = () => { answer.replaceChildren(...done.map((t, i) => t === null ? "" : t + all[i][1]).join("").split(/([A-Za-z0-9+@#](?:[\w.:,/@%+&' -]*[\w%])?)/).map((x, i) => i % 2 ? el("bdi", null, x) : x)); };
     const card = () => page.out.replaceChildren(el("section", { class: "card translated", "aria-label": T("In Sindhi") },
@@ -153,14 +169,16 @@ const Translate = (function () {
     try {
       await engine.open().ready;
       if (me !== job) return;
-      let n = 0;
+      let n = 0, shown = false;
       say("Translating…");
-      await engine.ask(me, left.map(i => all[i][0]), (at, t) => {
+      await engine.ask(me, left.map(i => all[i][2]), (at, t, part) => {
         if (me !== job) return;
         done[left[at]] = t;
         show();
-        if (!n++) card();
-        if (left.length > 1 && here === page) page.state.textContent = T("Translating… {0} of {1}", String(n), String(left.length));
+        if (!shown) card();
+        shown = true;
+        if (!part) n += all[left[at]][2].length;
+        if (many > 1 && here === page) page.state.textContent = T("Translating… {0} of {1}", String(n + (part || 0)), String(many));
       });
       if (me === job) say("");
     } catch (e) {

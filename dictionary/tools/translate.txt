@@ -18,7 +18,7 @@ say goodbye | خدا حافظ
 say bye | خدا حافظ
 say welcome | ڀلي ڪري آيا
 say welcome to our home | اسان جي گهر ۾ ڀلي ڪري آيا
-say see you tomorrow | سڀاڻي ملنداسين
+say+ see you tomorrow | سڀاڻي ملنداسين
 say see you later | پوءِ ملنداسين
 say see you soon | جلد ملنداسين
 say thanks | مهرباني
@@ -133,6 +133,73 @@ say have a nice day | شل توهان جو ڏينهن سٺو گذري
 say i love you | مون کي توسان پيار آهي
 say i miss you | مون کي تنهنجي ياد اچي ٿي
 
+# Expressions with the Sindhi of a Sindhi reader (24 December 2026)
+say+ how are things at home | گهر ۾ سڀ خير آهي؟
+say+ is everyone well | سڀ ٺيڪ ٺاڪ آهن؟
+say+ it's been ages since we last met | پاڻ کي ملي ڪيڏو وقت ٿي ويو آهي!
+say+ what brings you here today | اڄ ڪيئن اچڻ ٿيو؟
+say+ come in and sit down | اندر اچ، اچي ويهه
+say+ make yourself at home | پنهنجو ئي گهر سمجهه
+say+ would you like some tea | چانهه پيئندين؟
+say+ have you had breakfast yet | ناشتو ڪيو اٿئي؟
+say+ what's the matter | ڪهڙي ڳالهه آهي؟
+say+ nothing in particular | ڪا خاص ڳالهه ڪانهي
+say+ how did you find out | توکي ڪيئن خبر پئي؟
+say+ who told you that | توکي ڪنهن ٻڌايو؟
+say+ i was just thinking of you | اجهو تنهنجو ئي خيال پئي آيو
+say+ what a coincidence | واهه، ڪهڙو نه اتفاق آهي!
+say+ i'm glad you came | تنهنجي اچڻ تي ڏاڍي خوشي ٿي
+say+ say hello to everyone at home for me | گهر ۾ سڀني کي منهنجا سلام ڏجانءِ
+say+ come and see us again | وري به اچجانءِ
+say+ take care of yourself | پنهنجو خيال رکجانءِ
+say+ let's keep in touch | اچ ته هڪٻئي سان رابطو رکون
+say+ her mother | ماڻس
+say+ his father | پڻس
+say+ her brother | ڀاڻس
+say+ his sister | ڀيڻس
+say+ my father's father | منهنجو ڏاڏو
+say+ my mother's father | منهنجو نانو
+say+ my father's mother | منهنجي ڏاڏي
+say+ my mother's mother | منهنجي ناني
+say+ my mother's brother | منهنجو مامو
+say+ my father's younger brother | منهنجو چاچو
+say+ my mother's sister | منهنجي ماسي
+say+ my father's sister | منهنجي پڦي
+say+ my sister's son | منهنجو ڀاڻيجو
+say+ my sister's daughter | منهنجي ڀاڻيجي
+say+ my brother's son | منهنجو ڀائٽيو
+say+ my brother's daughter | منهنجي ڀائٽي
+say+ my son's son | منهنجو پوٽو
+say+ my daughter's son | منهنجو ڏوهٽو
+say+ my son's daughter | منهنجي پوٽي
+say+ my daughter's daughter | منهنجي ڏوهٽي
+say+ she said so herself | هن پاڻ ائين چيو
+say+ he told me the truth | هن مون کي سچ ٻڌايو
+say+ she asked him a question | کانئس هڪ سوال پڇيائين
+say+ he said to her wait a moment | هن کيس چيو، ”ٿورو ترس.“
+say+ her father | پڻس
+say+ he replied | هن وراڻيو
+say+ she asked him | هن پڇيس
+say+ he told me | هن مون کي چيو
+say+ i wish | جيڪر
+say+ my heart desires | دل چوي ٿي
+say+ lost time | وڃايل وقت
+say+ burst out laughing | کل ۾ ٻڏي وڃڻ
+say+ learn from mistakes | غلطين مان سبق سکڻ
+say+ bear fruit | ميوو ڏيڻ
+say+ it is our turn | هاڻي پاڻ وارو آهي
+say+ the smell of wet soil | آليءَ مٽيءَ جي سڳنڌ
+say+ once upon a time | ڪنهن زماني جي ڳالهه آهي
+
+# Whole paragraphs with the Sindhi of a Sindhi reader (24 December 2026). They are the pattern for every other one: see paragraphs.txt
+say+ yesterday sara told her younger brother that she was too tired to go to the village fair. however when he reminded her that their maternal grandfather had promised to meet them there she changed her mind. on their way they stopped at the bank to withdraw some money and later rested on the bank of a river. the weather was pleasant and a gentle breeze was blowing through the trees. as they watched the children playing nearby sara smiled and said sometimes the happiest moments in life are the ones we least expect | ڪالهه سارا پنهنجي ننڍي ڀاءُ کي ٻڌايو ته هوءَ ايتري ته ٿڪجي پئي هئي، جو ڳوٺ جي ميلي تي وڃڻ جي همت ئي ڪانه هيس. پر جڏهن ڀاءُ کيس ياد ڏياريو ته سندن نانو ساڻن اُتي ملڻ جو واعدو ڪري چڪو هو، تڏهن سارا پنهنجو ارادو بدلائي ڇڏيو. رستي ۾ ٻئي ڄڻا ڪجهه پئسا ڪڍرائڻ لاءِ بئنڪ وٽ ترسيا ۽ پوءِ درياهه جي ڪناري تي ويهي ساهي پٽيائون. موسم ڏاڍي وڻندڙ هئي ۽ وڻن مان هلڪي هلڪي هير گهلي رهي هئي. ڀرسان راند ڪندڙ ٻارن کي ڏسندي سارا مرڪي چيو، ”ڪڏهن ڪڏهن زندگيءَ جا سڀ کان وڌيڪ خوشيءَ ڀريا پل اُهي هوندا آهن، جن جو اسان کي گمان به نه هوندو آهي.“
+say+ when amina woke up in the morning she could smell freshly baked bread. she hurried into the courtyard and asked her mother are we expecting any guests today? her mother smiled and replied why? can't i prepare your favorite breakfast just for you? amina pointed towards the teacups and said then why have you put out six cups when there are only two of us at home | صبح جو جڏهن آمنه جي اک کلي ته کيس تازي پڪل مانيءَ جي خوشبوءِ آئي. هوءَ ڊوڙندي اڱڻ ۾ آئي ۽ ماءُ کان پڇيائين، ”امان، اڄ ڪي مهمان اچڻا آهن ڇا؟“ ماڻس مرڪي چيس، ”ڇو، مان پنهنجي ڌيءَ لاءِ سندس پسند جو ناشتو نٿي ٺاهي سگهان ڇا؟“ آمنه چانهه جي پيالن ڏانهن اشارو ڪندي چيو، ”پوءِ هي ڇهه پيالا ڪنهن لاءِ رکيا اٿئي؟ گهر ۾ ته رڳو پاڻ ٻئي آهيون!“
+say+ after several months of unbearable heat dark clouds finally gathered in the sky. the children ran outside as soon as the first drops of rain touched the ground. the sweet smell of wet soil reminded me of my childhood when my friends and i used to make paper boats and float them in the rainwater. how quickly those beautiful days passed | ڪيترن ئي مهينن جي سخت گرميءَ کان پوءِ نيٺ آسمان تي ڪارا ڪڪر ڇانئجي ويا. مينهن جا پهريان ڦڙا زمين تي پوندي ئي ٻار ٻاهر ڊوڙي آيا. آليءَ مٽيءَ جي سڳنڌ مون کي پنهنجو ننڍپڻ ياد ڏياريو، جڏهن مان پنهنجن دوستن سان گڏ ڪاغذ جون ٻيڙيون ٺاهي مينهن جي پاڻيءَ ۾ تاريندو هوس. ڪيڏو نه جلدي گذري ويا اُهي سهڻا ڏينهن!
+say+ my father often used to tell me that money could be earned again but lost time could never be recovered. i didn't understand the meaning of his words when i was young. now that i have grown older and have children of my own i realize how right he was. sometimes i wish i could turn back the clock and spend a little more time with him | بابا مون کي اڪثر چوندو هو ته پئسو ته وري به ڪمائي سگهجي ٿو، پر وڃايل وقت ڪڏهن به موٽي نٿو اچي. ننڍي هوندي مون کي سندس ڳالهين جي معنيٰ سمجهه ۾ نه ايندي هئي. هاڻي جڏهن عمر وڌي اٿم ۽ پنهنجا ٻار به اٿم، تڏهن احساس ٿئي ٿو ته بابا ڪيڏو نه صحيح چوندو هو. ڪڏهن ڪڏهن دل چوندي اٿم ته جيڪر وقت پوئتي موٽي وڃي ۽ مان ڪجهه وڌيڪ وقت بابا سان گڏ گذاري سگهان.
+say+ when nadia failed her examination she locked herself in her room and refused to speak to anyone. her mother gently knocked on the door and said my dear daughter failing an examination does not mean that you have failed in life. take a little rest learn from your mistakes and try again. remember even the strongest trees were once tiny seeds | جڏهن ناديا امتحان ۾ ناپاس ٿي، تڏهن پاڻ کي ڪمري ۾ بند ڪري ڇڏيائين ۽ ڪنهن سان به ڳالهائڻ کان انڪار ڪيائين. ماڻس آهستي در کڙڪايو ۽ چيائين، ”منهنجي مٺڙي ڌيءَ، امتحان ۾ ناپاس ٿيڻ جو مطلب اهو ڪونهي ته تون زندگيءَ ۾ به ناڪام ٿي وئي آهين. ٿورو آرام ڪر، پنهنجين غلطين مان سبق سک ۽ وري ڪوشش ڪر. ياد رک، اڄ جيڪي وڏا ۽ مضبوط وڻ ڏسين ٿي، سي به ڪڏهن ننڍڙا ٻج هئا.“
+say+ if i had known that you were coming today i would have gone to the railway station to receive you maryam told her brother. he laughed and replied i sent you a message yesterday but you didn't even bother to reply. maryam checked her phone and burst out laughing. you should have checked the number before sending the message. you sent it to yourself | ”جيڪڏهن مون کي خبر هجي ها ته تون اڄ پيو اچين، ته مان توکي وٺڻ لاءِ ريلوي اسٽيشن تي اچان ها،“ مريم پنهنجي ڀاءُ کي چيو. ڀاڻس کلي وراڻيو، ”مون ته توکي ڪالهه ئي نياپو موڪليو هو، پر تو جواب ڏيڻ جي به تڪليف نه ڪئي.“ مريم سندس موبائل ڏٺو ته کل ۾ ٻڏي وئي. ”نياپو موڪلڻ کان اڳ نمبر ته ڏسين ها! تو ته پنهنجو نياپو پاڻ ڏانهن ئي موڪلي ڇڏيو آهي!“
+say+ one evening an old man was planting a mango tree beside his house. his grandson asked him grandfather this tree will take years to bear fruit. will you even be here to taste its mangoes? the old man smiled placed his hand on the boy's shoulder and said my son we have been eating the fruit of trees planted by others. now it is our turn to plant something for those who will come after us | هڪڙي شام جو هڪ پوڙهو پنهنجي گهر جي ڀرسان انب جو ٻوٽو پوکي رهيو هو. سندس پوٽي پڇيس، ”ڏاڏا، هن وڻ کي ميوو ڏيڻ ۾ ته ڪيترائي سال لڳندا. تون تيستائين جيئرو به هوندين جو هن جا انب کائيندين؟“ پوڙهي مرڪي ٻار جي ڪلهي تي هٿ رکيو ۽ چيائين، ”ابا، پاڻ هيترا سال ٻين جي پوکيل وڻن جا ميوا کائيندا رهيا آهيون. هاڻي پاڻ وارو آهي ته انهن لاءِ ڪجهه پوکيون، جيڪي اسان کان پوءِ ايندا.“
+
 name Karachi | ڪراچي
 name Larkana | لاڙڪاڻو | لاڙڪاڻي
 name Thatta | ٺٽو | ٺٽي
@@ -200,10 +267,10 @@ when I(?: really| just| also)? wanted to(?= [a-z]) | مون کي ([^،.؟!]*?ڻ)
 when I(?: really| just| also)? wanted to(?= [a-z]) | ^([^،.؟!]*?ڻ)[ويا] آه(?:ي|ن) | مان $1 چاهيان پيو
 
 # "How is your work going?" asks about now, so پيو هلي, as in the reader's sentence "How is everything going on?" above
-when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلندو آهي|هلي ٿو | پيو هلي
-when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلندي آهي|هلي ٿي | پئي هلي
-when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلندا آهن|هلن ٿا | پيا هلن
-when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلنديون آهن|هلن ٿيون | پيون هلن
+when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلندو آهي|هلي ٿو|هلي رهيو آهي | پيو هلي
+when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلندي آهي|هلي ٿي|هلي رهي آهي | پئي هلي
+when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلندا آهن|هلن ٿا|هلي رهيا آهن | پيا هلن
+when how(?:['’]s| is| are) .+ going(?: on)?(?=\W*$) | هلنديون آهن|هلن ٿيون|هلي رهيون آهن | پيون هلن
 
 # "He is copying me" is هو منهنجي نقل ڪري رهيو آهي, not مون کي (corrected by a Sindhi reader, Dec 23, 2026).
 # So whoever is copied takes جي, as the model itself writes after "imitate", and the verb goes with نقل, a feminine word.
@@ -357,3 +424,45 @@ spell گايندي | ڳائيندي
 spell گائيندا | ڳائيندا
 spell گائينديون | ڳائينديون
 spell ٺائي | ٺاهي
+
+# Found in paragraphs (24 December 2026). Nouns in و change before a postposition; what the taught model still mixes up.
+spell سواء | سواءِ
+spell ڇوڪريءيون | ڇوڪريون
+when \w+ | (علائق|ڪوئ|دل|ڪمر|رست|رڌڻ|درواز|هفت|مهين|سيار|اونهار|وهاڻ|پيال|ٿيله|دٻ|کيس|گهوڙ|ڪت|چمچ|تال|پڃر|آکير|ڀولڙ|جهنگل|ڪنار)[وا](?= (?:۾|کي|کان|تي|سان|وٽ|تائين|ڏانهن|لاءِ|جي|جا|جون)) | $1ي
+when boys | ڇوڪر[وا](?= (?:کي|کان|تي|سان|وٽ|ڏانهن|لاءِ|جو|جي|جا|جون)) | ڇوڪرن
+when boys | ڇوڪرو | ڇوڪرا
+when tea | چانهه پيتو | چانهه پيتي
+when cards | تاڙيون|تاڙي | تاش
+when boiled | ابڌا|اُبڌا|ابليل|اٻاريل | اوٻاريل
+when breakfast | ناشتي(?= (?:ٺاه|ڪن|ڪئ|تيار)) | ناشتو
+when names? | نالي(?= لکيل) | نالو
+when passed(?=!| (?:(?:the|my|your|his|her|their|all|every|this|that) )*(?:\w+ )?(?:exam|test)) | گذري(?= وي[وا]| وئي) | پاس ٿي
+when dear (?:mother|mom|sister|aunt|madam|sara|amina|salma|fatima|ayesha|aisha|sana|zainab|maryam|nadia|maria) | پيار[وا] | پياري
+when deaf | ٻوري|گونگي|بهري | ٻوڙي
+when deaf | ٻورو|گونگو|بهرو | ٻوڙو
+when blind | انهو|انڌا(?= ماڻهو) | انڌو
+when blind man | ڪارو | انڌو
+when dug|dig(?:s|ging)? | کڙڪائي | کوٽي
+when (?:dug|dig(?:s|ging)?) (?:a |the )?holes? | سوراخ | کڏ
+when (?<!rain.*)(?:wind|breeze) | وسي(?= ره) | گهلي
+when (?<!rain.*)(?:wind|breeze) | وسند([ويا]) | گهلند$1
+# Nouns in ي have a ءَ before a postposition, as the Sindhi reader writes: زندگيءَ جا، ڇوڪريءَ کي
+when \w+ | (شاد|خوش|زندگ|نوڪر|ايماندار|دوست|بيمار|غريب|آزاد|گرم|سرد|گاڏ|ٻيڙ|مان|ڀاڄ|مٽ|پاڻ|ٻڪر|ٻل|مڇ|ڪرس|ڇر|ڇٽ|چاٻ|در|پٺ|ٻن|ند|لومڙ|ڪهاڻ|ڪاوڙ|لائبرير|يونيورسٽ|انگريز|سنڌ|مهربان|تيار|هار|درز|سپاه|شڪار)ي(?= (?:۾|کي|کان|تي|سان|وٽ|تائين|ڏانهن|لاءِ|جو|جي|جا|جون)) | $1يءَ
+when (?<!\bboys?\b.*)girl(?!.*\bboy) | ڇوڪري(?= (?:کي|کان|تي|سان|وٽ|ڏانهن|لاءِ|جو|جي|جا|جون)) | ڇوڪريءَ
+spell ڏجانء | ڏجانءِ
+spell اچجانء | اچجانءِ
+when \w+ | ([\u0620-\u06ff]+ي)ائين(?= هئي) | $1
+when boiled | ابهرا | اوٻاريل
+when blessings? | آشيرواد | دعائون
+when shrine | مندر | مزار
+spell کپتان | ڪپتان
+spell کريم | ڪريم
+spell پراني | پراڻي
+spell پرانو | پراڻو
+spell پرانا | پراڻا
+when shoes|clothes | (بوٽ|ڪپڙا) پراڻي | $1 پراڻا
+when barefoot | ننگا پيرن? | پيرين اگهاڙو
+when danc\w+ | ناچ ڪرڻ | نچڻ
+when danc\w+ | نچڻ ڪرڻ | نچڻ
+spell آئسکريم | آئسڪريم
+when (?:do not|don't) (?:lift|carry|pick) | نه کڻڻ | نه کڻ

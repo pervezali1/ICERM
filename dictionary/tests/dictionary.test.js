@@ -288,6 +288,45 @@ test("a text is cut into sentences, and short forms and numbers stay whole", () 
   assert.strictEqual(long.map(x => x.join("")).join("").trim(), "word ".repeat(300).trim());
   assert.deepStrictEqual(cut("  \n "), []);
 });
+test("the sentences of a paragraph are read together, in parts of about the same length", () => {
+  const parts = t => Text.paragraphs(t).map(p => Text.together(p).map(x => x[2].length));
+  assert.deepStrictEqual(parts("He is ill. He has a fever.\nCall me."), [[2], [1]]);
+  assert.deepStrictEqual(parts("One is here. Two is here. Three is here. Four is here. Five is here. Six is here."), [[3, 3]]);
+  assert.deepStrictEqual(parts('He said, "One is here. Two is here. Three is here. Four is here." Five is here. Six is here.'), [[4, 2]]);       // not in the middle of his words
+  const long = Text.together(Text.sentences("This is a sentence of exactly nine words here now. ".repeat(40)));
+  assert.ok(long.every(x => x[2].length <= 7 && x[0] === x[2].join(" ")), JSON.stringify(long.map(x => x[2].length)));
+  assert.strictEqual(long.reduce((n, x) => n + x[2].length, 0), 40);
+  const { a, b } = { a: "“Come in. Sit down.", b: "I am here.” He smiled." };                                                                    // words that go on in the next part
+  assert.strictEqual(Text.sindhi('" اندر اچو ۔ ويهو ۔', [], a, lists), "”اندر اچو. ويهو.");
+  assert.strictEqual(Text.sindhi('مان هتي آهيان ۔ " هو مرڪيو ۔', [], b, lists), "مان هتي آهيان.“ هو مرڪيو.");
+});
+test("the paragraphs of a Sindhi reader come back word for word, and the translator learnt from clean Sindhi", () => {
+  const [whole, alone] = fs.readFileSync(path.join(__dirname, "../tools/paragraphs.txt"), "utf8").replace(/^#.*\n/gm, "").split("== sentences\n"), paragraphs = whole.trim().split(/\n\s*\n/).map(p => p.split("\n").map(l => l.split(" | ")));
+  for (const p of paragraphs.slice(0, 7)) {
+    const key = Text.key(p.map(l => l[0]).join(" "));
+    assert.strictEqual(lists.say[key], p.map(l => l[1]).join(" "));
+    assert.ok(lists.checked.includes(key));
+  }
+  const lines = [...paragraphs.flat(), ...alone.trim().split("\n").map(l => l.split(" | "))];
+  assert.ok(lines.length > 1000);
+  for (const l of lines) { assert.strictEqual(l.length, 2, l.join()); assert.match(l[1], /^[\u0600-\u06ff ،؟!.”“\d]+$/, l[1]); assert.doesNotMatch(l[1], /[\u06cc\u06d2\u06c1\u06be\u0643]/, l[1]); if (/[.?!]["”]?$/.test(l[0])) assert.match(l[1], /[.؟!]“?$/); }
+});
+test("clock times and days follow the English, she does what a woman does, and quotation marks come in pairs", () => {
+  for (const [english, model, want] of [
+    ["I get up at six o'clock.", "مان ڏهين وڳي اٿندو آهيان ۔", "مان ڇهين وڳي اٿندو آهيان."],
+    ["We start work at nine and finish at five.", "اسين نون وڳي ڪم شروع ڪندا آهيون ۽ پنجين بجي پورو ڪندا آهيون ۔", "اسين نائين وڳي ڪم شروع ڪندا آهيون ۽ پنجين وڳي پورو ڪندا آهيون."],
+    ["He came at half past three.", "هو ساڍي ٽين وڳي آيو ۔", "هو ساڍي ٽين وڳي آيو."],
+    ["At one time ten people lived here.", "هڪ وقت هتي ڏهه ماڻهو رهندا هئا ۔", "هڪ وقت هتي ڏهه ماڻهو رهندا هئا."],
+    ["Rain fell on Tuesday.", "اربع ڏينهن مينهن وٺو ۔", "اڱاري ڏينهن مينهن وٺو."],
+    ["Tuesday was hot.", "اڱارو گرم هو ۔", "اڱارو گرم هو."],
+    ["She looks at the floor and says nothing.", "هوءَ پٽ ڏانهن ڏسندو آهي ۽ ڪجهه به نه چوندو آهي ۔", "هوءَ پٽ ڏانهن ڏسندي آهي ۽ ڪجهه به نه چوندي آهي."],
+    ["She works and her brother sleeps.", "هوءَ ڪم ڪندي آهي ۽ سندس ڀاءُ سمهندو آهي ۔", "هوءَ ڪم ڪندي آهي ۽ سندس ڀاءُ سمهندو آهي."],
+    ["In the evening he sits under a tree and tells us stories.", "شام جو هو وڻ هيٺ ويهي اسان کي ڳالهيون ٻڌائيندي آهي ۔", "شام جو هو وڻ هيٺ ويهي اسان کي ڳالهيون ٻڌائيندو آهي."],
+    ["He was tired and his wife was cooking.", "هو ٿڪل هو ۽ سندس زال رڌي رهي هئي ۔", "هو ٿڪل هو ۽ سندس زال رڌي رهي هئي."],
+    ['I replied, "I am here. I am late." She was quiet.', 'مون وراڻيو ، " مان هتي آهيان ۔ " مون کي دير ٿي وئي ۔ " هوءَ چپ رهي ۔', "مون وراڻيو، ”مان هتي آهيان. مون کي دير ٿي وئي.“ هوءَ چپ رهي."],
+    ["The boys are here. My son is not.", "ڇوڪرا هتي آهن ۔ منهنجو پٽ ناهي ۔", "ڇوڪرا هتي آهن. منهنجو پٽ ناهي."]
+  ]) assert.strictEqual(Text.sindhi(model, [], english, lists), want);
+});
 test("English is written for the model as it was taught", () => {
   for (const [t, want] of [["I don't know, Mr. Khan.", "I don 't know , Mr. Khan ."], ["He said, “Come here.”", 'He said , " Come here . "'], ["It costs 1,500.50 (about $5).", "It costs 1,500.50 ( about $ 5 ) ."], ["Wait... what?", "Wait ... what ?"], ["Ali’s 2 books", "Ali 's 2 books"]]) assert.strictEqual(Text.plain(t), want);
 });
@@ -369,7 +408,7 @@ test("a Sindhi reader's own sentences are kept, and how something is going now i
 });
 test("the translator's lists are clean Sindhi, and no correction undoes another", () => {
   const all = [...Object.values(lists.say), ...Object.values(lists.name).flat(), ...lists.when.map(x => x[2]), ...Object.values(lists.spell)];
-  for (const t of all) { assert.match(t, /^(?:[\u0600-\u06ff ،؟!]|\$1)+$/, t); assert.doesNotMatch(t, /[\u06cc\u06d2\u06c1\u06be\u0643]/, t); }
+  for (const t of all) { assert.match(t, /^(?:[\u0600-\u06ff ،؟!.”“]|\$1)+$/, t); assert.doesNotMatch(t, /[\u06cc\u06d2\u06c1\u06be\u0643]/, t); }
   for (const k of Object.keys(lists.say)) assert.strictEqual(Text.key(k), k);
   for (const t of Object.values(lists.spell)) assert.ok(!lists.spell[t], t);
   for (const [a, b] of lists.when) { new RegExp(`\\b(?:${a})\\b`, "i"); new RegExp(b); }

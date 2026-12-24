@@ -36,6 +36,22 @@ const Text = (function () {
     return [...out, [words.join(" "), after]];
   }
 
+  // ---------- what is read together: sentences that follow each other, so that "she" stays the same woman and the second
+  // sentence goes on from the first. A paragraph is one part, or a few of about the same length: [text, what follows, its sentences]
+  const MOST = 5, WORDS = 70, count = t => t.split(/\s+/).length;
+  const paragraphs = text => sentences(text).reduce((out, x, i, all) => { if (!i || all[i - 1][1] !== " ") out.push([]); out[out.length - 1].push(x); return out; }, []);
+  function together(p) {
+    const all = p.reduce((n, [t]) => n + count(t), 0), parts = Math.max(Math.ceil(p.length / MOST), Math.ceil(all / WORDS)), out = [];
+    let words = 0, said = "";
+    for (const [t, after] of p) {
+      const at = Math.floor((words + count(t) / 2) / all * parts), last = out[out.length - 1];
+      // not in the middle of what somebody says, if it is short
+      if (last && (at === last.at || (/^[^"“”]*(?:["“”][^"“”]*["“”][^"“”]*)*["“”][^"“”]*$/.test(said) && last[2].length < MOST && count(said) < WORDS))) { last[0] += " " + t; last[1] = after; last[2].push(t); said += " " + t; } else { out.push(Object.assign([t, after, [t]], { at })); said = t; }
+      words += count(t);
+    }
+    return out.map(x => [...x]);
+  }
+
   // ---------- names, addresses and numbers go round the model: it sees <ID1>, and the real thing is put back afterwards
   // (so does anything over 45 letters, which no English word has)
   const ASIS = /https?:\/\/\S*[\w/]|www\.\S*[\w/]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|[@#]\w+|\+?\d[\d-]{5,}\d|\d{1,2}(?::\d\d)?\s?[ap]\.?m\b(?:\.(?=\s+[a-z]))?|\d{1,2}:\d\d|\d+[/.]\d+[/.]\d+|[^\s<>]{46,}/gi;
@@ -122,17 +138,53 @@ const Text = (function () {
   // ---------- the model's Sindhi: Urdu letters become Sindhi ones, marks join their word, known slips are put right
   const LETTERS = [[/[یىې]/g, "ي"], [/ے/g, "ي"], [/ۓ/g, "ي"], [/[ہھۀۂ]/g, "ه"], [/ۃ/g, "ة"], [/ك/g, "ڪ"], [/ٹ/g, "ٽ"], [/ڈ/g, "ڊ"], [/ڑ/g, "ڙ"], [/ں/g, "ن"], [/۔/g, "."], [/(^|[^\u0600-\u06ff]),|,(?=$|\s)/g, "$1،"], [/\?/g, "؟"], [/;/g, "؛"], [/[\u200c\u200d]/g, ""]];
   const JOIN = [[/\s+([.،؟!:؛)\]%])/g, "$1"], [/([([])\s+/g, "$1"], [/(\d)\s*([:/.,-])\s*(?=\d)/g, "$1$2"], [/\.\s*\.\s*\./g, "…"], [/([.،؟!:؛])(?=[\u0620-\u06ff])/g, "$1 "], [/\s+/g, " "]];
-  const HOURS = { "هڪ": "هڪ", "ٻ": "ٻين", "ٻه": "ٻين", "ٽي": "ٽين", "چار": "چئين", "پنج": "پنجين", "ڇه": "ڇهين", "ڇهه": "ڇهين", "ست": "ستين", "اٺ": "اٺين", "نو": "نائين", "نوَ": "نائين", "ڏه": "ڏهين", "ڏهه": "ڏهين", "يارهن": "يارهين", "يارنهن": "يارهين", "ٻارهن": "ٻارهين", "ٻارنهن": "ٻارهين" };
+  const HOURS = { "هڪ": "هڪ", "ٻ": "ٻين", "ٻه": "ٻين", "ٻن": "ٻين", "ٽي": "ٽين", "ٽن": "ٽين", "چئن": "چئين", "چار": "چئين", "پنج": "پنجين", "پنجن": "پنجين", "ڇه": "ڇهين", "ڇهه": "ڇهين", "ڇهن": "ڇهين", "ست": "ستين", "ستن": "ستين", "اٺ": "اٺين", "اٺن": "اٺين", "نو": "نائين", "نوَ": "نائين", "نون": "نائين", "ڏه": "ڏهين", "ڏهه": "ڏهين", "ڏهن": "ڏهين", "يارهن": "يارهين", "يارنهن": "يارهين", "ٻارهن": "ٻارهين", "ٻارنهن": "ٻارهين" };
   const AFTER = /^(?:۾|کي|کان|مان|تي|جو|جي|جا|جون|تائين|ڏانهن|وٽ|سان|وڃ\S*|وي\S*|اچ\S*|آي\S*|لاءِ)(?=$|[\s.،؟!])/;
+  // Clock times and days of the week are few, and a wrong one does harm: where both sides have as many, the English decides.
+  const CLOCK = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], OCLOCK = ["هڪ", "ٻين", "ٽين", "چئين", "پنجين", "ڇهين", "ستين", "اٺين", "نائين", "ڏهين", "يارهين", "ٻارهين"];
+  const AT = new RegExp(`\\b(?:(${CLOCK.join("|")}) o['’]?clock|at (${CLOCK.join("|")})(?=\\W*$|[,;]| (?:and|or|but|to|in the|on|every|each|when|because|so|then|sharp|today|tonight|tomorrow|we|he|she|they|i)\\b))`, "gi");
+  const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], DAY = ["سومر", "اڱار[ويا]", "اربعا?", "خميس", "جمع[ويا]", "ڇنڇر", "آچر"], ON = ["سومر", "اڱاري", "اربع", "خميس", "جمعي", "ڇنڇر", "آچر"];
+  const alone = w => `(?<!${L})(?:${w})(?!${L})`, IS_DAY = new RegExp(alone(DAY.join("|")), "g");
+  function times(t, english) {
+    const hours = [...english.matchAll(AT)].map(m => OCLOCK[CLOCK.indexOf((m[1] || m[2]).toLowerCase())]), days = [...english.matchAll(new RegExp(`\\b(?:${DAYS.join("|")})(?=s?\\b)`, "gi"))].map(m => DAYS.indexOf(m[0].toLowerCase()));
+    const HOUR = new RegExp(`(?<!${L})${L}+(?= وڳي(?!${L}))`, "g");
+    if ((t.match(HOUR) || []).length === hours.length) t = t.replace(HOUR, () => hours.shift());
+    if ((t.match(IS_DAY) || []).length === days.length) t = t.replace(IS_DAY, w => { const d = days.shift(); return new RegExp(`^(?:${DAY[d]})$`).test(w) ? w : ON[d]; });
+    return t;
+  }
+  // "She" is هوءَ and what she does ends in ي, "he" is هو and what he does ends in و: the model sometimes mixes them up
+  const OTHERS = "it|they|i|we|you|who|which|that|friend|teacher|doctor|nobody|everyone|", WOMEN = "she|her|mother|sister|daughter|wife|woman|girl|aunt|grandmother", MEN = "he|him|father|brother|son|husband|man|boy|uncle|grandfather";
+  function does(t, english, who, others, start, change) {
+    const at = english.search(new RegExp(`\\b${who}\\b`, "i"));
+    if (at < 0) return t;
+    const until = new RegExp(`\\b(?:${OTHERS}${others})\\b`, "i").test(english.slice(at)) ? '["“”،]| (?:ته|جيڪ[ويا]|جنهن|جن|ڇاڪاڻ|جڏهن|۽|پر|کيس)(?= )|$' : '["“”]| (?:ته|جيڪ[ويا]|جنهن|جن|کيس)(?= )|$';
+    return t.replace(new RegExp(`${start}(?= ).*?(?=${until})`, "g"), x => change.reduce((x, [from, to]) => x.replace(new RegExp(from, "g"), to), x));
+  }
+  const END = `(?!${L})`, SHE = [["ندو(?= (?:نه )?(?:آهي|هو)" + END + ")", "ندي"], ["رهيو(?= (?:نه )?(?:آهي|هو)" + END + ")", "رهي"], [`((?:ندي|رهي)(?: نه)?) هو${END}`, "$1 هئي"], [`(?<!${L})(ن?)ٿو${END}`, "$1ٿي"]];
+  const HE = [["(?<=[\\u0620-\\u06d3])ندي(?= (?:نه )?(?:آهي|هئي)" + END + ")", "ندو"], ["رهي(?= (?:نه )?(?:آهي|هئي)" + END + ")", "رهيو"], [`((?:ندو|رهيو)(?: نه)?) هئي${END}`, "$1 هو"]];
+  const persons = (t, english) => does(does(t, english, "she", MEN, `(?<!${L})هوءَ`, SHE), english, "he", WOMEN, `(?<=^|(?<!${L})(?:جو|۽|ته|پر|تڏهن|جڏهن) )هو`, HE);
+  function right(t, english, lists) {
+    for (const [word, wrong, better] of lists.when) if (new RegExp(`\\b(?:${word})\\b`, "i").test(english)) t = t.replace(new RegExp(`(?<![\\u0620-\\u06ff])(?:${wrong})(?![\\u0620-\\u06ff])`, "g"), better);
+    return persons(times(now(t, english), english), english);
+  }
+  // Quotation marks in pairs, as Sindhi books print them. The first can be the end of what somebody began to say before.
+  function quotes(t, english) {
+    const said = t.split(/\s*"\s*/), first = /^[^"“”]*[^\s("“”]["”]/.test(english);
+    if ((said.length - 1 - (english.match(/["“”]/g) || []).length) % 2) {            // one too many, or one is missing
+      if (said.length > 3) said.splice(-3, 2, said.slice(-3, -1).join(" ")); else if (/["”]\W*$/.test(english)) said.push(""); else return said.join(" ");
+    }
+    return said.reduce((a, b, i) => a + ((i % 2 === 1) !== first ? " ”" : "“ ") + b);
+  }
+  // Who says تنهنجو to somebody does not say توهان to them in the same breath
+  const close = t => t.replace(/”[^“]*“/g, q => !/(?<![\u0620-\u06ff])(?:تنهنج|تون(?![\u0620-\u06ff]))/.test(q) || /توهان(?! (?:کي|کان|سان|وٽ|ج[ويا]|جون)(?![\u0620-\u06ff]))/.test(q) ? q : q.replace(/توهان ج(?=(?:[ويا]|ون)(?![\u0620-\u06ff]))/g, "تنهنج").replace(/توهان کي/g, "توکي").replace(/توهان(?= (?:کان|سان|وٽ))/g, "تو"));
   function sindhi(raw, kept, english, lists) {
     let t = every(every(raw.replace(/▁/g, " "), LETTERS), JOIN).trim();
-    t = t.replace(/(\S+) (?:بجه|بجي|بجا)( تي)?(?= |[.،؟!]|$)/g, (m, n) => HOURS[n] ? HOURS[n] + " وڳي" : /\d$/.test(n) ? n + " وڳي" : m);
-    t = t.replace(/[\u0620-\u06d3\u0610-\u061a\u064b-\u065f]+/g, w => lists.spell[w] || (/.يء$/.test(w) ? w + "َ" : w)).replace(/پئي پئي/g, "پئي");
-    for (const [word, wrong, right] of lists.when) if (new RegExp(`\\b(?:${word})\\b`, "i").test(english)) t = t.replace(new RegExp(`(?<![\\u0620-\\u06ff])(?:${wrong})(?![\\u0620-\\u06ff])`, "g"), right);
-    t = now(t, english);
-    // quotation marks in pairs, as Sindhi books print them
-    let open = false;
-    t = t.replace(/\s*"\s*/g, () => (open = !open) ? " ”" : "“ ").replace(/ +([.،؟!])/g, "$1").trim();
+    t = t.replace(/(\S+) (?:بجه|بجي|بجا)( تي)?(?= |[.،؟!]|$)/g, (m, n) => HOURS[n] ? HOURS[n] + " وڳي" : /\d$/.test(n) || Object.values(HOURS).includes(n) ? n + " وڳي" : m);
+    t = t.replace(/[\u0620-\u06d3\u0610-\u061a\u064b-\u065f]+/g, w => lists.spell[w] || (/.[يو]ء$/.test(w) ? w + "َ" : w)).replace(/پئي پئي/g, "پئي");
+    // Each sentence by its own English, where both sides have as many: "the boys" is no reason to change پٽ in the next one
+    const cut = (x, ends) => x.match(new RegExp(`[^${ends}]+(?:[${ends}]+|$)`, "g")) || [], mine = cut(english.replace(/\b(mr|mrs|ms|dr)\./gi, "$1"), ".!?…"), parts = cut(t, ".!؟…");
+    t = mine.length === parts.length ? parts.map((x, i) => /^["\s]*/.exec(x)[0] + right(x.replace(/^["\s]+/, ""), mine[i], lists)).join("") : right(t, english, lists);
+    t = close(quotes(t, english).replace(/ +([.،؟!])/g, "$1").trim());
     t = t.replace(/<\s*ID\s*(\d)\s*>?/gi, (m, n, at, all) => { const x = kept[n - 1]; return !x ? "" : ` ${AFTER.test(all.slice(at + m.length).trim()) ? x[1] : x[0]} `; });
     t = t.replace(/وڳي\s+تي(?= )/g, "وڳي").replace(/([(”])\s+/g, "$1").replace(/\s+([.،؟!:؛)“])/g, "$1").replace(/\s+/g, " ").trim();
     const end = /([.!?])["”’')\]]*$/.exec(english.trim());
@@ -143,6 +195,10 @@ const Text = (function () {
   // Nothing got lost: a name that the model swallowed is worth knowing about.
   const whole = (raw, kept) => kept.every((_, i) => new RegExp(`ID\\s*${i + 1}`, "i").test(raw));
 
-  return { key, sentences, ready, hide, plain, splitter, sindhi, whole };
+  // The Sindhi of several sentences has as many of them, and about as many words. If not, something was left out or said twice.
+  const ends = t => (t.match(/[.؟?!…]+["“”’)]*(?=\s|$)/g) || []).length;
+  const full = (sindhi, english) => { const n = count(sindhi) / count(english.join(" ")); return ends(sindhi) >= english.filter(t => ends(t) && count(t) > 1).length && n > .5 && n < 1.8; };
+
+  return { key, sentences, paragraphs, together, ready, hide, plain, splitter, sindhi, whole, full };
 })();
 if (typeof module !== "undefined") module.exports = Text;
