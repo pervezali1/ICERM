@@ -1,9 +1,12 @@
 "use strict";
 // The translator itself, in a thread of its own so that the page stays quick. It opens the downloaded files (translate.js
-// saved them), and turns one sentence at a time into Sindhi. Another thread with this same program is the English checker,
-// which finds what to correct in a sentence. Nothing here goes to the internet.
+// saved them), and turns a few sentences at a time into Sindhi: those that follow each other are read together. Another
+// thread with this same program is the English checker, which finds what to correct in a sentence. Nothing here goes to
+// the internet.
 // The page first sends the names of the files, and gets {ready} or {problem}. Then it asks {id, sentences}, and gets
-// {id, at, text} for each of them; for the checker, text is a list of changes, or null. A newer question ends the one before.
+// {id, at, text} for each of them. For the translator each is a list of sentences that belong together; for the checker it
+// is one sentence, and text is a list of changes, or null. While it works on several sentences it also sends what is there
+// so far: {id, at, text, part}, where part says how many sentences that is. A newer question ends the one before.
 importScripts("translate-text.js", "english.js");
 
 const WIDTH = 4;
@@ -17,7 +20,7 @@ self.onmessage = async ({ data: m }) => {
   latest = m.id;
   try {
     for (const [at, s] of m.sentences.entries()) {
-      const text = await task(s, m.id);
+      const text = await task(s, m.id, (text, part) => postMessage({ id: m.id, at, text, part }));
       if (latest !== m.id) return;
       postMessage({ id: m.id, at, text });
     }
@@ -52,8 +55,8 @@ async function open(m) {
   ({ start, words } = text);
   cut = Text.splitter(text.pieces);
   lists = Text.ready(m.lists);
-  model = { encoder: await session("encoder"), decoder: await session("decoder"), layers: 18, feed: ids => ({ ids: row(ids) }), first: 2, begin: 2, end: 2, never: new Set([0, 1, 3]) };
-  task = one;
+  model = { encoder: await session("encoder"), decoder: await session("decoder"), layers: 18, feed: ids => ({ ids: row(ids) }), first: 2, begin: 2, end: 2, never: new Set([0, 1, 3]), apart: words.map(w => /^[A-Za-z]/.test(w) ? 1 : /[\u0620-\u06d3]$/.test(w) ? 2 : 0) };
+  task = several;
 }
 
 async function openEnglish(m) {                        // with the engine of the translator
@@ -71,20 +74,35 @@ async function openEnglish(m) {                        // with the engine of the
 
 const whole = a => BigInt64Array.from(a, BigInt), row = a => new ort.Tensor("int64", whole(a), [a.length]);
 
-async function one(sentence, id) {
+async function several(sentences, id, soFar) {
+  const all = await one(sentences.join(" "), id, sentences.length > 1 && ((text, n) => n < sentences.length && soFar(text, n)));
+  if (sentences.length < 2 || latest !== id || Text.full(all, sentences)) return all;
+  const each = [];                                     // it left something out: one after the other, then
+  for (const s of sentences) {
+    each.push(await one(s, id));
+    if (latest !== id) return null;
+    if (each.length < sentences.length) soFar(each.join(" "), each.length);
+  }
+  return each.join(" ");
+}
+async function one(sentence, id, soFar) {
   if (!/\p{L}/u.test(sentence)) return sentence;
   const { text, kept } = Text.hide(sentence, lists);
   // Only a name, an address or a number: nothing is left for the model.
   if (!/\p{L}/u.test(text.replace(/<ID\d>/g, ""))) return Text.sindhi(text, kept, sentence, lists);
-  let raw = await inSindhi(text, id);
+  let raw = await inSindhi(text, id, soFar && ((raw, n) => soFar(Text.sindhi(raw, kept, sentence, lists), n)));
   if (raw === null) return "";
   if (!Text.whole(raw, kept)) raw = await inSindhi(sentence, id) ?? raw;      // a name got lost: let the model read it as it is
   return Text.sindhi(raw, kept, sentence, lists);
 }
 
-// The model's Sindhi for a text, null when a newer one has come in.
-async function inSindhi(text, id) {
-  const found = await search([...start, ...cut(Text.plain(text)), model.end], id);
+// The model's Sindhi for a text, null when a newer one has come in. soFar hears of every sentence that is finished.
+async function inSindhi(text, id, soFar) {
+  let n = 0;
+  const found = await search([...start, ...cut(Text.plain(text)), model.end], id, soFar && (t => {
+    const ready = t.map(w => words[w]).join("").match(/[^۔؟!]*[۔؟!]+(?:▁"(?=▁|$))?/g) || [];
+    if (ready.length > n) soFar(ready.join(""), n = ready.length);
+  }));
   return found && found[0].t.map(w => words[w]).join("");
 }
 // What to change in an English sentence, null when nothing.
@@ -96,8 +114,9 @@ async function better(sentence, id) {
 
 // The likeliest sentences of the model, the best one first, by following the best four beginnings at once. null when a newer
 // text has come in.
-async function search(ids, id) {
-  const { encoder, decoder, layers, feed, first, begin, end, never, behind } = model;
+async function search(ids, id, soFar) {
+  const { encoder, decoder, layers, feed, first, begin, end, never, behind, apart } = model;
+  const mixed = (before, w) => apart && apart[w] === 1 && apart[before] === 2;       // Latin letters in the middle of a Sindhi word
   const [[name, all]] = Object.entries(feed(ids));
   const { cross } = await encoder.run({ [name]: all.reshape([1, ...all.dims]), at: row(ids.map((_, i) => i + first)) });
   let past = new ort.Tensor("float32", new Float32Array(0), [2 * layers, 1, 8, 0, 64]), beams = [{ v: 0, t: [begin] }], from = [0];
@@ -106,7 +125,7 @@ async function search(ids, id) {
     if (latest !== id) return null;
     const { score, word, now } = await decoder.run({ ...feed(beams.map(b => b.t[b.t.length - 1])), from: row(from), at: row([step + first]), past, cross });
     const next = [];
-    beams.forEach((b, i) => { for (let j = i * 8; j < i * 8 + 8; j++) { const w = Number(word.data[j]); if (!never.has(w)) next.push({ v: b.v + score.data[j], i, w }); } });
+    beams.forEach((b, i) => { for (let j = i * 8; j < i * 8 + 8; j++) { const w = Number(word.data[j]); if (!never.has(w) && !mixed(b.t[b.t.length - 1], w)) next.push({ v: b.v + score.data[j], i, w }); } });
     next.sort((a, b) => b.v - a.v);
     const go = [];
     for (const n of next.slice(0, 2 * WIDTH)) {
@@ -116,6 +135,7 @@ async function search(ids, id) {
     }
     beams = go.map(n => ({ v: n.v, t: [...beams[n.i].t, n.w] }));
     from = go.map(n => n.i);
+    if (soFar && beams.length) soFar(beams[0].t.slice(1));
     past = now;
     if (behind && done.length && Math.max(...beams.map(b => b.v)) < Math.max(...done.map(d => d.sum)) - behind) break;     // the others can only fall further
     if (step % 4 === 3) await new Promise(r => setTimeout(r));               // lets a newer text be heard
