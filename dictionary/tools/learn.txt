@@ -122,7 +122,11 @@
 ء | a small stop | ماءُ | maau | mother
 ي | y, ee, e | يار | yaar | friend
 
-== set Everyday words | روزاني جا لفظ
+# == group: a heading over the sets that follow. == set: words (Sindhi | how to say it | English), which sindhi.py also puts
+# into the Sindhi side of the dictionary. == talk: whole sentences, which it leaves alone.
+
+== group Start here | شروعات
+== talk Everyday words | روزاني جا لفظ
 السلام عليڪم | assalaamu alaikum | Hello
 ڪيئن آهيو؟ | keean aahiyo? | How are you?
 مان ٺيڪ آهيان | maan theek aahiyaan | I am fine
@@ -137,6 +141,123 @@
 هي ڇا آهي؟ | hee chha aahe? | What is this?
 مون کي سمجهه ۾ نه آيو | moon khe samajh mein na aayo | I did not understand
 آهستي ڳالهايو | aahiste gaalhaayo | Speak slowly
+مهرباني ڪري | meharbaani kare | Please
+وري ملنداسين | wari milandaaseen | See you again
+شب بخير | shab bakhair | Good night
+
+== talk Questions | سوال
+توهان ڪٿان جا آهيو؟ | tawhaan kithaan ja aahiyo? | Where are you from?
+توهان ڪٿي رهندا آهيو؟ | tawhaan kithe rahanda aahiyo? | Where do you live?
+توهان ڇا ڪندا آهيو؟ | tawhaan chha kanda aahiyo? | What do you do?
+توهان ڪيڏانهن پيا وڃو؟ | tawhaan kedaanhn piya wanyo? | Where are you going?
+هي ڪير آهي؟ | hee ker aahe? | Who is this?
+گهڻا وڳا آهن؟ | ghana waga aahin? | What time is it?
+هي گهڻي جو آهي؟ | hee ghane jo aahe? | How much is this?
+بازار ڪٿي آهي؟ | baazaar kithe aahe? | Where is the market?
+ڇا ٿيو؟ | chha thiyo? | What happened?
+توهان کي انگريزي اچي ٿي؟ | tawhaan khe angrezi ache thi? | Do you know English?
+هن کي سنڌيءَ ۾ ڇا چئبو آهي؟ | hin khe sindhia mein chha chaibo aahe? | What is this called in Sindhi?
+
+== talk Handy answers | ڪم جا جملا
+مون کي خبر ناهي | moon khe khabar naahe | I don't know
+مون سمجهيو | moon samjhiyo | I understood
+ڪا ڳالهه ناهي | kaa gaalh naahe | It's all right
+منهنجي مدد ڪريو | munhinji madad kariyo | Please help me
+وري چئو | wari chao | Say it again
+ٿورو ترسو | thoro tarso | Wait a moment
+مون کي چانهه گهرجي | moon khe chaanh ghurje | I want tea
+مون کي بک لڳي آهي | moon khe bukh lagi aahe | I am hungry
+مون کي اڃ لڳي آهي | moon khe uny lagi aahe | I am thirsty
+مون کي دير ٿي وئي | moon khe der thi wai | I am late
+توهان سان ملي خوشي ٿي | tawhaan saan mili khushi thi | Nice to meet you
+سالگرهه جون واڌايون | saalgirah joon waadhaayoon | Happy birthday
+
+# A Sindhi reader sent these sentences.
+== talk With friends and family | دوستن ۽ گهر وارن سان
+سڀ ڪجهه ڪيئن پيو هلي؟ | sabh kujh keean piyo hale? | How is everything going?
+گهر ۾ سڀ خير آهي؟ | ghar mein sabh khair aahe? | How are things at home?
+پاڻ کي ملي ڪيڏو وقت ٿي ويو آهي! | paan khe mile kedo waqt thi wayo aahe! | It's been ages since we last met
+اندر اچ، اچي ويهه | andar ach, achi weh | Come in and sit down
+پنهنجو ئي گهر سمجهه | panhinjo ee ghar samajh | Make yourself at home
+چانهه پيئندين؟ | chaanh peeandeen? | Would you like some tea?
+ناشتو ڪيو اٿئي؟ | naashto kayo athaee? | Have you had breakfast yet?
+ڪهڙي ڳالهه آهي؟ | kahri gaalh aahe? | What's the matter?
+تنهنجي اچڻ تي ڏاڍي خوشي ٿي | tunhinje achan te daadhi khushi thi | I'm glad you came
+گهر ۾ سڀني کي منهنجا سلام ڏجانءِ | ghar mein sabhni khe munhinja salaam dijaani | Say hello to everyone at home for me
+وري به اچجانءِ | wari ba achijaani | Come and see us again
+پنهنجو خيال رکجانءِ | panhinjo khayaal rakhijaani | Take care of yourself
+سڀاڻي ملنداسين | subhaane milandaaseen | See you tomorrow
+
+== set I, you and we | مان، توهان ۽ اسان
+مان | maan | I
+تون | toon | you, to a friend
+توهان | tawhaan | you, polite or to many
+هو | hoo | he
+هوءَ | hooa | she
+اسان | asaan | we
+اُهي | uhe | they
+مون کي | moon khe | me, to me
+منهنجو | munhinjo | my, mine
+تنهنجو | tunhinjo | your, to a friend
+توهان جو | tawhaan jo | your, polite or to many
+هن جو | hun jo | his, her
+اسان جو | asaan jo | our
+انهن جو | unhan jo | their
+
+== set Question words | سوالن جا لفظ
+ڇا | chha | what
+ڪير | ker | who
+ڪٿي | kithe | where
+ڪيڏانهن | kedaanhn | where to
+ڪڏهن | kadahn | when
+ڇو | chho | why
+ڪيئن | keean | how
+ڪيترو | ketro | how much
+ڪيترا | ketra | how many
+ڪهڙو | kahro | which
+ڪنهن جو | kanhn jo | whose
+
+== set Little words | ننڍا لفظ
+۽ | ain | and
+يا | yaa | or
+پر | par | but
+ڇو ته | chho ta | because
+جيڪڏهن | jekadahn | if
+سان | saan | with
+کان سواءِ | khaan siwaai | without
+لاءِ | laai | for
+بابت | baabat | about
+به | ba | also, too
+رڳو | rugo | only
+گهڻو | ghano | much, a lot
+ٿورو | thoro | a little
+ڏاڍو | daadho | very
+وڌيڪ | wadheek | more
+سڀ | sabh | all
+ڪجهه | kujh | some, something
+ٻيو | biyo | other, another
+هر | har | every
+شايد | shaayad | perhaps, maybe
+
+== set Where things are | ڪٿي آهي
+هتي | hite | here
+اُتي | ute | there
+۾ | mein | in
+تي | te | on
+کان | khaan | from
+مٿي | mathe | up, above
+هيٺ | heth | down, below
+اندر | andar | inside
+ٻاهر | baahar | outside
+اڳيان | agiyaan | in front
+پويان | poyaan | behind
+ڀرسان | bharsaan | beside, nearby
+وچ ۾ | wich mein | between
+ويجهو | wejho | near
+پري | pare | far
+ساڄو | saajo | right
+کاٻو | khaabo | left
+سڌو | sidho | straight
 
 == set Numbers | انگ
 هڪ | hik | one, 1
@@ -153,6 +274,29 @@
 سؤ | sau | hundred, 100
 هزار | hazaar | thousand, 1,000
 
+== set Numbers from 11 | انگ 11 کان
+يارهن | yaarhan | eleven, 11
+ٻارهن | baarhan | twelve, 12
+تيرهن | terhan | thirteen, 13
+چوڏهن | chodhan | fourteen, 14
+پندرهن | pandrhan | fifteen, 15
+سورهن | sorhan | sixteen, 16
+سترهن | satrhan | seventeen, 17
+ارڙهن | arrhan | eighteen, 18
+اڻويهه | unweeh | nineteen, 19
+ٽيهه | teeh | thirty, 30
+چاليهه | chaaleeh | forty, 40
+پنجاهه | panjaah | fifty, 50
+سٺ | sath | sixty, 60
+ستر | satar | seventy, 70
+اسي | asi | eighty, 80
+نوي | nave | ninety, 90
+اڌ | adh | half
+پهريون | pahriyon | first
+ٻيون | biyon | second
+ٽيون | tiyon | third
+
+== group People | ماڻهو
 == set Family | ڪٽنب
 ماءُ | maau | mother
 پيءُ | piu | father
@@ -160,17 +304,252 @@
 ڀيڻ | bhen | sister
 پٽ | put | son
 ڌيءَ | dheea | daughter
-ڏاڏو | daado | father's father
-ڏاڏي | daadi | father's mother
-نانو | naano | mother's father
-ناني | naani | mother's mother
-چاچو | chaacho | father's brother
-مامو | maamo | mother's brother
-ماسي | maasi | mother's sister
+ڏاڏو | daado | grandfather, father's father
+ڏاڏي | daadi | grandmother, father's mother
+نانو | naano | grandfather, mother's father
+ناني | naani | grandmother, mother's mother
+چاچو | chaacho | uncle, father's brother
+مامو | maamo | uncle, mother's brother
+ماسي | maasi | aunt, mother's sister
 مڙس | murs | husband
 زال | zaal | wife
 ٻار | baar | child
 دوست | dost | friend
+
+== set More family | وڌيڪ مائٽ
+پڦي | puphi | aunt, father's sister
+ڀائٽيو | bhaaitiyo | nephew, brother's son
+ڀائٽي | bhaaiti | niece, brother's daughter
+ڀاڻيجو | bhaanejo | nephew, sister's son
+ڀاڻيجي | bhaaneji | niece, sister's daughter
+پوٽو | poto | grandson, son's son
+پوٽي | poti | granddaughter, son's daughter
+ڏوهٽو | dohto | grandson, daughter's son
+ڏوهٽي | dohti | granddaughter, daughter's daughter
+سؤٽ | saut | cousin, father's brother's son
+ماسات | maasaat | cousin, mother's sister's son
+سس | sas | mother-in-law
+سهرو | suhro | father-in-law
+ڀاڄائي | bhaajaai | sister-in-law, brother's wife
+ڀيڻيويو | bheniwiyo | brother-in-law, sister's husband
+ناٺي | naathi | son-in-law
+نُنهن | nunhn | daughter-in-law
+مائٽ | maait | relative
+
+== set Men, women and others | مرد، عورتون ۽ ٻيا
+ماڻهو | maanhu | person, man
+مرد | mard | man
+عورت | aurat | woman
+ڇوڪرو | chhokro | boy
+ڇوڪري | chhokri | girl
+نوجوان | naujawaan | young man, youth
+پوڙهو | poorho | old man
+بزرگ | buzurg | elder
+پاڙيسري | paaresri | neighbour
+مهمان | mehmaan | guest
+ساٿي | saathi | companion
+ڌاريو | dhaariyo | stranger
+اڳواڻ | agwaan | leader
+دشمن | dushman | enemy
+جاڙو | jaaro | twin
+
+== set Body | جسم
+مٿو | matho | head
+اک | akh | eye
+ڪن | kan | ear
+نڪ | nak | nose
+وات | waat | mouth
+ڏند | dand | tooth
+ڄڀ | jibh | tongue
+وار | waar | hair
+ڪنڌ | kandh | neck
+هٿ | hath | hand
+آڱر | aangur | finger
+پير | per | foot
+دل | dil | heart
+
+== set More of the body | جسم جا ٻيا عضوا
+منهن | munhn | face
+نرڙ | nirar | forehead
+ڳل | gal | cheek
+چپ | chap | lip
+ڏاڙهي | daarhi | beard
+مڇون | muchhoon | moustache
+ڪلهو | kulho | shoulder
+ٻانهن | baanhn | arm
+ٺونٺ | thoonth | elbow
+ننهُن | nanhun | nail
+ڇاتي | chhaati | chest
+پيٽ | pet | stomach
+پٺي | puthi | back
+ٽنگ | tang | leg
+گوڏو | godo | knee
+رت | rat | blood
+هڏو | hado | bone
+چمڙي | chamri | skin
+دماغ | dimaagh | brain
+
+== set Feelings | احساس
+خوش | khush | happy
+اداس | udaas | sad
+پيار | piyaar | love
+ڪاوڙ | kaawar | anger
+ڊپ | dap | fear
+شرم | sharam | shame
+حيرت | hairat | surprise
+مرڪ | murk | smile
+کل | khil | laughter
+ڳوڙها | gorha | tears
+ڏک | dukh | sorrow, grief
+پريشان | pareshaan | worried
+فخر | fakhur | pride
+ويساهه | wesaah | trust
+ساڙ | saar | jealousy
+سڪ | sik | longing
+همت | himat | courage
+اڪيلو | akelo | alone, lonely
+ٿڪل | thakal | tired
+بک | bukh | hunger
+اڃ | uny | thirst
+
+== set Health | صحت
+صحت | sehat | health
+بيمار | beemaar | ill, sick
+بخار | bukhaar | fever
+کنگهه | khangh | cough
+زڪام | zukaam | cold
+سور | soor | pain
+مٿي جو سور | mathe jo soor | headache
+زخم | zakham | wound
+دوا | dawa | medicine
+گوري | gori | pill, tablet
+علاج | ilaaj | treatment
+آرام | aaraam | rest
+ننڊ | nind | sleep
+ڪمزور | kamzor | weak
+تندرست | tandurust | healthy
+ڊاڪٽر | daaktar | doctor
+نرس | nars | nurse
+اسپتال | aspataal | hospital
+مريض | mareez | patient
+
+== set Jobs | ڌنڌا
+هاري | haari | farmer
+مزدور | mazdoor | labourer
+درزي | darzi | tailor
+واڍو | waadho | carpenter
+لوهار | lohaar | blacksmith
+ڪنڀر | kumbhar | potter
+سونارو | sonaaro | goldsmith
+موچي | mochi | shoemaker
+حجام | hajaam | barber
+مهاڻو | muhaano | fisherman
+دڪاندار | dukaandaar | shopkeeper
+بورچي | borchi | cook
+ڊرائيور | daraaiwar | driver
+وڪيل | wakeel | lawyer
+انجنيئر | injneear | engineer
+صحافي | sahaafi | journalist
+ليکڪ | lekhak | writer
+شاعر | shaair | poet
+سپاهي | sipaahi | soldier
+سائنسدان | saainsdaan | scientist
+
+== set What people are like | ماڻهن جون خاصيتون
+سياڻو | siyaano | wise, clever
+بيوقوف | bewaqoof | foolish
+بهادر | bahaadur | brave
+ڊڄڻو | dijno | timid
+ايماندار | imaandaar | honest
+مهربان | meharbaan | kind
+سخي | sakhi | generous
+ڪنجوس | kanjoos | miser, stingy
+محنتي | mehnati | hard-working
+سست | sust | lazy
+خاموش | khaamosh | silent
+مصروف | masroof | busy
+مشهور | mashhoor | famous
+آزاد | aazaad | free
+مضبوط | mazboot | strong
+سادو | saado | simple
+خوشنصيب | khushnaseeb | lucky
+
+== set Clothes | ڪپڙا
+ڪپڙو | kapro | cloth
+قميص | qamees | shirt
+پتلون | patloon | trousers
+ڪوٽ | kot | coat
+سويٽر | swetar | sweater
+جوراب | joraab | sock
+ٽوپي | topi | cap
+اجرڪ | ajrak | ajrak, the Sindhi shawl
+پڳ | pag | turban
+چادر | chaadar | shawl, sheet
+رئو | rao | veil, headscarf
+رومال | rumaal | handkerchief
+بٽڻ | batan | button
+کيسو | kheeso | pocket
+پٽو | pato | belt
+عينڪ | ainak | glasses
+منڊي | mundi | ring
+ٿيلهو | thelho | bag
+ڪپهه | kapah | cotton
+ريشم | resham | silk
+
+== group Home and food | گهر ۽ کاڌو
+== set Home and school | گهر ۽ اسڪول
+گهر | ghar | house
+در | dar | door
+دري | dari | window
+ڪمرو | kamro | room
+کٽ | khat | bed
+ڪرسي | kursi | chair
+ڪتاب | kitaab | book
+قلم | qalam | pen
+اسڪول | iskool | school
+استاد | ustaad | teacher
+شاگرد | shaagird | student
+ڪپڙا | kapra | clothes
+جتي | juti | shoe
+پئسا | paisa | money
+
+== set Things at home | گهر جون شيون
+ڇت | chhat | roof
+ڀت | bhit | wall
+فرش | farsh | floor
+اڱڻ | angan | courtyard
+رڌڻو | radhno | kitchen
+غسلخانو | ghusulkhaano | bathroom
+ڏاڪڻ | daakan | stairs, ladder
+ميز | mez | table
+الماري | almaari | cupboard
+آرسي | aarsi | mirror
+بتي | bati | lamp
+پکو | pakho | fan
+چاٻي | chaabi | key
+تالو | taalo | lock
+وهاڻو | wahaano | pillow
+رلي | rali | quilt
+ٻهاري | buhaari | broom
+صابڻ | saabun | soap
+ٽوال | tuwaal | towel
+گهڙي | ghari | clock, watch
+
+== set In the kitchen | رڌڻي ۾
+ٿالهي | thaalhi | plate
+پيالو | piyaalo | cup, bowl
+گلاس | gilaas | glass
+چمچو | chamcho | spoon
+ڪانٽو | kaanto | fork
+ڇري | chhuri | knife
+ديڳڙو | degro | pot
+ڪٽلي | kitli | kettle
+چلهو | chulho | stove
+دلو | dilo | pitcher, clay water pot
+فرج | farij | fridge
+تيل | tel | oil
+اٽو | ato | flour
+مصالحو | masaalo | spice
 
 == set Food | کاڌو
 ماني | maani | bread, meal
@@ -189,49 +568,129 @@
 بصر | basar | onion
 پٽاٽو | pataato | potato
 
-== set Body | جسم
-مٿو | matho | head
-اک | akh | eye
-ڪن | kan | ear
-نڪ | nak | nose
-وات | waat | mouth
-ڏند | dand | tooth
-ڄڀ | jibh | tongue
-وار | waar | hair
-ڪنڌ | kandh | neck
-هٿ | hath | hand
-آڱر | aangur | finger
-پير | per | foot
-دل | dil | heart
+== set More food | وڌيڪ کاڌا
+ناشتو | naashto | breakfast
+منجهند جي ماني | manjhand ji maani | lunch
+رات جي ماني | raat ji maani | dinner
+آنو | aano | egg
+دال | daal | lentils
+ڏهي | dahi | yogurt
+لسي | lasi | buttermilk
+پنير | paneer | cheese
+گيهه | geeh | ghee
+آچار | aachaar | pickle
+سوپ | soop | soup
+ميوو | mewo | fruit
+مٺائي | mithaai | sweets
+بسڪيٽ | biskit | biscuit
+ڪيڪ | kek | cake
+ڪافي | kaafi | coffee
 
-== set Colours | رنگ
-ڳاڙهو | gaarho | red
-نيرو | neero | blue
-سائو | saao | green
-پيلو | peelo | yellow
-ڪارو | kaaro | black
-اڇو | achho | white
-ناسي | naasi | brown
-گلابي | gulaabi | pink
+== set Fruit | ميوا
+صوف | soof | apple
+ڪيلو | kelo | banana
+انگور | angoor | grape
 نارنگي | naarangi | orange
-واڱڻائي | waangnaai | purple
+ليمو | leemo | lemon
+هنداڻو | hindaano | watermelon
+گدرو | gidro | melon
+ڏاڙهون | daarhoon | pomegranate
+زيتون | zaitoon | guava, olive
+کجور | khajoor | date
+پپيتو | papeeto | papaya
+ناريل | naariyal | coconut
+ڄمون | jamoon | jamun
+ٻير | ber | jujube
+توت | toot | mulberry
+آڙو | aaro | peach
+زردالو | zardaaloo | apricot
+انجير | anjeer | fig
+ڪمند | kamand | sugar cane
 
-== set Days and time | ڏينهن ۽ وقت
-سومر | soomar | Monday
-اڱارو | angaaro | Tuesday
-اربع | arba | Wednesday
-خميس | khamees | Thursday
-جمعو | jumo | Friday
-ڇنڇر | chhanchhar | Saturday
-آچر | aachar | Sunday
-اڄ | aj | today
-سڀاڻي | subhaane | tomorrow
-ڪالهه | kaalh | yesterday
-ڏينهن | deenhn | day
-رات | raat | night
-هفتو | hafto | week
-مهينو | maheeno | month
-سال | saal | year
+== set Vegetables and spices | ڀاڄيون ۽ مصالحا
+ٽماٽو | tamaato | tomato
+گجر | gajar | carrot
+بادرنگ | baadrang | cucumber
+ڀينڊي | bheendi | okra
+مٽر | matar | peas
+پالڪ | paalak | spinach
+گوبي | gobi | cauliflower, cabbage
+واڱڻ | waangan | eggplant, aubergine
+موري | moori | radish
+گوگڙو | gogro | turnip
+ڪدو | kadoo | pumpkin
+ٿوم | thoom | garlic
+ادرڪ | adrak | ginger
+مرچ | mirch | chilli, pepper
+ڌاڻا | dhaana | coriander
+ڦودنو | phoodno | mint
+هيڊ | haid | turmeric
+زيرو | zeero | cumin
+ڦوٽو | photo | cardamom
+لونگ | laung | clove
+
+== group The world around you | آسپاس جي دنيا
+== set Nature | قدرت
+سج | sij | sun
+چنڊ | chand | moon
+تارو | taaro | star
+آسمان | aasmaan | sky
+زمين | zameen | land
+درياهه | daryaah | river
+سمنڊ | samund | sea
+جبل | jabal | mountain
+وڻ | wan | tree
+گل | gul | flower
+مينهن | meenhn | rain
+هوا | hawaa | wind
+باهه | baah | fire
+واري | waari | sand
+
+== set Land and plants | زمين ۽ ٻوٽا
+ميدان | maidaan | plain, field
+رڻ | ran | desert
+جهنگ | jhang | forest, jungle
+باغ | baagh | garden
+ٻني | bani | field
+ڍنڍ | dhandh | lake
+واهه | waah | canal
+چشمو | chashmo | spring
+ڇولي | chholi | wave
+ڪنارو | kinaaro | bank, shore
+ٻيٽ | bet | island
+غار | ghaar | cave
+پٿر | pathar | stone
+مٽي | miti | soil, clay
+گاهه | gaah | grass
+ٻوٽو | booto | plant
+ٻج | bij | seed
+پاڙ | paar | root
+ٽاري | taari | branch
+پن | pan | leaf
+ڪنڊو | kando | thorn
+
+== set Weather and seasons | موسمون
+موسم | mosam | weather, season
+اونهارو | oonhaaro | summer
+سيارو | siyaaro | winter
+بهار | bahaar | spring
+سرءُ | sarau | autumn
+گرمي | garmi | heat
+سيءُ | seeu | cold
+اُس | us | sunshine
+ڇانوَ | chhaanwa | shade
+ڪڪر | kakar | cloud
+ڦڙو | pharo | drop
+وڄ | wij | lightning
+گجگوڙ | gajgor | thunder
+طوفان | toofaan | storm
+هير | heer | breeze
+ماڪ | maak | dew
+ڪوهيڙو | kohero | fog
+برف | barf | snow, ice
+انڊلٺ | indalath | rainbow
+ٻوڏ | bod | flood
+زلزلو | zalzalo | earthquake
 
 == set Animals | جانور
 گهوڙو | ghoro | horse
@@ -249,34 +708,345 @@
 ڪانگ | kaang | crow
 مڇي | machhi | fish
 
-== set Nature | قدرت
-سج | sij | sun
-چنڊ | chand | moon
-تارو | taaro | star
-آسمان | aasmaan | sky
-زمين | zameen | land
-درياهه | daryaah | river
-سمنڊ | samund | sea
-جبل | jabal | mountain
-وڻ | wan | tree
-گل | gul | flower
-مينهن | meenhn | rain
-هوا | hawaa | wind
-باهه | baah | fire
-واري | waari | sand
+== set More animals | وڌيڪ جانور
+گڏهه | gadah | donkey
+ڏاند | daand | ox, bull
+گابو | gaabo | calf
+ڪوئو | koo-o | mouse, rat
+سهو | saho | rabbit, hare
+هرڻ | haran | deer
+ڀولڙو | bholro | monkey
+نانگ | naang | snake
+گدڙ | gidar | jackal
+لومڙ | loomar | fox
+بگهڙ | baghar | wolf
+رڇ | richh | bear
+چيتو | cheeto | leopard
+واڳون | waagoon | crocodile
+ڪڇون | kachhoon | turtle, tortoise
+ڏيڏر | dedar | frog
+نوريئڙو | noriyaro | squirrel
+ٻلهڻ | bulhan | dolphin
 
-== set Home and school | گهر ۽ اسڪول
-گهر | ghar | house
-در | dar | door
-دري | dari | window
-ڪمرو | kamro | room
-کٽ | khat | bed
-ڪرسي | kursi | chair
-ڪتاب | kitaab | book
-قلم | qalam | pen
-اسڪول | iskool | school
-استاد | ustaad | teacher
-شاگرد | shaagird | student
-ڪپڙا | kapra | clothes
-جتي | juti | shoe
-پئسا | paisa | money
+== set Birds and insects | پکي ۽ جيت
+ڪڪڙ | kukar | hen, chicken
+بدڪ | badak | duck
+جهرڪي | jhirki | sparrow
+ڪبوتر | kabootar | pigeon
+ڳيرو | gero | dove
+طوطو | toto | parrot
+چٻرو | chibro | owl
+باز | baaz | hawk
+ڳجهه | gijh | vulture
+مڇر | machhar | mosquito
+مک | makh | fly
+ماکيءَ جي مک | maakhia ji makh | bee
+ماڪوڙي | maakori | ant
+پوپٽ | popat | butterfly
+ڪوريئڙو | koriyaro | spider
+وڇون | wichhoon | scorpion
+ڪينئون | keenon | worm
+مڪڙ | makar | locust
+
+== set Colours | رنگ
+ڳاڙهو | gaarho | red
+نيرو | neero | blue
+سائو | saao | green
+پيلو | peelo | yellow
+ڪارو | kaaro | black
+اڇو | achho | white
+ناسي | naasi | brown
+گلابي | gulaabi | pink
+نارنگي | naarangi | orange
+واڱڻائي | waangnaai | purple
+
+== group Out and about | گهر کان ٻاهر
+== set Days and time | ڏينهن ۽ وقت
+سومر | soomar | Monday
+اڱارو | angaaro | Tuesday
+اربع | arba | Wednesday
+خميس | khamees | Thursday
+جمعو | jumo | Friday
+ڇنڇر | chhanchhar | Saturday
+آچر | aachar | Sunday
+اڄ | aj | today
+سڀاڻي | subhaane | tomorrow
+ڪالهه | kaalh | yesterday
+ڏينهن | deenhn | day
+رات | raat | night
+هفتو | hafto | week
+مهينو | maheeno | month
+سال | saal | year
+
+== set More about time | وقت جا ٻيا لفظ
+صبح | subuh | morning
+منجهند | manjhand | noon
+شام | shaam | evening
+اڌ رات | adh raat | midnight
+وقت | waqt | time
+ڪلاڪ | kalaak | hour
+منٽ | mint | minute
+صدي | sadi | century
+هاڻي | haane | now
+پوءِ | poi | then, later
+اڳ | ag | before
+جلدي | jaldi | soon, quickly
+دير | der | delay
+وري | wari | again
+روز | roz | daily, every day
+هميشه | hamesha | always
+اڪثر | aksar | often
+ڪڏهن ڪڏهن | kadahn kadahn | sometimes
+ڪڏهن به نه | kadahn ba na | never
+
+== set In town | شهر ۾
+شهر | shahar | city, town
+ڳوٺ | goth | village
+رستو | rasto | road
+گهٽي | ghiti | lane, street
+پل | pul | bridge
+بازار | baazaar | market
+دڪان | dukaan | shop
+هوٽل | hotal | hotel, restaurant
+بئنڪ | baink | bank
+آفيس | aafees | office
+ٽپال گهر | tapaal ghar | post office
+ٿاڻو | thaano | police station
+ڪارخانو | kaarkhaano | factory
+مسجد | masjid | mosque
+مندر | mandir | temple
+گرجا گهر | girja ghar | church
+عجائب گهر | ajaaib ghar | museum
+ملڪ | mulk | country
+دنيا | duniya | world
+
+== set Travel | سفر
+سفر | safar | journey, travel
+گاڏي | gaadi | car, vehicle
+بس | bas | bus
+ريل گاڏي | rel gaadi | train
+هوائي جهاز | hawaai jahaaz | aeroplane, plane
+هوائي اڏو | hawaai ado | airport
+جهاز | jahaaz | ship
+ٻيڙي | beri | boat
+سائيڪل | saaikal | bicycle
+موٽرسائيڪل | motarsaaikal | motorcycle
+رڪشا | riksha | rickshaw
+ٽڪيٽ | tikat | ticket
+سامان | saamaan | luggage
+مسافر | musaafir | traveller, passenger
+اسٽيشن | isteshan | station
+نقشو | naqsho | map
+موڙ | mor | bend, turn
+
+== set Money and shopping | پئسا ۽ خريداري
+قيمت | qeemat | price
+رپيو | rupyo | rupee
+سڪو | siko | coin
+پگهار | paghaar | salary
+خرچ | kharch | expense
+بچت | bachat | saving
+قرض | qarz | loan, debt
+گراهڪ | giraahak | customer
+سستو | sasto | cheap
+مهانگو | mahaango | expensive
+مفت | muft | free
+رسيد | raseed | receipt
+وزن | wazan | weight
+ماپ | maap | size, measure
+سوکڙي | sokhri | gift, present
+
+== set At school | اسڪول ۾
+سبق | sabaq | lesson
+سوال | sawaal | question
+جواب | jawaab | answer
+امتحان | imtihaan | examination, exam
+نتيجو | nateejo | result
+اکر | akhar | letter
+لفظ | lafz | word
+جملو | jumlo | sentence
+ٻولي | boli | language
+ڪهاڻي | kahaani | story
+ڪاغذ | kaaghaz | paper
+ڪاپي | kaapi | notebook
+پينسل | pensil | pencil
+حساب | hisaab | arithmetic, account
+سائنس | saains | science
+تاريخ | taareekh | history, date
+ڪتب خانو | kutub khaano | library
+يونيورسٽي | yooniwarsiti | university
+ڇٽي | chhuti | holiday, leave
+
+== set Phone and news | فون ۽ خبرون
+فون | fon | phone
+نمبر | nambar | number
+پيغام | paighaam | message
+خط | khat | letter
+تصوير | tasweer | picture, photo
+وڊيو | widiyo | video
+ڪيمرا | kemera | camera
+ڪمپيوٽر | kampyootar | computer
+انٽرنيٽ | intarnet | internet
+ويب سائيٽ | web saait | website
+خبر | khabar | news
+اخبار | akhbaar | newspaper
+ريڊيو | rediyo | radio
+ٽيليويزن | telewizan | television
+بجلي | bijli | electricity
+بيٽري | betri | battery
+
+== set Games and fun | راند ۽ وندر
+راند | raand | game
+رانديگر | raandigar | player
+رانديڪو | raandeeko | toy
+گڏي | gudi | doll
+لغڙ | laghar | kite
+ڪرڪيٽ | kirket | cricket
+فوٽبال | futbaal | football
+بال | baal | ball
+ملهه | malh | wrestling
+ٽيم | teem | team
+جيت | jeet | victory, win
+هار | haar | defeat
+موسيقي | moseeqi | music
+گيت | geet | song
+ناچ | naach | dance
+فلم | filam | film, movie
+ميلو | melo | fair
+ڳجهارت | gujhaarat | riddle
+چرچو | charcho | joke
+
+== set Celebrations | خوشيون ۽ ڏڻ
+ڏڻ | din | festival
+عيد | eed | Eid
+ڏياري | diyaari | Diwali
+شادي | shaadi | wedding, marriage
+ڪنوار | kunwaar | bride
+گهوٽ | ghot | bridegroom, groom
+ميندي | mendi | henna
+سالگرهه | saalgirah | birthday, anniversary
+دعوت | daawat | feast, invitation
+واڌايون | waadhaayoon | congratulations
+دعا | dua | prayer
+روزو | rozo | fast
+روشني | roshni | light
+دهل | duhul | drum
+
+== group Doing and describing | ڪم ۽ خاصيتون
+== set Every day | روز جا ڪم
+اٿڻ | uthan | get up, rise
+جاڳڻ | jaagan | wake up, wake
+وهنجڻ | wahinjan | bathe
+پائڻ | paain | wear, put on
+کائڻ | khaain | eat
+پيئڻ | peean | drink
+وڃڻ | wanyan | go
+اچڻ | achan | come
+موٽڻ | motan | return
+هلڻ | halan | walk, move
+ڊوڙڻ | doran | run
+ويهڻ | wehan | sit
+بيهڻ | beehan | stand
+ڪم ڪرڻ | kam karan | work
+رڌڻ | radhan | cook
+ڌوئڻ | dhuan | wash
+کيڏڻ | khedan | play
+گهمڻ | ghuman | wander, stroll
+سمهڻ | sumhan | sleep
+
+== set Doing things | ڪم ڪار
+ڪرڻ | karan | do
+ڏيڻ | dian | give
+وٺڻ | wathan | take, get
+آڻڻ | aanan | bring
+موڪلڻ | mokilan | send
+کڻڻ | khanan | lift, carry
+رکڻ | rakhan | put, keep
+کولڻ | kholan | open
+بند ڪرڻ | band karan | close, shut
+شروع ڪرڻ | shuroo karan | start, begin
+ختم ڪرڻ | khatam karan | finish, end
+ٺاهڻ | thaahan | make, build
+ڀڃڻ | bhanyan | break
+وڍڻ | wadhan | cut
+ڀرڻ | bharan | fill
+ڇڪڻ | chhikan | pull
+ڌڪڻ | dhikan | push
+ڳولڻ | golan | search, seek
+لهڻ | lahan | find
+وڃائڻ | winyaain | lose
+خريد ڪرڻ | khareed karan | buy
+وڪڻڻ | wikanan | sell
+مدد ڪرڻ | madad karan | help
+
+== set Talking and thinking | ڳالهائڻ ۽ سوچڻ
+ڳالهائڻ | gaalhaain | speak, talk
+چوڻ | chawan | say
+ٻڌائڻ | budhaain | tell
+پڇڻ | puchhan | ask
+جواب ڏيڻ | jawaab dian | answer, reply
+ٻڌڻ | budhan | hear, listen
+ڏسڻ | disan | see, look
+پڙهڻ | parhan | read, study
+لکڻ | likhan | write
+سکڻ | sikhan | learn
+سيکارڻ | sekhaaran | teach
+سوچڻ | sochan | think
+سمجهڻ | samjhan | understand
+ڄاڻڻ | jaanan | know
+چاهڻ | chaahan | want, wish
+ياد رکڻ | yaad rakhan | remember
+وسارڻ | wisaaran | forget
+کلڻ | khilan | laugh
+مرڪڻ | murkan | smile
+روئڻ | ruan | cry, weep
+ڳائڻ | gaain | sing
+ملڻ | milan | meet
+انتظار ڪرڻ | intizaar karan | wait
+
+== set Opposites | ابتا لفظ
+وڏو | wado | big
+ننڍو | nandho | small
+ڊگهو | digho | long, tall
+بندرو | bindro | short
+نئون | naon | new
+پراڻو | puraano | old
+سٺو | sutho | good
+خراب | kharaab | bad
+سهڻو | suhno | beautiful
+ڪوجهو | kojho | ugly
+گرم | garam | hot
+ٿڌو | thadho | cold
+صاف | saaf | clean
+ميرو | mero | dirty
+سولو | solo | easy
+ڏکيو | dukhiyo | difficult, hard
+ڳرو | garo | heavy
+هلڪو | halko | light
+امير | ameer | rich
+غريب | ghareeb | poor
+
+== set More opposites | وڌيڪ ابتا لفظ
+تيز | tez | fast, sharp
+آهستي | aahiste | slowly
+ڀريل | bharyal | full
+خالي | khaali | empty
+اونهو | oonho | deep
+تانگهو | taangho | shallow
+ويڪرو | wekro | wide
+سوڙهو | sorho | narrow
+ٿلهو | thulho | fat, thick
+سنهو | sanho | thin
+سخت | sakht | hard
+نرم | naram | soft
+مٺو | mitho | sweet
+کٽو | khato | sour
+ڪؤڙو | kauro | bitter
+آلو | aalo | wet
+سڪل | sukal | dry
+سچو | sacho | true, truthful
+ڪوڙو | kooro | false, lying
+کليل | khulyal | open
+بند | band | closed, shut
+ساڳيو | saagiyo | same
+مختلف | mukhtalif | different

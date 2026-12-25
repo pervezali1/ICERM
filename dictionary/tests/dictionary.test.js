@@ -233,8 +233,8 @@ test("the English sayings come in three kinds, the slang in the order of the alp
 });
 test("the lessons have all 52 letters, and their words are in the dictionary", () => {
   assert.strictEqual(new Set(learn.letters.map(x => x[0])).size, 52);
-  assert.ok(learn.days.length >= 60 && learn.sets.length >= 8);
-  for (const w of [...learn.letters.map(x => x[2]), ...learn.sets.slice(1).flatMap(s => s.words.map(x => x[0]))]) assert.ok(lookSd.find(w), w);
+  assert.ok(learn.days.length >= 60);
+  for (const x of learn.letters) assert.ok(lookSd.find(x[2]), x[2]);
   for (const [w, how, english, line] of learn.days) { assert.ok(lookSd.find(w), w); assert.match(how, /^[a-z]+$/); assert.ok(english && line, w); }
   // "is playing" is ڪن پيا; ڪن ٿا would be "play"
   for (const [, , , line, english] of learn.days) if (/ (is|are) \w+ing\b/.test(english)) assert.doesNotMatch(line, / (ٿو|ٿي|ٿا|ٿيون)\.$/, english);
@@ -354,6 +354,20 @@ test("clock times and days follow the English, she does what a woman does, and q
 });
 test("English is written for the model as it was taught", () => {
   for (const [t, want] of [["I don't know, Mr. Khan.", "I don 't know , Mr. Khan ."], ["He said, “Come here.”", 'He said , " Come here . "'], ["It costs 1,500.50 (about $5).", "It costs 1,500.50 ( about $ 5 ) ."], ["Wait... what?", "Wait ... what ?"], ["Ali’s 2 books", "Ali 's 2 books"]]) assert.strictEqual(Text.plain(t), want);
+});
+test("the words by topic each have a heading, and are in the dictionary wherever their English is", () => {
+  assert.ok(learn.sets.length >= 48 && learn.sets.reduce((n, s) => n + s.words.length, 0) >= 800);
+  assert.deepStrictEqual([...new Set(learn.sets.map(s => s.g))], learn.groups.map((_, i) => i));
+  assert.strictEqual(new Set(learn.sets.map(s => s.name)).size, learn.sets.length);
+  assert.strictEqual(new Set(learn.sets.map(s => s.sd)).size, learn.sets.length);
+  for (const s of learn.sets) {
+    assert.ok(s.words.length >= 10 && s.words.length <= 25, s.name);
+    for (const at of [0, 2]) assert.strictEqual(new Set(s.words.map(x => x[at])).size, s.words.length, s.name + " says something twice");
+    for (const [w, how, english] of s.words) {
+      assert.match(w, /^[\u0600-\u06ff ،؟!]+$/, w); assert.match(how, /^[A-Za-z ,?!-]+$/, w); assert.match(english, /^[A-Za-z0-9 ,.?!'-]+$/, w);
+      if (!s.t && english.split(", ").some(e => entries[e])) assert.ok(lookSd.find(w), w);
+    }
+  }
 });
 test("words are split into pieces in the order of learning", () => {
   const cut = Text.splitter([["he", 10], ["▁t", 11], ["▁the", 12], ["re", 13], ["r", 14], ["e", 15], ["▁", 16]]);

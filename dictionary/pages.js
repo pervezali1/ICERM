@@ -115,7 +115,7 @@ const Pages = (function () {
     tile("#/proverbs/en/idioms", "bubble", T("Idioms"), full && many(say.en, "i")),
     tile("#/proverbs/en/proverbs", "quote", T("Proverbs"), full && many(say.en, "p")),
     tile("#/proverbs/en/slang", "spark", T("Gen Z slang"), full && many(say.en, "s")),
-    tile("#/learn", "cap", T("Learn English"), full && T("Grammar, step by step"))];
+    tile("#/learn", "cap", T("Learn English"), full && T("Grammar, and words by topic"))];
   // English sentences into Sindhi (translate.js): the wide button on the first page.
   const translator = () => el("a", { class: "wide-tile", href: "#/translate" }, icon("letters", 30), el("span", null, el("b", null, T("Translate a sentence")), el("small", null, T("English to Sindhi"))), icon("next"));
   const explored = () => T(inSindhi() ? "Explore Sindhi" : "Explore English");
@@ -148,19 +148,26 @@ const Pages = (function () {
   }
 
   // ---------- learning: English grammar in the English app (grammar.js), Sindhi in the Sindhi one
-  const sindhiHome = () => inSindhi() ? "#/learn" : "#/learn/sindhi";
   async function learning(what, part) {
     if (what === "sindhi" || !what && inSindhi()) return letters();
+    if (what === "words") { await lessons(); return topics(); }
     if (/^\d+$/.test(what)) { await lessons(); return words(what); }
     if (what) return await Grammar.show(what, part) || el("div", { class: "card" }, T("This lesson does not exist."), " ", el("a", { href: "#/learn" }, T("All lessons")));
     await Promise.all([Grammar.load(), lessons()]);
     return [heading(T("Learn English")),
       Grammar.home(),
+      el("div", { class: "bar" }, el("h2", null, T("Words"))), toTopics(),
       el("div", { class: "bar" }, el("h2", null, T("Learn Sindhi"))),
-      el("div", { class: "lessons" }, el("a", { class: "red", href: "#/learn/sindhi" }, sd("b", "ٻ"), el("span", null, el("b", null, T("First words and the alphabet")), el("small", null, T("{0} sets of words, and 52 letters", number(learn.sets.length)))), icon("next", 22))),
+      el("div", { class: "lessons" }, el("a", { class: "red", href: "#/learn/sindhi" }, sd("b", "ٻ"), el("span", null, el("b", null, T("The alphabet")), el("small", null, T("52 letters with their sounds"))), icon("next", 22))),
       Grammar.by()];
   }
-  // The letters, sets of first words, and cards to practise them. The cards ask in the language of the app.
+  // The words by topic: the way to them, all topics under their headings, and one topic with cards to practise it. The cards ask in the language of the app.
+  const toTopics = () => el("div", { class: "lessons" }, el("a", { class: "teal", href: "#/learn/words" }, icon("book", 30), el("span", null, el("b", null, T("Words by topic")), el("small", null, T("{0} topics, {1} words", number(learn.sets.length), number(learn.sets.reduce((n, s) => n + s.words.length, 0))))), icon("next", 22)));
+  const topics = () => [heading(T("Words by topic"), "#/learn"),
+    learn.groups.map(([name, sindhi], g) => [el("div", { class: "bar" }, el("h2", null, inSindhi() ? sindhi : name)),
+      el("div", { class: "sets" }, learn.sets.map((s, i) => s.g === g ? el("a", { href: "#/learn/" + (i + 1) }, el("b", null, inSindhi() ? s.sd : s.name), el("small", null, T(s.t ? "{0} phrases" : "{0} words", number(s.words.length)))) : null))]),
+    byAI()];
+  const byAI = () => el("p", { class: "note" }, T("The lessons were written by an AI and no Sindhi reader has checked them yet. There is no Sindhi voice here: no free one is good enough so far."));
   async function letters() {
     await lessons();
     const now = el("div", { class: "card letter", "aria-live": "polite" });
@@ -171,15 +178,14 @@ const Pages = (function () {
     const grid = el("div", { class: "letters", dir: "rtl" }, learn.letters.map(x => { const b = el("button", { type: "button", class: "sd", lang: "sd", "aria-pressed": "false", onclick: () => pick(x, b) }, x[0]); return b; }));
     pick(learn.letters[0], grid.children[0]);
     return [heading(T("Learn Sindhi"), inSindhi() ? null : "#/learn"),
-      el("div", { class: "bar" }, el("h2", null, T("First words"))),
-      el("div", { class: "sets" }, learn.sets.map((s, i) => el("a", { href: "#/learn/" + (i + 1) }, el("b", null, inSindhi() ? s.sd : s.name), el("small", null, T("{0} words", number(s.words.length)))))),
+      toTopics(),
       el("div", { class: "bar" }, el("h2", null, T("The alphabet: 52 letters"))), el("p", { class: "note" }, T("Sindhi is written from right to left. Tap a letter to see its sound and a word with it.")), now, grid,
       el("p", { class: "note" }, T("“Breathing in” letters (ٻ ڄ ڏ ڳ) are said while drawing a little air in. Few other languages have them.")),
-      el("p", { class: "note" }, T("The lessons were written by an AI and no Sindhi reader has checked them yet. There is no Sindhi voice here: no free one is good enough so far."))];
+      byAI()];
   }
   function words(n) {
     const set = learn.sets[n - 1];
-    if (!set) return el("div", { class: "card" }, T("This lesson does not exist."), " ", el("a", { href: sindhiHome() }, T("All lessons")));
+    if (!set) return el("div", { class: "card" }, T("This lesson does not exist."), " ", el("a", { href: "#/learn/words" }, T("All lessons")));
     const box = el("div");
     const list = () => box.replaceChildren(el("button", { type: "button", class: "gold", onclick: practise }, icon("cap", 20), T("Practise with cards")),
       el("div", { class: "table" }, set.words.map(([w, how, english]) => el("div", null, sd("b", w), inSindhi() ? null : el("i", null, how), en("span", english)))));
@@ -201,7 +207,7 @@ const Pages = (function () {
       next();
     }
     list();
-    return [heading(inSindhi() ? set.sd : set.name, sindhiHome()), box];
+    return [heading(inSindhi() ? set.sd : set.name, "#/learn/words"), box];
   }
 
   // ---------- saved and recent words

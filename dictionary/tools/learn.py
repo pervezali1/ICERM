@@ -1,4 +1,4 @@
-"""Build data/learn.json from learn.txt: the word of the day, the letters and the word sets.
+"""Build data/learn.json from learn.txt: the word of the day, the letters, and the sets of words under their headings.
 
 usage: python3 learn.py
 """
@@ -8,19 +8,24 @@ import os
 import spelling
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WIDTH = {"days": 5, "letters": 5, "set": 3}
+WIDTH = {"days": 5, "letters": 5}
 
 
 def main():
-    out = {"days": [], "letters": [], "sets": []}
+    out = {"days": [], "letters": [], "groups": [], "sets": []}
     for i, l in enumerate(open(os.path.join(HERE, "learn.txt"), encoding="utf-8"), 1):
         l = l.strip()
-        if l.startswith("== set "):
-            name, sindhi = [x.strip() for x in l[7:].split("|")]
-            rows, width = [], WIDTH["set"]
-            out["sets"].append({"name": name, "sd": sindhi, "words": rows})
+        kind, _, name = l[3:].partition(" ") if l.startswith("== ") else ("", "", "")
+        if name:                                   # a heading, a set of words, or one of sentences (t)
+            name, sindhi = [x.strip() for x in name.split("|")]
+            assert kind in ("group", "set", "talk"), (i, l)
+            if kind == "group":
+                out["groups"].append([name, sindhi])
+            else:
+                rows, width = [], 3
+                out["sets"].append({"name": name, "sd": sindhi, "g": len(out["groups"]) - 1, **({"t": 1} if kind == "talk" else {}), "words": rows})
         elif l.startswith("== "):
-            rows, width = out[l[3:]], WIDTH[l[3:]]
+            rows, width = out[kind], WIDTH[kind]
         elif l and not l.startswith("#"):
             checked = rows is out["days"] and l.startswith("+ ")
             row = [x.strip() for x in l[2 * checked:].split("|")]
