@@ -423,6 +423,7 @@ test("numbers, names and the family are those of the English, and the Sindhi wit
     ["He noticed two old men.", "سندس نظر ٻه پوڙهن تي پئي ۔", "سندس نظر ٻن پوڙهن تي پئي."],
     ["Two men talked to me.", "ٻه ماڻهو مون سان ڳالهائڻ لڳا ۔", "ٻه ماڻهو مون سان ڳالهائڻ لڳا."],
     ["\"I'm sorry,\" he said.", 'هن چيو ، " معاف ڪجو ) ۔ "', "هن چيو، ”معاف ڪجو.“"],
+    ["He's only saying that because he is angry.", "هيء ته رڳو ان ڪري ائين پيو چوي ، جو ڪاوڙيل آهي ۔", "هيءُ ته رڳو ان ڪري ائين پيو چوي، جو ڪاوڙيل آهي."],
     ["He went home for good.", "هو فائدي لاءِ گهر ويو ۔", "هو هميشه لاءِ گهر ويو."],
     ["Bring the picture of my wife.", "منهنجي گهرواري جي تصوير آڻ ۔", "منهنجي گهرواريءَ جي تصوير آڻ."],
     ["Kamran came.", "کامران آيو ۔", "ڪامران آيو."],
