@@ -3,6 +3,8 @@ import json
 import os
 import re
 
+import spelling
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SINDHI = re.compile(r"[\u0620-\u06ff]")
 
@@ -32,7 +34,7 @@ def main():
         else:
             assert kind == "spell" and f[0] not in spell, (i, l)
             spell[f[0]] = f[1]
-    json.dump({"say": say, "checked": checked, "name": name, "people": person, "use": use, "when": when, "spell": spell}, open(os.path.join(HERE, "..", "data", "translate.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"say": spelling.deep(say), "checked": checked, "name": name, "people": person, "use": use, "when": when, "spell": spell}, open(os.path.join(HERE, "..", "data", "translate.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(len(say), "sentences,", len(name) + len(person), "names,", len(use) + len(when) + len(spell), "corrections")
 
 

@@ -1,6 +1,7 @@
 // Search rules of the dictionary, kept apart from the page so tests/lookup.test.js can run them in Node.
 "use strict";
 (function (root) {
+  const Spelling = typeof module !== "undefined" && module.exports ? require("./spelling.js") : root.Spelling;
   // Base forms to try for an inflected word, best first. tools/build.py has the same rules: keep the two alike.
   function stems(w) {
     const o = [];
@@ -81,21 +82,21 @@
   }
 
   // ---------- Sindhi words. tools/sindhi.py has the same bare(): keep the two alike.
-  const SAME = { "ھ": "ه", "ہ": "ه", "ۃ": "ه", "ە": "ه", "ۀ": "ه", "ة": "ه", "ۂ": "ه", "ی": "ي", "ى": "ي", "ې": "ي", "ك": "ڪ", "ۇ": "و", "ٱ": "ا", "إ": "ا", "ڎ": "ڏ" };
-  // No vowel marks, and one form for each letter, whatever keyboard it was typed on.
+  const SAME = { "ۃ": "ه", "ە": "ه", "ۀ": "ه", "ة": "ه", "ۂ": "ه", "ی": "ي", "ى": "ي", "ې": "ي", "ك": "ڪ", "ۇ": "و", "ٱ": "ا", "إ": "ا", "ڎ": "ڏ" };
+  // No vowel marks, and one form for each letter, whatever keyboard it was typed on: ڳالهه is found under ڳالھ.
   function bare(w) {
-    return w.normalize("NFKC").replace(/[\u064b-\u065f\u0670\u0640\u200c-\u200f]/g, "").replace(/[ھہۃەۀةۂیىېكۇٱإڎ]/g, c => SAME[c])
+    return Spelling.now(Spelling.old(w.normalize("NFKC").replace(/[\u064b-\u065f\u0670\u0640\u200c-\u200f]/g, "")).replace(/[ۃەۀةۂیىېكۇٱإڎ]/g, c => SAME[c]))
       .replace(/[^\u0620-\u06ff ]|[،؛؟۔٪-٭]/g, " ").replace(/\s+/g, " ").trim();
   }
   // The word of the Sindhi side that a Sindhi meaning leads to, or "" for an explanation in many words, which has no page
   // of its own. tools/sindhi.py has the same rule (ok).
-  const WORD = /^[ابٻڀتٿٽٺثپجڄهڃچڇحخدڌڏڊڍذرڙزسشصضطظعغفڦقڪکگڳڱلمنڻوءيآأؤئ۽۾ ]{1,40}$/;
+  const WORD = /^[ابٻڀتٿٽٺثپجڄهڃچڇحخدڌڏڊڍذرڙزسشصضطظعغفڦقڪکگڳڱلمنڻوءيآأؤئ۽۾ھہ ]{1,40}$/;
   function target(t) {
     const w = bare(t.replace(/\([^)]*\)/g, " ")), parts = w.split(" ");
     return WORD.test(w) && parts.length <= 4 && parts.every(x => x.length > 1 || "۾۽و".includes(x)) ? w : "";
   }
-  // An Urdu or Arabic keyboard has no ڪ, and many people leave out the difference between آ and ا.
-  const soft = w => w.replace(/ک/g, "ڪ").replace(/آ/g, "ا"), loose = w => soft(w).replace(/ئ/g, "ي").replace(/ء/g, "");
+  // An Urdu or Arabic keyboard has no ڪ, and many people leave out the difference between آ and ا, or write every ه the same.
+  const soft = w => w.replace(/ک/g, "ڪ").replace(/آ/g, "ا").replace(/[ھہ]/g, "ه"), loose = w => soft(w).replace(/ئ/g, "ي").replace(/ء/g, "");
   // Base forms to try for an inflected Sindhi word: گهوڙن and گهوڙا are found under گهوڙو, وڃي ٿو under وڃڻ.
   const ENDS = [["يءَ", ["ي"]], ["يء", ["ي"]], ["ئون", ["ء", ""]], ["يون", ["ي", ""]], ["ين", ["ي", "", "و"]], ["ون", ["", "ڻ"]], ["ان", ["", "ڻ"]], ["ن", ["", "و", "ڻ"]], ["ا", ["و", ""]],
     ["ندڙ", ["ڻ"]], ["ندو", ["ڻ"]], ["ندي", ["ڻ"]], ["ندا", ["ڻ"]], ["يندو", ["ڻ", "ائڻ"]], ["يل", ["ڻ"]], ["يو", ["ڻ"]], ["ي", ["و", "ڻ", ""]], ["و", ["ڻ", ""]], ["ء", [""]]];
@@ -133,7 +134,7 @@
     return { find, starts, near, has, show, twins, gloss: w => index.gloss[place.get(w)] || "" };
   }
 
-  const api = { stems, normal, distance, make, bare, target, makeSindhi, file: w => (/^[a-z]/.test(w) ? w[0] : "0") + ".json", fileSindhi: w => "sd/" + w.charCodeAt(0).toString(16).padStart(4, "0") + ".json" };
+  const api = { stems, normal, distance, make, bare, soft: w => soft(bare(w)), target, makeSindhi, file: w => (/^[a-z]/.test(w) ? w[0] : "0") + ".json", fileSindhi: w => "sd/" + w.charCodeAt(0).toString(16).padStart(4, "0") + ".json" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Lookup = api;
 })(typeof self !== "undefined" ? self : this);

@@ -14,11 +14,13 @@ import sys
 import unicodedata
 from collections import defaultdict
 
+import spelling
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 OUT = os.path.join(DATA, "sd")
 ALPHABET = "ابٻڀتٿٽٺثپجڄجهڃچڇحخدڌڏڊڍذرڙزسشصضطظعغفڦقڪکگڳڱلمنڻوهءي"
-LETTERS = set(ALPHABET) | set("آأؤئ۽۾ ")
+LETTERS = set(ALPHABET) | set("آأؤئ۽۾ ھہ")
 MARKS = re.compile(r"[\u064b-\u065f\u0670\u0640\u200c-\u200f]")
 SAME = str.maketrans({"ھ": "ه", "ہ": "ه", "ۃ": "ه", "ە": "ه", "ۀ": "ه", "ة": "ه", "ۂ": "ه", "ی": "ي", "ى": "ي", "ې": "ي", "ك": "ڪ", "ۇ": "و", "ٱ": "ا", "إ": "ا", "ڎ": "ڏ", "\u00a0": " "})
 # Urdu letters in a Sindhi word of Wiktionary.
@@ -29,15 +31,20 @@ JUNK = re.compile(r"^\W*((from|under|for|cor|pro|fem|mas|or|of|with|to|the plu\.
 POS = [(r"^v\.", "verb"), (r"^s\. ?m", "noun, masculine"), (r"^s\. ?f", "noun, feminine"), (r"^s\b", "noun"), (r"^adj", "adjective"), (r"^adv", "adverb"), (r"^(prep|post)", "postposition"), (r"^conj", "conjunction"), (r"^pro", "pronoun"), (r"^int", "exclamation")]
 
 
+def same(w):
+    """One form for each letter, and a final ه as spelling.py has it."""
+    return spelling.now(spelling.old(w).translate(SAME))
+
+
 def bare(w):
     """The word as it is looked up: no vowel marks, one form for each letter. lookup.js has the same rule."""
-    w = MARKS.sub("", unicodedata.normalize("NFKC", w).translate(SAME))
+    w = same(MARKS.sub("", unicodedata.normalize("NFKC", w)))
     return re.sub(r"\s+", " ", re.sub(r"[^\u0620-\u06ff ]|[،؛؟۔٪-٭]", " ", w)).strip()
 
 
 def marked(w):
     """The spelling with vowel marks, Mewaram's way of writing long vowels turned into the usual one."""
-    w = unicodedata.normalize("NFKC", w).replace("ۇ", "\u064fو").translate(SAME)
+    w = same(unicodedata.normalize("NFKC", w).replace("ۇ", "\u064fو"))
     w = re.sub("ي\u0650", "\u0650ي", w).replace("\u0640", "")
     w = re.sub("([\u064b-\u0655])\\1+", r"\1", w)
     return re.sub(r"\s+", " ", "".join(c for c in w if c in LETTERS or MARKS.match(c))).strip()
@@ -126,7 +133,7 @@ def main():
                 b = bare(t)
                 if ok(b) and b not in seen and len(b.split()) <= 4:
                     seen.add(b)
-                    spelt = re.sub(r"(?<!ء)[\u064b-\u0655\u0670]", "", t.translate(SAME))
+                    spelt = re.sub(r"(?<!ء)[\u064b-\u0655\u0670]", "", same(t))
                     if spelt != b and bare(spelt) == b and MARKS.sub("", spelt) == b:
                         usual.setdefault(b, spelt)
                     entries[b]["n"].append((min(i, 3) * 4000 + rank.get(w, 30000), e.get("h", w), w))
@@ -174,9 +181,9 @@ def main():
         if names:
             out["n"] = list(dict.fromkeys(x[2] for x in names))[:14]
         if e["o"]:
-            out["o"] = [[m if m != b else "", p, d] for m, p, d in e["o"]]
+            out["o"] = [[m if m != b else "", p, spelling.deep(d)] for m, p, d in e["o"]]
         files[b[0]][b] = out
-        gloss = ", ".join(dict.fromkeys(x[1] for x in names[:2])) if names else re.split(r"[.;,(]", e["o"][0][2][0])[0].strip().lower()
+        gloss = ", ".join(dict.fromkeys(x[1] for x in names[:2])) if names else re.split(r"[.;,(]", spelling.now(e["o"][0][2][0]))[0].strip().lower()
         words.append((best + 200 * len(b), b, gloss if len(gloss) <= 30 else gloss[: gloss.rfind(" ", 0, 28)] + "…"))
     words.sort()
     os.makedirs(OUT, exist_ok=True)
