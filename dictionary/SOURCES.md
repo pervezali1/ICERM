@@ -52,6 +52,8 @@ Single words among the 20,000 commonest in English, words that are said in two w
 - `tools/forms.txt` says which entry a typed form opens (*wi-fi* → *wifi*), or that it opens none: *James* is no form of *jam*.
 - The translator changes a habit into something going on now where the English says "is … -ing" (`now` in `translate-text.js`), after a Sindhi reader's own sentences.
 
+A final ه is written the way a Sindhi reader asked for: ڳالھ, ويساھ, پنجاھ with one ھ, and بہ, تہ, نہ. The lists in `tools/` may keep the old spelling (ڳالهه, به): every tool that writes data puts it right with `tools/spelling.py`. The page has the same rules in `spelling.js`, for the translator's answers and for words that are typed or saved in the old spelling. After a change of the rules, change both files, then run `tools/spelling.py` and steps 7 to 11.
+
 Then rebuild:
 
 1. Get `sindhi_open_lexicon_master_223342.sqlite` (Zenodo), `kaikki.org-dictionary-English.jsonl.gz` (kaikki.org), WordNet's `index.sense`, the CMU dictionary as JSON, and a list of common English words, one per line, commonest first. `titles.txt` is the list of all English headwords in the kaikki.org file.

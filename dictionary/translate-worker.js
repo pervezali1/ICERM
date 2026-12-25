@@ -7,7 +7,7 @@
 // {id, at, text} for each of them. For the translator each is a list of sentences that belong together; for the checker it
 // is one sentence, and text is a list of changes, or null. While it works on several sentences it also sends what is there
 // so far: {id, at, text, part}, where part says how many sentences that is. A newer question ends the one before.
-importScripts("translate-text.js", "english.js");
+importScripts("spelling.js", "translate-text.js", "english.js");
 
 const WIDTH = 4;
 let model, task, start, words, cut, lists, latest = 0;
@@ -89,13 +89,13 @@ async function one(sentence, id, soFar) {
   if (!/\p{L}/u.test(sentence)) return sentence;
   const { text, kept } = Text.hide(sentence, lists);
   // Only a name, an address or a number: nothing is left for the model.
-  if (!/\p{L}/u.test(text.replace(/<ID\d>/g, ""))) return Text.sindhi(text, kept, sentence, lists);
-  let raw = await inSindhi(text, id, soFar && ((raw, n) => soFar(Text.sindhi(raw, kept, sentence, lists), n)));
+  if (!/\p{L}/u.test(text.replace(/<ID\d>/g, ""))) return Spelling.now(Text.sindhi(text, kept, sentence, lists));
+  let raw = await inSindhi(text, id, soFar && ((raw, n) => soFar(Spelling.now(Text.sindhi(raw, kept, sentence, lists)), n)));
   if (raw === null) return "";
   if (!Text.whole(raw[0], kept)) raw = await inSindhi(sentence, id) ?? raw;      // a name got lost: let the model read it as it is
   // Of the few that it found, the likeliest one that has the numbers, the names and the family of the English
   const all = raw.map(r => Text.sindhi(r, kept, sentence, lists)), doubt = all.map(t => Text.doubts(t, sentence, lists));
-  return all[doubt.indexOf(Math.min(...doubt))];
+  return Spelling.now(all[doubt.indexOf(Math.min(...doubt))]);
 }
 
 // What the model finds in Sindhi for a text, the likeliest first, null when a newer one has come in. soFar hears of every sentence that is finished.

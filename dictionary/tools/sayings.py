@@ -10,6 +10,8 @@ import os
 import re
 import sys
 
+import spelling
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "data", "sayings.json")
 # words that misaki does not know, or says too weakly: American, British
@@ -59,7 +61,8 @@ def main():
             if slug(like) in ids:
                 ids[slug(like)].setdefault("l", []).append(x["id"])
         sd.append(x)
-    json.dump({"en": en, "sd": sd}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    put = lambda x: {k: v if k in ("id", "l") else spelling.deep(v) for k, v in x.items()}           # the addresses stay
+    json.dump({"en": [put(x) for x in en], "sd": [put(x) for x in sd]}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(len(en), "English,", len(sd), "Sindhi,", sum("l" in x for x in en), "English ones with a Sindhi partner")
     if sys.argv[1:]:
         from misaki import en as g2p

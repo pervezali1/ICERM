@@ -51,8 +51,10 @@ const store = {
   get(k) { try { const v = JSON.parse(localStorage.getItem("icerm-dictionary-" + k)); return Array.isArray(v) ? v.filter(x => typeof x === "string") : []; } catch (e) { return []; } },
   set(k, v) { mem[k] = v; try { localStorage.setItem("icerm-dictionary-" + k, JSON.stringify(v)); } catch (e) { /* private browsing: lists last until the page closes */ } },
 };
-mem.saved = store.get("saved");
-mem.recent = store.get("recent");
+// A word kept under its old spelling goes on under the new one.
+const kept = name => [...new Set(store.get(name).map(w => /^[\u0600-\u06ff]/.test(w) ? Lookup.bare(w) : w))];
+mem.saved = kept("saved");
+mem.recent = kept("recent");
 
 // Data files, each fetched once.
 const fetched = new Map();

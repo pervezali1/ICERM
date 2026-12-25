@@ -5,6 +5,8 @@ usage: python3 learn.py
 import json
 import os
 
+import spelling
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 WIDTH = {"days": 5, "letters": 5, "set": 3}
 
@@ -25,7 +27,7 @@ def main():
             assert len(row) == width and all(row), (i, l)
             rows.append(row + [1] * checked)       # 1: a Sindhi reader has checked the sentence
     assert len(out["letters"]) == 52
-    json.dump(out, open(os.path.join(HERE, "..", "data", "learn.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(spelling.deep(out), open(os.path.join(HERE, "..", "data", "learn.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print({k: len(v) for k, v in out.items()}, sum(len(s["words"]) for s in out["sets"]), "words in the sets")
 
 

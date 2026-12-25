@@ -56,8 +56,8 @@ const Pages = (function () {
     const box = el("div", { class: "rows" }), count = el("p", { class: "note", role: "status" });
     const find = el("input", { type: "search", class: "filter", placeholder: T(sindhi ? "Search them: friend, water" : "Search them: friend, money"), "aria-label": T("Search the sayings"), oninput: () => fill() });
     function fill() {
-      const t = find.value.trim().toLowerCase(), b = Lookup.bare(t);
-      const hit = all.filter(x => (!only || x.k === only) && (!t || (isSindhi(t) ? Lookup.bare(x.t + " " + (x.s || "")).includes(b) : `${x.t} ${x.e} ${x.w || ""}`.toLowerCase().includes(t))));
+      const t = find.value.trim().toLowerCase(), b = Lookup.soft(t);
+      const hit = all.filter(x => (!only || x.k === only) && (!t || (isSindhi(t) ? Lookup.soft(x.t + " " + (x.s || "")).includes(b) : `${x.t} ${x.e} ${x.w || ""}`.toLowerCase().includes(t))));
       count.textContent = hit.length ? "" : T("None of them has that word.");
       box.replaceChildren(...hit.map(x => {
         const d = el("details", { class: "row", ontoggle() { if (d.open && d.children.length < 2) d.append(el("div", { class: "in" }, about(x), keep(x))); } },
@@ -86,15 +86,16 @@ const Pages = (function () {
   // For the search box: sayings that begin with what was typed, or have it as whole words.
   function findSayings(t, n) {
     if (!say || t.length < 3) return [];
-    const other = isSindhi(t), text = other ? x => Lookup.bare(x.t) : x => x.t.toLowerCase(), start = [], inside = [];
+    const other = isSindhi(t), text = other ? x => Lookup.soft(x.t) : x => x.t.toLowerCase(), start = [], inside = [];
+    if (other) t = Lookup.soft(t);
     for (const x of other ? say.sd : say.en) { const s = text(x); if (s.startsWith(t)) start.push(x); else if ((" " + s.replace(/[,.!?]/g, "") + " ").includes(" " + t + " ")) inside.push(x); }
     return [...start, ...inside].slice(0, n).map(x => ({ go: "/say/" + x.id, text: other ? x.t : capital(x.t), note: T(KIND[x.k]), sd: other }));
   }
   // The saying that was typed whole, with or without its "a" or "the" and its marks.
-  const named = t => isSindhi(t) ? Lookup.bare(t) : t.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(a|an|the) (?=.)/, "");
+  const named = t => isSindhi(t) ? Lookup.soft(t) : t.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(a|an|the) (?=.)/, "");
   const sayingNamed = t => { const x = named(t); return say && x ? [...say.en, ...say.sd].find(s => named(s.t) === x) : null; };
   // Under a word: the sayings it is in. Little words such as "the" are in too many to be of use.
-  const LITTLE = new Set("a an the to of in on at by for with and or but is are be am was were it its as you your one's someone someone's not no don't can can't that this what when where there have has do does get go up down out off over from into than his he i me my their than so if all more too will جو جي جا جنهن سو سي ته ۾ تي کي کان سان ۽ نه به ڪو هڪ ٻه اهو آهي پنهنجي پنهنجو مان ئي ٿو جيڪي هڻڻ ڪرڻ وجهڻ ٿيڻ ڏيڻ".split(" "));
+  const LITTLE = new Set("a an the to of in on at by for with and or but is are be am was were it its as you your one's someone someone's not no don't can can't that this what when where there have has do does get go up down out off over from into than his he i me my their than so if all more too will جو جي جا جنهن سو سي تہ ۾ تي کي کان سان ۽ نہ بہ ڪو هڪ ٻه اهو آهي پنهنجي پنهنجو مان ئي ٿو جيڪي هڻڻ ڪرڻ وجهڻ ٿيڻ ڏيڻ".split(" "));
   function withWord(w) {
     if (!say || LITTLE.has(w)) return null;
     const other = isSindhi(w), hit = (other ? say.sd : say.en).filter(x => (other ? Lookup.bare(x.t) : x.t.toLowerCase()).replace(/[,.!?]/g, "").split(" ").some(t => t === w || !other && Lookup.stems(t).includes(w))).slice(0, 6);

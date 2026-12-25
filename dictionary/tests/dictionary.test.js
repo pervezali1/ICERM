@@ -1,7 +1,9 @@
 // Run with: node --test dictionary/tests/dictionary.test.js
 "use strict";
 const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), path = require("node:path");
-const Lookup = require("../lookup.js"), Sound = require("../sound.js");
+const Lookup = require("../lookup.js"), Sound = require("../sound.js"), Spelling = require("../spelling.js");
+// ھ and ہ stand only at the end of a Sindhi word (spelling.js); elsewhere they are Urdu letters.
+const INSIDE = /[ھہ](?=[\u0620-\u06d3\u06d5])(?![\u064b-\u0652](?![\u0620-\u06d3]))/;
 const dir = path.join(__dirname, "..", "data");
 const index = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
 const entries = {};
@@ -38,7 +40,7 @@ test("words a Sindhi reader has checked stand first, as in drafts.txt, without t
   assert.ok(lines.length > 1470);
   for (const [w, text] of lines) {
     const e = entries[w], rest = [...(e.s || []).flatMap(x => x[1]), ...(e.k || []), ...(e.m || [])];
-    assert.strictEqual((e.c || []).join("، "), text, w);
+    assert.strictEqual((e.c || []).join("، "), Spelling.now(text), w);
     assert.ok(!e.d, w);
     for (const t of e.c) assert.ok(!rest.includes(t), w + ": " + t);
   }
@@ -181,11 +183,33 @@ test("Sindhi search takes other keyboards, vowel marks and inflected forms", () 
   assert.ok(lookSd.near("محببت", 6).includes("محبت"));
   assert.ok(lookSd.twins("کتاب").includes("ڪتاب"));
 });
+test("a final ه is written as a Sindhi reader wants it, everywhere, and the old spelling is still found", () => {
+  const pairs = { "ڳالهه": "ڳالھ", "ويساهه": "ويساھ", "پنجاهه": "پنجاھ", "ساهه": "ساھ", "راهه": "راھ", "شاهه": "شاھ", "به": "بہ", "نه": "نہ", "ته": "تہ",
+    "بادشاه": "بادشاھ", "ڏوهه": "ڏوھ", "گڏهُه": "گڏھُ", "شاهُ": "شاھُ", "ڪونه": "ڪونہ", "زندهه": "زنده", "تهه": "تھ", "هميشه": "هميشه", "ماڻهو": "ماڻهو", "الله": "الله", "هه": "هه" };
+  for (const [a, b] of Object.entries(pairs)) {
+    assert.strictEqual(Spelling.now(a), b);
+    assert.strictEqual(Spelling.now(b), b);
+    assert.strictEqual(Spelling.now(Spelling.old(b)), b);
+  }
+  assert.strictEqual(Spelling.now("لڳ ڀڳ پنجاهه سال، پر اڄ به!"), "لڳ ڀڳ پنجاھ سال، پر اڄ بہ!");
+  for (const q of ["ڳالهه", "ڳالھ", "ڳاله", "ڳالہہ", "ڳالهيون"]) assert.strictEqual(lookSd.find(q).word, "ڳالھ", q);
+  for (const q of ["نه", "نہ", "نھ"]) assert.strictEqual(lookSd.find(q).word, "نہ", q);
+  for (const q of ["بادشاه", "بادشاهه", "بادشاھ"]) assert.strictEqual(lookSd.find(q).word, "بادشاھ", q);
+  assert.strictEqual(lookSd.starts("ڳاله", 1)[0], "ڳالھ");
+  assert.strictEqual(lookSd.starts("شاه", 9).some(w => w.startsWith("شاه")), true);          // the beginning of شاهوڪار too
+  // tools/spelling.py wrote the data, and spelling.js finds nothing left to change
+  const look = (x, f) => { if (typeof x === "string") assert.strictEqual(Spelling.now(x), x, f); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (!["id", "l"].includes(k)) look(v, f); };
+  for (const [w, e] of Object.entries(entries)) look(e, w);
+  for (const [w, e] of Object.entries(sdEntries)) look([w, e], w);
+  look([sayings, learn, grammar, lists.say, sdIndex.gloss, Object.entries(sdIndex.usual), Object.entries(require("../text.js"))], "lists");
+  look(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"), "index.html");
+});
 test("a Sindhi meaning that is a link leads to its entry, and the letters are Sindhi ones", () => {
   let all = 0, links = 0, dead = [];
   for (const [w, e] of Object.entries(entries)) for (const t of sindhi(e)) {
     all++;
-    assert.doesNotMatch(t, /[ٹڈڑےۂیہھۇڎٴ]/, w + ": " + t);
+    assert.doesNotMatch(t, /[ٹڈڑےۂیۇڎٴ]/, w + ": " + t);
+    assert.doesNotMatch(t, INSIDE, w + ": " + t);
     const to = Lookup.target(t);
     if (!to) continue;                               // a long explanation is plain text
     links++;
@@ -273,7 +297,8 @@ test("every label of the app has its Sindhi", () => {
   for (const [english, sindhi] of Object.entries(SINDHI)) {
     assert.equal(holes(english), holes(sindhi), english);
     assert.match(sindhi, /[\u0600-\u06ff]/, english);
-    assert.doesNotMatch(sindhi, /[\u06a9](?=[\u0600-\u06ff]*)\u0647\u06d2|[\u06cc\u06d2\u06c1\u06be]/, `Urdu letters in: ${sindhi}`);
+    assert.doesNotMatch(sindhi, /[\u06a9](?=[\u0600-\u06ff]*)\u0647\u06d2|[\u06cc\u06d2]/, `Urdu letters in: ${sindhi}`);
+    assert.doesNotMatch(sindhi, INSIDE, english);
   }
 });
 
@@ -304,7 +329,7 @@ test("the paragraphs of a Sindhi reader come back word for word, and the transla
   const [whole, alone] = fs.readFileSync(path.join(__dirname, "../tools/paragraphs.txt"), "utf8").replace(/^#.*\n/gm, "").split("== sentences\n"), paragraphs = whole.trim().split(/\n\s*\n/).map(p => p.split("\n").map(l => l.split(" | ")));
   for (const p of paragraphs.slice(0, 8)) {
     const key = Text.key(p.map(l => l[0]).join(" "));
-    assert.strictEqual(lists.say[key], p.map(l => l[1]).join(" "));
+    assert.strictEqual(lists.say[key], Spelling.now(p.map(l => l[1]).join(" ")));
     assert.ok(lists.checked.includes(key));
   }
   const lines = [...paragraphs.flat(), ...alone.trim().split("\n").map(l => l.split(" | "))];
@@ -400,7 +425,7 @@ test("whoever is copied takes جي, and نقل is feminine", () => {
 });
 test("a Sindhi reader's own sentences are kept, and how something is going now is پيو هلي", () => {
   const right = (raw, t) => Text.sindhi(raw, [], t, lists);
-  for (const t of ["How is everything going on?", "How’s everything going?"]) assert.strictEqual(lists.say[Text.key(t)], "سڀ ڪجهه ڪيئن پيو هلي؟");   // a Sindhi reader's own sentence
+  for (const t of ["How is everything going on?", "How’s everything going?"]) assert.strictEqual(lists.say[Text.key(t)], "سڀ ڪجھ ڪيئن پيو هلي؟");   // a Sindhi reader's own sentence
   assert.deepStrictEqual(lists.checked.filter(k => !lists.say[k] || Text.key(k) !== k), []);
   assert.ok(lists.checked.includes(Text.key("I wanted to come, but I got some urgent work.")) && !lists.checked.includes("hello"));
   assert.strictEqual(right("توهان جو ڪم ڪيئن هلندو آهي؟", "How is your work going?"), "توهان جو ڪم ڪيئن پيو هلي؟");
@@ -438,7 +463,8 @@ test("numbers, names and the family are those of the English, and the Sindhi wit
   assert.strictEqual(doubts("هوءَ شهر ۾ رهندي آهي ۔", "Zara lives in the city."), 1);
 });
 test("the translator's lists are clean Sindhi, and no correction undoes another", () => {
-  const all = [...Object.values(lists.say), ...Object.values(lists.name).flat(), ...Object.values(lists.people), ...lists.when.map(x => x[2]), ...Object.values(lists.spell)];
+  for (const t of Object.values(lists.say)) assert.doesNotMatch(t, INSIDE, t);
+  const all = [...Object.values(lists.say).map(Spelling.old), ...Object.values(lists.name).flat(), ...Object.values(lists.people), ...lists.when.map(x => x[2]), ...Object.values(lists.spell)];
   for (const t of all) { assert.match(t, /^(?:[\u0600-\u06ff ،؟!.”“]|\$1)+$/, t); assert.doesNotMatch(t, /[\u06cc\u06d2\u06c1\u06be\u0643]/, t); }
   for (const k of Object.keys(lists.say)) assert.strictEqual(Text.key(k), k);
   for (const t of Object.values(lists.spell)) assert.ok(!lists.spell[t], t);

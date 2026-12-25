@@ -10,6 +10,8 @@ import os
 import re
 import sys
 
+import spelling
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "data", "grammar.json")
 FIELDS = {"text": [1], "use": [1], "form": [1], "yes": [1], "no": [1], "ask": [1], "with": [1], "ex": [3], "pair": [4, 5], "not": [3], "versus": [3], "tip": [1], "time": [2], "words": [1], "names": [2]}
@@ -114,7 +116,7 @@ def spoken(lessons):
 def main():
     lessons = read()
     practice(lessons)
-    json.dump(lessons, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(spelling.deep(lessons), open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     say = spoken(lessons)
     print(len(lessons), "lessons,", sum(len(l["parts"]) for l in lessons), "parts,", len(say), "sentences,", sum(len(v["ask"]) for l in lessons for v in l["levels"]), "questions")
     if sys.argv[1:]:

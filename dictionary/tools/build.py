@@ -17,6 +17,7 @@ import sqlite3
 import sys
 
 from heads import heads, sindhi
+import spelling
 from sindhi import URDU, marked, mewaram
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -397,7 +398,7 @@ def main():
         files[w[0] if "a" <= w[0] <= "z" else "0"][w] = entries[w]
     dump = lambda o, f: json.dump(o, open(os.path.join(OUT, f), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     for k, v in files.items():
-        dump(v, k + ".json")
+        dump({w: spelling.entry(e) for w, e in v.items()}, k + ".json")
     ranked = sorted(entries, key=lambda w: (rank.get(w, 1e9), " " in w, w))
     ncommon = sum(w in rank for w in ranked)
     stats = {"words": len(entries), "lexicon": sum("s" in e for e in entries.values()), "wiktionary": sum("k" in e for e in entries.values()),
