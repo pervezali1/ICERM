@@ -139,11 +139,11 @@ def main():
                     entries[b]["n"].append((min(i, 3) * 4000 + rank.get(w, 30000), e.get("h", w), w))
     # the words of the lessons, with the meaning taught there first
     learn = json.load(open(os.path.join(DATA, "learn.json"), encoding="utf-8"))
-    for w, meaning in [(x[0], x[2]) for x in learn["days"]] + [(x[2], x[4]) for x in learn["letters"]] + [(x[0], x[2]) for s in learn["sets"][1:] for x in s["words"]]:
+    for w, meaning in [(x[0], x[2]) for x in learn["days"]] + [(x[2], x[4]) for x in learn["letters"]] + [(x[0], x[2]) for s in learn["sets"] if not s.get("t") for x in s["words"]]:
         b = bare(w)
         for i, n in enumerate(meaning.split(", ")):
             if n.lower() in rank:
-                entries[b]["n"].append((i - 9000, english[n.lower()].get("h", n), n.lower()))
+                entries[b]["n"].append((2000 * i - 9000, english[n.lower()].get("h", n), n.lower()))
         spelt = re.sub(r"(?<!ء)[\u064b-\u0655\u0670]", "", w)
         if spelt != b:
             usual.setdefault(b, spelt)
