@@ -67,6 +67,7 @@ const SINDHI = {
   "Save word": "لفظ محفوظ ڪريو",
   "Save {0}": "{0} محفوظ ڪريو",
   "Share": "ونڊيو",
+  "English to Sindhi and Sindhi to English dictionary. Free, and works without internet.": "انگريزي کان سنڌي ۽ سنڌي کان انگريزي لغت. مفت آهي ۽ انٽرنيٽ کان سواءِ به هلي ٿي.",
   "Link copied": "لنڪ ڪاپي ٿي وئي",
   "Report a mistake (on GitHub)": "غلطي ٻڌايو (GitHub تي)",
   "noun": "اسم", "verb": "فعل", "adjective": "صفت", "adverb": "ظرف", "pronoun": "ضمير", "name": "اسم خاص", "number": "انگ", "phrase": "فقرو",

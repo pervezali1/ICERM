@@ -1,5 +1,5 @@
 "use strict";
-// The dictionary as an app: installing it, and saving the recorded voices for use without internet. The words themselves
+// The dictionary as an app: installing it, sharing it, and saving the recorded voices for use without internet. The words themselves
 // are saved by the service worker (sw.js), and the downloads are done by packs.js.
 (function () {
   const root = document.documentElement, dialog = $("installHelp");
@@ -35,6 +35,19 @@
   for (const b of document.querySelectorAll(".install")) b.addEventListener("click", install);
   $("installOk").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+
+  // ---------- sharing the dictionary with somebody: always its first page, whatever is open
+  const share = $("share"), label = share.querySelector("span");
+  let back = 0;
+  share.addEventListener("click", () => {
+    const url = new URL("./", location.href).href;
+    pass({ title: T("Sindhi Dictionary"), text: T("English to Sindhi and Sindhi to English dictionary. Free, and works without internet."), url }, t => {
+      if (t === url) { tell("Share", [url]); return; }
+      label.textContent = t;
+      clearTimeout(back);
+      back = setTimeout(() => { label.textContent = T("Share"); }, 2500);
+    });
+  });
 
   // ---------- saving for use without internet
   if (!(Packs.can && "serviceWorker" in navigator)) { $("offline").hidden = true; return; }

@@ -86,16 +86,17 @@ function saver(key, name, wide) {
   return b;
 }
 
+// Shares a link through the device's own menu. Where there is none the link is copied, and where that fails too it is
+// shown: say() gets the words that tell so.
+async function pass(what, say) {
+  if (navigator.share) try { await navigator.share(what); return; } catch (err) { if (err.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(what.url); say(T("Link copied")); } catch (err) { say(what.url); }
+}
 const ISSUES = "https://github.com/pervezali1/ICERM/issues/new";
 // "Share" and "Report a mistake" under a word or a saying.
 function foot(name, key, shown) {
   const url = location.origin + location.pathname + link(key).getAttribute("href");
-  const share = el("button", { type: "button", async onclick() {
-    try {
-      if (navigator.share) await navigator.share({ title: name, url });
-      else { await navigator.clipboard.writeText(url); share.textContent = T("Link copied"); }
-    } catch (err) { if (err.name !== "AbortError") share.textContent = url; }
-  } }, T("Share"));
+  const share = el("button", { type: "button", onclick: () => pass({ title: name, url }, t => { share.textContent = t; }) }, T("Share"));
   const report = ISSUES + "?" + new URLSearchParams({ title: `Dictionary: ${name}`, body: `Entry: ${name}\nShown now: ${shown}\n\nWhat should it say?\n` });
   return el("div", { class: "foot" }, share, el("a", { href: report, target: "_blank", rel: "noopener" }, T("Report a mistake (on GitHub)")));
 }
