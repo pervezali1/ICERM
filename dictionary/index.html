@@ -7,11 +7,20 @@
 <meta name="description" content="English to Sindhi and Sindhi to English: meanings, pronunciation, idioms, proverbs and first lessons. Free, and works offline.">
 <meta name="theme-color" content="#842f3d" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#5c1f2b" media="(prefers-color-scheme: dark)">
+<!-- What a messaging app shows under a shared link. It wants whole addresses here. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sindhi Dictionary">
+<meta property="og:description" content="English to Sindhi and Sindhi to English: meanings, pronunciation, idioms, proverbs and first lessons. Free, and works offline.">
+<meta property="og:url" content="https://pervezali1.github.io/ICERM/dictionary/">
+<meta property="og:image" content="https://pervezali1.github.io/ICERM/dictionary/icons/talk-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/talk-192.png">
 <link rel="apple-touch-icon" href="icons/talk-apple-180.png">
 <script>
-// Opened as the installed app: the links to the rest of the website and the Install buttons are hidden.
+// Opened as the installed app: the links to the rest of the website and the Install buttons are hidden, Share stays.
 if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true) document.documentElement.classList.add("installed");
 // The language chosen last time, before anything is drawn: English → Sindhi in English, Sindhi → English in Sindhi.
 (function (root) {
@@ -68,11 +77,14 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
   [data-way="sd"] h1 { margin: 8px 0 0; font-family: Lateef, serif; font-weight: 600; font-size: 46px; line-height: 1; }
   h1 a, header h1 a { color: inherit; font-size: inherit; padding: 0; }
   header .under { color: var(--on-head-soft); font-size: 14px; }
-  .install { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding-block: 6px; padding-inline: 12px 16px; border-radius: 999px; border: 1px solid var(--on-head-soft); background: none; color: var(--on-head); font-size: 15px; font-weight: 600; cursor: pointer; }
-  .install:hover { background: rgba(255, 255, 255, .12); }
+  .acts { display: flex; gap: 8px; }
+  .act, .install { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding-block: 6px; padding-inline: 12px 16px; border-radius: 999px; border: 1px solid var(--on-head-soft); background: none; color: var(--on-head); font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  @media (max-width: 359px) { .acts { gap: 5px; } .act { gap: 5px; padding-inline: 8px; } }
+  .act:hover, .install:hover { background: rgba(255, 255, 255, .12); }
   .install.big { width: 100%; min-height: 48px; border: 0; background: var(--accent); color: var(--on-accent); font-size: 16px; }
   .install.big:hover { background: var(--accent); opacity: .92; }
-  .installed .site, .installed .install, .got .install, .got p.site, .installed .top, .small .top { display: none; }
+  .installed .site, .installed .install, .got .install, .got p.site, .small .top { display: none; }
+  .installed .top { justify-content: flex-end; }
   .small .band { height: 20px; background-size: auto 20px; }
   .small h1 { font-size: 21px; margin: 6px 0 0; }
   [data-way="sd"] .small h1 { font-size: 30px; }
@@ -557,7 +569,7 @@ if (matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
 <body data-view="home">
 <header>
   <div class="in">
-    <div class="top"><a class="site" href="../" data-t="← All apps">← All apps</a><button class="install" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-t="Install app">Install app</span></button></div>
+    <div class="top"><a class="site" href="../" data-t="← All apps">← All apps</a><span class="acts"><button id="share" class="act" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 13.4l6.6 3.7M15.3 6.9l-6.6 3.7M21 5.3a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 18.7a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg><span data-t="Share">Share</span></button><button class="act install" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-t="Install app">Install app</span></button></span></div>
     <div class="band" aria-hidden="true"></div>
     <h1><a href="#" data-t="Sindhi Dictionary">Sindhi Dictionary</a></h1>
     <p class="under"><span class="in-en">English to Sindhi</span><span class="in-sd">سنڌي کان انگريزي</span></p>
