@@ -65,7 +65,10 @@ const Text = (function () {
   const quote = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   function ready(lists) {                       // once: the names as one pattern, the longest first
     const all = Object.keys(lists.name).sort((a, b) => b.length - a.length);
-    return { ...lists, names: new RegExp("(?<![\\w-])(?:" + all.map(quote).join("|") + ")(?![\\w-])", "gi"), swap: Object.entries(lists.use).map(([a, b]) => [new RegExp(`\\b${a}\\b`, "gi"), b]) };
+    // The model writes ک for ڪ in many names; and names that are Sindhi words as well are no sign of a wrong name.
+    const spell = { ...lists.spell }, people = Object.values(lists.people || {});
+    for (const w of people) if (w.includes("ڪ")) spell[w.replace(/ڪ/g, "ک")] ??= w;
+    return { ...lists, spell, alike: new Set(["نور", "صبا", "ڪرن", "شاهه", "خان", "غلام", "سنڌو", "وقار", "اسما", "هما"]), names: new RegExp("(?<![\\w-])(?:" + all.map(quote).join("|") + ")(?![\\w-])", "gi"), swap: Object.entries(lists.use).map(([a, b]) => [new RegExp(`\\b${a}\\b`, "gi"), b]) };
   }
   function hide(text, lists) {
     const kept = [], low = Object.fromEntries(Object.entries(lists.name).map(([k, v]) => [k.toLowerCase(), v]));
@@ -163,9 +166,41 @@ const Text = (function () {
   const END = `(?!${L})`, SHE = [["ندو(?= (?:نه )?(?:آهي|هو)" + END + ")", "ندي"], ["رهيو(?= (?:نه )?(?:آهي|هو)" + END + ")", "رهي"], [`((?:ندي|رهي)(?: نه)?) هو${END}`, "$1 هئي"], [`(?<!${L})(ن?)ٿو${END}`, "$1ٿي"]];
   const HE = [["(?<=[\\u0620-\\u06d3])ندي(?= (?:نه )?(?:آهي|هئي)" + END + ")", "ندو"], ["رهي(?= (?:نه )?(?:آهي|هئي)" + END + ")", "رهيو"], [`((?:ندو|رهيو)(?: نه)?) هئي${END}`, "$1 هو"]];
   const persons = (t, english) => does(does(t, english, "she", MEN, `(?<!${L})هوءَ`, SHE), english, "he", WOMEN, `(?<=^|(?<!${L})(?:جو|۽|ته|پر|تڏهن|جڏهن) )هو`, HE);
+  // Numbers from 11 to 99, who of the family it is, and people's names: a wrong one is worse than a clumsy sentence, and the
+  // English says which one it should be. What cannot be put right counts as a doubt, and the worker takes the Sindhi with fewest.
+  const TEENS = "eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" "), ONES = CLOCK.slice(0, 9);
+  const NUMBER = ("يارهن ٻارهن تيرهن چوڏهن پندرهن سورهن سترهن ارڙهن اوڻيهه ويهه ايڪيهه ٻاويهه ٽيويهه چوويهه پنجويهه ڇويهه ستاويهه اٺاويهه اڻٽيهه ٽيهه ايڪٽيهه ٻٽيهه ٽيٽيهه چوٽيهه پنجٽيهه ڇٽيهه ستٽيهه اٺٽيهه اڻيتاليهه چاليهه ايڪيتاليهه ٻائيتاليهه ٽيتاليهه چوئيتاليهه پنجيتاليهه ڇائيتاليهه ستيتاليهه اٺيتاليهه اڻونجاهه پنجاهه ايڪونجاهه ٻاونجاهه ٽيونجاهه چوونجاهه پنجونجاهه ڇاونجاهه ستونجاهه اٺونجاهه اڻهٺ سٺ ايڪهٺ ٻاهٺ ٽيهٺ چوهٺ پنجهٺ ڇاهٺ ستهٺ اٺهٺ اڻهتر ستر " +
+    "ايڪهتر ٻاهتر ٽيهتر چوهتر پنجهتر ڇاهتر ستهتر اٺهتر اڻاسي اسي ايڪاسي ٻياسي ٽياسي چوراسي پنجاسي ڇهاسي ستاسي اٺاسي اڻانوي نوي ايڪانوي ٻيانوي ٽيانوي چورانوي پنجانوي ڇهانوي ستانوي اٺانوي نوانوي").split(" ");
+  const before = w => w.replace(/هه$/, "هن"), VALUE = new Map(NUMBER.flatMap((w, i) => [[w, i + 11], [before(w), i + 11]]));       // ويهه, but ويهن سالن کان
+  const COUNT = new RegExp(`\\b(?:(${TEENS.join("|")})|(${TENS.join("|")})(?:[- ](${ONES.join("|")}))?)\\b(?!(?:[- ](?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)| o['’]?clock)\\b)`, "gi"), COUNTED = new RegExp(`(?<!${L})(?:${[...VALUE.keys()].sort((a, b) => b.length - a.length).join("|")})(?!${L}| وڳي)`, "g");
+  function numbers(t, english) {                // [the Sindhi, how many numbers of the English it does not have]
+    const has = [...t.matchAll(COUNTED)], lost = [...english.replace(/\bat (?:eleven|twelve)\b/gi, "").matchAll(COUNT)].map(m => m[1] ? TEENS.indexOf(m[1].toLowerCase()) + 11 : TENS.indexOf(m[2].toLowerCase()) * 10 + 20 + (m[3] ? ONES.indexOf(m[3].toLowerCase()) + 1 : 0));
+    const n = lost.length, odd = has.filter(m => { const i = lost.indexOf(VALUE.get(m[0])); if (i >= 0) lost.splice(i, 1); return i < 0; });
+    if (lost.length !== 1 || odd.length !== 1 || has.length !== n) return [t, lost.length];
+    const [{ 0: w, index }] = odd, better = NUMBER[lost[0] - 11];
+    return [t.slice(0, index) + (/[^ر]هن$/.test(w) && VALUE.get(w) > 18 ? before(better) : better) + t.slice(index + w.length), 0];
+  }
+  // [English, how Sindhi can say it, "his ..." in one word]
+  const FAMILY = [["mother|mom|mum|mama|mummy|parents?", "ماءُ?|ماڻس|امان|امڙ|والده", "ماڻس"], ["father|dad|daddy|papa|parents?", "پيءُ?|پڻس|بابا|والد", "پڻس"], ["brothers?", "ڀاءُ?|ڀاڻس|ڀائر(?:ن|و)?|ادا", "ڀاڻس"], ["sisters?", "ڀيڻ|ڀيڻس|ڀيڻ(?:ون|ن|ر|رن)|ادي", "ڀيڻس"],
+    ["wife", "زال|زالس|گهرواري(?:ءَ?)?", "زالس"], ["husband", "مڙس|مڙسس|گهروار[وي]", "مڙسس"], ["sons?", "پٽ|پٽس|پٽ(?:ن|ڙو|ڙي)", "پٽس"], ["daughters?", "ڌيءَ?|ڌيڻس|ڌي(?:ئون|ئن|ئرون|ئرن)", "ڌيڻس"]].map(([a, b, c]) => [new RegExp(`\\b(?:${a})\\b`, "i"), new RegExp(`(?<!${L})(?:${b})(?!${L})`), new RegExp(`(?<!${L})${c}(?!${L})`, "g"), c]);
+  const strangers = (t, english) => FAMILY.slice(0, 4).filter(([en, , one]) => t.search(one) >= 0 && !en.test(english));      // ڀاڻس where nobody has a brother
+  function family(t, english) {
+    const odd = strangers(t, english), lost = FAMILY.filter(([en, any]) => en.test(english) && !any.test(t));
+    return odd.length === 1 && lost.length === 1 ? t.replace(odd[0][2], lost[0][3]) : t;
+  }
+  function people(t, english, lists) {          // [the Sindhi, how many names of people are not in it]
+    const all = Object.entries(lists.people || {}), here = (x, w) => new RegExp(`(?<!${L})${w}(?!${L})`).test(x);
+    const want = [...new Set(all.filter(([en]) => new RegExp(`\\b${en}\\b`).test(english)).map(x => x[1]))], lost = want.filter(w => !here(t, w));
+    if (lost.length !== 1) return [t, lost.length];
+    const odd = [...new Set(all.map(x => x[1]))].filter(w => !want.includes(w) && here(t, w));
+    return odd.length === 1 && !lists.alike?.has(odd[0]) ? [t.replace(new RegExp(`(?<!${L})${odd[0]}(?!${L})`, "g"), lost[0]), 0] : [t, 1];
+  }
+  const doubts = (t, english, lists) => numbers(t, english)[1] + people(t, english, lists)[1] + strangers(t, english).length;
+  // "I kept waiting" is مان انتظار ڪندو رهيس: رهيو there is somebody else
+  const mine = t => t.replace(new RegExp(`((?<!${L})مان(?= )[^.،؟!”“"]*?ند)(و رهيو|ي رهي)(?!${L}| (?:نه )?(?:${IS}|هجان|هوندس))`, "g"), (m, a, b) => a + (b[0] === "و" ? "و رهيس" : "ي رهيس"));
   function right(t, english, lists) {
     for (const [word, wrong, better] of lists.when) if (new RegExp(`\\b(?:${word})\\b`, "i").test(english)) t = t.replace(new RegExp(`(?<![\\u0620-\\u06ff])(?:${wrong})(?![\\u0620-\\u06ff])`, "g"), better);
-    return persons(times(now(t, english), english), english);
+    return mine(persons(times(now(family(numbers(people(t, english, lists)[0], english)[0], english), english), english), english));
   }
   // Quotation marks in pairs, as Sindhi books print them. The first can be the end of what somebody began to say before.
   function quotes(t, english) {
@@ -180,11 +215,17 @@ const Text = (function () {
   function sindhi(raw, kept, english, lists) {
     let t = every(every(raw.replace(/▁/g, " "), LETTERS), JOIN).trim();
     t = t.replace(/(\S+) (?:بجه|بجي|بجا)( تي)?(?= |[.،؟!]|$)/g, (m, n) => HOURS[n] ? HOURS[n] + " وڳي" : /\d$/.test(n) || Object.values(HOURS).includes(n) ? n + " وڳي" : m);
-    t = t.replace(/[\u0620-\u06d3\u0610-\u061a\u064b-\u065f]+/g, w => lists.spell[w] || (/.[يو]ء$/.test(w) ? w + "َ" : w)).replace(/پئي پئي/g, "پئي");
+    t = t.replace(/[\u0620-\u06d3\u0610-\u061a\u064b-\u065f]+/g, w => lists.spell[w] || (/.[يو]ء$/.test(w) ? w + "َ" : /جانء$/.test(w) ? w + "ِ" : w)).replace(/پئي پئي/g, "پئي").replace(/هن هين(?![\u0620-\u06ff])/g, "هين");
+    if (!/[()]/.test(english)) t = t.replace(/ ?[()]/g, "");
+    // Two old men are ٻه پوڙها, but it is ٻن پوڙهن تي
+    t = t.replace(/(?<![\u0620-\u06ff])(ٻه|ٽي|چار|پنج|ڇهه|ست|اٺ|ڏهه)(?=(?: (?:ٽي|چار|پنج|[\u0620-\u06ff]+ن))? (?!مون |هن |هنن |ان |انهن |جن |پاڻ )[\u0620-\u06ff]+ن (?:تي|کي|کان|سان|وٽ|۾|لاءِ|ج[ويا]|جون)(?![\u0620-\u06ff]))/g, w => ({ "ٻه": "ٻن", "ٽي": "ٽن", "چار": "چئن", "پنج": "پنجن", "ڇهه": "ڇهن", "ست": "ستن", "اٺ": "اٺن", "ڏهه": "ڏهن" })[w]);
     // Each sentence by its own English, where both sides have as many: "the boys" is no reason to change پٽ in the next one
     const cut = (x, ends) => x.match(new RegExp(`[^${ends}]+(?:[${ends}]+|$)`, "g")) || [], mine = cut(english.replace(/\b(mr|mrs|ms|dr)\./gi, "$1"), ".!?…"), parts = cut(t, ".!؟…");
     t = mine.length === parts.length ? parts.map((x, i) => /^["\s]*/.exec(x)[0] + right(x.replace(/^["\s]+/, ""), mine[i], lists)).join("") : right(t, english, lists);
-    t = close(quotes(t, english).replace(/ +([.،؟!])/g, "$1").trim());
+    for (const [, , one] of strangers(t, english)) t = t.replace(one, "هن");
+    // "...," she said. "..." : Sindhi says who it was at one end, so that there is nothing left between the two quotations
+    const twice = /["”]\s+["“]/.test(english);
+    t = close((x => twice ? x : x.replace(/([.؟!…])“\s*”/g, "$1 "))(quotes(t, english)).replace(/ +([.،؟!])/g, "$1").trim());
     t = t.replace(/<\s*ID\s*(\d)\s*>?/gi, (m, n, at, all) => { const x = kept[n - 1]; return !x ? "" : ` ${AFTER.test(all.slice(at + m.length).trim()) ? x[1] : x[0]} `; });
     t = t.replace(/وڳي\s+تي(?= )/g, "وڳي").replace(/([(”])\s+/g, "$1").replace(/\s+([.،؟!:؛)“])/g, "$1").replace(/\s+/g, " ").trim();
     const end = /([.!?])["”’')\]]*$/.exec(english.trim());
@@ -199,6 +240,6 @@ const Text = (function () {
   const ends = t => (t.match(/[.؟?!…]+["“”’)]*(?=\s|$)/g) || []).length;
   const full = (sindhi, english) => { const n = count(sindhi) / count(english.join(" ")); return ends(sindhi) >= english.filter(t => ends(t) && count(t) > 1).length && n > .5 && n < 1.8; };
 
-  return { key, sentences, paragraphs, together, ready, hide, plain, splitter, sindhi, whole, full };
+  return { key, sentences, paragraphs, together, ready, hide, plain, splitter, sindhi, whole, full, doubts };
 })();
 if (typeof module !== "undefined") module.exports = Text;

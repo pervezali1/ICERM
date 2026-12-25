@@ -302,7 +302,7 @@ test("the sentences of a paragraph are read together, in parts of about the same
 });
 test("the paragraphs of a Sindhi reader come back word for word, and the translator learnt from clean Sindhi", () => {
   const [whole, alone] = fs.readFileSync(path.join(__dirname, "../tools/paragraphs.txt"), "utf8").replace(/^#.*\n/gm, "").split("== sentences\n"), paragraphs = whole.trim().split(/\n\s*\n/).map(p => p.split("\n").map(l => l.split(" | ")));
-  for (const p of paragraphs.slice(0, 7)) {
+  for (const p of paragraphs.slice(0, 8)) {
     const key = Text.key(p.map(l => l[0]).join(" "));
     assert.strictEqual(lists.say[key], p.map(l => l[1]).join(" "));
     assert.ok(lists.checked.includes(key));
@@ -406,8 +406,39 @@ test("a Sindhi reader's own sentences are kept, and how something is going now i
   assert.strictEqual(right("توهان جو ڪم ڪيئن هلندو آهي؟", "How is your work going?"), "توهان جو ڪم ڪيئن پيو هلي؟");
   assert.strictEqual(right("هي گاڏي ڪيئن هلندي آهي؟", "How does this car run?"), "هي گاڏي ڪيئن هلندي آهي؟");
 });
+test("numbers, names and the family are those of the English, and the Sindhi with fewest doubts can be told", () => {
+  const right = (raw, t) => Text.sindhi(raw, [], t, names), doubts = (raw, t) => Text.doubts(right(raw, t), t, names);
+  for (const [english, model, want] of [
+    ["She taught there for thirty-five years.", "هن اتي پنجيتاليهه سال پڙهايو ۔", "هن اتي پنجٽيهه سال پڙهايو."],
+    ["They were together for fifty years.", "هو ٽيهن سالن کان پوءِ به گڏ هئا ۔", "هو پنجاهن سالن کان پوءِ به گڏ هئا."],
+    ["He is fifteen, his sister is twenty.", "هو پندرهن سالن جو ، سندس ڀيڻ ويهن سالن جي آهي ۔", "هو پندرهن سالن جو، سندس ڀيڻ ويهن سالن جي آهي."],
+    ["The meeting is at eleven o'clock, with twenty people.", "گڏجاڻي يارهين وڳي ويهن ماڻهن سان آهي ۔", "گڏجاڻي يارهين وڳي ويهن ماڻهن سان آهي."],
+    ["Zara lives in the city.", "ندا شهر ۾ رهندي آهي ۔", "زارا شهر ۾ رهندي آهي."],
+    ["Nida and Zara are friends.", "ندا ۽ زارا ساهيڙيون آهن ۔", "ندا ۽ زارا ساهيڙيون آهن."],
+    ["I kept waiting for you.", "مان تنهنجو انتظار ڪندو رهيو ۔", "مان تنهنجو انتظار ڪندو رهيس."],
+    ["He kept saying that I was right.", "هو چوندو رهيو ته مان صحيح آهيان ۔", "هو چوندو رهيو ته مان صحيح آهيان."],
+    ["It is his fortieth birthday.", "اڄ سندس چاليهن ہين سالگره آهي ۔", "اڄ سندس چاليهين سالگرهه آهي."],
+    ['"You left it," she said. "I wondered."', '" تو اها ڇڏي هئي ۔ " " مان سوچيو پئي ، " هن چيو ۔', "”تو اها ڇڏي هئي. مان سوچيو پئي،“ هن چيو."],
+    ['"Who is it?" "It is me."', '" ڪير آهي ؟ " " مان آهيان ۔ "', "”ڪير آهي؟“ ”مان آهيان.“"],
+    ["He noticed two old men.", "سندس نظر ٻه پوڙهن تي پئي ۔", "سندس نظر ٻن پوڙهن تي پئي."],
+    ["Two men talked to me.", "ٻه ماڻهو مون سان ڳالهائڻ لڳا ۔", "ٻه ماڻهو مون سان ڳالهائڻ لڳا."],
+    ["\"I'm sorry,\" he said.", 'هن چيو ، " معاف ڪجو ) ۔ "', "هن چيو، ”معاف ڪجو.“"],
+    ["He's only saying that because he is angry.", "هيء ته رڳو ان ڪري ائين پيو چوي ، جو ڪاوڙيل آهي ۔", "هيءُ ته رڳو ان ڪري ائين پيو چوي، جو ڪاوڙيل آهي."],
+    ["He went home for good.", "هو فائدي لاءِ گهر ويو ۔", "هو هميشه لاءِ گهر ويو."],
+    ["Bring the picture of my wife.", "منهنجي گهرواري جي تصوير آڻ ۔", "منهنجي گهرواريءَ جي تصوير آڻ."],
+    ["Kamran came.", "کامران آيو ۔", "ڪامران آيو."],
+    ["His wife laughed.", "ڀاڻس کلي ۔", "زالس کلي."],
+    ["Her husband asked her to wait.", "ڀاڻس کيس ترسڻ لاءِ چيو ۔", "مڙسس کيس ترسڻ لاءِ چيو."],
+    ['"Come here," she said.', '" هيڏانهن اچ ، " ڀاڻس چيو ۔', "”هيڏانهن اچ،“ هن چيو."],
+    ["Her brother told her mother.", "ڀاڻس ماڻس کي ٻڌايو ۔", "ڀاڻس ماڻس کي ٻڌايو."],
+    ["He forgot their anniversary.", "کانئس ورسي وسري وئي ۔", "کانئس شاديءَ جي سالگرهه وسري وئي."],
+    ["It is the anniversary of his death.", "اڄ سندس ورسي آهي ۔", "اڄ سندس ورسي آهي."],
+  ]) { assert.strictEqual(right(model, english), want); assert.strictEqual(doubts(model, english), 0, english); }
+  assert.strictEqual(doubts("هو گهڻا سال گڏ رهيا ۔", "They lived together for fifty years."), 1);
+  assert.strictEqual(doubts("هوءَ شهر ۾ رهندي آهي ۔", "Zara lives in the city."), 1);
+});
 test("the translator's lists are clean Sindhi, and no correction undoes another", () => {
-  const all = [...Object.values(lists.say), ...Object.values(lists.name).flat(), ...lists.when.map(x => x[2]), ...Object.values(lists.spell)];
+  const all = [...Object.values(lists.say), ...Object.values(lists.name).flat(), ...Object.values(lists.people), ...lists.when.map(x => x[2]), ...Object.values(lists.spell)];
   for (const t of all) { assert.match(t, /^(?:[\u0600-\u06ff ،؟!.”“]|\$1)+$/, t); assert.doesNotMatch(t, /[\u06cc\u06d2\u06c1\u06be\u0643]/, t); }
   for (const k of Object.keys(lists.say)) assert.strictEqual(Text.key(k), k);
   for (const t of Object.values(lists.spell)) assert.ok(!lists.spell[t], t);

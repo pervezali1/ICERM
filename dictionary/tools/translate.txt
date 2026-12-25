@@ -4,6 +4,7 @@
 # say    a whole sentence | its Sindhi. Used in place of the model, and without downloading it
 # say+   the same, in the words of a Sindhi reader: the page does not call it unchecked
 # name   a name | its Sindhi | the form before ۾, کي, جو and so on, if it has another one
+# person the name of a person | its Sindhi. The model writes these itself, and the page checks that it wrote the right one
 # use    a word that the model gets wrong | a word of the same meaning that it knows
 # when   English words | what the model writes | what it should be
 # spell  a spelling of the model | the usual one, wherever it stands
@@ -119,9 +120,9 @@ say well done | شاباس
 say very good | تمام سٺو
 say congratulations | مبارڪ هجي
 say congratulations on your wedding | شاديءَ جي مبارڪ هجي
-say happy birthday | سالگره مبارڪ هجي
-say happy birthday to you | توهان کي سالگره مبارڪ هجي
-say happy anniversary | شاديءَ جي سالگره مبارڪ هجي
+say happy birthday | سالگرهه مبارڪ هجي
+say happy birthday to you | توهان کي سالگرهه مبارڪ هجي
+say happy anniversary | شاديءَ جي سالگرهه مبارڪ هجي
 say happy new year | نئون سال مبارڪ هجي
 say eid mubarak | عيد مبارڪ
 say happy eid | عيد مبارڪ
@@ -199,7 +200,152 @@ say+ my father often used to tell me that money could be earned again but lost t
 say+ when nadia failed her examination she locked herself in her room and refused to speak to anyone. her mother gently knocked on the door and said my dear daughter failing an examination does not mean that you have failed in life. take a little rest learn from your mistakes and try again. remember even the strongest trees were once tiny seeds | جڏهن ناديا امتحان ۾ ناپاس ٿي، تڏهن پاڻ کي ڪمري ۾ بند ڪري ڇڏيائين ۽ ڪنهن سان به ڳالهائڻ کان انڪار ڪيائين. ماڻس آهستي در کڙڪايو ۽ چيائين، ”منهنجي مٺڙي ڌيءَ، امتحان ۾ ناپاس ٿيڻ جو مطلب اهو ڪونهي ته تون زندگيءَ ۾ به ناڪام ٿي وئي آهين. ٿورو آرام ڪر، پنهنجين غلطين مان سبق سک ۽ وري ڪوشش ڪر. ياد رک، اڄ جيڪي وڏا ۽ مضبوط وڻ ڏسين ٿي، سي به ڪڏهن ننڍڙا ٻج هئا.“
 say+ if i had known that you were coming today i would have gone to the railway station to receive you maryam told her brother. he laughed and replied i sent you a message yesterday but you didn't even bother to reply. maryam checked her phone and burst out laughing. you should have checked the number before sending the message. you sent it to yourself | ”جيڪڏهن مون کي خبر هجي ها ته تون اڄ پيو اچين، ته مان توکي وٺڻ لاءِ ريلوي اسٽيشن تي اچان ها،“ مريم پنهنجي ڀاءُ کي چيو. ڀاڻس کلي وراڻيو، ”مون ته توکي ڪالهه ئي نياپو موڪليو هو، پر تو جواب ڏيڻ جي به تڪليف نه ڪئي.“ مريم سندس موبائل ڏٺو ته کل ۾ ٻڏي وئي. ”نياپو موڪلڻ کان اڳ نمبر ته ڏسين ها! تو ته پنهنجو نياپو پاڻ ڏانهن ئي موڪلي ڇڏيو آهي!“
 say+ one evening an old man was planting a mango tree beside his house. his grandson asked him grandfather this tree will take years to bear fruit. will you even be here to taste its mangoes? the old man smiled placed his hand on the boy's shoulder and said my son we have been eating the fruit of trees planted by others. now it is our turn to plant something for those who will come after us | هڪڙي شام جو هڪ پوڙهو پنهنجي گهر جي ڀرسان انب جو ٻوٽو پوکي رهيو هو. سندس پوٽي پڇيس، ”ڏاڏا، هن وڻ کي ميوو ڏيڻ ۾ ته ڪيترائي سال لڳندا. تون تيستائين جيئرو به هوندين جو هن جا انب کائيندين؟“ پوڙهي مرڪي ٻار جي ڪلهي تي هٿ رکيو ۽ چيائين، ”ابا، پاڻ هيترا سال ٻين جي پوکيل وڻن جا ميوا کائيندا رهيا آهيون. هاڻي پاڻ وارو آهي ته انهن لاءِ ڪجهه پوکيون، جيڪي اسان کان پوءِ ايندا.“
+say+ last night while walking around fsu's campus sara noticed an elderly couple sitting on a bench beneath a large oak tree. they were holding hands and laughing as if they had just met. curious she asked them how long they had been married. the old man smiled and replied almost fifty years but she still makes me feel like the luckiest man in the world. his wife gently squeezed his hand and said don't believe everything he tells you. he's only saying that because he forgot our anniversary yesterday! as sara walked away she couldn't help smiling and wondering whether she would ever find someone who could make her laugh even after fifty years together | گذريل رات سارا ايف ايس يو جي ڪيمپس ۾ سير ڪري رهي هئي ته سندس نظر هڪ بزرگ جوڙي تي پئي، جيڪو بلوط جي هڪ وڏي وڻ هيٺان بينچ تي ويٺو هو. ٻنهي هڪٻئي جو هٿ جهليو هو ۽ ائين پئي کليا، ڄڻ ته هينئر ئي پهريون ڀيرو مليا هجن. سارا کان رهيو نه ٿيو، سو کانئن پڇيائين، ”اوهان جي شاديءَ کي ڪيترا سال ٿيا آهن؟“ بزرگ مرڪي وراڻيو، ”لڳ ڀڳ پنجاهه سال، پر اڄ به هن جي ڪري مون کي ائين ٿو لڳي، ڄڻ مان دنيا جو سڀ کان خوشنصيب ماڻهو هجان.“ سندس گهرواريءَ نرميءَ سان هن جو هٿ دٻائيندي چيو، ”هن جي هر ڳالهه تي ويساهه نه ڪجانءِ. هيءُ ته رڳو ان ڪري ائين پيو چوي، جو ڪالهه اسان جي شاديءَ جي سالگرهه کانئس وسري وئي هئي!“ سارا اتان اڳتي وڌي ته سندس چپن تي بي اختيار مرڪ اچي وئي. هوءَ دل ئي دل ۾ سوچڻ لڳي، ”ڇا مون کي به ڪڏهن ڪو اهڙو ساٿي ملندو، جيڪو پنجاهه سال گڏ گذارڻ کان پوءِ به مون کي ائين ئي کلائي سگهندو؟“
 
+person Zara | زارا
+person Zainab | زينب
+person Hina | حنا
+person Rabia | رابعه
+person Sara | سارا
+person Sarah | سارا
+person Saira | سائره
+person Amina | آمنه
+person Nadia | ناديا
+person Fatima | فاطمه
+person Ayesha | عائشه
+person Aisha | عائشه
+person Mariam | مريم
+person Maryam | مريم
+person Khadija | خديجه
+person Sana | ثنا
+person Sanam | صنم
+person Sadia | سعديه
+person Samina | ثمينا
+person Shabana | شبانه
+person Shazia | شازيه
+person Farzana | فرزانه
+person Rukhsana | رخسانه
+person Rehana | ريحانه
+person Rubina | روبينه
+person Nasreen | نسرين
+person Yasmeen | ياسمين
+person Yasmin | ياسمين
+person Parveen | پروين
+person Kiran | ڪرن
+person Komal | ڪومل
+person Mehwish | مهوش
+person Maria | ماريه
+person Marvi | مارئي
+person Marui | مارئي
+person Sassui | سسئي
+person Sindhu | سنڌو
+person Nida | ندا
+person Noor | نور
+person Saba | صبا
+person Salma | سلمه
+person Sumaira | سميرا
+person Sidra | سدره
+person Uzma | عظمه
+person Zubaida | زبيده
+person Bilqees | بلقيس
+person Bushra | بشرا
+person Fauzia | فوزيه
+person Fozia | فوزيه
+person Iqra | اقرا
+person Laiba | لائبه
+person Lubna | لبنا
+person Mahnoor | ماهه نور
+person Naila | نائله
+person Najma | نجمه
+person Nazia | نازيه
+person Asma | اسما
+person Anum | انعم
+person Alina | علينا
+person Benazir | بينظير
+person Tahira | طاهره
+person Tania | تانيه
+person Humaira | حميرا
+person Huma | هما
+person Hajra | هاجره
+person Hafsa | حفصه
+person Jamila | جميله
+person Shaista | شائسته
+person Shahida | شاهده
+person Kamran | ڪامران
+person Imran | عمران
+person Danish | دانش
+person Ali | علي
+person Ahmed | احمد
+person Ahmad | احمد
+person Bilal | بلال
+person Hassan | حسن
+person Hasan | حسن
+person Hussain | حسين
+person Usman | عثمان
+person Umar | عمر
+person Omar | عمر
+person Karim | ڪريم
+person Kareem | ڪريم
+person Rahim | رحيم
+person Raheem | رحيم
+person Aslam | اسلم
+person Akram | اڪرم
+person Akbar | اڪبر
+person Asif | آصف
+person Arif | عارف
+person Adnan | عدنان
+person Amir | عامر
+person Aamir | عامر
+person Anwar | انور
+person Ashraf | اشرف
+person Ayaz | اياز
+person Bashir | بشير
+person Faisal | فيصل
+person Farhan | فرحان
+person Fahad | فهد
+person Farooq | فاروق
+person Ghulam | غلام
+person Hamid | حامد
+person Haris | حارث
+person Hamza | حمزه
+person Ibrahim | ابراهيم
+person Irfan | عرفان
+person Ismail | اسماعيل
+person Jamal | جمال
+person Javed | جاويد
+person Junaid | جنيد
+person Kashif | ڪاشف
+person Khalid | خالد
+person Mansoor | منصور
+person Majid | ماجد
+person Mustafa | مصطفيٰ
+person Nadeem | نديم
+person Nasir | ناصر
+person Naveed | نويد
+person Nawaz | نواز
+person Omer | عمر
+person Qasim | قاسم
+person Rafiq | رفيق
+person Rashid | راشد
+person Rizwan | رضوان
+person Saeed | سعيد
+person Sajid | ساجد
+person Saleem | سليم
+person Salman | سلمان
+person Shahid | شاهد
+person Sohail | سهيل
+person Tariq | طارق
+person Waqar | وقار
+person Waseem | وسيم
+person Yasir | ياسر
+person Yousuf | يوسف
+person Yusuf | يوسف
+person Zahid | زاهد
+person Zaheer | ظهير
+person Zubair | زبير
+person Sachal | سچل
+person Punhal | پنهل
+person Mumtaz | ممتاز
 name Karachi | ڪراچي
 name Larkana | لاڙڪاڻو | لاڙڪاڻي
 name Thatta | ٺٽو | ٺٽي
@@ -388,7 +534,7 @@ spell سينا | فوج
 spell ڊڻ | ڊپ
 spell پليز | مهرباني ڪري
 spell ويئي | وئي
-spell سالگراه | سالگره
+spell سالگراه | سالگرهه
 spell ڊيان | ڏيان
 spell ڊيو | ڏيو
 spell ڊئي | ڏئي
@@ -449,8 +595,6 @@ when (?<!rain.*)(?:wind|breeze) | وسند([ويا]) | گهلند$1
 # Nouns in ي have a ءَ before a postposition, as the Sindhi reader writes: زندگيءَ جا، ڇوڪريءَ کي
 when \w+ | (شاد|خوش|زندگ|نوڪر|ايماندار|دوست|بيمار|غريب|آزاد|گرم|سرد|گاڏ|ٻيڙ|مان|ڀاڄ|مٽ|پاڻ|ٻڪر|ٻل|مڇ|ڪرس|ڇر|ڇٽ|چاٻ|در|پٺ|ٻن|ند|لومڙ|ڪهاڻ|ڪاوڙ|لائبرير|يونيورسٽ|انگريز|سنڌ|مهربان|تيار|هار|درز|سپاه|شڪار)ي(?= (?:۾|کي|کان|تي|سان|وٽ|تائين|ڏانهن|لاءِ|جو|جي|جا|جون)) | $1يءَ
 when (?<!\bboys?\b.*)girl(?!.*\bboy) | ڇوڪري(?= (?:کي|کان|تي|سان|وٽ|ڏانهن|لاءِ|جو|جي|جا|جون)) | ڇوڪريءَ
-spell ڏجانء | ڏجانءِ
-spell اچجانء | اچجانءِ
 when \w+ | ([\u0620-\u06ff]+ي)ائين(?= هئي) | $1
 when boiled | ابهرا | اوٻاريل
 when blessings? | آشيرواد | دعائون
@@ -466,3 +610,11 @@ when danc\w+ | ناچ ڪرڻ | نچڻ
 when danc\w+ | نچڻ ڪرڻ | نچڻ
 spell آئسکريم | آئسڪريم
 when (?:do not|don't) (?:lift|carry|pick) | نه کڻڻ | نه کڻ
+
+# From a paragraph about an old couple (25 December 2026): ورسي is the day somebody died
+when ^(?!.*\b(?:death|died|dead|passed away|martyr\w*|saint|shrine|urs)\b).*anniversary.* | (?:شاديءَ جي )?(?:ورسي|سالگر[هھ]?)(?:ءَ)? | شاديءَ جي سالگرهه
+when clock tower | ڪلاڪ جي مينار | گهنٽا گهر
+spell سالگره | سالگرهه
+when for good | فائدي لاءِ | هميشه لاءِ
+when wife | گهرواري(?= (?:ج[ويا]|جون|کي|کان|سان|تي|وٽ|لاءِ)(?![\u0620-\u06ff])) | گهرواريءَ
+when he(?:['’]s| is)? (?:only|just) | هيءَ(?= ته) | هيءُ

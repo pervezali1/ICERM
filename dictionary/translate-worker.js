@@ -92,18 +92,20 @@ async function one(sentence, id, soFar) {
   if (!/\p{L}/u.test(text.replace(/<ID\d>/g, ""))) return Text.sindhi(text, kept, sentence, lists);
   let raw = await inSindhi(text, id, soFar && ((raw, n) => soFar(Text.sindhi(raw, kept, sentence, lists), n)));
   if (raw === null) return "";
-  if (!Text.whole(raw, kept)) raw = await inSindhi(sentence, id) ?? raw;      // a name got lost: let the model read it as it is
-  return Text.sindhi(raw, kept, sentence, lists);
+  if (!Text.whole(raw[0], kept)) raw = await inSindhi(sentence, id) ?? raw;      // a name got lost: let the model read it as it is
+  // Of the few that it found, the likeliest one that has the numbers, the names and the family of the English
+  const all = raw.map(r => Text.sindhi(r, kept, sentence, lists)), doubt = all.map(t => Text.doubts(t, sentence, lists));
+  return all[doubt.indexOf(Math.min(...doubt))];
 }
 
-// The model's Sindhi for a text, null when a newer one has come in. soFar hears of every sentence that is finished.
+// What the model finds in Sindhi for a text, the likeliest first, null when a newer one has come in. soFar hears of every sentence that is finished.
 async function inSindhi(text, id, soFar) {
   let n = 0;
   const found = await search([...start, ...cut(Text.plain(text)), model.end], id, soFar && (t => {
     const ready = t.map(w => words[w]).join("").match(/[^۔؟!]*[۔؟!]+(?:▁"(?=▁|$))?/g) || [];
     if (ready.length > n) soFar(ready.join(""), n = ready.length);
   }));
-  return found && found[0].t.map(w => words[w]).join("");
+  return found && found.map(f => f.t.map(w => words[w]).join(""));
 }
 // What to change in an English sentence, null when nothing.
 async function better(sentence, id) {
