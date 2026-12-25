@@ -1,6 +1,6 @@
 # English with natural Sindhi, from which the translator learns (teach.py). One sentence a line, an empty line between two
-# paragraphs. The first seven paragraphs and the last 46 lines are the words of a Sindhi reader, sent as the pattern for all
-# others (24 December 2026). The rest was written by Claude, an AI, after that pattern, and no Sindhi reader has checked it.
+# paragraphs. The first eight paragraphs and the last 46 lines are the words of a Sindhi reader, sent as the pattern for all
+# others (24 and 25 December 2026). The rest was written by Claude, an AI, after that pattern, and no Sindhi reader has checked it.
 
 Yesterday, Sara told her younger brother that she was too tired to go to the village fair. | ڪالهه سارا پنهنجي ننڍي ڀاءُ کي ٻڌايو ته هوءَ ايتري ته ٿڪجي پئي هئي، جو ڳوٺ جي ميلي تي وڃڻ جي همت ئي ڪانه هيس.
 However, when he reminded her that their maternal grandfather had promised to meet them there, she changed her mind. | پر جڏهن ڀاءُ کيس ياد ڏياريو ته سندن نانو ساڻن اُتي ملڻ جو واعدو ڪري چڪو هو، تڏهن سارا پنهنجو ارادو بدلائي ڇڏيو.
@@ -39,6 +39,14 @@ His grandson asked him, "Grandfather, this tree will take years to bear fruit. |
 Will you even be here to taste its mangoes?" | تون تيستائين جيئرو به هوندين جو هن جا انب کائيندين؟“
 The old man smiled, placed his hand on the boy's shoulder, and said, "My son, we have been eating the fruit of trees planted by others. | پوڙهي مرڪي ٻار جي ڪلهي تي هٿ رکيو ۽ چيائين، ”ابا، پاڻ هيترا سال ٻين جي پوکيل وڻن جا ميوا کائيندا رهيا آهيون.
 Now it is our turn to plant something for those who will come after us." | هاڻي پاڻ وارو آهي ته انهن لاءِ ڪجهه پوکيون، جيڪي اسان کان پوءِ ايندا.“
+
+Last night, while walking around FSU’s campus, Sara noticed an elderly couple sitting on a bench beneath a large oak tree. | گذريل رات سارا ايف ايس يو جي ڪيمپس ۾ سير ڪري رهي هئي ته سندس نظر هڪ بزرگ جوڙي تي پئي، جيڪو بلوط جي هڪ وڏي وڻ هيٺان بينچ تي ويٺو هو.
+They were holding hands and laughing as if they had just met. | ٻنهي هڪٻئي جو هٿ جهليو هو ۽ ائين پئي کليا، ڄڻ ته هينئر ئي پهريون ڀيرو مليا هجن.
+Curious, she asked them how long they had been married. | سارا کان رهيو نه ٿيو، سو کانئن پڇيائين، ”اوهان جي شاديءَ کي ڪيترا سال ٿيا آهن؟“
+The old man smiled and replied, “Almost fifty years, but she still makes me feel like the luckiest man in the world.” | بزرگ مرڪي وراڻيو، ”لڳ ڀڳ پنجاهه سال، پر اڄ به هن جي ڪري مون کي ائين ٿو لڳي، ڄڻ مان دنيا جو سڀ کان خوشنصيب ماڻهو هجان.“
+His wife gently squeezed his hand and said, “Don’t believe everything he tells you. | سندس گهرواريءَ نرميءَ سان هن جو هٿ دٻائيندي چيو، ”هن جي هر ڳالهه تي ويساهه نه ڪجانءِ.
+He’s only saying that because he forgot our anniversary yesterday!” | هيءُ ته رڳو ان ڪري ائين پيو چوي، جو ڪالهه اسان جي شاديءَ جي سالگرهه کانئس وسري وئي هئي!“
+As Sara walked away, she couldn't help smiling and wondering whether she would ever find someone who could make her laugh even after fifty years together. | سارا اتان اڳتي وڌي ته سندس چپن تي بي اختيار مرڪ اچي وئي. هوءَ دل ئي دل ۾ سوچڻ لڳي، ”ڇا مون کي به ڪڏهن ڪو اهڙو ساٿي ملندو، جيڪو پنجاهه سال گڏ گذارڻ کان پوءِ به مون کي ائين ئي کلائي سگهندو؟“
 
 My uncle has a small shop in the city. | منهنجي چاچي جو شهر ۾ هڪ ننڍڙو دڪان آهي.
 He opens it at eight in the morning and closes it late at night. | هو صبح جو اٺين وڳي دڪان کوليندو آهي ۽ رات جو دير سان بند ڪندو آهي.
@@ -732,6 +740,500 @@ He used to light it every evening when the sun had set. | هو روز شام ج�
 "Somebody may be on the road," he used to say, "and he should see that there is a house here." | چوندو هو، ”متان ڪو واٽهڙو هجي، کيس خبر پوي ته هتي گهر آهي.“
 Now we have electricity, but my mother still lights the old lamp. | هاڻي اسان وٽ بجلي آهي، پر امان اڃا به اهو پراڻو ڏيو ٻاريندي آهي.
 When I ask her why, she only smiles. | جڏهن کانئس سبب پڇندو آهيان ته رڳو مرڪي ڏيندي آهي.
+
+Yesterday evening, while walking along the canal, Hassan noticed an old woman feeding the birds. | ڪالهه شام جو حسن واهه جي ڪناري سان گهمي رهيو هو ته سندس نظر هڪ پوڙهي عورت تي پئي، جيڪا پکين کي داڻو وجهي رهي هئي.
+She was talking to them as if they were her children. | هوءَ ساڻن ائين ڳالهائي رهي هئي، ڄڻ سندس ٻار هجن.
+Curious, he asked her how long she had been coming there. | حسن کان رهيو نه ٿيو، سو کانئس پڇيائين ته هتي ڪيترن سالن کان ايندي آهين.
+The old woman smiled and replied, "Since my husband died, almost twelve years ago." | پوڙهيءَ مرڪي وراڻيو، ”جڏهن کان منهنجو مڙس گذاري ويو آهي، لڳ ڀڳ ٻارهن سال ٿيا آهن.“
+"He used to feed them every day," she said softly. | هن آهستي چيو، ”هو روز کين داڻو وجهندو هو.“
+"They make me feel that he is still sitting beside me." | ”هنن جي ڪري مون کي ائين لڳندو آهي، ڄڻ هو اڃا به منهنجي ڀرسان ويٺو هجي.“
+As Hassan walked home, he couldn't help thinking about his own grandmother. | گهر موٽندي حسن کي بي اختيار پنهنجي ڏاڏي ياد اچي وئي.
+
+My parents celebrated their thirtieth wedding anniversary last Sunday. | گذريل آچر تي منهنجي ماءُ پيءُ پنهنجي شاديءَ جي ٽيهين سالگرهه ملهائي.
+My father had forgotten to buy a present, as he does every year. | بابا کان هر سال وانگر هن ڀيري به تحفو وٺڻ وسري ويو هو.
+My mother pretended to be angry, but we all knew that she was not. | امان ڪوڙي ڪاوڙ ڏيکاري، پر اسان سڀني کي خبر هئي ته هوءَ ڪاوڙيل ناهي.
+"What did you bring me?" she asked him. | امان کانئس پڇيو، ”مون لاءِ ڇا آندو اٿئي؟“
+He took her hand and said, "I brought you thirty years of my life." | بابا سندس هٿ جهلي چيو، ”مون توکي پنهنجي حياتيءَ جا ٽيهه سال ڏنا آهن.“
+Everyone clapped, and my mother couldn't help laughing. | سڀني تاڙيون وڄايون ۽ امان پنهنجي کل روڪي نه سگهي.
+"You always have an answer for everything," she said. | چيائين، ”تو وٽ هر ڳالهه جو جواب هوندو آهي.“
+
+An old farmer and his wife were sitting in front of their house after a long day. | هڪ پوڙهو هاري ۽ سندس گهرواري سڄي ڏينهن جي پورهئي کان پوءِ گهر جي سامهون ويٺا هئا.
+Their feet were covered with dust, and their hands were rough from work. | سندن پير مٽيءَ سان ڀريل هئا ۽ پورهئي ڪري هٿ کهرا ٿي ويا هئا.
+"Do you remember the first house we lived in?" the farmer asked. | هاريءَ پڇيو، ”توکي اسان جو پهريون گهر ياد آهي؟“
+His wife laughed and said, "It had no roof, but it was full of guests." | سندس گهرواريءَ کلي چيو، ”ڇت ته هئي ئي ڪانه، پر مهمانن سان ڀريل هوندو هو.“
+He looked at her as if he were seeing her for the first time. | هن ڏانهنس ائين ڏٺو، ڄڻ کيس پهريون ڀيرو ڏسي رهيو هجي.
+"I would do it all again," he said quietly. | هن آهستي چيو، ”وري موقعو ملي ته مان ساڳي حياتي گذاريان.“
+She put her head on his shoulder and closed her eyes. | هن سندس ڪلهي تي مٿو رکيو ۽ اکيون ٻوٽي ڇڏيائين.
+
+While waiting for her bus, Mariam saw a young man helping a blind woman across the road. | بس جو انتظار ڪندي مريم ڏٺو ته هڪ نوجوان هڪ نابين عورت کي رستو پار ڪرائي رهيو آهي.
+When they reached the other side, the woman thanked him and asked his name. | ٻئي پاسي پهتا ته عورت سندس ٿورا مڃيا ۽ نالو پڇيائينس.
+"My name doesn't matter," he said, "somebody once helped my mother in the same way." | هن چيو، ”نالي کي ڇا ڪندينءَ، ڪنهن منهنجي ماءُ جي به ائين ئي مدد ڪئي هئي.“
+Mariam couldn't stop thinking about his answer. | مريم جي ذهن مان سندس جواب نڪري ئي نه پئي سگهيو.
+That evening she told her husband what she had seen. | ان شام هن پنهنجي مڙس کي سڄي ڳالهه ٻڌائي.
+Her husband smiled and said, "Kindness is a debt that we pay to strangers." | سندس مڙس مرڪي چيو، ”نيڪي اهڙو قرض آهي، جيڪو اوپرن کي موٽائبو آهي.“
+
+My grandfather is ninety years old, but he still walks to the mosque five times a day. | منهنجو ڏاڏو نوي سالن جو آهي، پر اڄ به ڏينهن ۾ پنج ڀيرا پنڌ مسجد ويندو آهي.
+Last week he fell on the stairs and hurt his knee. | گذريل هفتي هو ڏاڪڻ تان ڪري پيو ۽ گوڏي ۾ ڌڪ لڳس.
+The doctor told him to stay in bed for ten days. | ڊاڪٽر کيس ڏهه ڏينهن کٽ تي آرام ڪرڻ لاءِ چيو.
+"Ten days!" he shouted. "Do you think I am an old man?" | هن رڙ ڪئي، ”ڏهه ڏينهن! تون مون کي پوڙهو ٿو سمجهين ڇا؟“
+My grandmother couldn't help laughing. | ڏاڏي پنهنجي کل روڪي نه سگهي.
+"He has been saying that for thirty years," she told the doctor. | هن ڊاڪٽر کي چيو، ”هو ٽيهن سالن کان اها ئي ڳالهه پيو ڪري.“
+The next morning his bed was empty. | ٻئي ڏينهن صبح جو سندس کٽ خالي هئي.
+
+Two brothers had not spoken to each other for twenty years because of a piece of land. | ٻن ڀائرن زمين جي هڪ ٽڪر تان ويهن سالن کان هڪٻئي سان نه ڳالهايو هو.
+When the elder brother fell ill, the younger one heard the news in the bazaar. | وڏو ڀاءُ بيمار ٿيو ته ننڍي کي بازار ۾ خبر پئي.
+He left his shop open and ran to his brother's house. | هو دڪان کليل ڇڏي ڀاءُ جي گهر ڏانهن ڊوڙيو.
+His brother opened his eyes and looked at him as if it were a dream. | ڀاڻس اکيون کوليون ۽ ڏانهنس ائين ڏٺائين، ڄڻ خواب ڏسندو هجي.
+"Take the land," he said in a weak voice. | هن جهيڻي آواز ۾ چيو، ”زمين تون کڻي وٺ.“
+The younger brother burst into tears and said, "I don't want the land, I want my brother." | ننڍو ڀاءُ اوڇنگارون ڏئي روئڻ لڳو ۽ چيائين، ”مون کي زمين نه، پنهنجو ڀاءُ کپي.“
+Since that day they have eaten dinner together every evening. | ان ڏينهن کان پوءِ هو هر رات گڏجي ماني کائيندا آهن.
+
+On the first day of college, Sanam couldn't find her classroom. | ڪاليج جي پهرين ڏينهن صنم کي پنهنجو ڪلاس نه پئي مليو.
+She walked up and down the corridor three times, pretending that she knew where she was going. | هن ورانڊي ۾ ٽي ڀيرا چڪر ڪاٽيا ۽ ائين ڏيکاريائين، ڄڻ کيس رستي جي خبر هجي.
+At last a tall girl with glasses stopped and asked, "Are you lost too?" | نيٺ عينڪ پاتل هڪ ڊگهيءَ ڇوڪريءَ بيهي پڇيو، ”تون به رستو وڃائي ويٺي آهين ڇا؟“
+They looked at each other and burst out laughing. | ٻنهي هڪٻئي ڏانهن ڏٺو ۽ کين وڏي کل اچي وئي.
+By the time they found the room, the lecture was almost over. | ڪمرو ملين، تيستائين ليڪچر لڳ ڀڳ پورو ٿي چڪو هو.
+The professor asked them why they were late, but neither of them could stop laughing. | پروفيسر کانئن دير جو سبب پڇيو، پر ٻنهي جي کل بس ئي نه پئي ٿي.
+They have been best friends ever since. | تڏهن کان هو پڪيون ساهيڙيون آهن.
+
+It was almost midnight when somebody knocked on our door. | لڳ ڀڳ اڌ رات هئي، جو ڪنهن اسان جو در کڙڪايو.
+My father picked up his stick and asked who it was. | بابا لٺ کنئي ۽ پڇيائين ته ڪير آهي.
+"I am a traveller," said a tired voice, "my car broke down on the main road." | هڪ ٿڪل آواز آيو، ”مان مسافر آهيان، وڏي رستي تي منهنجي گاڏي خراب ٿي پئي آهي.“
+My father opened the door without asking anything else. | بابا وڌيڪ ڪجهه پڇڻ کان سواءِ در کوليو.
+My mother got up, lit a candle and warmed some food for him. | امان اٿي ميڻ بتي ٻاري ۽ سندس لاءِ ماني گرم ڪئي.
+The stranger ate as if he hadn't eaten for days. | اوپري ماڻهوءَ ائين ماني کاڌي، ڄڻ ڏينهن کان کاڌي نه هجيس.
+In the morning he was gone, but he had left a note on the bed. | صبح جو هو هليو ويو هو، پر کٽ تي هڪ چٺي ڇڏي ويو هو.
+"I will never forget this house," it said. | ان ۾ لکيل هو، ”مان هي گهر ڪڏهن به نه وساريندس.“
+
+Nadeem had been saving money for a new bicycle for more than a year. | نديم هڪ سال کان به وڌيڪ عرصي کان نئين سائيڪل لاءِ پئسا گڏ ڪري رهيو هو.
+On the way to the shop he saw his neighbour's little son crying on the steps. | دڪان ڏانهن ويندي هن ڏٺو ته پاڙي واري جو ننڍڙو پٽ ڏاڪڻ تي ويٺو روئي.
+"My mother is sick and we have no money for the medicine," the boy said. | ڇوڪري چيو، ”امان بيمار آهي ۽ اسان وٽ دوا جا پئسا ناهن.“
+Nadeem stood there for a moment and thought about the red bicycle. | نديم گهڙي کن بيٺو رهيو ۽ ڳاڙهي سائيڪل بابت سوچيائين.
+Then he took the boy by the hand and led him to the medical store. | پوءِ ڇوڪري کي هٿ کان جهلي دوائن جي دڪان تي وٺي ويو.
+When he came home without a bicycle, his mother asked him what had happened. | سائيڪل کان سواءِ گهر موٽيو ته ماڻس پڇيس ته ڇا ٿيو.
+He told her the truth, and she kissed him on the forehead. | هن سچ ٻڌايو ته ماڻس سندس پيشاني چمي.
+"I would rather have a son like you than a hundred bicycles," she said. | چيائين، ”مون کي سؤ سائيڪلن کان تو جهڙو پٽ وڌيڪ پيارو آهي.“
+
+Our old servant Baba Rahim could neither read nor write, but he knew hundreds of stories. | اسان جي پراڻي نوڪر بابا رحيم کي نه پڙهڻ ايندو هو نه لکڻ، پر کيس سوين آکاڻيون ياد هيون.
+Every night we children sat around him and begged him for just one more. | هر رات اسين ٻار سندس چوڌاري ويهي منٿون ڪندا هئاسين ته بس هڪ ٻي ٻڌاءِ.
+He would pretend to be asleep until one of us pulled his beard. | هو ائين ڏيکاريندو هو ڄڻ ستل هجي، جيستائين اسان مان ڪو سندس ڏاڙهي نه ڇڪي.
+Then he would open one eye and say, "Where did we stop yesterday?" | پوءِ هڪ اک کولي چوندو هو، ”ڪالهه ڪٿي ڇڏيو هئوسين؟“
+Now I have children of my own, and I tell them the same stories. | هاڻي منهنجا پنهنجا ٻار آهن ۽ مان کين ساڳيون آکاڻيون ٻڌائيندو آهيان.
+I can't help thinking that Baba Rahim would have told them better. | هر ڀيري سوچيندو آهيان ته بابا رحيم اهي مون کان وڌيڪ سهڻيون ٻڌائي ها.
+
+The day my sister got married, our house was full of music and flowers. | جنهن ڏينهن منهنجي ڀيڻ جي شادي ٿي، ان ڏينهن اسان جو گهر گيتن ۽ گلن سان ڀريل هو.
+Everyone was laughing except my father, who was standing alone on the roof. | بابا کان سواءِ سڀ کلي رهيا هئا، هو ڇت تي اڪيلو بيٺو هو.
+I went up and asked him what was wrong. | مان مٿي ويس ۽ کانئس پڇيم ته ڇا ٿيو آهي.
+"Nothing," he said, wiping his eyes, "the smoke is hurting my eyes." | هن اکيون اگهندي چيو، ”ڪجهه نه، دونهين ڪري اکيون پيون سڙن.“
+There was no smoke anywhere, but I didn't say a word. | دونهون ته ڪٿي به نه هو، پر مون هڪ اکر به نه ڪڇيو.
+I just held his hand until they called us downstairs. | مان بس سندس هٿ جهلي بيٺو رهيس، جيستائين اسان کي هيٺ سڏيائون.
+
+Aslam was so proud of his new watch that he looked at it every five minutes. | اسلم کي پنهنجي نئين واچ تي ايترو فخر هو، جو هر پنجن منٽن کان پوءِ ان ڏانهن ڏسندو هو.
+His friends got tired of hearing about it. | دوست ان جون ڳالهيون ٻڌي ٻڌي ٿڪجي پيا.
+One day Bashir asked him, "What time is it?" | هڪ ڏينهن بشير کانئس پڇيو، ”ڪيترا ٿيا آهن؟“
+Aslam looked at his wrist, and his face turned pale. | اسلم پنهنجي ڪرائيءَ ڏانهن ڏٺو ته منهن پيلو ٿي ويس.
+The watch was gone. | واچ هئي ئي ڪانه.
+Bashir couldn't keep a straight face any longer and took it out of his pocket. | بشير کان وڌيڪ کل روڪي نه ٿي ۽ کيسي مان واچ ڪڍيائين.
+"Now you know what time it is," he said, "it is time to talk about something else." | چيائين، ”هاڻي خبر پئي ته ڪهڙو وقت آهي؟ هاڻي ڪا ٻي ڳالهه ڪرڻ جو وقت آهي.“
+
+When Shabana's husband lost his job, she started sewing clothes at home. | شبانه جي مڙس جي نوڪري وئي ته هن گهر ۾ ڪپڙا سبڻ شروع ڪيا.
+At first she earned hardly enough to buy flour and tea. | شروع ۾ مس ايترو ڪمائيندي هئي، جو اٽو ۽ چانهه اچي وڃن.
+Her husband was ashamed that he couldn't support his family. | سندس مڙس کي شرم ايندو هو ته هو گهر هلائي نٿو سگهي.
+"We are not enemies who count each other's money," she told him. | هن کيس چيو، ”پاڻ ڪي ڌاريا ته ناهيون، جو هڪٻئي جا پئسا ڳڻيون.“
+After six months she had so many customers that she needed help. | ڇهن مهينن کان پوءِ سندس ايترا گراهڪ ٿي ويا، جو کيس مدد جي ضرورت پئي.
+Today they run a small shop together, and forty women work for them. | اڄ هو گڏجي هڪ ننڍڙو دڪان هلائين ٿا ۽ وٽن چاليهه عورتون ڪم ڪن ٿيون.
+
+The boat was moving slowly, and the moon was shining on the water. | ٻيڙي آهستي آهستي هلي رهي هئي ۽ پاڻيءَ تي چنڊ چمڪي رهيو هو.
+Nobody spoke, as if words could break the silence. | ڪو به نه ڳالهائي رهيو هو، ڄڻ ڳالهائڻ سان خاموشي ٽٽي پوندي.
+Then the old boatman began to sing in a deep voice. | پوءِ پوڙهي ملاح ڳري آواز ۾ ڳائڻ شروع ڪيو.
+He sang about a girl who crossed the river every night to meet the man she loved. | هن هڪ ڇوڪريءَ جو قصو ڳايو، جيڪا هر رات پنهنجي محبوب سان ملڻ لاءِ درياهه پار ڪندي هئي.
+My wife leaned her head on my shoulder and listened with her eyes closed. | منهنجي گهرواريءَ منهنجي ڪلهي تي مٿو رکيو ۽ اکيون ٻوٽي ٻڌندي رهي.
+When the song ended, there were tears on her face. | گيت پورو ٿيو ته سندس منهن تي ڳوڙها هئا.
+"I wish this night would never end," she whispered. | هن آهستي چيو، ”جيڪر هيءَ رات ڪڏهن به پوري نه ٿئي.“
+
+I met my wife at a railway station twenty-five years ago. | پنجويهه سال اڳ منهنجي گهرواريءَ سان منهنجي ملاقات ريلوي اسٽيشن تي ٿي هئي.
+She had missed her train and was sitting on her suitcase, looking very angry. | کانئس ريل گاڏي نڪري وئي هئي ۽ هوءَ ڏاڍي ڪاوڙ ۾ پنهنجي پيتيءَ تي ويٺي هئي.
+I offered her a cup of tea, but she said that she never took anything from strangers. | مون کيس چانهه جي آڇ ڪئي، پر چيائين ته مان اوپرن کان ڪجهه نه وٺندي آهيان.
+"Then let me introduce myself," I said, "so that I am not a stranger any more." | مون چيو، ”ته پوءِ مان پنهنجو نالو ٿو ٻڌايان، جيئن اوپرو نه رهان.“
+She tried not to smile, but she couldn't help it. | هن مرڪ لڪائڻ جي ڪوشش ڪئي، پر لڪائي نه سگهي.
+The next train was three hours late, and I have thanked the railway ever since. | ٻي گاڏي ٽي ڪلاڪ دير سان آئي ۽ مان تڏهن کان ريلوي جا ٿورا مڃيندو آهيان.
+Our children have heard this story so often that they can tell it themselves. | ٻارن اها ڳالهه ايترا ڀيرا ٻڌي آهي، جو پاڻ به ٻڌائي سگهن ٿا.
+
+A rich merchant once asked a poor potter why he was always singing. | هڪ ڀيري هڪ شاهوڪار واپاريءَ هڪ غريب ڪنڀر کان پڇيو ته تون هميشه ڇو ڳائيندو رهندو آهين.
+"What do you have to be happy about?" he asked. | چيائين، ”تو وٽ خوش ٿيڻ لاءِ آهي ڇا؟“
+The potter wiped the clay from his hands and laughed. | ڪنڀر هٿن تان مٽي اگهي کلڻ لڳو.
+"I have bread for today, and my wife and children are healthy," he answered. | هن وراڻيو، ”اڄ جي ماني اٿم ۽ منهنجي گهرواري ۽ ٻار چاق چڱا ڀلا آهن.“
+"And what about tomorrow?" the merchant asked. | واپاريءَ پڇيو، ”۽ سڀاڻي جو ڇا؟“
+"Tomorrow I will make another pot," said the potter. | ڪنڀر چيو، ”سڀاڻي ٻيو دلو ٺاهيندس.“
+The merchant went home and couldn't sleep all night. | واپاري گهر ويو ته سڄي رات ننڊ نه آيس.
+
+Last winter our cat disappeared, and my daughter cried for three days. | گذريل سياري ۾ اسان جي ٻلي گم ٿي وئي ۽ منهنجي ڌيءَ ٽي ڏينهن روئندي رهي.
+We looked everywhere, on the roofs, in the gardens and even in the well. | اسان هر هنڌ ڳوليو، ڇتين تي، باغن ۾، ايتري قدر جو کوهه ۾ به.
+On the fourth night I heard a scratching sound at the door. | چوٿين رات مون در تي رڙهڻ جو آواز ٻڌو.
+There she was, thin and dirty, with two kittens behind her. | ٻلي بيٺي هئي، سنهي ۽ ميري، ۽ پٺيان ٻه ٻلونگڙا هئس.
+My daughter jumped out of bed and hugged all three of them. | منهنجي ڌيءَ کٽ تان ٽپو ڏئي لٿي ۽ ٽنهي کي ڀاڪر پائي ورتائين.
+"I knew that you would come back," she kept saying. | هوءَ بار بار چوندي رهي، ”مون کي خبر هئي ته تون موٽي ايندينءَ.“
+
+When I was fifteen, I thought that my father knew nothing about life. | مان جڏهن پندرهن سالن جو هوس ته سمجهندو هوس ته بابا کي زندگيءَ جي ڪا خبر ئي ناهي.
+We argued about everything, from my hair to my friends. | اسان هر ڳالهه تي بحث ڪندا هئاسين، منهنجي وارن کان وٺي دوستن تائين.
+He never raised his voice; he only said, "One day you will understand." | هو ڪڏهن به وڏي آواز ۾ نه ڳالهائيندو هو، رڳو چوندو هو، ”هڪ ڏينهن سمجهندين.“
+Now I am forty-five, and my own son argues with me every day. | هاڻي مان پنجيتاليهن سالن جو آهيان ۽ منهنجو پنهنجو پٽ روز مون سان بحث ڪندو آهي.
+Yesterday I heard myself say the same words to him. | ڪالهه مون پاڻ کي ساڳيا لفظ چوندي ٻڌو.
+I went to the next room and called my father. | مان ٻئي ڪمري ۾ ويس ۽ بابا کي فون ڪيم.
+"You were right," I told him. | مون کيس چيو، ”بابا، توهان صحيح هئا.“
+He laughed for so long that I started laughing too. | هو ايتري دير کلندو رهيو، جو مون کي به کل اچي وئي.
+
+Farzana and her husband had been arguing all morning about where to spend the holidays. | فرزانه ۽ سندس مڙس صبح کان بحث ڪري رهيا هئا ته موڪلون ڪٿي گذارجن.
+She wanted to see the mountains, and he wanted to stay near the sea. | هوءَ جبل ڏسڻ چاهي پئي ۽ مڙس سمنڊ جي ڀرسان رهڻ پئي چاهيو.
+Finally their little son said, "Why don't you two stay here, and I will go with grandfather?" | نيٺ سندن ننڍڙي پٽ چيو، ”توهان ٻئي هتي رهو، مان ڏاڏي سان ٿو وڃان.“
+They looked at each other and forgot what they had been arguing about. | ٻنهي هڪٻئي ڏانهن ڏٺو ۽ کانئن وسري ويو ته بحث ڇا تي پئي ٿيو.
+In the end they stayed at home and slept until noon every day. | نيٺ هو گهر ۾ ئي رهيا ۽ روز منجهند تائين سمهندا رهيا.
+It was the best holiday they had ever had. | اهي سندن حياتيءَ جون سڀ کان سٺيون موڪلون هيون.
+
+An old man sat down next to me on the bus and asked whether I was a student. | بس ۾ هڪ پوڙهو منهنجي ڀرسان اچي ويٺو ۽ پڇيائين ته تون شاگرد آهين ڇا.
+I nodded without looking up from my phone. | مون فون تان نظر کڻڻ کان سواءِ ڪنڌ لوڏي ها ڪئي.
+"I drove this bus for thirty-eight years," he said proudly. | هن فخر سان چيو، ”مون اها بس اٺٽيهه سال هلائي آهي.“
+I put my phone away and asked him about the old days. | مون فون رکي ڇڏيو ۽ کانئس پراڻي زماني جون ڳالهيون پڇيم.
+He told me how the road had looked when there were more camels than cars. | هن ٻڌايو ته جڏهن گاڏين کان اٺ وڌيڪ هوندا هئا، تڏهن اهو رستو ڪيئن هوندو هو.
+I was so interested that I missed my stop. | مون کي ايترو مزو آيو، جو پنهنجي اسٽاپ تي لهڻ ئي وسري ويو.
+"Don't worry," he laughed, "I missed it many times myself." | هن کلي چيو، ”ڳڻتي نه ڪر، مون کان به ڪيترا ڀيرا وسري ويو هو.“
+
+Samina was standing at the airport with a bunch of flowers, waiting for her brother. | ثمينا گلن جو گلدستو کڻي هوائي اڏي تي ڀاءُ جو انتظار ڪري رهي هئي.
+She hadn't seen him for seven years, and she wondered whether she would recognize him. | هن کيس ستن سالن کان نه ڏٺو هو ۽ سوچي رهي هئي ته سڃاڻي به سگهنديس يا نه.
+A man with a grey beard stopped in front of her and smiled. | اڇيءَ ڏاڙهيءَ وارو هڪ ماڻهو سندس سامهون اچي بيٺو ۽ مرڪيو.
+"Have I changed so much?" he asked. | هن پڇيو، ”مان ايترو بدلجي ويو آهيان ڇا؟“
+She dropped the flowers and threw her arms around his neck. | گل سندس هٿن مان ڪري پيا ۽ هوءَ ڀاءُ کي چنبڙي پئي.
+"You look like Baba," she said, laughing and crying at the same time. | هن کلندي ۽ روئندي چيو، ”تون ته بلڪل بابا جهڙو ٿي لڳين.“
+Her brother picked up the flowers one by one. | ڀاڻس هڪ هڪ ڪري گل کنيا.
+
+The judge asked the old woman why she had stolen the bread. | جج پوڙهيءَ عورت کان پڇيو ته ماني ڇو چوري ڪيئي.
+"My grandchildren hadn't eaten for two days," she answered without raising her eyes. | هن اکيون کڻڻ کان سواءِ وراڻيو، ”منهنجن پوٽن ٻن ڏينهن کان ڪجهه نه کاڌو هو.“
+The court became so quiet that you could hear the fan turning. | عدالت ۾ اهڙي خاموشي ڇانئجي وئي، جو پکي جو آواز به ٻڌڻ ۾ پئي آيو.
+The judge took some money out of his own pocket and paid the fine. | جج پنهنجي کيسي مان پئسا ڪڍي ڏنڊ ڀريو.
+Then he looked around the room and said, "The rest of us should be ashamed." | پوءِ هن چوڌاري ڏسي چيو، ”شرم ته اسان سڀني کي اچڻ گهرجي.“
+One by one, the people stood up and put money on the table. | ماڻهو هڪ هڪ ڪري اٿيا ۽ ميز تي پئسا رکيائون.
+
+My aunt has never been to school, but nobody can cheat her in the market. | منهنجي ماسي ڪڏهن به اسڪول نه وئي آهي، پر بازار ۾ ڪو به کيس ٺڳي نٿو سگهي.
+Yesterday a shopkeeper asked her for two hundred rupees for a kilo of tomatoes. | ڪالهه هڪ دڪاندار ڪلو ٽماٽن جا کانئس ٻه سؤ رپيا گهريا.
+She laughed as if he had told her a joke. | هوءَ ائين کلي، ڄڻ هن ڪو چرچو ڪيو هجي.
+"Are you selling tomatoes or rubies?" she asked. | هن پڇيو، ”تون ٽماٽا ٿو وڪڻين يا لعل؟“
+The other customers couldn't help laughing, and the shopkeeper turned red. | ٻين گراهڪن کي به کل اچي وئي ۽ دڪاندار جو منهن ڳاڙهو ٿي ويو.
+In the end he gave them to her for half the price. | نيٺ هن کيس اڌ اگهه تي ڏئي ڇڏيا.
+"Come back tomorrow," he said, "you are good for my heart but bad for my business." | چيائين، ”سڀاڻي به اچجانءِ، تنهنجي اچڻ سان دل ته خوش ٿئي ٿي، پر ڌنڌو ٻڏي ٿو وڃي.“
+
+The night before the exam, Junaid realized that he had been studying the wrong book. | امتحان کان هڪ رات اڳ جنيد کي خبر پئي ته هو غلط ڪتاب پڙهندو رهيو هو.
+His face turned white, and he couldn't say a word. | سندس منهن ڦڪو ٿي ويو ۽ هڪ اکر به ڳالهائي نه سگهيو.
+His sister, who had passed the same exam two years earlier, sat down beside him. | ڀيڻس، جنهن ٻه سال اڳ ساڳيو امتحان پاس ڪيو هو، سندس ڀرسان ويٺي.
+"We have ten hours," she said, "and that is more than enough." | چيائينس، ”پاڻ وٽ ڏهه ڪلاڪ آهن ۽ اهي ڪافي آهن.“
+They drank tea and studied until the call to prayer. | ٻئي ٻانگ تائين چانهه پيئندا ۽ پڙهندا رهيا.
+When the results came, Junaid had seventy marks out of a hundred. | نتيجو آيو ته جنيد کي سؤ مان ستر مارڪون مليون هيون.
+"Sixty of those are yours," he told his sister. | هن ڀيڻ کي چيو، ”انهن مان سٺ تنهنجون آهن.“
+
+Every morning a small boy came to the bakery and stood in front of the window. | هر صبح هڪ ننڍڙو ڇوڪرو بيڪريءَ تي ايندو هو ۽ شيشي جي سامهون بيهي رهندو هو.
+He never asked for anything; he just looked at the cakes. | هو ڪڏهن به ڪجهه نه گهرندو هو، رڳو ڪيڪ ڏسندو رهندو هو.
+One day the baker's wife called him in and gave him a warm bun. | هڪ ڏينهن بيڪريءَ واري جي گهرواريءَ کيس اندر سڏيو ۽ گرم بن ڏنائينس.
+The boy broke it in half and put one piece in his pocket. | ڇوڪري ان جا ٻه اڌ ڪيا ۽ هڪ ٽڪر کيسي ۾ وڌو.
+"Aren't you hungry?" she asked in surprise. | هن حيران ٿي پڇيو، ”توکي بک ناهي ڇا؟“
+"I am," he said, "but my little sister is hungrier." | ڇوڪري چيو، ”بک ته اٿم، پر منهنجي ننڍڙي ڀيڻ کي وڌيڪ بک لڳي آهي.“
+From that day on there were always two buns waiting for him. | ان ڏينهن کان پوءِ سندس لاءِ هميشه ٻه بن رکيل هوندا هئا.
+
+My uncle has been a fisherman for forty years, and he says that the sea is changing. | منهنجو چاچو چاليهن سالن کان مهاڻو آهي ۽ چوي ٿو ته سمنڊ بدلجي رهيو آهي.
+"When I was young, we came home with full nets before noon," he told me. | هن مون کي ٻڌايو، ”مان جوان هوس ته اسين منجهند کان اڳ ڄار ڀري گهر ايندا هئاسين.“
+Now he sometimes stays out for three days and catches almost nothing. | هاڻي ته ڪڏهن ڪڏهن ٽي ڏينهن سمنڊ ۾ رهندو آهي ۽ هٿ ڪجهه به نه ايندو اٿس.
+His sons have moved to the city because they can't live from fishing any more. | سندس پٽ شهر لڏي ويا آهن، ڇو ته هاڻي مڇيءَ تي گذارو نٿو ٿئي.
+I asked him why he didn't give up too. | مون کانئس پڇيو ته تون به اهو ڪم ڇو نٿو ڇڏين.
+He looked at the waves for a long time before he answered. | جواب ڏيڻ کان اڳ هو گهڻي دير تائين لهرن کي ڏسندو رهيو.
+"You don't leave your mother just because she has become old," he said. | چيائين، ”ماءُ پوڙهي ٿي وڃي ته کيس ڇڏي ته نه ڏبو آهي.“
+
+As soon as the teacher left the classroom, the children started throwing paper planes. | استاد ڪلاس مان نڪتو ئي مس ته ٻارن ڪاغذ جا جهاز اڏائڻ شروع ڪيا.
+One of them flew out of the window and landed on the headmaster's head. | هڪ جهاز دريءَ مان نڪري وڃي هيڊ ماستر جي مٿي تي ڪريو.
+The laughter stopped as if someone had turned off a radio. | کل ائين بند ٿي وئي، ڄڻ ڪنهن ريڊيو بند ڪيو هجي.
+The headmaster walked in slowly, holding the plane between two fingers. | هيڊ ماستر ٻن آڱرين ۾ جهاز جهليو آهستي آهستي اندر آيو.
+"Who made this?" he asked in a serious voice. | هن سنجيده آواز ۾ پڇيو، ”هي ڪنهن ٺاهيو آهي؟“
+A boy in the last row stood up, trembling. | پوئين قطار مان هڪ ڇوڪرو ڏڪندو اٿي بيٺو.
+"It flies very well," said the headmaster, "but the wings should be a little longer." | هيڊ ماستر چيو، ”اڏامي ته ڏاڍو سٺو ٿو، پر پر ٿورا ڊگها هجڻ گهرجن.“
+
+After her husband's death, my neighbour Bilqees spoke to nobody for months. | مڙس جي وفات کان پوءِ منهنجي پاڙي واري بلقيس مهينن تائين ڪنهن سان نه ڳالهايو.
+She sat at the window and watched the street, as if he might come round the corner. | هوءَ دريءَ وٽ ويهي گهٽيءَ ڏانهن تڪيندي رهندي هئي، ڄڻ هو هينئر ئي موڙ تان نڪري ايندو.
+One morning my daughter put a plate of sweets on her doorstep and ran away. | هڪ ڏينهن صبح جو منهنجي ڌيءَ سندس در تي مٺائيءَ جي پليٽ رکي ڀڄي آئي.
+The next day the plate came back with a small toy on it. | ٻئي ڏينهن پليٽ موٽي آئي ته ان تي هڪ ننڍڙو رانديڪو رکيل هو.
+That was how their friendship began. | ائين سندن دوستي شروع ٿي.
+Now the two of them water the plants together and talk until sunset. | هاڻي ٻئي گڏجي ٻوٽن کي پاڻي ڏينديون آهن ۽ سج لهڻ تائين ڳالهيون ڪنديون آهن.
+"She has given me back my voice," Bilqees told me yesterday. | ڪالهه بلقيس مون کي چيو، ”هن مون کي منهنجو آواز موٽائي ڏنو آهي.“
+
+I had never cooked anything before my mother went to visit her sister in Sukkur. | امان سکر ۾ پنهنجي ڀيڻ وٽ وئي، ان کان اڳ مون ڪڏهن به ڪجهه نه رڌو هو.
+On the first day I burned the rice, and on the second day I forgot the salt. | پهرين ڏينهن مون چانور ساڙي ڇڏيا ۽ ٻئي ڏينهن لوڻ وجهڻ وسري ويو.
+My father ate everything without complaining. | بابا شڪايت ڪرڻ کان سواءِ سڀ ڪجهه کائيندو رهيو.
+On the third day he tasted the soup, put down his spoon and looked at me. | ٽئين ڏينهن هن سوپ چکيو، چمچو رکيائين ۽ مون ڏانهن ڏٺائين.
+"This is almost as good as your mother's," he said. | چيائين، ”هي ته لڳ ڀڳ تنهنجي ماءُ جهڙو آهي.“
+I was so happy that I didn't notice him giving his plate to the cat. | مان ايترو خوش ٿيس، جو مون ڌيان ئي نه ڏنو ته هو پنهنجي پليٽ ٻليءَ کي ڏئي رهيو هو.
+When my mother came back, we both hugged her a little longer than usual. | امان موٽي آئي ته اسان ٻنهي کيس اڳ کان وڌيڪ دير تائين ڀاڪر پائي رکيو.
+
+Tariq sold his land and moved to the city because he believed that life there was easier. | طارق زمين وڪڻي شهر لڏي ويو، ڇو ته هن سمجهيو پئي ته اتي زندگي آسان آهي.
+For two years he lived in a single room with four other men. | ٻه سال هو هڪ ئي ڪمري ۾ چئن ٻين ماڻهن سان گڏ رهيو.
+He worked at night and slept during the day, and he hardly ever saw the sun. | هو رات جو ڪم ڪندو هو ۽ ڏينهن جو سمهندو هو، سج ته مس ڪڏهن ڏسندو هو.
+One evening he smelled wet earth in the wind and suddenly remembered his fields. | هڪ شام جو هوا ۾ آليءَ مٽيءَ جي سڳنڌ آئي ته کيس اوچتو پنهنجيون ٻنيون ياد اچي ويون.
+He called his brother and asked whether there was still work in the village. | هن ڀاءُ کي فون ڪري پڇيو ته ڳوٺ ۾ اڃا ڪم آهي يا نه.
+"There is always work here," his brother answered, "and there is also your bed." | ڀاڻس وراڻيو، ”هتي ڪم به هميشه آهي ۽ تنهنجي کٽ به.“
+The next bus left at six in the morning, and Tariq was the first to get on it. | ٻي بس صبح جو ڇهين وڳي هلي ۽ طارق ان تي چڙهڻ وارو پهريون ماڻهو هو.
+
+At the end of the wedding, the bride's grandmother asked everyone to be quiet. | شاديءَ جي آخر ۾ ڪنوار جي ڏاڏيءَ سڀني کي ماٺ ڪرڻ لاءِ چيو.
+"I have been married for sixty-one years," she said, "so listen to me carefully." | چيائين، ”منهنجي شاديءَ کي ايڪهٺ سال ٿيا آهن، تنهنڪري منهنجي ڳالهه ڌيان سان ٻڌو.“
+"The secret is very simple." | ”راز بلڪل سادو آهي.“
+"When you are wrong, say sorry, and when you are right, say nothing." | ”غلطيءَ تي هجو ته معافي وٺو ۽ صحيح هجو ته ماٺ ڪريو.“
+The guests laughed, and her husband raised his hand from the back of the room. | مهمان کلڻ لڳا ۽ سندس مڙس ڪمري جي پوئين پاسي کان هٿ مٿي ڪيو.
+"She has never told me that before!" he shouted. | هن رڙ ڪئي، ”مون کي ته هن اهو ڪڏهن به نه ٻڌايو!“
+
+On a cold December evening, a stranger left a basket in front of the orphanage. | ڊسمبر جي هڪ ٿڌيءَ شام جو ڪو اوپرو ماڻهو يتيم خاني جي سامهون هڪ ٽوڪري رکي ويو.
+Inside there were warm clothes, two books and a letter without a name. | ان ۾ گرم ڪپڙا، ٻه ڪتاب ۽ بنا نالي جي هڪ چٺي هئي.
+"I grew up in this house," the letter said, "and somebody did the same for me." | چٺيءَ ۾ لکيل هو، ”مان هن ئي گهر ۾ وڏو ٿيو آهيان ۽ ڪنهن منهنجي لاءِ به ائين ڪيو هو.“
+The children argued about who it could be. | ٻار پاڻ ۾ بحث ڪرڻ لڳا ته اهو ڪير ٿي سگهي ٿو.
+The cook said nothing, but she couldn't hide her smile. | بورچياڻيءَ ڪجهه نه چيو، پر پنهنجي مرڪ لڪائي نه سگهي.
+Every December since then, there has been a new basket at the door. | تڏهن کان هر ڊسمبر ۾ در تي نئين ٽوڪري رکيل هوندي آهي.
+
+Dear Sister, thank you for the photographs of the children. | پياري ادي، ٻارن جي تصويرن لاءِ مهرباني.
+I can't believe how much they have grown. | مون کي ويساهه ئي نٿو اچي ته هو ايترا وڏا ٿي ويا آهن.
+Your daughter looks exactly like you when you were ten. | تنهنجي ڌيءَ بلڪل اهڙي ٿي لڳي، جهڙي تون ڏهن سالن جي عمر ۾ هئينءَ.
+Your husband wrote that you have been working too hard. | تنهنجي مڙس لکيو آهي ته تون گهڻو ڪم پئي ڪرين.
+Please take care of yourself and don't try to do everything alone. | مهرباني ڪري پنهنجو خيال رک ۽ سڀ ڪجهه اڪيلي ڪرڻ جي ڪوشش نه ڪر.
+I miss our long evenings on the roof more than I can say. | ڇت تي گذاريل اهي ڊگهيون شامون مون کي ايتريون ياد اينديون آهن، جو چئي نٿو سگهان.
+I hope that we will all be together on Eid. | اميد آهي ته عيد تي پاڻ سڀ گڏ هونداسين.
+
+The thief climbed over the wall, not knowing that the whole family was still awake. | چور ڀت ٽپي آيو، کيس خبر نه هئي ته سڄو گهر اڃا جاڳي رهيو آهي.
+They were sitting in the dark because the electricity had gone out. | بجلي هلي وئي هئي، ان ڪري سڀ اونداهيءَ ۾ ويٺا هئا.
+"Would you like some tea?" asked the grandfather, without getting up. | ڏاڏي اٿڻ کان سواءِ پڇيو، ”چانهه پيئندين؟“
+The thief was so surprised that he sat down. | چور ايترو حيران ٿيو، جو ويهي رهيو.
+He told them that he had lost his job and that his children were hungry. | هن ٻڌايو ته سندس نوڪري هلي وئي آهي ۽ ٻار بکيا آهن.
+The grandfather listened and then said, "Come tomorrow through the door, there is work here." | ڏاڏي سڄي ڳالهه ٻڌي چيو، ”سڀاڻي در کان اچجانءِ، هتي ڪم آهي.“
+The man has been our gardener for sixteen years now. | هاڻي ان کي اسان جي باغ جي مالهي ٿئي سورهن سال ٿي ويا آهن.
+
+Saira was painting the river when a group of tourists stopped behind her. | سائره درياهه جي تصوير ٺاهي رهي هئي ته سياحن جو هڪ ٽولو سندس پٺيان اچي بيٺو.
+One of them asked how long it had taken her to learn to paint like that. | انهن مان هڪ پڇيو ته اهڙي تصوير ٺاهڻ سکڻ ۾ توهان کي ڪيترو وقت لڳو.
+"About two hours this morning," she said, "and the thirty years before that." | هن چيو، ”اڄ صبح جا ٻه ڪلاڪ ۽ ان کان اڳ جا ٽيهه سال.“
+They laughed, but she was completely serious. | هو کلڻ لڳا، پر هوءَ بلڪل سنجيده هئي.
+An old man in the group bought the painting before it was even dry. | ٽولي مان هڪ پوڙهي تصوير سڪڻ کان اڳ ئي خريد ڪري ورتي.
+"My wife was born in that village," he explained, pointing at the small houses. | هن ننڍڙن گهرن ڏانهن اشارو ڪندي ٻڌايو، ”منهنجي گهرواري ان ئي ڳوٺ ۾ ڄائي هئي.“
+Saira gave him his money back and wrapped the picture for him. | سائره کيس پئسا موٽائي ڏنا ۽ تصوير ويڙهي کيس ڏنائين.
+
+On her first morning at the university, Amna got lost between the library and the science building. | يونيورسٽيءَ ۾ پنهنجي پهرين صبح جو آمنه لائبريري ۽ سائنس جي عمارت جي وچ ۾ رستو وڃائي ويٺي.
+She was too shy to ask anyone for directions, so she walked in circles for half an hour. | هوءَ ايتري شرميلي هئي جو ڪنهن کان رستو به نه پڇيائين ۽ اڌ ڪلاڪ ساڳي هنڌ ڦرندي رهي.
+An old gardener who was watering the roses finally called out to her. | گلاب جي ٻوٽن کي پاڻي ڏيندڙ هڪ پوڙهي مالهيءَ نيٺ کيس سڏ ڪيو.
+"Daughter, this is the third time you have passed me," he said with a smile. | مرڪي چيائين، ”ڌيءَ، تون ٽيون ڀيرو منهنجي ڀرسان لنگهي آهين.“
+She laughed and admitted that she was lost. | هوءَ کلي پئي ۽ مڃيائين ته رستو وڃائي ويٺي آهيان.
+He put down his bucket and walked with her to the classroom door. | هن بالٽي هيٺ رکي ۽ کيس ڪلاس جي در تائين ڇڏي آيو.
+Four years later, on the day she graduated, she brought him the first piece of cake. | چار سال پوءِ جنهن ڏينهن کيس ڊگري ملي، هن ڪيڪ جو پهريون ٽڪر کيس آڻي ڏنو.
+
+My roommate comes from Brazil, and at first we could hardly understand each other. | منهنجو روم ميٽ برازيل جو آهي ۽ شروع ۾ اسان کي هڪٻئي جي ڳالهه مس سمجهه ۾ ايندي هئي.
+He cooked beans every evening, and I made rice and lentils. | هو هر رات لوبيا رڌيندو هو ۽ مان چانور ۽ دال ٺاهيندو هوس.
+One night we put both on the same table and shared them. | هڪ رات اسان ٻئي شيون هڪ ئي ميز تي رکيون ۽ ونڊي کاڌيون.
+Since then neither of us has eaten alone. | تڏهن کان اسان ٻنهي مان ڪنهن به اڪيلي ماني نه کاڌي آهي.
+He is teaching me Portuguese, and I am teaching him Sindhi. | هو مون کي پورچوگيز سيکاري رهيو آهي ۽ مان کيس سنڌي سيکاري رهيو آهيان.
+Yesterday he called his mother and greeted her in my language. | ڪالهه هن پنهنجي ماءُ کي فون ڪري منهنجي ٻوليءَ ۾ سلام ڪيو.
+She thought that he had gone mad. | هن سمجهيو ته پٽ چريو ٿي ويو آهي.
+
+It was snowing for the first time in my life, and I ran outside without a coat. | منهنجي زندگيءَ ۾ پهريون ڀيرو برف پئي پئي ۽ مان ڪوٽ کان سواءِ ئي ٻاهر ڊوڙي ويس.
+My neighbours must have thought that I was crazy. | پاڙي وارن ضرور سمجهيو هوندو ته مان چريو آهيان.
+I stood in the street with my arms open and laughed like a child. | مان گهٽيءَ ۾ ٻانهون کولي بيٺو رهيس ۽ ٻار وانگر کلندو رهيس.
+An elderly woman across the road opened her window and threw me a pair of gloves. | رستي جي ٻئي پاسي هڪ بزرگ عورت دري کولي مون ڏانهن دستانن جو جوڙو اڇلايو.
+"You will need these," she shouted, "winter here lasts five months!" | هن رڙ ڪئي، ”هي توکي ڪم ايندا، هتي سيارو پنج مهينا رهندو آهي!“
+I still have those gloves, although they have holes in them now. | اهي دستانا اڃا مون وٽ آهن، جيتوڻيڪ هاڻي ڦاٽي ويا آهن.
+
+Professor Lee was famous for never answering a question directly. | پروفيسر لي ان ڳالهه لاءِ مشهور هو ته ڪڏهن به ڪنهن سوال جو سڌو جواب نه ڏيندو هو.
+When a student asked him something, he always replied with another question. | ڪو شاگرد کانئس ڪجهه پڇندو هو ته هو هميشه موٽ ۾ ٻيو سوال ڪندو هو.
+At first this made us angry, because we wanted quick answers. | شروع ۾ اسان کي ان تي ڪاوڙ ايندي هئي، ڇو ته اسان کي تڪڙا جواب گهربا هئا.
+By the end of the year we had learned to find the answers ourselves. | سال جي آخر تائين اسان پاڻ جواب ڳولڻ سکي ورتا هئا.
+On the last day we asked him what he would do after he retired. | آخري ڏينهن اسان کانئس پڇيو ته رٽائر ٿيڻ کان پوءِ ڇا ڪندا.
+He smiled and said, "What do you think I should do?" | هن مرڪي چيو، ”توهان جي خيال ۾ مون کي ڇا ڪرڻ گهرجي؟“
+The whole class burst out laughing. | سڄي ڪلاس کي وڏي کل اچي وئي.
+
+I had been working on the same problem for three weeks, and I was ready to give up. | مان ٽن هفتن کان ساڳئي مسئلي تي ڪم ڪري رهيو هوس ۽ همت هارڻ وارو هوس.
+Late one night I explained it to the man who cleans our office. | هڪ رات دير سان مون اهو مسئلو ان ماڻهوءَ کي سمجهايو، جيڪو اسان جي آفيس صاف ڪندو آهي.
+He leaned on his broom and listened patiently. | هو ٻهاريءَ تي ٽيڪ ڏئي صبر سان ٻڌندو رهيو.
+"Why don't you start from the other end?" he asked. | هن پڇيو، ”تون ٻئي پاسي کان ڇو نٿو شروع ڪرين؟“
+I stared at the board as if I were seeing it for the first time. | مون بورڊ ڏانهن ائين ڏٺو، ڄڻ پهريون ڀيرو ڏسي رهيو هجان.
+He was right, and by morning the problem was solved. | هن جي ڳالهه صحيح هئي ۽ صبح تائين مسئلو حل ٿي ويو.
+His name is on the first page of my thesis. | منهنجي ٿيسز جي پهرين صفحي تي سندس نالو لکيل آهي.
+
+Every evening the same couple sits in the corner of the coffee shop near my apartment. | هر شام ساڳيو جوڙو منهنجي فليٽ جي ڀرسان واري ڪافي شاپ جي ڪنڊ ۾ ويهندو آهي.
+They order one cup of coffee and two spoons, and they talk until the shop closes. | هو ڪافيءَ جو هڪ ڪوپ ۽ ٻه چمچا گهرائيندا آهن ۽ دڪان بند ٿيڻ تائين ڳالهيون ڪندا آهن.
+Last week the woman came alone and ordered as usual. | گذريل هفتي عورت اڪيلي آئي ۽ روز وانگر آرڊر ڏنائين.
+The waiter brought her two spoons and asked where her husband was. | بيري کيس ٻه چمچا آڻي ڏنا ۽ پڇيائين ته توهان جو مڙس ڪٿي آهي.
+"He is in the hospital," she said, "but he told me not to miss our evening." | هن چيو، ”هو اسپتال ۾ آهي، پر چيائين ته پنهنجي شام خالي نه وڃائجانءِ.“
+Everyone in the shop suddenly became quiet. | دڪان ۾ ويٺل سڀ ماڻهو اوچتو خاموش ٿي ويا.
+Yesterday they were both back, laughing at each other as if nothing had happened. | ڪالهه ٻئي موٽي آيا هئا ۽ ائين کلي رهيا هئا، ڄڻ ڪجهه ٿيو ئي نه هجي.
+
+Dear Professor, I am writing to ask whether I could hand in my report a few days late. | محترم پروفيسر، مان اهو پڇڻ لاءِ لکي رهيو آهيان ته ڇا مان پنهنجي رپورٽ ڪجهه ڏينهن دير سان ڏئي سگهان ٿو.
+My father had an operation on Monday, and I have been at the hospital every day since then. | سومر تي بابا جو آپريشن ٿيو ۽ مان تڏهن کان روز اسپتال ۾ آهيان.
+I have already finished the experiments, but I still have to write the last chapter. | مان تجربا ته پورا ڪري چڪو آهيان، پر آخري باب اڃا لکڻو آهي.
+I would be very grateful if you could give me until Friday. | جيڪڏهن توهان مون کي جمعي تائين وقت ڏيو ته مان ڏاڍو شڪرگذار رهندس.
+Thank you for your understanding. | منهنجي مجبوري سمجهڻ لاءِ توهان جي مهرباني.
+
+The workshop lasted three days, and none of us slept more than four hours a night. | ورڪشاپ ٽي ڏينهن هلي ۽ اسان مان ڪو به رات جو چئن ڪلاڪن کان وڌيڪ نه ستو.
+On the last evening each group had to show what it had built. | آخري شام هر ٽولي کي ڏيکارڻو هو ته هن ڇا ٺاهيو آهي.
+Our program stopped working ten minutes before our turn. | اسان جو وارو اچڻ کان ڏهه منٽ اڳ اسان جي پروگرام ڪم ڪرڻ ڇڏي ڏنو.
+My hands were shaking so much that I couldn't type. | منهنجا هٿ ايترا ڏڪي رهيا هئا جو ٽائيپ به نه پئي ڪري سگهيس.
+"Breathe," said my friend, and she calmly found the mistake. | منهنجي دوست چيو، ”ساهه کڻ،“ ۽ آرام سان غلطي ڳولي ورتائين.
+When everything worked, the whole room clapped, and I nearly cried. | جڏهن سڀ ڪجهه هلڻ لڳو ته سڄي هال تاڙيون وڄايون ۽ مون کي روئڻ اچڻ لڳو.
+
+My flight had been cancelled, and there wasn't a single empty chair in the airport. | منهنجي اڏام رد ٿي وئي هئي ۽ هوائي اڏي تي هڪ به ڪرسي خالي نه هئي.
+I sat down on the floor next to a woman who was singing to her baby. | مان پٽ تي هڪ عورت جي ڀرسان ويهي رهيس، جيڪا پنهنجي ٻار کي لولي ڏئي رهي هئي.
+She was singing in Sindhi, and I couldn't believe my ears. | هوءَ سنڌيءَ ۾ ڳائي رهي هئي ۽ مون کي پنهنجن ڪنن تي ويساهه نه آيو.
+"Where are you from?" I asked her in our language. | مون کانئس پنهنجي ٻوليءَ ۾ پڇيو، ”توهان ڪٿان جا آهيو؟“
+Her eyes filled with tears, and she said, "From Dadu, brother." | سندس اکيون ڀرجي آيون ۽ چيائين، ”دادوءَ جي آهيان، ادا.“
+We talked all night about mangoes, dust storms and our mothers. | اسين سڄي رات انبن، مٽيءَ جي طوفانن ۽ پنهنجن مائرن جون ڳالهيون ڪندا رهياسين.
+By morning I had forgotten that I was ten thousand kilometres away from home. | صبح تائين مون کان وسري ويو هو ته مان گهر کان ڏهه هزار ڪلوميٽر پري آهيان.
+
+Our football coach never shouted, not even when we lost nine games in a row. | اسان جو فٽبال ڪوچ ڪڏهن به رڙيون نه ڪندو هو، تڏهن به نه جڏهن اسين لاڳيتيون نو رانديون هارايون.
+After the ninth defeat he took us to the beach instead of the field. | نائين هار کان پوءِ هو اسان کي ميدان بدران سمنڊ جي ڪناري تي وٺي ويو.
+"Today nobody is allowed to talk about football," he said. | چيائين، ”اڄ ڪنهن کي به فٽبال جي ڳالهه ڪرڻ جي اجازت ناهي.“
+We swam, ate fried fish and laughed until it got dark. | اسين ترياسين، تريل مڇي کاڌيسين ۽ اوندهه ٿيڻ تائين کلندا رهياسين.
+The next Saturday we won, and nobody could explain why. | ٻئي ڇنڇر تي اسين کٽي وياسين ۽ ڪو به سبب ٻڌائي نه سگهيو.
+The coach only winked and said, "It must have been the fish." | ڪوچ رڳو اک هڻي چيو، ”ضرور مڇيءَ جو ڪمال هوندو.“
+
+While cleaning out the garage, Jamal came across a box of letters tied with a blue ribbon. | گئريج صاف ڪندي جمال کي خطن سان ڀريل هڪ دٻو مليو، جيڪو نيري فيتي سان ٻڌل هو.
+They were from his grandfather to his grandmother, written before they were married. | اهي خط سندس ڏاڏي شاديءَ کان اڳ سندس ڏاڏيءَ کي لکيا هئا.
+He knew that he shouldn't read them, but he couldn't resist opening the first one. | کيس خبر هئي ته اهي پڙهڻ نه گهرجن، پر کانئس رهيو نه ٿيو ۽ پهريون خط کوليائين.
+"I counted the stars last night," it said, "and I reached your name." | ان ۾ لکيل هو، ”ڪالهه رات مون تارا ڳڻيا ۽ ڳڻيندي ڳڻيندي تنهنجي نالي تائين پهتس.“
+Jamal closed the letter, tied the ribbon again and carried the box to his grandmother. | جمال خط بند ڪيو، فيتو وري ٻڌو ۽ دٻو کڻي ڏاڏيءَ وٽ ويو.
+She held it against her heart and didn't speak for a long time. | هن دٻو ڇاتيءَ سان لڳايو ۽ گهڻي دير تائين ڪجهه نه ڳالهايائين.
+"He couldn't count at all," she finally said, and they both laughed. | نيٺ چيائين، ”هن کي ڳڻڻ ته ايندو ئي ڪونه هو،“ ۽ ٻئي کلي پيا.
+
+A young doctor was driving home after a long night when he saw a goat standing in the middle of the road. | هڪ نوجوان ڊاڪٽر سڄي رات ڪم ڪري گهر وڃي رهيو هو ته رستي جي وچ ۾ بيٺل هڪ ٻڪري ڏٺائين.
+He honked, but the goat didn't move. | هن هارن وڄايو، پر ٻڪري نه چُري.
+He got out of the car, and then he saw an old shepherd lying in the ditch. | هو گاڏيءَ مان لٿو ته ڏٺائين ته هڪ پوڙهو ڌنار کڏ ۾ ڪريو پيو آهي.
+The man had broken his leg and had been calling for help since midnight. | هن جي ٽنگ ڀڄي پئي هئي ۽ اڌ رات کان مدد لاءِ سڏي رهيو هو.
+The doctor tied up the leg and lifted him into the car. | ڊاڪٽر ٽنگ ٻڌي ۽ کيس کڻي گاڏيءَ ۾ سمهاريو.
+"What about my goat?" asked the shepherd. | ڌنار پڇيو، ”۽ منهنجي ٻڪري؟“
+So the doctor arrived at the hospital with a patient in the front seat and a goat in the back. | سو ڊاڪٽر اسپتال پهتو ته اڳئين سيٽ تي مريض ويٺو هو ۽ پوئينءَ سيٽ تي ٻڪري.
+
+My mother has never learned to use a computer, but last month she asked me to teach her. | امان ڪڏهن به ڪمپيوٽر هلائڻ نه سکيو آهي، پر گذريل مهيني مون کي چيائين ته مون کي سيکار.
+"Your sister is going abroad," she said, "and I don't want to wait for letters." | چيائين، ”تنهنجي ڀيڻ پرديس پئي وڃي ۽ مان خطن جو انتظار ڪرڻ نٿي چاهيان.“
+She wrote every step in a small notebook, as if it were a recipe. | هوءَ هر ڳالهه هڪ ننڍڙي ڪاپيءَ ۾ ائين لکندي وئي، ڄڻ ڪا رڌڻ جي ترڪيب هجي.
+The first time my sister's face appeared on the screen, my mother touched it with her hand. | جڏهن پهريون ڀيرو اسڪرين تي ڀيڻ جو منهن نظر آيو ته امان ان تي هٿ ڦيريو.
+"Are you eating properly?" was the first thing she asked. | پهريون سوال ئي اهو ڪيائين، ”ماني ته پوري پئي کائين؟“
+Now she calls her every night and complains that I am too slow. | هاڻي هوءَ کيس هر رات فون ڪندي آهي ۽ شڪايت ڪندي آهي ته مان ڏاڍو سست آهيان.
+
+The night watchman of our street has only one eye, but nothing escapes him. | اسان جي گهٽيءَ جي چوڪيدار کي هڪ ئي اک آهي، پر کانئس ڪجهه به لڪل نه رهندو آهي.
+He knows who comes home late and whose children are studying for their exams. | کيس خبر هوندي آهي ته ڪير دير سان گهر ٿو اچي ۽ ڪنهن جا ٻار امتحان جي تياري ڪن ٿا.
+When I was a student, he used to knock on my window at two in the morning. | مان شاگرد هوس ته هو رات جو ٻين وڳي منهنجي دري کڙڪائيندو هو.
+"Go to sleep, son," he would say, "the book will still be there tomorrow." | چوندو هو، ”پٽ، وڃي سمهه، ڪتاب سڀاڻي به هتي ئي هوندو.“
+Last week I came back from the city as an engineer and brought him a warm shawl. | گذريل هفتي مان انجنيئر ٿي شهر مان موٽيس ۽ سندس لاءِ گرم شال وٺي آيس.
+He put it around his shoulders and pretended to have something in his eye. | هن شال ڪلهن تي وڌي ۽ ائين ڏيکاريائين، ڄڻ اک ۾ ڪجهه پئجي ويو هجيس.
+
+Reading before going to bed is one of the best habits you can have. | سمهڻ کان اڳ پڙهڻ سٺين عادتن مان هڪ آهي.
+It calms the mind, improves your memory and helps you sleep more deeply. | ان سان ذهن کي آرام ملندو آهي، ياداشت بهتر ٿيندي آهي ۽ ننڊ گهري ايندي آهي.
+Many people say that they don't have time to read, yet they spend hours looking at their phones. | گهڻا ماڻهو چوندا آهن ته پڙهڻ لاءِ وقت ئي ناهي، پر ڪلاڪن جا ڪلاڪ فون ڏسندا رهندا آهن.
+You don't have to finish a whole book in a week. | هڪ هفتي ۾ سڄو ڪتاب پورو ڪرڻ ضروري ناهي.
+Ten pages a day are more than enough to read a dozen books a year. | روز ڏهه صفحا پڙهو ته سال ۾ ٻارهن ڪتاب آرام سان پورا ٿي ويندا.
+Start with something you enjoy, not with something you think you should read. | اهڙي ڪتاب کان شروع ڪريو، جيڪو توهان کي وڻي، نه ته اهو جيڪو رڳو پڙهڻ گهرجي.
+
+Moving to another country taught me more about my own home than I had expected. | ٻئي ملڪ ۾ لڏي اچڻ مون کي پنهنجي گهر بابت ايترو سيکاريو، جو مون سوچيو به نه هو.
+I learned that silence can be louder than traffic. | مون سکيو ته خاموشي ٽريفڪ کان به وڌيڪ گوڙ ڪري سگهي ٿي.
+I learned to cook the dishes that I used to complain about. | مون اهي طعام رڌڻ سکيا، جن بابت مان شڪايتون ڪندو هوس.
+Most of all, I learned how much my parents had given up for me. | سڀ کان وڌيڪ اها خبر پئي ته منهنجي ماءُ پيءُ منهنجي لاءِ ڪيترو ڪجهه قربان ڪيو هو.
+When I called them last night, I tried to say thank you. | ڪالهه رات کين فون ڪيم ته مهرباني چوڻ جي ڪوشش ڪيم.
+"For what?" my father asked, and I didn't know where to begin. | بابا پڇيو، ”ڪهڙي ڳالهه جي؟“ ۽ مون کي سمجهه ۾ نه آيو ته ڪٿان شروع ڪريان.
+
+Rashid was walking his dog along the beach when he found a bottle with a message inside. | راشد پنهنجي ڪتي سان سمنڊ جي ڪناري تي گهمي رهيو هو ته کيس هڪ بوتل ملي، جنهن ۾ چٺي هئي.
+The paper was wet, and only a few words could be read. | ڪاغذ آلو هو ۽ رڳو ڪجهه لفظ پڙهڻ ۾ پئي آيا.
+"If you find this," it said, "please tell my daughter that I tried to come home." | ان ۾ لکيل هو، ”جيڪڏهن توکي هيءَ چٺي ملي ته منهنجي ڌيءَ کي ٻڌائجانءِ ته مون گهر موٽڻ جي ڪوشش ڪئي هئي.“
+There was a name and the name of a village in the north. | هيٺ هڪ نالو ۽ اتر جي هڪ ڳوٺ جو نالو لکيل هو.
+It took Rashid two years to find her. | کيس ڳولڻ ۾ راشد کي ٻه سال لڳا.
+She was an old woman by then, with grandchildren of her own. | تيستائين هوءَ پوڙهي ٿي چڪي هئي ۽ کيس پنهنجا پوٽا ڏوهٽا هئا.
+She read the letter three times and then asked him to stay for dinner. | هن ٽي ڀيرا چٺي پڙهي ۽ پوءِ کيس ماني کائڻ لاءِ ترسايائين.
+
+"Why do you always sit by the window?" the little girl asked her grandfather. | ننڍڙي ڇوڪريءَ ڏاڏي کان پڇيو، ”تون هميشه دريءَ وٽ ڇو ويهندو آهين؟“
+"Because I am waiting for the postman," he answered. | هن وراڻيو، ”ڇو ته مان ٽپاليءَ جو انتظار ڪري رهيو آهيان.“
+"But nobody writes letters any more," she said. | هن چيو، ”پر هاڻي ته ڪو خط ئي ڪونه لکندو آهي.“
+He smiled sadly and stroked her hair. | هو اداس مرڪ سان سندس وارن تي هٿ ڦيرڻ لڳو.
+The next morning he found an envelope under his cup of tea. | ٻئي ڏينهن صبح جو چانهه جي ڪوپ هيٺان کيس هڪ لفافو مليو.
+It was full of spelling mistakes, and it was the best letter he had ever received. | ان ۾ لکڻ جون ڪيتريون ئي غلطيون هيون، پر اهو سندس حياتيءَ جو سڀ کان سٺو خط هو.
+
+The two shopkeepers had been competing with each other for eighteen years. | ٻئي دڪاندار ارڙهن سالن کان هڪٻئي سان مقابلو ڪري رهيا هئا.
+If one of them lowered the price of sugar, the other lowered it even more. | هڪ کنڊ جو اگهه گهٽائيندو هو ته ٻيو اڃا به وڌيڪ گهٽائي ڇڏيندو هو.
+One night a fire broke out and destroyed one of the shops. | هڪ رات باهه لڳي ۽ هڪ دڪان سڙي ويو.
+The next day the other shopkeeper divided his own shop in two with a curtain. | ٻئي ڏينهن ٻئي دڪاندار پنهنجي دڪان جي وچ ۾ پردو هڻي ٻه اڌ ڪيا.
+"I can't fight with an empty street," he said. | چيائين، ”مان خالي گهٽيءَ سان ته وڙهي نٿو سگهان.“
+People say that they still argue about sugar, but nobody has ever moved the curtain. | ماڻهو چون ٿا ته هو اڄ به کنڊ تان وڙهندا آهن، پر پردو ڪنهن به نه هٽايو آهي.
+
+The river was so low that year that you could walk across it. | ان سال درياهه ۾ پاڻي ايترو گهٽ هو جو ماڻهو پنڌ پار ڪري پئي سگهيو.
+The farmers looked at the sky every morning, but not a single cloud appeared. | هاري هر صبح آسمان ڏانهن ڏسندا هئا، پر هڪ ڪڪر به نظر نه ايندو هو.
+Some of them had already sold their buffaloes. | انهن مان ڪن ته پنهنجون مينهون به وڪڻي ڇڏيون هيون.
+On the last day of July, thunder woke the whole village. | جولاءِ جي آخري ڏينهن ڪڪرن جي گجگوڙ سڄي ڳوٺ کي جاڳائي ڇڏيو.
+Nobody stayed inside; even the oldest women stood in the rain with their faces turned up. | ڪو به اندر نه رهيو، پوڙهيون عورتون به منهن مٿي ڪري مينهن ۾ بيٺيون هيون.
+My grandmother always said that she had never heard sweeter music. | منهنجي ڏاڏي هميشه چوندي هئي ته هن ان کان وڌيڪ مٺو سنگيت ڪڏهن نه ٻڌو هو.
+
+On the morning of his seventieth birthday, my grandfather put on his best clothes and sat down in the courtyard. | پنهنجي سترين سالگرهه جي صبح جو ڏاڏي نوان ڪپڙا پاتا ۽ اڱڻ ۾ اچي ويٺو.
+He waited for an hour, but nobody said anything about the day. | هن هڪ ڪلاڪ انتظار ڪيو، پر ڪنهن به ان ڏينهن بابت ڪجهه نه چيو.
+"It seems that everyone has forgotten," he told the parrot. | هن طوطي کي چيو، ”لڳي ٿو ته سڀني کان وسري ويو آهي.“
+Just then the gate opened, and all his children and grandchildren walked in with flowers and drums. | تڏهن ئي دروازو کليو ۽ سندس سڀ ٻار ۽ پوٽا گل ۽ دهل کڻي اندر آيا.
+My grandfather tried to look serious, but he couldn't hide his joy. | ڏاڏي سنجيده ٿيڻ جي ڪوشش ڪئي، پر پنهنجي خوشي لڪائي نه سگهيو.
+"The parrot told me that you would come," he said. | چيائين، ”طوطي مون کي ٻڌايو هو ته توهان ايندا.“
+
+Before her son left for the army, Khadija ironed his uniform three times. | پٽ جي فوج ۾ وڃڻ کان اڳ خديجه سندس وردي ٽي ڀيرا استري ڪئي.
+She didn't cry in front of him, because she had promised him that she wouldn't. | هوءَ سندس سامهون نه رني، ڇو ته هن واعدو ڪيو هو ته نه روئندس.
+"Write to me every week, even if it is only one line," she said. | چيائين، ”هر هفتي مون کي خط لکجانءِ، پوءِ ڀلي هڪ ئي سٽ هجي.“
+He bent down and kissed her hands as if he were a small boy again. | هن نمي سندس هٿ چميا، ڄڻ وري ننڍڙو ٻار ٿي ويو هجي.
+When the bus had disappeared, she sat down on the roadside and let the tears come. | بس نظرن کان غائب ٿي ته هوءَ رستي جي ڪناري تي ويهي رهي ۽ ڳوڙهن کي وهڻ ڏنائين.
+The first letter arrived nine days later, and it had forty lines. | پهريون خط نون ڏينهن کان پوءِ آيو ۽ ان ۾ چاليهه سٽون هيون.
+
+The electricity went off just as the bride was coming down the stairs. | ڪنوار ڏاڪڻ لهي رهي هئي ته بجلي هلي وئي.
+For a moment there was complete darkness, and somebody's child began to cry. | گهڙي کن لاءِ گهپ اوندهه ٿي وئي ۽ ڪنهن جو ٻار روئڻ لڳو.
+Then the guests took out their phones, and hundreds of small lights appeared. | پوءِ مهمانن پنهنجون فونون ڪڍيون ۽ سوين ننڍڙيون بتيون ٻري پيون.
+The bride walked slowly between them as if she were walking among the stars. | ڪنوار انهن جي وچ مان آهستي آهستي ائين هلي، ڄڻ تارن جي وچ مان هلي رهي هجي.
+"I couldn't have planned it better myself," laughed her father. | پڻس کلي چيو، ”مان پاڻ به ان کان سهڻو بندوبست نه ڪري سگهان ها.“
+Even today people in our town talk about that wedding. | اڄ به اسان جي شهر جا ماڻهو ان شاديءَ جون ڳالهيون ڪندا آهن.
+
+Yousuf couldn't afford a present for his daughter, so he made her a wooden horse. | يوسف جي وس ۾ نه هو ته ڌيءَ لاءِ تحفو وٺي، تنهنڪري هن سندس لاءِ ڪاٺ جو گهوڙو ٺاهيو.
+He worked on it every night after she had gone to sleep. | هوءَ سمهي پوندي هئي ته هو هر رات ان تي ڪم ڪندو هو.
+His hands were full of small cuts, but he told her that he had hurt them at work. | سندس هٿن تي ننڍا ننڍا ڦٽ هئا، پر هن کيس چيو ته ڪم ڪندي ڌڪ لڳا آهن.
+On the morning of Eid she found the horse beside her bed. | عيد جي صبح جو کيس کٽ جي ڀرسان گهوڙو مليو.
+She looked at the horse, then at his hands, and she understood everything. | هن گهوڙي ڏانهن ڏٺو، پوءِ پيءُ جي هٿن ڏانهن، ۽ سڄي ڳالهه سمجهي وئي.
+"Baba," she said, "this is the best horse in the world." | چيائين، ”بابا، هي دنيا جو سڀ کان سٺو گهوڙو آهي.“
+
+Our lift stopped working on a Friday evening, and I live on the eleventh floor. | جمعي جي شام اسان جي لفٽ خراب ٿي پئي ۽ مان يارهين ماڙ تي رهان ٿو.
+On the stairs I met neighbours whose names I had never known. | ڏاڪڻ تي مون کي اهڙا پاڙيسري مليا، جن جا نالا به مون کي خبر نه هئا.
+On the fourth floor an old lady offered me a glass of water. | چوٿين ماڙ تي هڪ پوڙهيءَ مون کي پاڻيءَ جو گلاس ڏنو.
+On the seventh floor two boys were playing chess on the steps, and I stopped to watch them. | ستين ماڙ تي ٻه ڇوڪرا ڏاڪڻ تي شطرنج کيڏي رهيا هئا ۽ مان بيهي کين ڏسڻ لڳس.
+By the time I reached my door, I had been invited to dinner twice. | مان پنهنجي در تي پهتس، تيستائين مون کي ٻه ڀيرا مانيءَ جي دعوت ملي چڪي هئي.
+On Monday the lift was repaired, but I still take the stairs. | سومر تي لفٽ ٺهي وئي، پر مان اڃا به ڏاڪڻ تان ويندو آهيان.
+
+Nasreen had been afraid of water ever since she fell into a well as a child. | ننڍپڻ ۾ کوهه ۾ ڪرڻ کان پوءِ نسرين کي پاڻيءَ کان ڊپ ٿيندو هو.
+When her own children wanted to learn to swim, she made excuses. | سندس پنهنجا ٻار ترڻ سکڻ چاهيندا هئا ته هوءَ بهانا ڪندي هئي.
+One day her youngest daughter asked, "Mama, what are you so afraid of?" | هڪ ڏينهن سندس ننڍي ڌيءَ پڇيس، ”امان، توهان کي ايترو ڊپ ڇا جو آهي؟“
+Nasreen thought for a while and then told her the whole story. | نسرين ٿوري دير سوچيو، پوءِ کيس سڄي ڳالهه ٻڌائي.
+The next week they went to the pool together, and the girl held her mother's hand. | ٻئي هفتي ٻئي گڏجي تلاءَ تي ويون ۽ ڇوڪريءَ ماءُ جو هٿ جهليو.
+"I won't let go until you tell me to," she promised. | هن واعدو ڪيو، ”جيستائين توهان نه چوندا، مان هٿ نه ڇڏينديس.“
+At the age of forty-one, Nasreen learned to swim. | ايڪيتاليهن سالن جي عمر ۾ نسرين ترڻ سکي ورتو.
+
+Two old friends used to meet under the same tree every Thursday to play cards. | ٻه پراڻا دوست هر خميس تي ساڳئي وڻ هيٺان پتا کيڏڻ لاءِ ملندا هئا.
+They cheated each other all the time, and each of them knew it. | ٻئي هڪٻئي سان ٺڳي ڪندا رهندا هئا ۽ ٻنهي کي ان جي خبر هئي.
+When one of them died, the other still came and sat there with two cups of tea. | هڪ گذاري ويو ته ٻيو پوءِ به اچي اتي ويهندو هو ۽ چانهه جا ٻه ڪوپ گهرائيندو هو.
+"Who is the second cup for?" a boy asked him one day. | هڪ ڏينهن هڪ ڇوڪري کانئس پڇيو، ”ٻيو ڪوپ ڪنهن لاءِ آهي؟“
+"For the biggest cheat in the world," the old man answered with a smile. | پوڙهي مرڪي وراڻيو، ”دنيا جي سڀ کان وڏي ٺڳ لاءِ.“
+The boy sat down, picked up the cards and said, "Teach me." | ڇوڪرو ويهي رهيو، پتا کنيائين ۽ چيائين، ”مون کي سيکاريو.“
+
+Our bus was already full when a woman with two heavy bags got on. | اسان جي بس اڳ ئي ڀريل هئي ته ٻن ڳرين ٿيلهين سان هڪ عورت چڙهي.
+Nobody stood up; some looked out of the window, and others pretended to be asleep. | ڪو به نه اٿيو، ڪي دريءَ کان ٻاهر ڏسڻ لڳا ۽ ڪن ائين ڏيکاريو ڄڻ ستل هجن.
+A boy of about seven tapped her on the arm and pointed to his seat. | ستن سالن جي هڪ ڇوڪري سندس ٻانهن تي هٿ هڻي پنهنجي سيٽ ڏانهن اشارو ڪيو.
+"My teacher says that a gentleman doesn't sit while a lady is standing," he said seriously. | هن سنجيدگيءَ سان چيو، ”منهنجو استاد چوندو آهي ته ڪا عورت بيٺي هجي ته شريف ماڻهو نه ويهندو آهي.“
+Three men got up at once, their faces red with shame. | ٽي ماڻهو هڪدم اٿي بيٺا، شرم کان سندن منهن ڳاڙها ٿي ويا هئا.
+The woman laughed and shared her seat with the boy. | عورت کلي پئي ۽ ڇوڪري کي پاڻ سان گڏ ويهاريائين.
+
+I had always believed that my elder brother wasn't afraid of anything. | مون هميشه اهو سمجهيو هو ته منهنجي وڏي ڀاءُ کي ڪنهن به شيءِ کان ڊپ نٿو ٿئي.
+He climbed the highest trees and walked home alone through the graveyard at night. | هو سڀ کان اوچن وڻن تي چڙهندو هو ۽ رات جو قبرستان مان اڪيلو گهر ايندو هو.
+Then one night our mother had to be taken to the hospital. | پوءِ هڪ رات امان کي اسپتال وٺي وڃڻو پيو.
+In the waiting room I saw him sitting in a corner, his hands trembling. | انتظار گاهه ۾ مون کيس هڪ ڪنڊ ۾ ويٺل ڏٺو، سندس هٿ ڏڪي رهيا هئا.
+I had never seen him like that before. | ان کان اڳ مون کيس ڪڏهن به ائين نه ڏٺو هو.
+I sat down beside him and, for the first time in my life, I put my arm around him. | مان سندس ڀرسان ويٺس ۽ زندگيءَ ۾ پهريون ڀيرو سندس ڪلهي تي ٻانهن رکيم.
+"She will be fine," I told him, although I was just as frightened as he was. | مون کيس چيو، ”هوءَ ٺيڪ ٿي ويندي،“ جيتوڻيڪ مان به هن جيترو ئي ڊنل هوس.
+
+The shoemaker at the corner has been repairing our shoes since I was a child. | ڪنڊ تي ويهندڙ موچي منهنجي ننڍپڻ کان اسان جون جتيون ٺاهيندو اچي.
+He never writes anything down, yet he has never given anyone the wrong pair. | هو ڪڏهن به ڪجهه نه لکندو آهي، پوءِ به ڪنهن کي غلط جوڙو نه ڏنو اٿس.
+Yesterday I brought him a pair that was so old that I was ashamed of it. | ڪالهه مان وٽس اهڙو پراڻو جوڙو کڻي ويس، جو مون کي پاڻ شرم پئي آيو.
+"These have walked a long way," he said, turning them over in his hands. | هن اهي هٿن ۾ اٿلائي پٿلائي چيو، ”هي ته ڏاڍو پري تائين هليون آهن.“
+He sewed them, polished them and refused to take any money. | هن اهي سبيون، پالش ڪيون ۽ پئسا وٺڻ کان انڪار ڪيائين.
+"Your father wore them at your wedding," he said, "I remember." | چيائين، ”تنهنجي پيءُ اهي تنهنجي شاديءَ ۾ پاتيون هيون، مون کي ياد آهي.“
 
 == sentences
 Where did you go yesterday? | توهان ڪالهه ڪيڏانهن ويا هئا؟
@@ -3076,6 +3578,949 @@ She came first in her class. | هوءَ پنهنجي ڪلاس ۾ پهرين آئ
 He came first in the race. | هو ڊوڙ ۾ پهريون آيو.
 Give my son back to me. | منهنجو پٽ مون کي موٽائي ڏيو.
 You have saved my son. | توهان منهنجي پٽ کي بچايو آهي.
+His wife smiled. | سندس گهرواري مرڪي.
+His wife laughed and shook her head. | سندس گهرواريءَ کلي ڪنڌ لوڏيو.
+His wife told him to sit down. | گهرواريءَ کيس چيو ته ويهي ره.
+His wife asked him where he had been. | گهرواريءَ کانئس پڇيو ته ڪٿي هئين.
+His wife gently touched his shoulder. | سندس گهرواريءَ نرميءَ سان سندس ڪلهي تي هٿ رکيو.
+His wife was waiting for him at the door. | سندس گهرواري در تي سندس انتظار ڪري رهي هئي.
+His wife handed him a cup of tea. | گهرواريءَ کيس چانهه جو ڪوپ ڏنو.
+"Don't listen to him," said his wife. | گهرواريءَ چيس، ”هن جي ڳالهه نه ٻڌ.“
+His wife whispered something in his ear. | سندس گهرواريءَ سندس ڪن ۾ ڪجهه چيو.
+The old man's wife brought us tea. | پوڙهي جي گهرواريءَ اسان لاءِ چانهه آندي.
+The farmer and his wife work together in the fields. | هاري ۽ سندس گهرواري ٻنين ۾ گڏجي ڪم ڪندا آهن.
+He never lies to his wife. | هو پنهنجي زال سان ڪڏهن به ڪوڙ نه ڳالهائيندو آهي.
+He bought a gold ring for his wife. | هن پنهنجي زال لاءِ سون جي منڊي ورتي.
+My wife is a teacher. | منهنجي گهرواري استاد آهي.
+My wife and I live in Hyderabad. | مان ۽ منهنجي گهرواري حيدرآباد ۾ رهندا آهيون.
+Her husband asked her to wait. | سندس مڙس کيس ترسڻ لاءِ چيو.
+Her husband smiled at her. | سندس مڙس کيس ڏسي مرڪيو.
+Her husband was sitting beside her. | سندس مڙس سندس ڀرسان ويٺو هو.
+Her husband works in a bank. | سندس مڙس بئنڪ ۾ ڪم ڪندو آهي.
+Her husband held her hand and said nothing. | مڙس سندس هٿ جهليو ۽ ڪجهه نه چيائين.
+"You look tired," said her husband. | سندس مڙس چيو، ”تون ٿڪل ٿي لڳين.“
+She told her husband the whole story. | هن پنهنجي مڙس کي سڄي ڳالهه ٻڌائي.
+She and her husband have three children. | کيس ۽ سندس مڙس کي ٽي ٻار آهن.
+Her husband drove her to the hospital. | سندس مڙس کيس گاڏيءَ ۾ اسپتال وٺي ويو.
+My husband forgot his keys. | منهنجي مڙس کان چاٻيون وسري ويون.
+The husband and wife looked at each other and laughed. | زال مڙس هڪٻئي ڏانهن ڏسي کلڻ لڳا.
+Husband and wife should respect each other. | زال مڙس کي هڪٻئي جي عزت ڪرڻ گهرجي.
+His brother gently touched his shoulder. | ڀاڻس نرميءَ سان سندس ڪلهي تي هٿ رکيو.
+Her brother laughed and said, "Don't worry." | ڀاڻس کلي چيو، ”ڳڻتي نه ڪر.“
+His mother scolded him for coming late. | دير سان اچڻ تي ماڻس کيس ڇڙٻ ڏني.
+"Where have you been?" his mother scolded. | ماڻس ڇڙٻ ڏيندي چيس، ”ڪٿي هئين؟“
+"Never go there alone again," her mother said. | ماڻس چيس، ”وري ڪڏهن به اتي اڪيلي نه وڃجانءِ.“
+Her mother hugged her and began to cry. | ماڻس کيس ڀاڪر پاتو ۽ روئڻ لڳي.
+Her father looked at her and smiled. | پڻس ڏانهنس ڏسي مرڪيو.
+His son called him from abroad. | سندس پٽ کيس پرديس مان فون ڪيو.
+Her daughter helped her in the kitchen. | سندس ڌيءَ رڌڻي ۾ سندس مدد ڪئي.
+His daughter ran to him and hugged him. | سندس ڌيءَ ڊوڙي آئي ۽ کيس ڀاڪر پائي ورتائين.
+His sister laughed at him. | ڀيڻس مٿس کلي.
+His grandmother told him a story. | سندس ڏاڏيءَ کيس آکاڻي ٻڌائي.
+Her grandfather gave her a book. | سندس ڏاڏي کيس هڪ ڪتاب ڏنو.
+My grandfather complained that the tea was cold. | ڏاڏي شڪايت ڪئي ته چانهه ٿڌي آهي.
+My grandmother laughed and brought him another cup. | ڏاڏي کلي پئي ۽ کيس ٻيو ڪوپ آڻي ڏنائين.
+My grandfather was a brave man. | منهنجو ڏاڏو بهادر ماڻهو هو.
+My grandfather told us about his childhood. | ڏاڏي اسان کي پنهنجي ننڍپڻ جون ڳالهيون ٻڌايون.
+My grandparents live in the village. | منهنجا ڏاڏو ڏاڏي ڳوٺ ۾ رهندا آهن.
+My grandparents still love each other. | منهنجا ڏاڏو ڏاڏي اڄ به هڪٻئي سان پيار ڪندا آهن.
+Yesterday was our wedding anniversary. | ڪالهه اسان جي شاديءَ جي سالگرهه هئي.
+Today is our anniversary. | اڄ اسان جي شاديءَ جي سالگرهه آهي.
+Happy anniversary! | شاديءَ جي سالگرهه مبارڪ هجي!
+He forgot their anniversary. | کانئس شاديءَ جي سالگرهه وسري وئي.
+He forgot our anniversary again this year. | هن سال به کانئس اسان جي شاديءَ جي سالگرهه وسري وئي.
+She was angry because he had forgotten their wedding anniversary. | هوءَ ڪاوڙيل هئي، ڇو ته کانئس شاديءَ جي سالگرهه وسري وئي هئي.
+My parents celebrated their thirtieth wedding anniversary. | منهنجي ماءُ پيءُ پنهنجي شاديءَ جي ٽيهين سالگرهه ملهائي.
+They celebrated their fiftieth anniversary with their grandchildren. | هنن پنهنجي شاديءَ جي پنجاهين سالگرهه پوٽن ۽ ڏوهٽن سان گڏ ملهائي.
+He gave her flowers on their anniversary. | شاديءَ جي سالگرهه تي هن کيس گل ڏنا.
+A week before their anniversary he bought her a ring. | شاديءَ جي سالگرهه کان هڪ هفتو اڳ هن سندس لاءِ منڊي ورتي.
+Today is the tenth anniversary of my grandfather's death. | اڄ منهنجي ڏاڏي جي ڏهين ورسي آهي.
+People come from far away for the anniversary of the saint. | ماڻهو پري پري کان بزرگ جي ورسيءَ تي ايندا آهن.
+Today is my birthday. | اڄ منهنجي سالگرهه آهي.
+She forgot my birthday. | کانئس منهنجي سالگرهه وسري وئي.
+I couldn't help laughing. | مان پنهنجي کل روڪي نه سگهيس.
+We couldn't help laughing. | اسان کان کل روڪجي نه سگهي.
+He couldn't help laughing at her answer. | سندس جواب ٻڌي کانئس کل روڪي نه ٿي.
+She couldn't help smiling. | کيس بي اختيار مرڪ اچي وئي.
+I couldn't help smiling when I saw them. | کين ڏسي منهنجي چپن تي بي اختيار مرڪ اچي وئي.
+He couldn't help smiling when he saw her. | کيس ڏسندي ئي سندس چپن تي بي اختيار مرڪ اچي وئي.
+She couldn't help crying. | هوءَ پنهنجا ڳوڙها روڪي نه سگهي.
+My mother couldn't help crying at the wedding. | شاديءَ ۾ امان پنهنجا ڳوڙها روڪي نه سگهي.
+I can't help thinking about it. | مان ان بابت سوچڻ کان رهي نٿو سگهان.
+He couldn't help asking the same question again. | کانئس رهيو نه ٿيو ۽ ساڳيو سوال وري پڇيائين.
+I couldn't help noticing that she was sad. | مون کان اها ڳالهه لڪي نه سگهي ته هوءَ اداس هئي.
+She couldn't help wondering who he was. | هوءَ بي اختيار سوچڻ لڳي ته هو ڪير آهي.
+He couldn't help admiring her courage. | هو سندس همت جي ساراهه ڪرڻ کان رهي نه سگهيو.
+I couldn't resist asking him why. | مون کان رهيو نه ٿيو، سو کانئس سبب پڇيم.
+She couldn't resist opening the letter. | کانئس رهيو نه ٿيو ۽ خط کوليائين.
+Curious, he asked them where they came from. | کانئس رهيو نه ٿيو، سو کانئن پڇيائين ته ڪٿان آيا آهيو.
+Curious, the child opened the box. | ٻار کان رهيو نه ٿيو ۽ دٻو کوليائين.
+They couldn't stop laughing. | هنن جي کل بس ئي نه پئي ٿي.
+We laughed so much that our stomachs hurt. | اسين ايترو کلياسين جو پيٽ ۾ سور پئجي ويو.
+Nobody could stop laughing. | ڪنهن جي به کل بس نه پئي ٿي.
+He couldn't stop thinking about her words. | سندس ڳالهيون هن جي ذهن مان نڪري ئي نه پئي سگهيون.
+I can't stop thinking about that day. | اهو ڏينهن منهنجي ذهن مان نڪري ئي نٿو.
+The baby wouldn't stop crying. | ٻار روئڻ بند ئي نه پئي ڪيو.
+Please stop talking. | مهرباني ڪري ڳالهائڻ بند ڪريو.
+They looked as if they had just met. | ائين پئي لڳو ڄڻ هينئر ئي پهريون ڀيرو مليا هجن.
+They were talking as if they had known each other for years. | هو ائين ڳالهائي رهيا هئا، ڄڻ سالن کان هڪٻئي کي سڃاڻندا هجن.
+He talks as if he knew everything. | هو ائين ڳالهائيندو آهي، ڄڻ کيس سڀ خبر هجي.
+She looked at me as if I were a stranger. | هن مون ڏانهن ائين ڏٺو، ڄڻ مان ڪو اوپرو هجان.
+He stared at the letter as if he had seen a ghost. | هو خط ڏانهن ائين تڪيندو رهيو، ڄڻ ڪو ڀوت ڏٺو هجيس.
+He walked past me as if he hadn't seen me. | هو منهنجي ڀرسان ائين لنگهي ويو، ڄڻ مون کي ڏٺو ئي نه هجيس.
+She was looking around as if she had lost something. | هوءَ چوڌاري ائين ڏسي رهي هئي، ڄڻ ڪا شيءِ وڃائجي وئي هجيس.
+The dog ran as if the house were on fire. | ڪتو ائين ڊوڙيو، ڄڻ گهر کي باهه لڳي وئي هجي.
+He eats as though he hadn't eaten for days. | هو ائين کائي ٿو، ڄڻ ڏينهن کان کاڌو نه هجيس.
+You sound as if you have a cold. | توهان جي آواز مان لڳي ٿو ته زڪام ٿيو اٿوَ.
+It looks as if it is going to rain. | لڳي ٿو ته مينهن پوڻ وارو آهي.
+How long have you been married? | توهان جي شاديءَ کي ڪيترا سال ٿيا آهن؟
+We have been married for twenty years. | اسان جي شاديءَ کي ويهه سال ٿيا آهن.
+They have been married for more than forty years. | سندن شاديءَ کي چاليهن سالن کان به مٿي ٿي ويا آهن.
+I asked them how long they had been married. | مون کانئن پڇيو ته شاديءَ کي ڪيترا سال ٿيا اٿوَ.
+She asked them how long they had known each other. | هن کانئن پڇيو ته هڪٻئي کي ڪيتري وقت کان سڃاڻو ٿا.
+She asked him how long he had been waiting. | هن پڇيس ته ڪيتري دير کان ترسيو بيٺو آهين.
+How long have you been waiting? | توهان ڪيتري دير کان انتظار ڪري رهيا آهيو؟
+They got married last winter. | گذريل سياري ۾ سندن شادي ٿي.
+When did you get married? | توهان جي شادي ڪڏهن ٿي؟
+He makes me laugh. | هو مون کي کلائيندو آهي.
+You always make me laugh. | تون مون کي هميشه کلائيندو آهين.
+Her jokes made everyone laugh. | سندس چرچن سڀني کي کلايو.
+That song always makes her cry. | اهو گيت کيس هميشه روئاري ڇڏيندو آهي.
+The film made us cry. | فلم اسان کي روئاري ڇڏيو.
+She makes me feel safe. | هوءَ هجي ته مون کي ڪو ڊپ نه ٿيندو آهي.
+He made me feel like a child. | هن جي ڪري مون کي ائين لڳو، ڄڻ مان ٻار هجان.
+She makes me feel like a king. | هن جي ڪري مون کي ائين لڳندو آهي، ڄڻ مان بادشاهه هجان.
+You make me feel like the happiest person in the world. | تنهنجي ڪري مون کي ائين ٿو لڳي، ڄڻ مان دنيا جو سڀ کان خوش ماڻهو هجان.
+Her words made him feel ashamed. | سندس ڳالهين کيس شرمندو ڪري ڇڏيو.
+The news made him sad. | اها خبر ٻڌي هو اداس ٿي ويو.
+What makes you think so? | توکي ائين ڇو ٿو لڳي؟
+Our teacher made us repeat the lesson. | استاد اسان کان سبق وري پڙهايو.
+I want to find someone who understands me. | مان ڪو اهڙو ماڻهو ڳولڻ چاهيان ٿو، جيڪو مون کي سمجهي.
+She wanted someone who could make her laugh. | هوءَ ڪو اهڙو ساٿي چاهي پئي، جيڪو کيس کلائي سگهي.
+He is only saying that because he is angry. | هو ته رڳو ان ڪري ائين پيو چوي، جو ڪاوڙيل آهي.
+You're only saying that because you want my mango. | تون ته رڳو ان ڪري ائين پيو چوين، جو توکي منهنجو انب کپي.
+She is only laughing because she is nervous. | هوءَ ته رڳو ان ڪري پئي کلي، جو گهٻرايل آهي.
+He only came because his mother had asked him to. | هو رڳو ان ڪري آيو، جو ماڻس کيس چيو هو.
+Don't believe everything he says. | هن جي هر ڳالهه تي ويساهه نه ڪجانءِ.
+Don't believe everything you hear. | جيڪو ٻڌين، تنهن سڄي تي ويساهه نه ڪجانءِ.
+Don't believe everything she tells you. | هوءَ جيڪي ٻڌائي، تنهن سڄي تي ويساهه نه ڪجانءِ.
+Nobody believed him. | ڪنهن به سندس ڳالهه تي ويساهه نه ڪيو.
+I don't believe a word of it. | مون کي ان جي هڪ اکر تي به ويساهه ناهي.
+Almost fifty years have passed. | لڳ ڀڳ پنجاهه سال گذري ويا آهن.
+They lived together for fifty years. | هو پنجاهه سال گڏ رهيا.
+After thirty years together, they still hold hands. | ٽيهه سال گڏ گذارڻ کان پوءِ به هو هڪٻئي جو هٿ جهلي هلندا آهن.
+Even after forty years together, they never run out of things to say. | چاليهه سال گڏ گذارڻ کان پوءِ به سندن ڳالهيون کٽنديون ئي ناهن.
+We were together for thirty years. | اسين ٽيهه سال گڏ هئاسين.
+They spent their whole life together. | هنن سڄي عمر گڏ گذاري.
+They grew old together. | هو گڏجي پوڙها ٿيا.
+She has lived here for fifty years. | هوءَ پنجاهن سالن کان هتي رهي ٿي.
+He worked in the factory for twenty-five years. | هن پنجويهه سال ڪارخاني ۾ ڪم ڪيو.
+She taught there for thirty-five years. | هن اتي پنجٽيهه سال پڙهايو.
+My grandfather is ninety years old. | منهنجو ڏاڏو نوي سالن جو آهي.
+When I am eighty, I will still love mangoes. | مان اسي سالن جو ٿيندس، تڏهن به مون کي انب وڻندا.
+An elderly couple was sitting on the bench. | بينچ تي هڪ بزرگ جوڙو ويٺو هو.
+I noticed an elderly couple near the gate. | منهنجي نظر در وٽ بيٺل هڪ بزرگ جوڙي تي پئي.
+She noticed a small bird on the window. | سندس نظر دريءَ تي ويٺل هڪ ننڍڙي پکيءَ تي پئي.
+He noticed an old man standing alone. | سندس نظر هڪ پوڙهي تي پئي، جيڪو اڪيلو بيٺو هو.
+We noticed smoke rising from the roof. | اسان ڏٺو ته ڇت مان دونهون نڪري رهيو هو.
+While walking in the park, I met an old friend. | باغ ۾ گهمندي منهنجي هڪ پراڻي دوست سان ملاقات ٿي.
+While walking home, she heard a strange sound. | گهر ويندي هن هڪ عجيب آواز ٻڌو.
+While cleaning the cupboard, my mother found an old photo. | ڪٻٽ صاف ڪندي امان کي هڪ پراڻي تصوير ملي.
+The whole campus was quiet. | سڄي ڪيمپس ۾ خاموشي هئي.
+They were walking around the campus. | هو ڪيمپس ۾ سير ڪري رهيا هئا.
+Sit on the bench under the tree. | وڻ هيٺان رکيل بينچ تي ويهو.
+There is a big oak tree in front of the school. | اسڪول جي سامهون بلوط جو هڪ وڏو وڻ آهي.
+They were holding hands. | هنن هڪٻئي جو هٿ جهليو هو.
+The two old men were holding hands and laughing. | ٻنهي پوڙهن هڪٻئي جو هٿ جهليو هو ۽ کلي رهيا هئا.
+He held her hand. | هن سندس هٿ جهليو.
+She squeezed my hand. | هن منهنجو هٿ دٻايو.
+She gently squeezed his hand. | هن نرميءَ سان سندس هٿ دٻايو.
+The girl was holding a doll. | ڇوڪريءَ جي هٿ ۾ گڏي هئي.
+He was holding a stick. | سندس هٿ ۾ لٺ هئي.
+He is the luckiest man in the world. | هو دنيا جو سڀ کان خوشنصيب ماڻهو آهي.
+I am the luckiest man in the world. | مان دنيا جو سڀ کان خوشنصيب ماڻهو آهيان.
+She was lucky to have such friends. | هوءَ خوشنصيب هئي، جو کيس اهڙا دوست مليا.
+As she walked away, she smiled. | اتان ويندي هوءَ مرڪي پئي.
+As he walked away, he waved to us. | اتان ويندي هن اسان ڏانهن هٿ لوڏيو.
+As the bus pulled away, the children waved. | بس هلڻ لڳي ته ٻارن هٿ لوڏيا.
+As the train left, he began to cry. | ريل گاڏي هلي ته هو روئڻ لڳو.
+I wonder whether he will come. | خبر ناهي ته هو ايندو يا نه.
+I wonder who she is. | خبر ناهي ته هوءَ ڪير آهي.
+She wondered whether she would ever see him again. | هوءَ سوچڻ لڳي ته ڇا هو کيس وري ڪڏهن ملندو.
+He wondered whether he would ever find a friend like that. | هو دل ئي دل ۾ سوچڻ لڳو ته ڇا کيس به ڪڏهن اهڙو دوست ملندو.
+She wondered why nobody had called her. | هوءَ سوچڻ لڳي ته کيس ڪنهن فون ڇو نه ڪيو.
+I was wondering how long you would take. | مان سوچي رهيو هوس ته توکي ڪيترو وقت لڳندو.
+I wish I could help you. | جيڪر مان توهان جي مدد ڪري سگهان ها.
+I wish I had listened to him. | جيڪر مون سندس ڳالهه مڃي هجي ها.
+It took me two hours to find the house. | گهر ڳولڻ ۾ مون کي ٻه ڪلاڪ لڳا.
+It took her a long time to tell me the truth. | سچ ٻڌائڻ ۾ کيس گهڻو وقت لڳو.
+How long will it take you to finish? | توکي پورو ڪرڻ ۾ ڪيترو وقت لڳندو؟
+He pretended to be asleep. | هن ائين ڏيکاريو ڄڻ ستل هجي.
+She pretended to be angry. | هن ڪوڙي ڪاوڙ ڏيکاري.
+She pretended not to hear me. | هن ائين ڏيکاريو ڄڻ منهنجي ڳالهه ٻڌي ئي نه هجيس.
+I'd rather stay at home. | مان گهر ۾ رهڻ وڌيڪ پسند ڪندس.
+I would rather have an honest friend than a rich one. | مون کي شاهوڪار دوست کان ايماندار دوست وڌيڪ وڻندو.
+She would rather walk than wait for the bus. | هوءَ بس جو انتظار ڪرڻ بدران پنڌ وڃڻ وڌيڪ پسند ڪندي.
+You had better go now. | چڱو ٿيندو ته هاڻي وڃ.
+You'd better take an umbrella. | چڱو ٿيندو ته ڇٽي کڻي وڃ.
+If it weren't for you, I would have failed. | تون نه هجين ها ته مان ناپاس ٿي وڃان ها.
+If it weren't for my mother, I would not be a teacher. | امان نه هجي ها ته مان استاد نه ٿيان ها.
+If it hadn't been for the rain, we would have won. | مينهن نه پوي ها ته اسين کٽون ها.
+He was too ashamed to tell the truth. | هو ايترو شرمندو هو جو سچ ٻڌائي نه سگهيو.
+She was too moved to speak. | سندس دل ڀرجي آئي ۽ ڳالهائي نه سگهي.
+He was too nervous to drive. | هو ايترو گهٻرايل هو جو گاڏي هلائي نه پئي سگهيو.
+I was too excited to sleep. | خوشيءَ ۾ مون کي ننڊ ئي نه پئي آئي.
+The box was too heavy for the boy to lift. | دٻو ايترو ڳرو هو جو ڇوڪرو کڻي نه سگهيو.
+Instead of shouting, he laughed. | رڙيون ڪرڻ بدران هو کلي پيو.
+Instead of punishing her, the teacher praised her honesty. | سزا ڏيڻ بدران استاد سندس ايمانداريءَ جي ساراهه ڪئي.
+Instead of going home, they went to the river. | گهر وڃڻ بدران هو درياهه تي ويا.
+He left without saying goodbye. | هو موڪلائڻ کان سواءِ هليو ويو.
+She walked past without noticing us. | هوءَ اسان کي ڏسڻ کان سواءِ ئي لنگهي وئي.
+He dared not tell his father. | پيءُ کي ٻڌائڻ جي کيس همت نه ٿي.
+Nobody dared to speak. | ڪنهن کي به ڳالهائڻ جي همت نه ٿي.
+He didn't dare open the door. | در کولڻ جي کيس همت نه ٿي.
+She burst into tears. | هوءَ اوڇنگارون ڏئي روئڻ لڳي.
+He burst into tears and hugged his friend. | هو اوڇنگارون ڏئي روئڻ لڳو ۽ دوست کي ڀاڪر پاتائين.
+Everyone burst out laughing. | سڀني کي وڏي کل اچي وئي.
+We both burst out laughing. | اسين ٻئي کل ۾ ٻڏي وياسين.
+There were tears in her eyes. | سندس اکين ۾ ڳوڙها هئا.
+Tears ran down his cheeks. | سندس ڳلن تان ڳوڙها وهڻ لڳا.
+He laughed until tears came to his eyes. | هو ايترو کليو جو اکين ۾ ڳوڙها اچي ويس.
+She hugged him tightly. | هن کيس ڀاڪر ۾ ڀري ورتو.
+He knocked on the door. | هن در کڙڪايو.
+Knock on the door before you come in. | اندر اچڻ کان اڳ در کڙڪائجانءِ.
+Next time, ask me first. | ٻئي ڀيري پهريان مون کان پڇجانءِ.
+She lit a candle. | هن ميڻ بتي ٻاري.
+My sister lit a candle because the lights had gone out. | بجلي هلي وئي هئي، تنهنڪري ڀيڻ ميڻ بتي ٻاري.
+We ate by candlelight. | اسان ميڻ بتيءَ جي روشنيءَ ۾ ماني کاڌي.
+Suddenly the lights went out. | اوچتو بجلي هلي وئي.
+He wears thick glasses. | هو ٿلهي عينڪ پائيندو آهي.
+An old man with glasses was reading the newspaper. | عينڪ پاتل هڪ پوڙهو اخبار پڙهي رهيو هو.
+The clock tower is in the middle of the city. | گهنٽا گهر شهر جي وچ ۾ آهي.
+We met near the clock tower. | اسين گهنٽا گهر وٽ ملياسين.
+We had an argument about money. | پئسن تان اسان جو جهيڙو ٿيو.
+They argued over a small thing. | هنن ننڍڙي ڳالهه تان جهيڙو ڪيو.
+They still argue about everything. | هو اڄ به هر ڳالهه تي بحث ڪندا آهن.
+It was a silly argument. | اهو اجايو جهيڙو هو.
+They haven't spoken to each other for two years. | هنن ٻن سالن کان هڪٻئي سان ڳالهايو ناهي.
+She thanked the doctor again and again. | هن وري وري ڊاڪٽر جا ٿورا مڃيا.
+He thanked us and left. | هو اسان جا ٿورا مڃي هليو ويو.
+The whole village thanked him. | سڄي ڳوٺ سندس ٿورا مڃيا.
+My father caught the thief at the gate. | بابا چور کي دروازي تي پڪڙي ورتو.
+The policeman caught him by the arm. | پوليس واري کيس ٻانهن کان جهليو.
+The boy was so frightened that he couldn't move. | ڇوڪرو ايترو ڊڄي ويو جو چُري به نه سگهيو.
+She was so happy that she started to dance. | هوءَ ايتري خوش ٿي جو نچڻ لڳي.
+He was so tired that he fell asleep at once. | هو ايترو ٿڪل هو جو ليٽندي ئي ننڊ اچي ويس.
+The night was so dark that we could see nothing. | رات ايتري اونداهي هئي جو ڪجهه به نظر نه پئي آيو.
+By the time she came back, the tea was cold. | هوءَ موٽي آئي، تيستائين چانهه ٿڌي ٿي چڪي هئي.
+By the time we arrived, the guests had left. | اسين پهتاسين، تيستائين مهمان هليا ويا هئا.
+As soon as he saw us, he ran away. | اسان کي ڏسندي ئي هو ڀڄي ويو.
+As soon as you arrive, call me. | پهچندي ئي مون کي فون ڪجانءِ.
+It was the first time I had seen the sea. | مون پهريون ڀيرو سمنڊ ڏٺو هو.
+It was the first time in years that he had laughed. | سالن کان پوءِ هو پهريون ڀيرو کليو هو.
+He turned out to be the owner of the shop. | پوءِ خبر پئي ته دڪان جو مالڪ اهو ئي هو.
+The story turned out to be true. | ڳالهه سچي نڪتي.
+We ended up staying at home. | نيٺ اسان کي گهر ۾ ئي رهڻو پيو.
+He made up his mind to leave the job. | هن نوڪري ڇڏڻ جو پڪو ارادو ڪيو.
+Don't lose your temper. | ڪاوڙ ۾ نه اچ.
+He lost his temper and shouted. | هو ڪاوڙجي پيو ۽ رڙ ڪيائين.
+He kept his promise. | هن پنهنجو واعدو پاڙيو.
+She promised herself not to cry. | هن پاڻ سان واعدو ڪيو ته نه روئندي.
+I am looking forward to seeing you. | مان توسان ملڻ لاءِ واجهائي رهيو آهيان.
+You will get used to the cold. | توهان کي سيءَ جي عادت پئجي ويندي.
+We have run out of flour. | اسان وٽ اٽو کٽي ويو آهي.
+He gave up smoking last year. | گذريل سال هن سگريٽ ڇڏي ڏنا.
+She takes after her mother. | هوءَ ماءُ تي وئي آهي.
+They get along well with each other. | سندن پاڻ ۾ چڱي ٺهندي آهي.
+She looks after her sick grandmother. | هوءَ پنهنجي بيمار ڏاڏيءَ جي سنڀال ڪندي آهي.
+They put off the wedding until spring. | هنن شادي بهار تائين ملتوي ڪري ڇڏي.
+Our car broke down on the way. | رستي ۾ اسان جي گاڏي خراب ٿي پئي.
+I ran into my old teacher yesterday. | ڪالهه اوچتو منهنجي پراڻي استاد سان ملاقات ٿي.
+He had hardly sat down when the phone rang. | هو اڃا ويٺو ئي مس هو ته فون وڳي.
+Not only did he come late, but he also forgot the tickets. | هڪ ته هو دير سان آيو، ٻيو ٽڪيٽون به وساري آيو.
+The more he earned, the less he slept. | جيترو وڌيڪ ڪمائيندو ويو، اوترو سندس ننڊ گهٽجندي وئي.
+Neither of them said a word. | ٻنهي مان ڪنهن به هڪ اکر نه ڪڇيو.
+Nobody said a word. | ڪنهن هڪ اکر به نه ڪڇيو.
+Both of them were wrong. | ٻئي غلطيءَ تي هئا.
+Although he was poor, he never asked anyone for money. | هو غريب هو، پر ڪڏهن به ڪنهن کان پئسا نه گهريائين.
+Even though it was late, nobody wanted to go home. | دير ٿي وئي هئي، پوءِ به ڪنهن جي گهر وڃڻ تي دل نه پئي ٿئي.
+He lives with his son, who is a doctor. | هو پنهنجي پٽ سان گڏ رهي ٿو، جيڪو ڊاڪٽر آهي.
+The woman whose bag was stolen is waiting outside. | جنهن عورت جي ٿيلهي چوري ٿي آهي، سا ٻاهر ويٺي آهي.
+That is the man who saved my life. | هي اهو ماڻهو آهي، جنهن منهنجي جان بچائي.
+He winked at me. | هن مون کي اک هنئي.
+She shook her head. | هن ڪنڌ لوڏي نه چيو.
+He nodded. | هن ڪنڌ لوڏي ها ڪئي.
+He shook hands with everyone. | هن سڀني سان هٿ ملايو.
+She whispered, "Be quiet." | هن آهستي چيو، ”ماٺ ڪر.“
+"Hurry up!" she shouted. | هن رڙ ڪئي، ”جلدي ڪر!“
+I took off my shoes at the door. | مون در تي جتي لاٿي.
+He took off his glasses and rubbed his eyes. | هن عينڪ لاهي اکيون مهٽيون.
+The operation went well. | آپريشن چڱيءَ طرح ٿي ويو.
+She needs to rest for a few weeks. | کيس ڪجهه هفتا آرام جي ضرورت آهي.
+I finally got a call from the company. | نيٺ ڪمپنيءَ مان مون کي فون آيو.
+They hired her at once. | هنن کيس هڪدم نوڪريءَ تي رکي ورتو.
+He filled the bag with ripe mangoes. | هن ٿيلهي پڪل انبن سان ڀري ڇڏي.
+We ate ripe mangoes under the tree. | اسان وڻ هيٺ ويهي پڪل انب کاڌا.
+They sent us a box of mangoes. | هنن اسان ڏانهن انبن جي پيتي موڪلي.
+The street had turned into a river. | گهٽي درياهه بڻجي وئي هئي.
+It had been raining since morning. | صبح کان مينهن پئي پيو.
+We watched the rain from the window. | اسان دريءَ مان مينهن ڏسندا رهياسين.
+Don't be afraid. | ڊڄ نه.
+She told the children not to be afraid. | هن ٻارن کي چيو ته ڊڄو نه.
+She had met my father at a wedding. | بابا سان سندس پهرين ملاقات هڪ شاديءَ ۾ ٿي هئي.
+I bought it simply because I liked the colour. | مون اهو رڳو رنگ وڻڻ ڪري ورتو.
+I have been trying to call you all day. | مان سڄو ڏينهن توکي فون ڪرڻ جي ڪوشش ڪندو رهيو آهيان.
+Zara went home early. | زارا سوير گهر هلي وئي.
+Last year Zara passed the exam. | گذريل سال زارا امتحان پاس ڪيو.
+Zainab lives in Hyderabad with her parents. | زينب ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندي آهي.
+Zainab went home early. | زينب سوير گهر هلي وئي.
+Hina is reading a book. | حنا ڪتاب پڙهي رهي آهي.
+Hina smiled and said nothing. | حنا مرڪي ۽ ڪجهه نه چيائين.
+Yesterday Rabia came to our house. | ڪالهه رابعه اسان جي گهر آئي.
+Rabia had been waiting for her brother since morning. | رابعه صبح کان پنهنجي ڀاءُ جو انتظار ڪري رهي هئي.
+Sara was tired, so she went to bed. | سارا ٿڪل هئي، تنهنڪري وڃي سمهي رهي.
+Yesterday Sara came to our house. | ڪالهه سارا اسان جي گهر آئي.
+Sarah smiled and said nothing. | سارا مرڪي ۽ ڪجهه نه چيائين.
+Sarah noticed a letter on the table. | سارا جي نظر ميز تي رکيل خط تي پئي.
+Saira asked her mother for some money. | سائره ماءُ کان ڪجهه پئسا گهريا.
+Saira lives in Hyderabad with her parents. | سائره ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندي آهي.
+Last year Amina passed the exam. | گذريل سال آمنه امتحان پاس ڪيو.
+Amina asked her mother for some money. | آمنه ماءُ کان ڪجهه پئسا گهريا.
+Nadia noticed a letter on the table. | ناديا جي نظر ميز تي رکيل خط تي پئي.
+"Where is Nadia?" asked her father. | پڻس پڇيو، ”ناديا ڪٿي آهي؟“
+Fatima will come tomorrow. | فاطمه سڀاڻي ايندي.
+Fatima was tired, so she went to bed. | فاطمه ٿڪل هئي، تنهنڪري وڃي سمهي رهي.
+Ayesha had been waiting for her brother since morning. | عائشه صبح کان پنهنجي ڀاءُ جو انتظار ڪري رهي هئي.
+Ayesha will come tomorrow. | عائشه سڀاڻي ايندي.
+"Where is Aisha?" asked her father. | پڻس پڇيو، ”عائشه ڪٿي آهي؟“
+Aisha is reading a book. | عائشه ڪتاب پڙهي رهي آهي.
+Mariam went home early. | مريم سوير گهر هلي وئي.
+Last year Mariam passed the exam. | گذريل سال مريم امتحان پاس ڪيو.
+Maryam lives in Hyderabad with her parents. | مريم ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندي آهي.
+Maryam went home early. | مريم سوير گهر هلي وئي.
+Khadija is reading a book. | خديجه ڪتاب پڙهي رهي آهي.
+Khadija smiled and said nothing. | خديجه مرڪي ۽ ڪجهه نه چيائين.
+Yesterday Sana came to our house. | ڪالهه ثنا اسان جي گهر آئي.
+Sana had been waiting for her brother since morning. | ثنا صبح کان پنهنجي ڀاءُ جو انتظار ڪري رهي هئي.
+Sanam was tired, so she went to bed. | صنم ٿڪل هئي، تنهنڪري وڃي سمهي رهي.
+Yesterday Sanam came to our house. | ڪالهه صنم اسان جي گهر آئي.
+Sadia smiled and said nothing. | سعديه مرڪي ۽ ڪجهه نه چيائين.
+Sadia noticed a letter on the table. | سعديه جي نظر ميز تي رکيل خط تي پئي.
+Samina asked her mother for some money. | ثمينا ماءُ کان ڪجهه پئسا گهريا.
+Samina lives in Hyderabad with her parents. | ثمينا ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندي آهي.
+Last year Shabana passed the exam. | گذريل سال شبانه امتحان پاس ڪيو.
+Shabana asked her mother for some money. | شبانه ماءُ کان ڪجهه پئسا گهريا.
+Shazia noticed a letter on the table. | شازيه جي نظر ميز تي رکيل خط تي پئي.
+"Where is Shazia?" asked her father. | پڻس پڇيو، ”شازيه ڪٿي آهي؟“
+Farzana will come tomorrow. | فرزانه سڀاڻي ايندي.
+Farzana was tired, so she went to bed. | فرزانه ٿڪل هئي، تنهنڪري وڃي سمهي رهي.
+Rukhsana had been waiting for her brother since morning. | رخسانه صبح کان پنهنجي ڀاءُ جو انتظار ڪري رهي هئي.
+Rukhsana will come tomorrow. | رخسانه سڀاڻي ايندي.
+"Where is Rehana?" asked her father. | پڻس پڇيو، ”ريحانه ڪٿي آهي؟“
+Rehana is reading a book. | ريحانه ڪتاب پڙهي رهي آهي.
+Rubina went home early. | روبينه سوير گهر هلي وئي.
+Last year Rubina passed the exam. | گذريل سال روبينه امتحان پاس ڪيو.
+Nasreen lives in Hyderabad with her parents. | نسرين ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندي آهي.
+Nasreen went home early. | نسرين سوير گهر هلي وئي.
+Yasmeen is reading a book. | ياسمين ڪتاب پڙهي رهي آهي.
+Yasmeen smiled and said nothing. | ياسمين مرڪي ۽ ڪجهه نه چيائين.
+Yesterday Yasmin came to our house. | ڪالهه ياسمين اسان جي گهر آئي.
+Yasmin had been waiting for her brother since morning. | ياسمين صبح کان پنهنجي ڀاءُ جو انتظار ڪري رهي هئي.
+Parveen was tired, so she went to bed. | پروين ٿڪل هئي، تنهنڪري وڃي سمهي رهي.
+Yesterday Parveen came to our house. | ڪالهه پروين اسان جي گهر آئي.
+Kiran smiled and said nothing. | ڪرن مرڪي ۽ ڪجهه نه چيائين.
+Kiran noticed a letter on the table. | ڪرن جي نظر ميز تي رکيل خط تي پئي.
+Komal asked her mother for some money. | ڪومل ماءُ کان ڪجهه پئسا گهريا.
+Komal lives in Hyderabad with her parents. | ڪومل ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندي آهي.
+Last year Mehwish passed the exam. | گذريل سال مهوش امتحان پاس ڪيو.
+Mehwish asked her mother for some money. | مهوش ماءُ کان ڪجهه پئسا گهريا.
+Maria noticed a letter on the table. | ماريه جي نظر ميز تي رکيل خط تي پئي.
+"Where is Maria?" asked her father. | پڻس پڇيو، ”ماريه ڪٿي آهي؟“
+Marvi will come tomorrow. | مارئي سڀاڻي ايندي.
+Marvi was tired, so she went to bed. | مارئي ٿڪل هئي، تنهنڪري وڃي سمهي رهي.
+Marui had been waiting for her brother since morning. | مارئي صبح کان پنهنجي ڀاءُ جو انتظار ڪري رهي هئي.
+Marui will come tomorrow. | مارئي سڀاڻي ايندي.
+"Where is Sassui?" asked her father. | پڻس پڇيو، ”سسئي ڪٿي آهي؟“
+Sassui is reading a book. | سسئي ڪتاب پڙهي رهي آهي.
+Sindhu went home early. | سنڌو سوير گهر هلي وئي.
+Last year Sindhu passed the exam. | گذريل سال سنڌو امتحان پاس ڪيو.
+Nida lives in Hyderabad with her parents. | ندا ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندي آهي.
+Nida went home early. | ندا سوير گهر هلي وئي.
+Noor is reading a book. | نور ڪتاب پڙهي رهي آهي.
+Noor smiled and said nothing. | نور مرڪي ۽ ڪجهه نه چيائين.
+Yesterday Saba came to our house. | ڪالهه صبا اسان جي گهر آئي.
+Saba had been waiting for her brother since morning. | صبا صبح کان پنهنجي ڀاءُ جو انتظار ڪري رهي هئي.
+Salma was tired, so she went to bed. | سلمه ٿڪل هئي، تنهنڪري وڃي سمهي رهي.
+Yesterday Salma came to our house. | ڪالهه سلمه اسان جي گهر آئي.
+Sumaira smiled and said nothing. | سميرا مرڪي ۽ ڪجهه نه چيائين.
+Sumaira noticed a letter on the table. | سميرا جي نظر ميز تي رکيل خط تي پئي.
+Sidra asked her mother for some money. | سدره ماءُ کان ڪجهه پئسا گهريا.
+Sidra lives in Hyderabad with her parents. | سدره ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندي آهي.
+Last year Uzma passed the exam. | گذريل سال عظمه امتحان پاس ڪيو.
+Uzma asked her mother for some money. | عظمه ماءُ کان ڪجهه پئسا گهريا.
+Zubaida noticed a letter on the table. | زبيده جي نظر ميز تي رکيل خط تي پئي.
+"Where is Zubaida?" asked her father. | پڻس پڇيو، ”زبيده ڪٿي آهي؟“
+Bilqees will come tomorrow. | بلقيس سڀاڻي ايندي.
+Bilqees was tired, so she went to bed. | بلقيس ٿڪل هئي، تنهنڪري وڃي سمهي رهي.
+Bushra had been waiting for her brother since morning. | بشرا صبح کان پنهنجي ڀاءُ جو انتظار ڪري رهي هئي.
+Bushra will come tomorrow. | بشرا سڀاڻي ايندي.
+"Where is Fauzia?" asked her father. | پڻس پڇيو، ”فوزيه ڪٿي آهي؟“
+Fauzia is reading a book. | فوزيه ڪتاب پڙهي رهي آهي.
+Fozia went home early. | فوزيه سوير گهر هلي وئي.
+Last year Fozia passed the exam. | گذريل سال فوزيه امتحان پاس ڪيو.
+Iqra lives in Hyderabad with her parents. | اقرا ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندي آهي.
+Iqra went home early. | اقرا سوير گهر هلي وئي.
+Laiba is reading a book. | لائبه ڪتاب پڙهي رهي آهي.
+Laiba smiled and said nothing. | لائبه مرڪي ۽ ڪجهه نه چيائين.
+Yesterday Lubna came to our house. | ڪالهه لبنا اسان جي گهر آئي.
+Lubna had been waiting for her brother since morning. | لبنا صبح کان پنهنجي ڀاءُ جو انتظار ڪري رهي هئي.
+Mahnoor was tired, so she went to bed. | ماهه نور ٿڪل هئي، تنهنڪري وڃي سمهي رهي.
+Yesterday Mahnoor came to our house. | ڪالهه ماهه نور اسان جي گهر آئي.
+Naila smiled and said nothing. | نائله مرڪي ۽ ڪجهه نه چيائين.
+Naila noticed a letter on the table. | نائله جي نظر ميز تي رکيل خط تي پئي.
+Najma asked her mother for some money. | نجمه ماءُ کان ڪجهه پئسا گهريا.
+Najma lives in Hyderabad with her parents. | نجمه ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندي آهي.
+Last year Nazia passed the exam. | گذريل سال نازيه امتحان پاس ڪيو.
+Nazia asked her mother for some money. | نازيه ماءُ کان ڪجهه پئسا گهريا.
+Asma noticed a letter on the table. | اسما جي نظر ميز تي رکيل خط تي پئي.
+"Where is Asma?" asked her father. | پڻس پڇيو، ”اسما ڪٿي آهي؟“
+Anum will come tomorrow. | انعم سڀاڻي ايندي.
+Anum was tired, so she went to bed. | انعم ٿڪل هئي، تنهنڪري وڃي سمهي رهي.
+Alina had been waiting for her brother since morning. | علينا صبح کان پنهنجي ڀاءُ جو انتظار ڪري رهي هئي.
+Alina will come tomorrow. | علينا سڀاڻي ايندي.
+"Where is Benazir?" asked her father. | پڻس پڇيو، ”بينظير ڪٿي آهي؟“
+Benazir is reading a book. | بينظير ڪتاب پڙهي رهي آهي.
+Tahira went home early. | طاهره سوير گهر هلي وئي.
+Last year Tahira passed the exam. | گذريل سال طاهره امتحان پاس ڪيو.
+Tania lives in Hyderabad with her parents. | تانيه ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندي آهي.
+Tania went home early. | تانيه سوير گهر هلي وئي.
+Humaira is reading a book. | حميرا ڪتاب پڙهي رهي آهي.
+Humaira smiled and said nothing. | حميرا مرڪي ۽ ڪجهه نه چيائين.
+Yesterday Huma came to our house. | ڪالهه هما اسان جي گهر آئي.
+Huma had been waiting for her brother since morning. | هما صبح کان پنهنجي ڀاءُ جو انتظار ڪري رهي هئي.
+Hajra was tired, so she went to bed. | هاجره ٿڪل هئي، تنهنڪري وڃي سمهي رهي.
+Yesterday Hajra came to our house. | ڪالهه هاجره اسان جي گهر آئي.
+Hafsa smiled and said nothing. | حفصه مرڪي ۽ ڪجهه نه چيائين.
+Hafsa noticed a letter on the table. | حفصه جي نظر ميز تي رکيل خط تي پئي.
+Jamila asked her mother for some money. | جميله ماءُ کان ڪجهه پئسا گهريا.
+Jamila lives in Hyderabad with her parents. | جميله ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندي آهي.
+Last year Shaista passed the exam. | گذريل سال شائسته امتحان پاس ڪيو.
+Shaista asked her mother for some money. | شائسته ماءُ کان ڪجهه پئسا گهريا.
+Shahida noticed a letter on the table. | شاهده جي نظر ميز تي رکيل خط تي پئي.
+"Where is Shahida?" asked her father. | پڻس پڇيو، ”شاهده ڪٿي آهي؟“
+Kamran will come tomorrow. | ڪامران سڀاڻي ايندو.
+Kamran was tired, so he went to bed. | ڪامران ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Imran had been waiting for his sister since morning. | عمران صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Imran will come tomorrow. | عمران سڀاڻي ايندو.
+"Where is Danish?" asked his mother. | ماڻس پڇيو، ”دانش ڪٿي آهي؟“
+Danish is reading a book. | دانش ڪتاب پڙهي رهيو آهي.
+Ali went home early. | علي سوير گهر هليو ويو.
+Last year Ali passed the exam. | گذريل سال علي امتحان پاس ڪيو.
+Ahmed lives in Hyderabad with his parents. | احمد ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندو آهي.
+Ahmed went home early. | احمد سوير گهر هليو ويو.
+Ahmad is reading a book. | احمد ڪتاب پڙهي رهيو آهي.
+Ahmad smiled and said nothing. | احمد مرڪيو ۽ ڪجهه نه چيائين.
+Yesterday Bilal came to our house. | ڪالهه بلال اسان جي گهر آيو.
+Bilal had been waiting for his sister since morning. | بلال صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Hassan was tired, so he went to bed. | حسن ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Yesterday Hassan came to our house. | ڪالهه حسن اسان جي گهر آيو.
+Hasan smiled and said nothing. | حسن مرڪيو ۽ ڪجهه نه چيائين.
+Hasan noticed a letter on the table. | حسن جي نظر ميز تي رکيل خط تي پئي.
+Hussain asked his father for some money. | حسين پيءُ کان ڪجهه پئسا گهريا.
+Hussain lives in Hyderabad with his parents. | حسين ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندو آهي.
+Last year Usman passed the exam. | گذريل سال عثمان امتحان پاس ڪيو.
+Usman asked his father for some money. | عثمان پيءُ کان ڪجهه پئسا گهريا.
+Umar noticed a letter on the table. | عمر جي نظر ميز تي رکيل خط تي پئي.
+"Where is Umar?" asked his mother. | ماڻس پڇيو، ”عمر ڪٿي آهي؟“
+Omar will come tomorrow. | عمر سڀاڻي ايندو.
+Omar was tired, so he went to bed. | عمر ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Karim had been waiting for his sister since morning. | ڪريم صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Karim will come tomorrow. | ڪريم سڀاڻي ايندو.
+"Where is Kareem?" asked his mother. | ماڻس پڇيو، ”ڪريم ڪٿي آهي؟“
+Kareem is reading a book. | ڪريم ڪتاب پڙهي رهيو آهي.
+Rahim went home early. | رحيم سوير گهر هليو ويو.
+Last year Rahim passed the exam. | گذريل سال رحيم امتحان پاس ڪيو.
+Raheem lives in Hyderabad with his parents. | رحيم ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندو آهي.
+Raheem went home early. | رحيم سوير گهر هليو ويو.
+Aslam is reading a book. | اسلم ڪتاب پڙهي رهيو آهي.
+Aslam smiled and said nothing. | اسلم مرڪيو ۽ ڪجهه نه چيائين.
+Yesterday Akram came to our house. | ڪالهه اڪرم اسان جي گهر آيو.
+Akram had been waiting for his sister since morning. | اڪرم صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Akbar was tired, so he went to bed. | اڪبر ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Yesterday Akbar came to our house. | ڪالهه اڪبر اسان جي گهر آيو.
+Asif smiled and said nothing. | آصف مرڪيو ۽ ڪجهه نه چيائين.
+Asif noticed a letter on the table. | آصف جي نظر ميز تي رکيل خط تي پئي.
+Arif asked his father for some money. | عارف پيءُ کان ڪجهه پئسا گهريا.
+Arif lives in Hyderabad with his parents. | عارف ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندو آهي.
+Last year Adnan passed the exam. | گذريل سال عدنان امتحان پاس ڪيو.
+Adnan asked his father for some money. | عدنان پيءُ کان ڪجهه پئسا گهريا.
+Amir noticed a letter on the table. | عامر جي نظر ميز تي رکيل خط تي پئي.
+"Where is Amir?" asked his mother. | ماڻس پڇيو، ”عامر ڪٿي آهي؟“
+Aamir will come tomorrow. | عامر سڀاڻي ايندو.
+Aamir was tired, so he went to bed. | عامر ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Anwar had been waiting for his sister since morning. | انور صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Anwar will come tomorrow. | انور سڀاڻي ايندو.
+"Where is Ashraf?" asked his mother. | ماڻس پڇيو، ”اشرف ڪٿي آهي؟“
+Ashraf is reading a book. | اشرف ڪتاب پڙهي رهيو آهي.
+Ayaz went home early. | اياز سوير گهر هليو ويو.
+Last year Ayaz passed the exam. | گذريل سال اياز امتحان پاس ڪيو.
+Bashir lives in Hyderabad with his parents. | بشير ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندو آهي.
+Bashir went home early. | بشير سوير گهر هليو ويو.
+Faisal is reading a book. | فيصل ڪتاب پڙهي رهيو آهي.
+Faisal smiled and said nothing. | فيصل مرڪيو ۽ ڪجهه نه چيائين.
+Yesterday Farhan came to our house. | ڪالهه فرحان اسان جي گهر آيو.
+Farhan had been waiting for his sister since morning. | فرحان صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Fahad was tired, so he went to bed. | فهد ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Yesterday Fahad came to our house. | ڪالهه فهد اسان جي گهر آيو.
+Farooq smiled and said nothing. | فاروق مرڪيو ۽ ڪجهه نه چيائين.
+Farooq noticed a letter on the table. | فاروق جي نظر ميز تي رکيل خط تي پئي.
+Hamid asked his father for some money. | حامد پيءُ کان ڪجهه پئسا گهريا.
+Hamid lives in Hyderabad with his parents. | حامد ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندو آهي.
+Last year Haris passed the exam. | گذريل سال حارث امتحان پاس ڪيو.
+Haris asked his father for some money. | حارث پيءُ کان ڪجهه پئسا گهريا.
+Hamza noticed a letter on the table. | حمزه جي نظر ميز تي رکيل خط تي پئي.
+"Where is Hamza?" asked his mother. | ماڻس پڇيو، ”حمزه ڪٿي آهي؟“
+Ibrahim will come tomorrow. | ابراهيم سڀاڻي ايندو.
+Ibrahim was tired, so he went to bed. | ابراهيم ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Irfan had been waiting for his sister since morning. | عرفان صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Irfan will come tomorrow. | عرفان سڀاڻي ايندو.
+"Where is Ismail?" asked his mother. | ماڻس پڇيو، ”اسماعيل ڪٿي آهي؟“
+Ismail is reading a book. | اسماعيل ڪتاب پڙهي رهيو آهي.
+Jamal went home early. | جمال سوير گهر هليو ويو.
+Last year Jamal passed the exam. | گذريل سال جمال امتحان پاس ڪيو.
+Javed lives in Hyderabad with his parents. | جاويد ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندو آهي.
+Javed went home early. | جاويد سوير گهر هليو ويو.
+Junaid is reading a book. | جنيد ڪتاب پڙهي رهيو آهي.
+Junaid smiled and said nothing. | جنيد مرڪيو ۽ ڪجهه نه چيائين.
+Yesterday Kashif came to our house. | ڪالهه ڪاشف اسان جي گهر آيو.
+Kashif had been waiting for his sister since morning. | ڪاشف صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Khalid was tired, so he went to bed. | خالد ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Yesterday Khalid came to our house. | ڪالهه خالد اسان جي گهر آيو.
+Mansoor smiled and said nothing. | منصور مرڪيو ۽ ڪجهه نه چيائين.
+Mansoor noticed a letter on the table. | منصور جي نظر ميز تي رکيل خط تي پئي.
+Majid asked his father for some money. | ماجد پيءُ کان ڪجهه پئسا گهريا.
+Majid lives in Hyderabad with his parents. | ماجد ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندو آهي.
+Last year Mustafa passed the exam. | گذريل سال مصطفيٰ امتحان پاس ڪيو.
+Mustafa asked his father for some money. | مصطفيٰ پيءُ کان ڪجهه پئسا گهريا.
+Nadeem noticed a letter on the table. | نديم جي نظر ميز تي رکيل خط تي پئي.
+"Where is Nadeem?" asked his mother. | ماڻس پڇيو، ”نديم ڪٿي آهي؟“
+Nasir will come tomorrow. | ناصر سڀاڻي ايندو.
+Nasir was tired, so he went to bed. | ناصر ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Naveed had been waiting for his sister since morning. | نويد صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Naveed will come tomorrow. | نويد سڀاڻي ايندو.
+"Where is Nawaz?" asked his mother. | ماڻس پڇيو، ”نواز ڪٿي آهي؟“
+Nawaz is reading a book. | نواز ڪتاب پڙهي رهيو آهي.
+Omer went home early. | عمر سوير گهر هليو ويو.
+Last year Omer passed the exam. | گذريل سال عمر امتحان پاس ڪيو.
+Qasim lives in Hyderabad with his parents. | قاسم ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندو آهي.
+Qasim went home early. | قاسم سوير گهر هليو ويو.
+Rafiq is reading a book. | رفيق ڪتاب پڙهي رهيو آهي.
+Rafiq smiled and said nothing. | رفيق مرڪيو ۽ ڪجهه نه چيائين.
+Yesterday Rashid came to our house. | ڪالهه راشد اسان جي گهر آيو.
+Rashid had been waiting for his sister since morning. | راشد صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Rizwan was tired, so he went to bed. | رضوان ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Yesterday Rizwan came to our house. | ڪالهه رضوان اسان جي گهر آيو.
+Saeed smiled and said nothing. | سعيد مرڪيو ۽ ڪجهه نه چيائين.
+Saeed noticed a letter on the table. | سعيد جي نظر ميز تي رکيل خط تي پئي.
+Sajid asked his father for some money. | ساجد پيءُ کان ڪجهه پئسا گهريا.
+Sajid lives in Hyderabad with his parents. | ساجد ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندو آهي.
+Last year Saleem passed the exam. | گذريل سال سليم امتحان پاس ڪيو.
+Saleem asked his father for some money. | سليم پيءُ کان ڪجهه پئسا گهريا.
+Salman noticed a letter on the table. | سلمان جي نظر ميز تي رکيل خط تي پئي.
+"Where is Salman?" asked his mother. | ماڻس پڇيو، ”سلمان ڪٿي آهي؟“
+Shahid will come tomorrow. | شاهد سڀاڻي ايندو.
+Shahid was tired, so he went to bed. | شاهد ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Sohail had been waiting for his sister since morning. | سهيل صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Sohail will come tomorrow. | سهيل سڀاڻي ايندو.
+"Where is Tariq?" asked his mother. | ماڻس پڇيو، ”طارق ڪٿي آهي؟“
+Tariq is reading a book. | طارق ڪتاب پڙهي رهيو آهي.
+Waqar went home early. | وقار سوير گهر هليو ويو.
+Last year Waqar passed the exam. | گذريل سال وقار امتحان پاس ڪيو.
+Waseem lives in Hyderabad with his parents. | وسيم ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندو آهي.
+Waseem went home early. | وسيم سوير گهر هليو ويو.
+Yasir is reading a book. | ياسر ڪتاب پڙهي رهيو آهي.
+Yasir smiled and said nothing. | ياسر مرڪيو ۽ ڪجهه نه چيائين.
+Yesterday Yousuf came to our house. | ڪالهه يوسف اسان جي گهر آيو.
+Yousuf had been waiting for his sister since morning. | يوسف صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Yusuf was tired, so he went to bed. | يوسف ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Yesterday Yusuf came to our house. | ڪالهه يوسف اسان جي گهر آيو.
+Zahid smiled and said nothing. | زاهد مرڪيو ۽ ڪجهه نه چيائين.
+Zahid noticed a letter on the table. | زاهد جي نظر ميز تي رکيل خط تي پئي.
+Zaheer asked his father for some money. | ظهير پيءُ کان ڪجهه پئسا گهريا.
+Zaheer lives in Hyderabad with his parents. | ظهير ماءُ پيءُ سان گڏ حيدرآباد ۾ رهندو آهي.
+Last year Zubair passed the exam. | گذريل سال زبير امتحان پاس ڪيو.
+Zubair asked his father for some money. | زبير پيءُ کان ڪجهه پئسا گهريا.
+Sachal noticed a letter on the table. | سچل جي نظر ميز تي رکيل خط تي پئي.
+"Where is Sachal?" asked his mother. | ماڻس پڇيو، ”سچل ڪٿي آهي؟“
+Punhal will come tomorrow. | پنهل سڀاڻي ايندو.
+Punhal was tired, so he went to bed. | پنهل ٿڪل هو، تنهنڪري وڃي سمهي رهيو.
+Mumtaz had been waiting for his sister since morning. | ممتاز صبح کان پنهنجي ڀيڻ جو انتظار ڪري رهيو هو.
+Mumtaz will come tomorrow. | ممتاز سڀاڻي ايندو.
+Mr. Memon is our neighbour. | ميمڻ صاحب اسان جو پاڙيسري آهي.
+Dr. Khan is not here today. | ڊاڪٽر خان اڄ هتي ناهي.
+Mr. Shah teaches mathematics. | شاهه صاحب رياضي پڙهائيندو آهي.
+Ghulam Ali is a tailor. | غلام علي درزي آهي.
+She has worked here for eleven years. | هوءَ يارهن سالن کان هتي ڪم ڪري رهي آهي.
+I paid eleven rupees for it. | مون ان جا يارهن رپيا ڏنا.
+There are twelve children in the class. | ڪلاس ۾ ٻارهن ٻار آهن.
+The village has twelve houses. | ڳوٺ ۾ ٻارهن گهر آهن.
+They were together for thirteen years. | هو تيرهن سال گڏ رهيا.
+He is thirteen years old. | هو تيرهن سالن جو آهي.
+I paid fourteen rupees for it. | مون ان جا چوڏهن رپيا ڏنا.
+They were together for fourteen years. | هو چوڏهن سال گڏ رهيا.
+After fifteen days he came back. | پندرهن ڏينهن کان پوءِ هو موٽي آيو.
+Fifteen people were waiting outside. | ٻاهر پندرهن ماڻهو انتظار ڪري رهيا هئا.
+Sixteen people were waiting outside. | ٻاهر سورهن ماڻهو انتظار ڪري رهيا هئا.
+Sixteen years ago there was no road here. | سورهن سال اڳ هتي ڪو رستو نه هو.
+The village has seventeen houses. | ڳوٺ ۾ سترهن گهر آهن.
+There are seventeen children in the class. | ڪلاس ۾ سترهن ٻار آهن.
+My uncle died at the age of eighteen. | منهنجو چاچو ارڙهن سالن جي عمر ۾ گذاري ويو.
+After eighteen days he came back. | ارڙهن ڏينهن کان پوءِ هو موٽي آيو.
+Nineteen years ago there was no road here. | اوڻيهه سال اڳ هتي ڪو رستو نه هو.
+My uncle died at the age of nineteen. | منهنجو چاچو اوڻيهن سالن جي عمر ۾ گذاري ويو.
+He is twenty years old. | هو ويهن سالن جو آهي.
+There are twenty children in the class. | ڪلاس ۾ ويهه ٻار آهن.
+After twenty days he came back. | ويهن ڏينهن کان پوءِ هو موٽي آيو.
+She has worked here for twenty-one years. | هوءَ ايڪيهن سالن کان هتي ڪم ڪري رهي آهي.
+After twenty-one days he came back. | ايڪيهن ڏينهن کان پوءِ هو موٽي آيو.
+There are twenty-two children in the class. | ڪلاس ۾ ٻاويهه ٻار آهن.
+My uncle died at the age of twenty-two. | منهنجو چاچو ٻاويهن سالن جي عمر ۾ گذاري ويو.
+They were together for twenty-three years. | هو ٽيويهه سال گڏ رهيا.
+She has worked here for twenty-three years. | هوءَ ٽيويهن سالن کان هتي ڪم ڪري رهي آهي.
+I paid twenty-four rupees for it. | مون ان جا چوويهه رپيا ڏنا.
+After twenty-five days he came back. | پنجويهن ڏينهن کان پوءِ هو موٽي آيو.
+The village has twenty-five houses. | ڳوٺ ۾ پنجويهه گهر آهن.
+He is twenty-five years old. | هو پنجويهن سالن جو آهي.
+Twenty-six people were waiting outside. | ٻاهر ڇويهه ماڻهو انتظار ڪري رهيا هئا.
+He is twenty-six years old. | هو ڇويهن سالن جو آهي.
+The village has twenty-seven houses. | ڳوٺ ۾ ستاويهه گهر آهن.
+They were together for twenty-seven years. | هو ستاويهه سال گڏ رهيا.
+My uncle died at the age of twenty-eight. | منهنجو چاچو اٺاويهن سالن جي عمر ۾ گذاري ويو.
+Twenty-eight people were waiting outside. | ٻاهر اٺاويهه ماڻهو انتظار ڪري رهيا هئا.
+Twenty-nine years ago there was no road here. | اڻٽيهه سال اڳ هتي ڪو رستو نه هو.
+He is thirty years old. | هو ٽيهن سالن جو آهي.
+They were together for thirty years. | هو ٽيهه سال گڏ رهيا.
+After thirty days he came back. | ٽيهن ڏينهن کان پوءِ هو موٽي آيو.
+There are thirty children in the class. | ڪلاس ۾ ٽيهه ٻار آهن.
+She has worked here for thirty-one years. | هوءَ ايڪٽيهن سالن کان هتي ڪم ڪري رهي آهي.
+Thirty-one people were waiting outside. | ٻاهر ايڪٽيهه ماڻهو انتظار ڪري رهيا هئا.
+There are thirty-two children in the class. | ڪلاس ۾ ٻٽيهه ٻار آهن.
+Thirty-two years ago there was no road here. | ٻٽيهه سال اڳ هتي ڪو رستو نه هو.
+They were together for thirty-three years. | هو ٽيٽيهه سال گڏ رهيا.
+There are thirty-three children in the class. | ڪلاس ۾ ٽيٽيهه ٻار آهن.
+I paid thirty-four rupees for it. | مون ان جا چوٽيهه رپيا ڏنا.
+After thirty-four days he came back. | چوٽيهن ڏينهن کان پوءِ هو موٽي آيو.
+After thirty-five days he came back. | پنجٽيهن ڏينهن کان پوءِ هو موٽي آيو.
+My uncle died at the age of thirty-five. | منهنجو چاچو پنجٽيهن سالن جي عمر ۾ گذاري ويو.
+He is thirty-five years old. | هو پنجٽيهن سالن جو آهي.
+The village has thirty-five houses. | ڳوٺ ۾ پنجٽيهه گهر آهن.
+Thirty-six people were waiting outside. | ٻاهر ڇٽيهه ماڻهو انتظار ڪري رهيا هئا.
+She has worked here for thirty-six years. | هوءَ ڇٽيهن سالن کان هتي ڪم ڪري رهي آهي.
+The village has thirty-seven houses. | ڳوٺ ۾ ستٽيهه گهر آهن.
+I paid thirty-seven rupees for it. | مون ان جا ستٽيهه رپيا ڏنا.
+My uncle died at the age of thirty-eight. | منهنجو چاچو اٺٽيهن سالن جي عمر ۾ گذاري ويو.
+The village has thirty-eight houses. | ڳوٺ ۾ اٺٽيهه گهر آهن.
+Thirty-nine years ago there was no road here. | اڻيتاليهه سال اڳ هتي ڪو رستو نه هو.
+He is thirty-nine years old. | هو اڻيتاليهن سالن جو آهي.
+He is forty years old. | هو چاليهن سالن جو آهي.
+I paid forty rupees for it. | مون ان جا چاليهه رپيا ڏنا.
+After forty days he came back. | چاليهن ڏينهن کان پوءِ هو موٽي آيو.
+There are forty children in the class. | ڪلاس ۾ چاليهه ٻار آهن.
+She has worked here for forty-one years. | هوءَ ايڪيتاليهن سالن کان هتي ڪم ڪري رهي آهي.
+The village has forty-one houses. | ڳوٺ ۾ ايڪيتاليهه گهر آهن.
+There are forty-two children in the class. | ڪلاس ۾ ٻائيتاليهه ٻار آهن.
+He is forty-two years old. | هو ٻائيتاليهن سالن جو آهي.
+They were together for forty-three years. | هو ٽيتاليهه سال گڏ رهيا.
+I paid forty-four rupees for it. | مون ان جا چوئيتاليهه رپيا ڏنا.
+Forty-four people were waiting outside. | ٻاهر چوئيتاليهه ماڻهو انتظار ڪري رهيا هئا.
+After forty-five days he came back. | پنجيتاليهن ڏينهن کان پوءِ هو موٽي آيو.
+Forty-five years ago there was no road here. | پنجيتاليهه سال اڳ هتي ڪو رستو نه هو.
+He is forty-five years old. | هو پنجيتاليهن سالن جو آهي.
+The village has forty-five houses. | ڳوٺ ۾ پنجيتاليهه گهر آهن.
+Forty-six people were waiting outside. | ٻاهر ڇائيتاليهه ماڻهو انتظار ڪري رهيا هئا.
+There are forty-six children in the class. | ڪلاس ۾ ڇائيتاليهه ٻار آهن.
+The village has forty-seven houses. | ڳوٺ ۾ ستيتاليهه گهر آهن.
+After forty-seven days he came back. | ستيتاليهن ڏينهن کان پوءِ هو موٽي آيو.
+My uncle died at the age of forty-eight. | منهنجو چاچو اٺيتاليهن سالن جي عمر ۾ گذاري ويو.
+Forty-nine years ago there was no road here. | اڻونجاهه سال اڳ هتي ڪو رستو نه هو.
+She has worked here for forty-nine years. | هوءَ اڻونجاهن سالن کان هتي ڪم ڪري رهي آهي.
+He is fifty years old. | هو پنجاهن سالن جو آهي.
+After fifty days he came back. | پنجاهن ڏينهن کان پوءِ هو موٽي آيو.
+There are fifty children in the class. | ڪلاس ۾ پنجاهه ٻار آهن.
+She has worked here for fifty-one years. | هوءَ ايڪونجاهن سالن کان هتي ڪم ڪري رهي آهي.
+My uncle died at the age of fifty-one. | منهنجو چاچو ايڪونجاهن سالن جي عمر ۾ گذاري ويو.
+There are fifty-two children in the class. | ڪلاس ۾ ٻاونجاهه ٻار آهن.
+She has worked here for fifty-two years. | هوءَ ٻاونجاهن سالن کان هتي ڪم ڪري رهي آهي.
+They were together for fifty-three years. | هو ٽيونجاهه سال گڏ رهيا.
+I paid fifty-three rupees for it. | مون ان جا ٽيونجاهه رپيا ڏنا.
+I paid fifty-four rupees for it. | مون ان جا چوونجاهه رپيا ڏنا.
+The village has fifty-four houses. | ڳوٺ ۾ چوونجاهه گهر آهن.
+After fifty-five days he came back. | پنجونجاهن ڏينهن کان پوءِ هو موٽي آيو.
+He is fifty-five years old. | هو پنجونجاهن سالن جو آهي.
+The village has fifty-five houses. | ڳوٺ ۾ پنجونجاهه گهر آهن.
+Fifty-six people were waiting outside. | ٻاهر ڇاونجاهه ماڻهو انتظار ڪري رهيا هئا.
+They were together for fifty-six years. | هو ڇاونجاهه سال گڏ رهيا.
+The village has fifty-seven houses. | ڳوٺ ۾ ستونجاهه گهر آهن.
+Fifty-seven people were waiting outside. | ٻاهر ستونجاهه ماڻهو انتظار ڪري رهيا هئا.
+My uncle died at the age of fifty-eight. | منهنجو چاچو اٺونجاهن سالن جي عمر ۾ گذاري ويو.
+Fifty-eight years ago there was no road here. | اٺونجاهه سال اڳ هتي ڪو رستو نه هو.
+Fifty-nine years ago there was no road here. | اڻهٺ سال اڳ هتي ڪو رستو نه هو.
+There are fifty-nine children in the class. | ڪلاس ۾ اڻهٺ ٻار آهن.
+He is sixty years old. | هو سٺ سالن جو آهي.
+Sixty people were waiting outside. | ٻاهر سٺ ماڻهو انتظار ڪري رهيا هئا.
+After sixty days he came back. | سٺ ڏينهن کان پوءِ هو موٽي آيو.
+There are sixty children in the class. | ڪلاس ۾ سٺ ٻار آهن.
+She has worked here for sixty-one years. | هوءَ ايڪهٺ سالن کان هتي ڪم ڪري رهي آهي.
+Sixty-one years ago there was no road here. | ايڪهٺ سال اڳ هتي ڪو رستو نه هو.
+There are sixty-two children in the class. | ڪلاس ۾ ٻاهٺ ٻار آهن.
+They were together for sixty-three years. | هو ٽيهٺ سال گڏ رهيا.
+After sixty-three days he came back. | ٽيهٺ ڏينهن کان پوءِ هو موٽي آيو.
+I paid sixty-four rupees for it. | مون ان جا چوهٺ رپيا ڏنا.
+My uncle died at the age of sixty-four. | منهنجو چاچو چوهٺ سالن جي عمر ۾ گذاري ويو.
+After sixty-five days he came back. | پنجهٺ ڏينهن کان پوءِ هو موٽي آيو.
+She has worked here for sixty-five years. | هوءَ پنجهٺ سالن کان هتي ڪم ڪري رهي آهي.
+He is sixty-five years old. | هو پنجهٺ سالن جو آهي.
+The village has sixty-five houses. | ڳوٺ ۾ پنجهٺ گهر آهن.
+Sixty-six people were waiting outside. | ٻاهر ڇاهٺ ماڻهو انتظار ڪري رهيا هئا.
+I paid sixty-six rupees for it. | مون ان جا ڇاهٺ رپيا ڏنا.
+The village has sixty-seven houses. | ڳوٺ ۾ ستهٺ گهر آهن.
+My uncle died at the age of sixty-eight. | منهنجو چاچو اٺهٺ سالن جي عمر ۾ گذاري ويو.
+He is sixty-eight years old. | هو اٺهٺ سالن جو آهي.
+Sixty-nine years ago there was no road here. | اڻهتر سال اڳ هتي ڪو رستو نه هو.
+They were together for sixty-nine years. | هو اڻهتر سال گڏ رهيا.
+He is seventy years old. | هو ستر سالن جو آهي.
+The village has seventy houses. | ڳوٺ ۾ ستر گهر آهن.
+After seventy days he came back. | ستر ڏينهن کان پوءِ هو موٽي آيو.
+There are seventy children in the class. | ڪلاس ۾ ستر ٻار آهن.
+She has worked here for seventy-one years. | هوءَ ايڪهتر سالن کان هتي ڪم ڪري رهي آهي.
+He is seventy-one years old. | هو ايڪهتر سالن جو آهي.
+There are seventy-two children in the class. | ڪلاس ۾ ٻاهتر ٻار آهن.
+They were together for seventy-two years. | هو ٻاهتر سال گڏ رهيا.
+They were together for seventy-three years. | هو ٽيهتر سال گڏ رهيا.
+Seventy-three people were waiting outside. | ٻاهر ٽيهتر ماڻهو انتظار ڪري رهيا هئا.
+I paid seventy-four rupees for it. | مون ان جا چوهتر رپيا ڏنا.
+Seventy-four years ago there was no road here. | چوهتر سال اڳ هتي ڪو رستو نه هو.
+After seventy-five days he came back. | پنجهتر ڏينهن کان پوءِ هو موٽي آيو.
+There are seventy-five children in the class. | ڪلاس ۾ پنجهتر ٻار آهن.
+He is seventy-five years old. | هو پنجهتر سالن جو آهي.
+The village has seventy-five houses. | ڳوٺ ۾ پنجهتر گهر آهن.
+Seventy-six people were waiting outside. | ٻاهر ڇاهتر ماڻهو انتظار ڪري رهيا هئا.
+After seventy-six days he came back. | ڇاهتر ڏينهن کان پوءِ هو موٽي آيو.
+The village has seventy-seven houses. | ڳوٺ ۾ ستهتر گهر آهن.
+My uncle died at the age of seventy-seven. | منهنجو چاچو ستهتر سالن جي عمر ۾ گذاري ويو.
+My uncle died at the age of seventy-eight. | منهنجو چاچو اٺهتر سالن جي عمر ۾ گذاري ويو.
+She has worked here for seventy-eight years. | هوءَ اٺهتر سالن کان هتي ڪم ڪري رهي آهي.
+Seventy-nine years ago there was no road here. | اڻاسي سال اڳ هتي ڪو رستو نه هو.
+I paid seventy-nine rupees for it. | مون ان جا اڻاسي رپيا ڏنا.
+He is eighty years old. | هو اسي سالن جو آهي.
+My uncle died at the age of eighty. | منهنجو چاچو اسي سالن جي عمر ۾ گذاري ويو.
+After eighty days he came back. | اسي ڏينهن کان پوءِ هو موٽي آيو.
+There are eighty children in the class. | ڪلاس ۾ اسي ٻار آهن.
+She has worked here for eighty-one years. | هوءَ ايڪاسي سالن کان هتي ڪم ڪري رهي آهي.
+There are eighty-two children in the class. | ڪلاس ۾ ٻياسي ٻار آهن.
+I paid eighty-two rupees for it. | مون ان جا ٻياسي رپيا ڏنا.
+They were together for eighty-three years. | هو ٽياسي سال گڏ رهيا.
+The village has eighty-three houses. | ڳوٺ ۾ ٽياسي گهر آهن.
+I paid eighty-four rupees for it. | مون ان جا چوراسي رپيا ڏنا.
+He is eighty-four years old. | هو چوراسي سالن جو آهي.
+After eighty-five days he came back. | پنجاسي ڏينهن کان پوءِ هو موٽي آيو.
+They were together for eighty-five years. | هو پنجاسي سال گڏ رهيا.
+Eighty-six people were waiting outside. | ٻاهر ڇهاسي ماڻهو انتظار ڪري رهيا هئا.
+The village has eighty-seven houses. | ڳوٺ ۾ ستاسي گهر آهن.
+Eighty-seven years ago there was no road here. | ستاسي سال اڳ هتي ڪو رستو نه هو.
+My uncle died at the age of eighty-eight. | منهنجو چاچو اٺاسي سالن جي عمر ۾ گذاري ويو.
+There are eighty-eight children in the class. | ڪلاس ۾ اٺاسي ٻار آهن.
+Eighty-nine years ago there was no road here. | اڻانوي سال اڳ هتي ڪو رستو نه هو.
+After eighty-nine days he came back. | اڻانوي ڏينهن کان پوءِ هو موٽي آيو.
+He is ninety years old. | هو نوي سالن جو آهي.
+Ninety years ago there was no road here. | نوي سال اڳ هتي ڪو رستو نه هو.
+After ninety days he came back. | نوي ڏينهن کان پوءِ هو موٽي آيو.
+There are ninety children in the class. | ڪلاس ۾ نوي ٻار آهن.
+She has worked here for ninety-one years. | هوءَ ايڪانوي سالن کان هتي ڪم ڪري رهي آهي.
+There are ninety-one children in the class. | ڪلاس ۾ ايڪانوي ٻار آهن.
+There are ninety-two children in the class. | ڪلاس ۾ ٻيانوي ٻار آهن.
+After ninety-two days he came back. | ٻيانوي ڏينهن کان پوءِ هو موٽي آيو.
+They were together for ninety-three years. | هو ٽيانوي سال گڏ رهيا.
+My uncle died at the age of ninety-three. | منهنجو چاچو ٽيانوي سالن جي عمر ۾ گذاري ويو.
+I paid ninety-four rupees for it. | مون ان جا چورانوي رپيا ڏنا.
+She has worked here for ninety-four years. | هوءَ چورانوي سالن کان هتي ڪم ڪري رهي آهي.
+After ninety-five days he came back. | پنجانوي ڏينهن کان پوءِ هو موٽي آيو.
+I paid ninety-five rupees for it. | مون ان جا پنجانوي رپيا ڏنا.
+Ninety-six people were waiting outside. | ٻاهر ڇهانوي ماڻهو انتظار ڪري رهيا هئا.
+The village has ninety-six houses. | ڳوٺ ۾ ڇهانوي گهر آهن.
+The village has ninety-seven houses. | ڳوٺ ۾ ستانوي گهر آهن.
+He is ninety-seven years old. | هو ستانوي سالن جو آهي.
+My uncle died at the age of ninety-eight. | منهنجو چاچو اٺانوي سالن جي عمر ۾ گذاري ويو.
+They were together for ninety-eight years. | هو اٺانوي سال گڏ رهيا.
+Ninety-nine years ago there was no road here. | نوانوي سال اڳ هتي ڪو رستو نه هو.
+Ninety-nine people were waiting outside. | ٻاهر نوانوي ماڻهو انتظار ڪري رهيا هئا.
+Usman and Tariq were best friends. | عثمان ۽ طارق پڪا دوست هئا.
+Asif and Hamid have been best friends since childhood. | آصف ۽ حامد ننڍپڻ کان پڪا دوست آهن.
+The two boys became best friends. | ٻئي ڇوڪرا پڪا دوست ٿي ويا.
+My father and his father were best friends. | منهنجو پيءُ ۽ سندس پيءُ پڪا دوست هئا.
+Sana and Hira are best friends. | ثنا ۽ حرا پڪيون ساهيڙيون آهن.
+My brother's best friend lives in Dubai. | منهنجي ڀاءُ جو سڀ کان ويجهو دوست دبئي ۾ رهي ٿو.
+It was her fortieth birthday. | اها سندس چاليهين سالگرهه هئي.
+Yesterday was my twentieth birthday. | ڪالهه منهنجي ويهين سالگرهه هئي.
+He bought a car on his thirtieth birthday. | هن پنهنجي ٽيهين سالگرهه تي گاڏي ورتي.
+On his sixtieth birthday he retired. | پنهنجي سٺين سالگرهه تي هو رٽائر ٿيو.
+We celebrated my grandfather's eightieth birthday. | اسان ڏاڏي جي اسيين سالگرهه ملهائي.
+Pakistan celebrated its fiftieth anniversary in 1997. | پاڪستان 1997 ۾ پنهنجي پنجاهين سالگرهه ملهائي.
+This is his fifteenth book. | هي سندس پندرهون ڪتاب آهي.
+He lives on the twelfth floor. | هو ٻارهين ماڙ تي رهي ٿو.
+Everyone forgot her birthday. | سڀني کان سندس سالگرهه وسري وئي.
+Nobody remembered my birthday. | ڪنهن کي به منهنجي سالگرهه ياد نه رهي.
+It was the best birthday of my life. | اها منهنجي زندگيءَ جي سڀ کان سٺي سالگرهه هئي.
+It was the best day of her life. | اهو سندس زندگيءَ جو سڀ کان سٺو ڏينهن هو.
+She switched on the light. | هن بتي ٻاري.
+As soon as he switched on the light, everyone clapped. | هن بتي ٻاري ئي مس ته سڀني تاڙيون وڄايون.
+Turn off the light before you sleep. | سمهڻ کان اڳ بتي وسائجانءِ.
+He turned off the lamp and went to bed. | هن بتي وسائي ۽ وڃي سمهي رهيو.
+The children jumped out from behind the sofa. | ٻار صوفي جي پٺيان ٽپو ڏئي نڪري آيا.
+The cat is sleeping on the sofa. | ٻلي صوفي تي ستي پئي آهي.
+Did you really think I had forgotten? | تو واقعي سمجهيو ته مون کان وسري ويو آهي؟
+Did you think that we wouldn't come? | تو سمجهيو ڇا ته اسين نه اينداسين؟
+She laughed until tears ran down her face. | هوءَ ايترو کلي جو ڳلن تان ڳوڙها وهڻ لڳس.
+He came home tired and disappointed. | هو ٿڪل ۽ مايوس گهر آيو.
+Later that night she told her husband everything. | ان رات پوءِ هن مڙس کي سڄي ڳالهه ٻڌائي.
+He hugged his mother for a long time. | هو ماءُ کي گهڻي دير تائين ڀاڪر پائي بيٺو رهيو.
+They hugged each other at the airport. | هوائي اڏي تي ٻنهي هڪٻئي کي ڀاڪر پاتو.
+She couldn't keep her promise. | هوءَ پنهنجو واعدو پاڙي نه سگهي.
+He couldn't keep the secret. | هو راز لڪائي نه سگهيو.
+She straightened his collar. | هن سندس ڪالر سڌو ڪيو.
+He never showed his feelings. | هو پنهنجي دل جو حال ڪڏهن به ظاهر نه ڪندو هو.
+My father never shows his feelings. | بابا پنهنجي دل جو حال ڪڏهن به ظاهر نه ڪندو آهي.
+He shook my hand and looked away. | هن مون سان هٿ ملايو ۽ منهن ڦيري ڇڏيو.
+She looked away so that nobody would see her tears. | هن منهن ڦيري ڇڏيو، جيئن ڪو سندس ڳوڙها نه ڏسي.
+The plane took off at midnight. | جهاز اڌ رات جو اڏاڻو.
+Call me as soon as you land. | جهاز لهندي ئي مون کي فون ڪجانءِ.
+It wasn't until the next day that I found the letter. | خط مون کي ٻئي ڏينهن ئي وڃي مليو.
+It wasn't until she had left that he understood her words. | سندس وڃڻ کان پوءِ ئي هن کي سندس ڳالهه سمجهه ۾ آئي.
+Only then did he realize his mistake. | تڏهن وڃي کيس پنهنجي غلطيءَ جي خبر پئي.
+Only then did I find out who she was. | تڏهن وڃي مون کي خبر پئي ته هوءَ ڪير آهي.
+We are proud of you. | اسان کي توتي فخر آهي.
+Your mother would be proud of you. | تنهنجي ماءُ کي توتي فخر ٿئي ها.
+I was too poor to buy a book. | مان ايترو غريب هوس جو ڪتاب به وٺي نه سگهندو هوس.
+They were too poor to send their children to school. | هو ايترا غريب هئا جو ٻارن کي اسڪول موڪلي نه سگهندا هئا.
+We can't afford a new car. | نئين گاڏي وٺڻ اسان جي وس ۾ ناهي.
+He couldn't afford the medicine. | دوا وٺڻ سندس وس ۾ نه هئي.
+If you can't afford it, don't buy it. | جيڪڏهن تنهنجي وس ۾ ناهي ته نه وٺ.
+Many families can't afford a doctor. | گهڻا گهراڻا ڊاڪٽر جو خرچ ڪري نٿا سگهن.
+He paid for it himself. | ان جا پئسا هن پاڻ ڏنا.
+The medicine was free. | دوا مفت هئي.
+I will make up for it someday. | ڪنهن ڏينهن مان اها ڪسر پوري ڪندس.
+He tried to make up for his mistake. | هن پنهنجي غلطيءَ جي تلافي ڪرڻ جي ڪوشش ڪئي.
+He has lived alone ever since. | تڏهن کان هو اڪيلو رهي ٿو.
+She has hated rain ever since. | تڏهن کان کيس مينهن سان نفرت آهي.
+He always chooses the wrong color. | هو هميشه غلط رنگ چونڊيندو آهي.
+You took the wrong bus. | تون غلط بس ۾ چڙهي وئين.
+The lift stopped between two floors. | لفٽ ٻن ماڙن جي وچ ۾ بيهي رهي.
+We were stuck in the lift for an hour. | اسين هڪ ڪلاڪ لفٽ ۾ ڦاسي پياسين.
+She was already late for work. | کيس ڪم تي وڃڻ ۾ اڳ ئي دير ٿي وئي هئي.
+There was only one other person in the room. | ڪمري ۾ رڳو هڪ ٻيو ماڻهو هو.
+He seemed very calm. | هو ڏاڍو پرسڪون پئي لڳو.
+She stayed calm and called the police. | هوءَ گهٻرائي ڪونه ۽ پوليس کي فون ڪيائين.
+He held her arm to keep her from falling. | هن کيس ڪرڻ کان بچائڻ لاءِ ٻانهن کان جهليو.
+He told the child a story to keep him from crying. | ٻار کي ماٺ ڪرائڻ لاءِ هن کيس آکاڻي ٻڌائي.
+My uncle tells very funny stories. | منهنجو مامو ڏاڍيون کل جهڙيون ڳالهيون ٻڌائيندو آهي.
+The doors opened and everyone rushed out. | دروازا کليا ۽ سڀ ٻاهر ڊوڙيا.
+The window opened by itself. | دري پاڻمرادو کلي پئي.
+I had almost forgotten about the meeting. | گڏجاڻي مون کان لڳ ڀڳ وسري ئي وئي هئي.
+She forgot about her tea. | کانئس چانهه وسري وئي.
+It happens at least once a week. | هفتي ۾ گهٽ ۾ گهٽ هڪ ڀيرو ائين ٿيندو آهي.
+My cousin broke the window and hid behind the door. | منهنجي سوٽ دري ڀڃي ڇڏي ۽ در جي پٺيان لڪي ويو.
+Who broke the glass? | گلاس ڪنهن ڀڳو؟
+Pick up the pieces carefully. | ٽڪر احتياط سان کڻ.
+Nobody noticed anything. | ڪنهن کي ڪجهه به خبر نه پئي.
+His face was red with anger. | سندس منهن ڪاوڙ کان ڳاڙهو ٿي ويو هو.
+Her face turned red with shame. | سندس منهن شرم کان ڳاڙهو ٿي ويو.
+He admitted that it was his fault. | هن مڃيو ته ڏوهه سندس ئي آهي.
+She stood up and admitted everything. | هوءَ اٿي بيٺي ۽ سڀ ڪجهه مڃي ورتائين.
+A cup can be replaced, but a friend cannot. | ڪوپ ته ٻيو به وٺي سگهجي ٿو، پر دوست ٻيو نٿو ملي.
+Trust, once broken, is hard to repair. | اعتماد هڪ ڀيرو ٽٽي پوي ته وري جڙڻ ڏکيو آهي.
+Broken things can be mended. | ڀڳل شيون ٺهي سگهن ٿيون.
+She has been treating patients for twenty years. | هوءَ ويهن سالن کان مريضن جو علاج ڪري رهي آهي.
+He could have earned more in Karachi. | هو ڪراچيءَ ۾ وڌيڪ ڪمائي پئي سگهيو.
+You could have told me earlier. | تون مون کي اڳ ۾ به ٻڌائي پئي سگهئين.
+He chose to stay with his parents. | هن ماءُ پيءُ سان گڏ رهڻ پسند ڪيو.
+She chose to become a nurse. | هن نرس ٿيڻ پسند ڪيو.
+I have never regretted my decision. | مون کي پنهنجي فيصلي تي ڪڏهن به پڇتاءُ نه ٿيو آهي.
+Do you ever regret leaving the village? | توکي ڳوٺ ڇڏڻ تي ڪڏهن پڇتاءُ ٿيندو آهي؟
+She thought for a while and then smiled. | هوءَ ٿوري دير سوچيندي رهي، پوءِ مرڪي.
+He thought for a while before he answered. | جواب ڏيڻ کان اڳ هن ٿوري دير سوچيو.
+The electricity goes off every evening. | هر شام بجلي هلي ويندي آهي.
+We both burst out laughing at the same time. | ٻنهي کي هڪ ئي وقت کل اچي وئي.
+My grandparents have been married for fifty years. | منهنجي ڏاڏي ڏاڏيءَ جي شاديءَ کي پنجاهه سال ٿيا آهن.
+His parents have been married for thirty years. | سندس ماءُ پيءُ جي شاديءَ کي ٽيهه سال ٿيا آهن.
+He told her to make it herself. | هن کيس چيو ته پاڻ ئي ٺاهي وٺ.
+You see how he treats me? | ڏسين ٿو ته هو مون سان ڪيئن ٿو هلي؟
+He treats everyone with respect. | هو سڀني سان عزت سان پيش ايندو آهي.
+I hope that I will be as brave as you. | اميد آهي ته مان به تو جيترو بهادر ٿيندس.
+She is as tall as her mother. | هوءَ ماءُ جيتري ئي ڊگهي آهي.
+I want to be as happy as they are. | مان به هنن جيترو خوش رهڻ چاهيان ٿو.
+He handed her a small box. | هن کيس هڪ ننڍڙي دٻلي ڏني.
+Inside the box was a gold ring. | دٻليءَ ۾ سون جي منڊي هئي.
+He had lost his wedding ring. | کانئس شاديءَ جي منڊي وڃائجي وئي هئي.
+You left your bag at our house. | تنهنجي ٿيلهي اسان جي گهر رهجي وئي آهي.
+He was so ashamed that he couldn't look at her. | هو ايترو شرمندو هو جو ڏانهنس ڏسي به نه پئي سگهيو.
+The old teacher walked slowly through the garden. | پوڙهو استاد باغ مان آهستي آهستي گذريو.
+The old teacher picked up her bag and left. | پوڙهيءَ استاد پنهنجي ٿيلهي کنئي ۽ هلي وئي.
+She gave him a bunch of flowers. | هن کيس گلن جو گلدستو ڏنو.
+Some became teachers, others became farmers. | ڪي استاد ٿيا ته ڪي هاري.
+One of his students is now a minister. | سندس هڪ شاگرد هاڻي وزير آهي.
+The headmaster was waiting at the gate. | هيڊ ماستر دروازي تي انتظار ڪري رهيو هو.
+Many children are afraid of mathematics. | گهڻن ٻارن کي رياضيءَ کان ڊپ ٿيندو آهي.
+She had practised her answer many times. | هن پنهنجي جواب جي ڪيترا ئي ڀيرا تياري ڪئي هئي.
+He is honest, but he is not perfect. | هو ايماندار آهي، پر بي عيب ناهي.
+I got a call from the hospital. | مون کي اسپتال مان فون آيو.
+She was too nervous to eat. | گهٻراهٽ ۾ کانئس ماني ئي نه پئي کائجي.
+He was too nervous to speak. | گهٻراهٽ ۾ هن کان ڳالهايو ئي نه پئي ويو.
+My brother drove me to the airport. | ڀاءُ مون کي گاڏيءَ ۾ هوائي اڏي تي ڇڏي آيو.
+The boys used to steal guavas from our garden. | ڇوڪرا اسان جي باغ مان زيتون چورائيندا هئا.
+My father caught him near the well. | بابا کيس کوهه وٽ پڪڙي ورتو.
+The policeman caught the thief. | پوليس واري چور کي پڪڙي ورتو.
+He helped the old woman down from the bus. | هن پوڙهيءَ کي بس مان لهڻ ۾ مدد ڪئي.
+Her brother, who is now a lawyer, helped us. | سندس ڀاءُ، جيڪو هاڻي وڪيل آهي، اسان جي مدد ڪئي.
+Many years have passed since then. | ان ڳالهه کي ڪيترائي سال ٿي ويا آهن.
+Ten years have passed since then. | ان ڳالهه کي ڏهه سال ٿي ويا آهن.
+Every summer he sends us a box of dates. | هر اونهاري هو اسان ڏانهن کجين جي پيتي موڪليندو آهي.
+We watched the men carry the boxes upstairs. | اسان ماڻهن کي پيتيون مٿي کڻي ويندي ڏٺو.
+I watched the children fly their kites. | مون ٻارن کي لغڙ اڏائيندي ڏٺو.
+She watched him walk down the street. | هوءَ کيس گهٽيءَ ۾ ويندي ڏسندي رهي.
+Our neighbours carried their furniture to the roof. | پاڙي وارن پنهنجو فرنيچر ڇت تي چاڙهيو.
+To pass the time, we played cards. | وقت گذارڻ لاءِ اسان پتا کيڏيا.
+To pass the time, my uncle told us stories. | وقت گذارڻ لاءِ مامي اسان کي آکاڻيون ٻڌايون.
+She told us how she had met our father. | هن اسان کي ٻڌايو ته بابا سان سندس ملاقات ڪيئن ٿي هئي.
+By the time the story ended, the children were asleep. | آکاڻي پوري ٿي، تيستائين ٻار سمهي پيا هئا.
+Nobody wanted to go to bed. | ڪنهن جي به سمهڻ تي دل نه پئي ٿئي.
+It is time to go to bed. | هاڻي سمهڻ جو وقت ٿي ويو آهي.
+He took off his mask. | هن نقاب لاٿو.
+The nurse took off her gloves. | نرس دستانا لاٿا.
+Nobody dared to ask him anything. | ڪنهن کي به کانئس ڪجهه پڇڻ جي همت نه ٿي.
+He covered his face with his hands. | هن هٿن سان پنهنجو منهن ڍڪي ڇڏيو.
+Their eldest son hadn't slept for two nights. | سندن وڏو پٽ ٻن راتين کان نه ستو هو.
+It was the first time in a month that she had smiled. | مهيني کان پوءِ پهريون ڀيرو سندس منهن تي مرڪ آئي هئي.
+Most people walk past the shop without noticing it. | گهڻا ماڻهو ڌيان ڏيڻ کان سواءِ ئي دڪان جي ڀرسان لنگهي ويندا آهن.
+The owner is an old man with thick glasses. | مالڪ ٿلهيءَ عينڪ وارو هڪ پوڙهو آهي.
+He knows exactly where everything is. | کيس پوري خبر آهي ته ڪهڙي شيءِ ڪٿي آهي.
+I asked him whether he had ever thought about leaving. | مون کانئس پڇيو ته توهان ڪڏهن ڇڏي وڃڻ جو سوچيو آهي.
+Have you ever thought about selling the house? | توهان ڪڏهن گهر وڪڻڻ جو سوچيو آهي؟
+She bought a hat that she didn't need. | هن هڪ ٽوپي ورتي، جنهن جي کيس ضرورت ئي نه هئي.
+I wanted him to have at least one friend. | مون چاهيو پئي ته سندس گهٽ ۾ گهٽ هڪ دوست هجي.
+She wanted her son to become a doctor. | هن چاهيو پئي ته سندس پٽ ڊاڪٽر ٿئي.
+He forgot his anger and embraced his brother. | هن ڪاوڙ وساري ڀاءُ کي ڀاڪر پائي ورتو.
+I took the first bus to the city. | مان پهرين بس ۾ چڙهي شهر ويس.
+He stared at me without saying a word. | هو ڪجهه چوڻ کان سواءِ مون ڏانهن تڪيندو رهيو.
+She told herself that everything would be fine. | هن پاڻ کي چيو ته سڀ ٺيڪ ٿي ويندو.
+I kept telling myself not to worry. | مان پاڻ کي چوندو رهيس ته ڳڻتي نه ڪر.
+He kept waiting for her letter. | هو سندس خط جو انتظار ڪندو رهيو.
+Her parents had gone to buy tickets. | سندس ماءُ پيءُ ٽڪيٽون وٺڻ ويا هئا.
+He has been gone for a long time. | کيس وئي گهڻي دير ٿي وئي آهي.
+My mother has been gone for two hours. | امان کي وئي ٻه ڪلاڪ ٿي ويا آهن.
+"Never do that again," his father scolded. | پڻس ڇڙٻ ڏيندي چيس، ”وري ڪڏهن به ائين نه ڪجانءِ.“
+"Sit down," she said, though she was angry herself. | هن چيو، ”ويهه،“ جيتوڻيڪ هوءَ پاڻ به ڪاوڙ ۾ هئي.
+Fear can turn into courage. | ڊپ همت ۾ بدلجي سگهي ٿو.
+How quickly children grow up! | ٻار ڪيڏو نه جلدي وڏا ٿي وڃن ٿا!
 How are things at home? | گهر ۾ سڀ خير آهي؟
 Is everyone well? | سڀ ٺيڪ ٺاڪ آهن؟
 It's been ages since we last met. | پاڻ کي ملي ڪيڏو وقت ٿي ويو آهي!
