@@ -20,6 +20,7 @@ Interactive browser apps built for the ICERM Hot Topics workshop *AI-assisted co
 | `handout/index.html` | One-page printable handout with QR codes for the Random Walk Maze and Mirror Sudoku |
 | `slides/index.html` | Showcase slide deck, "From prompt to app" |
 | `dictionary/index.html` | Sindhi Dictionary, English to Sindhi and Sindhi to English (`lookup.js`, `sound.js`, `text.js`, `ui.js`, `grammar.js`, `pages.js`, `packs.js`, `translate.js`, `translate-text.js`, `translate-worker.js`, `english.js`, `photo.js`, `photo-worker.js`, `app.js`, `offline.js`, word data in `dictionary/data/`, recorded words in `dictionary/audio/`, the files of the translator, the English checker and the photo reader in `dictionary/translator/`, `dictionary/english/` and `dictionary/photo/`, credits in `dictionary/SOURCES.md`) |
+| `math-animations/index.html` | Mathematics in Motion: ten animated mathematical plates on one page (scripts `js/core.js` and `plates/<name>.js`, style `css/site.css`, KaTeX 0.16.9 with its fonts in `vendor/katex/`, which carries its own licence) |
 | `dictionary/tools/`, `dictionary/tests/` | Scripts that build the dictionary's word data, and its tests |
 | `calculus-lab/` | Interactive Calculus Laboratory (compiled build: `index.html` plus `assets/`) |
 | `bridge/index.html` | Bridge Master (scripts `config.js`, `engine.js`, `bidding.js`, `solver.js`, `play.js`, `game.js`, `analysis.js`, `academy.js`, `puzzles.js`, `maths.js`, `field.js`, `daily.js`, `pbn.js`, `app.js` and the Web Worker `worker.js` beside it) |
