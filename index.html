@@ -36,6 +36,7 @@
   }
   .card:hover, .card:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
   .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .card img.thumb { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--surface-0); border-bottom: 1px solid var(--border); }
   .card canvas { display: block; width: 100%; aspect-ratio: 16 / 10; background: var(--surface-0); border-bottom: 1px solid var(--border); }
   .card .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
   .card h2 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
@@ -145,10 +146,19 @@
         <span class="open">Look up a word →</span>
       </div>
     </a>
+    <a class="card" href="math-animations/">
+      <img class="thumb" src="math-animations/thumb.jpg" alt="The Lorenz attractor: two nearby trajectories winding round a butterfly-shaped set" width="640" height="400" loading="lazy">
+      <div class="body">
+        <h2>Mathematics in Motion</h2>
+        <p>Ten live animations, each with its equation and a few sliders: times tables and cardioids, Fourier epicycles, Julia sets, double pendulums, the Galton board, Chladni figures, the Lorenz attractor, hyperbolic tilings, the Hopf fibration and the Riemann zeta function.</p>
+        <div class="tags"><span>10 animations</span><span>Chaos</span><span>Fractals</span><span>Complex analysis</span></div>
+        <span class="open">Watch them move →</span>
+      </div>
+    </a>
   </section>
 
   <footer>
-    Source code: <a href="https://github.com/pervezali1/ICERM">github.com/pervezali1/ICERM</a>. Plain JavaScript and Canvas, no dependencies, except the Interactive Calculus Laboratory, which is a compiled React and TypeScript app.
+    Source code: <a href="https://github.com/pervezali1/ICERM">github.com/pervezali1/ICERM</a>. Plain JavaScript and Canvas, no dependencies, except the Interactive Calculus Laboratory, which is a compiled React and TypeScript app, and Mathematics in Motion, which carries KaTeX for its formulas.
   </footer>
 </main>
 

@@ -1,0 +1,1053 @@
+/* Mathematics in motion */
+
+:root {
+  /* Layout idea: a typeset sheet of paper (notes, equation, controls) beside a full-height blackboard.
+     The paper follows the viewer's theme; the board is always a board. Type is Computer Modern
+     throughout, the face of nearly every mathematics paper, borrowed from the KaTeX web fonts. */
+  --paper: #f3f5f0;
+  --paper-shade: #e6eae3;
+  --ink: #18211d;
+  --ink-soft: #57645d;
+  --rule: #c8d0c8;
+  --accent: #1b6a50;
+  --board: #0e1613;
+  --chalk: #eeeee4;
+
+  --font-display: KaTeX_Main, "Latin Modern Roman", "CMU Serif", "Computer Modern Serif", "STIX Two Text", Cambria, "Times New Roman", serif;
+  --font-body: KaTeX_Main, "Latin Modern Roman", "CMU Serif", "Computer Modern Serif", "STIX Two Text", Cambria, "Times New Roman", serif;
+  --font-mono: KaTeX_Typewriter, "Latin Modern Mono", "CMU Typewriter Text", "Courier New", monospace;
+
+  /* Type scale: 0.75 / 0.95 / 1.0625 (body) / 1.2 / display */
+  --step-small: 0.75rem;
+  --step-note: 0.95rem;
+  --step-body: 1.0625rem;
+  --step-head: 1.2rem;
+  --step-display: clamp(2rem, 1.4rem + 1.2vw, 2.5rem);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #141b18;
+    --paper-shade: #1c2621;
+    --ink: #e7e9e0;
+    --ink-soft: #9ba79f;
+    --rule: #2d3a34;
+    --accent: #8fd4b1;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #141b18;
+  --paper-shade: #1c2621;
+  --ink: #e7e9e0;
+  --ink-soft: #9ba79f;
+  --rule: #2d3a34;
+  --accent: #8fd4b1;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-body);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* KaTeX sets math 21% larger than its surroundings, to sit beside Times. Here the text is already
+   Computer Modern, so math and text share one size. */
+.katex {
+  font-size: 1em;
+  white-space: nowrap;  /* an inline formula is never broken over two lines ("m -" / "1 cusps") */
+}
+
+/* In a forced-colours mode a browser paints an opaque plate behind every run of text. An accent is
+   set on top of its letter, so the accent's plate would blot the letter out: z-bar would lose its z.
+   Take the mathematics out of the forcing and give it the system's text colour by hand. */
+@media (forced-colors: active) {
+  .katex {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+}
+
+.katex-display {
+  margin: 0;
+}
+
+/* A formula and the punctuation or word that touches it stay on one line. */
+.nobr {
+  white-space: nowrap;
+}
+
+/* For screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------ frame */
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(20rem, 24.5rem) minmax(0, 1fr);
+  grid-template-areas: "paper board";
+  height: 100%;
+}
+
+/* ------------------------------------------------------------------ the paper */
+
+.paper {
+  grid-area: paper;
+  position: relative;
+  min-width: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;  /* the column keeps one width whether or not a plate's notes scroll */
+  scrollbar-width: thin;     /* where scrollbars take up room, a quiet one in the paper's own colours */
+  scrollbar-color: var(--rule) transparent;
+  /* A control brought into view by the keyboard stops clear of the dock that rides the bottom edge,
+     and far enough below the top edge for its focus ring to show whole. */
+  scroll-padding-top: 0.75rem;
+  scroll-padding-bottom: calc(var(--dock, 5rem) + 0.75rem);
+  /* No bottom padding here: the dock sticks to the bottom edge of this box, and browsers disagree
+     on whether that edge lies inside or outside the padding. The space is added by ::after. */
+  padding: 1.4rem 1.75rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  border-right: 1px solid var(--rule);
+}
+
+.paper::after {
+  content: "";
+  flex: none;
+  height: 1.25rem;
+  margin-top: -1.5rem;  /* takes back the gap before it: 1.25rem of space in all */
+}
+
+/* The first screenful of the paper: masthead and notes. Beside the board it is at least as tall as
+   the window, so the dock at its foot sits on the bottom edge whatever the length of a plate's
+   notes, and Next stays under the pointer from one plate to the next. The contents follow below. */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 1.5rem;
+  min-height: 100%;
+}
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--ink);
+  font-size: var(--step-small);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-wrap: wrap;  /* on the narrowest screens the folio takes a line of its own */
+  row-gap: 0.15rem;
+}
+
+/* The folio is also the way to the contents, which begin below the first screenful. */
+.masthead .folio {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.masthead .folio::after {
+  content: "\2193";
+  margin-left: 0.3em;
+  letter-spacing: 0;
+}
+
+.masthead .folio:disabled {
+  cursor: default;
+}
+
+.masthead .folio:disabled::after {
+  content: none;
+}
+
+.masthead .folio:focus-visible {
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .masthead .folio:not(:disabled):hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+}
+
+@media (pointer: coarse) {
+  /* a finger-sized target that leaves the line, and the focus ring round the words, where they are */
+  .masthead .folio {
+    position: relative;
+  }
+
+  .masthead .folio::before {
+    content: "";
+    position: absolute;
+    inset: -0.9rem -0.4rem -0.7rem;
+  }
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;  /* fills the sheet; the dock is pushed to its foot */
+  gap: 0.9rem;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.field {
+  margin: 0;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-display);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+/* The title takes the focus when a plate is chosen from the contents, so that it is read out.
+   It is not a control, and shows no ring. */
+h1:focus {
+  outline: none;
+}
+
+.equation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.equation-body {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.15rem 0;
+  text-align: center;
+}
+
+.equation-body.math-plain {
+  font-style: italic;
+}
+
+.eqno {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.blurb {
+  margin: 0;
+  max-width: 34em;
+  hyphens: manual;  /* automatic hyphenation gave ladders of hyphens in this narrow, ragged column */
+}
+
+.hint {
+  margin: 0;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------------ controls */
+
+.controls {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.control {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.control label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+/* A slider or a list brought into view from above brings its name and value along; every stop
+   keeps a little air above it. */
+.control input[type="range"],
+.control select {
+  scroll-margin-top: 3.4rem;
+}
+
+.control input[type="checkbox"],
+.toc a,
+.btn {
+  scroll-margin-top: 0.5rem;
+}
+
+.control output {
+  font-family: var(--font-mono);
+  font-size: var(--step-note);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.control-toggle label {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+}
+
+.control-toggle input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.control-select {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.control-select select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 0.2rem 0.4rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--ink);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-top: calc(0.5px - 0.45rem);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 1px;
+  background: var(--ink);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+input[type="range"]:active::-moz-range-thumb {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Hover styles only where there is a pointer that hovers: after a tap they would stay switched on. */
+@media (hover: hover) {
+  input[type="range"]:hover::-webkit-slider-thumb {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  input[type="range"]:hover::-moz-range-thumb {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+/* In a forced-colours mode backgrounds are replaced, and a track drawn as a background vanishes. */
+@media (forced-colors: active) {
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 0;
+    border-top: 1px solid CanvasText;
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 0;
+    border-top: 1px solid CanvasText;
+  }
+}
+
+/* Fingers need larger targets than a mouse. */
+@media (pointer: coarse) {
+  input[type="range"] {
+    height: 2.1rem;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: calc(0.5px - 0.625rem);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .control-toggle label {
+    min-height: 2.25rem;
+  }
+
+  .control-toggle input {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .control-select select {
+    min-height: 2.5rem;
+  }
+}
+
+.readout {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step-note);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.readout:empty {
+  display: none;
+}
+
+.motion-note {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  background: var(--paper-shade);
+  font-size: var(--step-note);
+}
+
+/* ------------------------------------------------------------------ buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font: inherit;
+  font-size: var(--step-note);
+  line-height: 1.3;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 0.28rem 0.5rem 0.3rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  /* A press that slides a few pixels is still a press: it must not start selecting the label or
+     dragging the link. And two quick taps on Next are two turns, not a zoom. */
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+@media (pointer: coarse) {
+  .btn {
+    min-height: 2.5rem;
+  }
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  background: transparent;
+  color: var(--ink);
+}
+
+/* The dock: the plate's readout and the transport. It stays within reach: where the notes are
+   taller than the window it rides along the bottom edge and the rest of the notes scroll behind it,
+   so the numbers that go with the picture, and Play and Next, are always in view. */
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  gap: 0.6rem;
+  margin-top: auto;  /* at the foot of the sheet when the notes are short */
+  padding: 0.65rem 0 0.75rem;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+  container: dock / inline-size;
+}
+
+/* The notes run on underneath the dock. They fade out at its edge instead of stopping at a line,
+   which shows that there is more to scroll to. The fade is as tall as the gap the notes keep above
+   the dock, so at the end of the notes it covers nothing. */
+.dock::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 1px);
+  height: 0.9rem;
+  background: linear-gradient(to bottom, transparent, var(--paper));
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .dock::before {
+    display: none;
+  }
+}
+
+/* The dock's own buttons are in view already. The scroll padding that keeps other tab stops clear
+   of the dock would otherwise count them as hidden behind it, and a Tab onto Play would scroll the
+   notes until the dock left its place. Take the padding back for these buttons. */
+.dock .btn {
+  scroll-margin-bottom: calc(-1 * (var(--dock, 5rem) + 0.75rem));
+}
+
+/* On a small screen a still plate's numbers make way for the notice that says why it is still;
+   they return when Play hides the notice. Together they would leave no room for the notes. */
+@media (max-height: 36rem), (max-width: 29.99rem) {
+  .dock:has(> .motion-note:not([hidden])) > .readout {
+    display: none;
+  }
+}
+
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Where the column is too narrow for four worded buttons on one line (a small phone, a phone on its
+   side), Previous and Next show their arrows alone. The words stay for screen readers. With the
+   longer label, Pause, the four worded buttons need 19.6rem; the dock of a desktop is 20.3rem. */
+/* In the narrowest docks (a phone on its side) the readout is set a size smaller, so that a line
+   of thirty-odd characters still fits. */
+@container dock (max-width: 16.5rem) {
+  .readout {
+    font-size: calc(var(--step-note) * 0.86);
+  }
+}
+
+@container dock (max-width: 19.75rem) {
+  .btn-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .btn-turn {
+    position: relative;
+    justify-content: center;
+    min-width: 2.25rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .btn-turn {
+    min-width: 2.5rem;
+  }
+}
+
+.transport-group {
+  display: flex;
+  gap: 0.4rem;
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ contents */
+
+.contents {
+  padding-top: 0.25rem;
+}
+
+.contents h2 {
+  margin: 0 0 0.45rem;
+  font-size: var(--step-head);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc a {
+  display: flex;
+  flex-wrap: wrap;  /* a field that does not fit beside its title takes a line of its own, flush right */
+  align-items: baseline;
+  gap: 0 0.45rem;
+  padding: 0.14rem 0;
+  color: inherit;
+  text-decoration: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.toc-num {
+  flex: none;
+  width: 1.2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.toc-dots {
+  flex: 1 1 1rem;
+  min-width: 1rem;
+  border-bottom: 1px dotted var(--ink-soft);
+  transform: translateY(-0.28em);
+}
+
+.toc-field {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--step-note);
+  font-style: italic;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .toc a:hover .toc-title {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (pointer: coarse) {
+  .toc a {
+    padding: 0.45rem 0;
+  }
+}
+
+.toc a[aria-current="true"] .toc-title,
+.toc a[aria-current="true"] .toc-num {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.colophon {
+  margin: 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--step-note);
+  color: var(--ink-soft);
+}
+
+/* The keys are no use on a device with neither keyboard nor mouse. */
+@media (hover: none) and (pointer: coarse) {
+  .colophon {
+    display: none;
+  }
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 0.3em;
+  border: 1px solid var(--rule);
+  font-family: var(--font-body);  /* the typewriter face has no arrows */
+  font-size: 0.9em;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ the board */
+
+.board {
+  grid-area: board;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--board);
+  color: var(--chalk);
+  --board-btn: 2.25rem;
+}
+
+/* The board is a picture with colours of its own. In a forced-colours mode with a light palette
+   the browser would turn the board white under chalk-coloured drawings. */
+@media (forced-colors: active) {
+  .board {
+    forced-color-adjust: none;
+  }
+}
+
+.board-host {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+}
+
+.board-host.is-interactive {
+  touch-action: none;
+  cursor: grab;
+}
+
+.board-host.is-interactive:active {
+  cursor: grabbing;
+}
+
+.board-canvas,
+.board-overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.board-overlay {
+  pointer-events: none;
+}
+
+.board-btn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: var(--board-btn);
+  height: var(--board-btn);
+  padding: 0;
+  color: var(--chalk);
+  background: rgba(14, 22, 19, 0.55);
+  border: 1px solid rgba(238, 238, 228, 0.3);
+  border-radius: 0;
+  opacity: 0.6;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.board-btn:focus-visible {
+  opacity: 1;
+  outline-color: var(--chalk);
+}
+
+@media (hover: hover) {
+  .board-btn:hover {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .board {
+    --board-btn: 2.75rem;
+  }
+}
+
+/* Play and Pause on the board itself, beside the full-screen button. It shows only while the board
+   fills the screen: there the dock with its Play button is out of sight, and a still board (reduced
+   motion) would otherwise offer nothing to start it with. */
+.board-play {
+  display: none;
+  right: calc(0.75rem + var(--board-btn) + 0.4rem);
+}
+
+.board:fullscreen .board-play {
+  display: grid;
+}
+
+.board:-webkit-full-screen .board-play {
+  display: grid;
+}
+
+.board-play .icon-pause,
+.board-play.is-playing .icon-play {
+  display: none;
+}
+
+.board-play.is-playing .icon-pause {
+  display: block;
+}
+
+/* A board that stands still says how to start it. */
+.board-play:not(.is-playing):not(:disabled) {
+  opacity: 0.95;
+}
+
+.board-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+  background: rgba(14, 22, 19, 0.88);
+}
+
+.board-message p {
+  margin: 0;
+  max-width: 30em;
+}
+
+.board-message .btn {
+  color: var(--chalk);
+  border-color: var(--chalk);
+}
+
+.board-message .btn:focus-visible {
+  outline-color: var(--chalk);  /* the page's accent is too dark to see on the board */
+}
+
+@media (hover: hover) {
+  .board-message .btn:hover {
+    background: var(--chalk);
+    color: var(--board);
+  }
+}
+
+.board:fullscreen {
+  width: 100%;
+  height: 100%;
+}
+
+.board:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------------------------------------------ a small window that is wider than tall */
+
+/* A phone on its side, a small landscape window: still two columns, so that the board keeps the
+   full height; the paper gives up some of its width. */
+@media (min-width: 30rem) and (max-width: 54rem) {
+  .app {
+    grid-template-columns: minmax(17.5rem, 43%) minmax(0, 1fr);
+  }
+
+  .paper {
+    padding: 1rem 1rem 0;
+  }
+}
+
+/* ------------------------------------------------------------------ narrow: board on top, paper below */
+
+/* Stacked when the window is narrow and at least as tall as it is wide (a phone held upright, a
+   side panel), or too narrow for two columns at all. A narrow window that is also short keeps two
+   columns: with the board on top it would leave a slot of a hundred pixels for the notes. */
+@media (max-width: 29.99rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+  html,
+  body {
+    height: auto;
+  }
+
+  /* The window itself scrolls here. Keep what the keyboard brings into view clear of the board
+     pinned to the top and of the dock pinned to the bottom. */
+  html {
+    scroll-padding-top: calc(min(100vw, 56vh, 100vh - 18rem) + 0.75rem);
+    scroll-padding-top: calc(min(100vw, 56svh, 100svh - 18rem) + 0.75rem);
+    scroll-padding-bottom: calc(var(--dock, 5rem) + 0.75rem);
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+  /* As tall as it is wide, but never more than 56% of the window, and always leaving 18 rem
+     below it for the notes and the dock. */
+  .board {
+    order: -1;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex: none;
+    height: min(100vw, 56vh, 100vh - 18rem);
+    height: min(100vw, 56svh, 100svh - 18rem);
+  }
+
+  .paper {
+    overflow: visible;
+    border-right: 0;
+    padding: 1.1rem 1.15rem 2rem;
+    gap: 1.35rem;
+  }
+
+  .paper::after {
+    display: none;
+  }
+
+  .sheet {
+    min-height: 0;
+    gap: 1.35rem;
+  }
+
+  .notes {
+    flex: none;
+  }
+}
+
+/* A window too short for a pinned board with 18 rem of notes under it (a desktop window at 300 or
+   400% zoom, a phone in split screen): the board keeps a height a plate can draw on and scrolls
+   away with the page, instead of shrinking to a sliver. */
+@media (max-width: 29.99rem) and (max-height: 30.49rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) and (max-height: 30.49rem) {
+  html {
+    scroll-padding-top: 0.75rem;
+  }
+
+  .board {
+    position: relative;
+    height: min(100vw, max(12.5rem, 56vh));
+    height: min(100vw, max(12.5rem, 56svh));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  .board-btn {
+    transition: background-color 0.12s, color 0.12s, opacity 0.12s;
+  }
+}
+
+/* ------------------------------------------------------------------ on paper */
+
+/* Print the board as a board and the sliders with their tracks; nothing is pinned on a printed
+   page, and buttons are of no use there. */
+@media print {
+  .board,
+  input[type="range"] {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .board {
+    position: relative;  /* still the box the canvas is placed in */
+  }
+
+  .dock {
+    position: static;
+  }
+
+  .dock::before,
+  .masthead .folio::after,
+  .transport,
+  .control-actions,
+  .board-btn,
+  .colophon {
+    display: none;
+  }
+}
