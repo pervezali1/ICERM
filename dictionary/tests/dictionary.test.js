@@ -445,6 +445,14 @@ test("a Sindhi reader's own sentences are kept, and how something is going now i
   assert.strictEqual(right("توهان جو ڪم ڪيئن هلندو آهي؟", "How is your work going?"), "توهان جو ڪم ڪيئن پيو هلي؟");
   assert.strictEqual(right("هي گاڏي ڪيئن هلندي آهي؟", "How does this car run?"), "هي گاڏي ڪيئن هلندي آهي؟");
 });
+test("in order to is جي لاءِ, as a Sindhi reader wrote, and a plain to stays as it is", () => {
+  const right = (raw, t) => Text.sindhi(raw, [], t, lists);
+  assert.deepStrictEqual(entries["in order to"].c, ["جي لاءِ"]);
+  assert.strictEqual(lists.say[Text.key("In order to")], "جي لاءِ");
+  assert.strictEqual(right("سکڻ لاءِ", "in order to learn"), "سکڻ جي لاءِ");
+  assert.strictEqual(right("سکڻ جي لاءِ", "in order to learn"), "سکڻ جي لاءِ");
+  assert.strictEqual(right("مان ماني وٺڻ لاءِ دڪان تي ويس.", "I went to the shop to buy bread."), "مان ماني وٺڻ لاءِ دڪان تي ويس.");
+});
 test("numbers, names and the family are those of the English, and the Sindhi with fewest doubts can be told", () => {
   const right = (raw, t) => Text.sindhi(raw, [], t, names), doubts = (raw, t) => Text.doubts(right(raw, t), t, names);
   for (const [english, model, want] of [

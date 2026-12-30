@@ -51,6 +51,7 @@ say how's everything going on | سڀ ڪجهه ڪيئن پيو هلي؟
 say how's everything going | سڀ ڪجهه ڪيئن پيو هلي؟
 say+ he is copying me | هو منهنجي نقل ڪري رهيو آهي
 say+ i wanted to come but i got some urgent work | مان اچڻ چاهيان پيو، پر مان ضروري ڪم ۾ ڦاسي پيس
+say+ in order to | جي لاءِ
 say i am fine | مان ٺيڪ آهيان
 say i'm fine | مان ٺيڪ آهيان
 say i am fine thank you | مان ٺيڪ آهيان، مهرباني
@@ -618,3 +619,8 @@ spell سالگره | سالگرهه
 when for good | فائدي لاءِ | هميشه لاءِ
 when wife | گهرواري(?= (?:ج[ويا]|جون|کي|کان|سان|تي|وٽ|لاءِ)(?![\u0620-\u06ff])) | گهرواريءَ
 when he(?:['’]s| is)? (?:only|just) | هيءَ(?= ته) | هيءُ
+
+# "In order to" means جي لاءِ (a Sindhi reader, 30 December 2026): "in order to learn" is سکڻ جي لاءِ. A "to" by itself stays
+# سکڻ لاءِ, as in the paragraphs of the same reader.
+when in order (?:not )?to | (?<=ڻ )لاءِ | جي لاءِ
+when sav(?:e|es|ed|ing) | پئسا بچايو | پئسا بچايا

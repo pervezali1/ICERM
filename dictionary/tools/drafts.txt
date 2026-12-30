@@ -1533,3 +1533,4 @@ should = گهرجي
 + allah = الله
 + halloween = هيلووين
 + olympics = اولمپڪ رانديون
++ in order to = جي لاءِ
