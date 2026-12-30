@@ -504,6 +504,53 @@ for (const [what, folder] of [["translator", "translator"], ["English checker", 
 });
 
 // ---------- corrections of the English
+// The downloads, with a storage and a server made up here. serve(address, from, to, n) gives { status, bytes, cut } for the nth request.
+function downloads(files, serve) {
+  const crypto = require("node:crypto").webcrypto, base = "https://x.test/dictionary/", saved = new Map(), asked = [];
+  const cache = { keys: async () => [...saved.keys()].map(url => ({ url })), match: async k => new Response(saved.get(new URL(k, base).href)), delete: async k => saved.delete(k.url || new URL(k, base).href),
+    put: async (k, r) => { saved.set(new URL(k, base).href, new Uint8Array(await r.arrayBuffer())); } };
+  const fetch = async (address, { headers }) => {
+    const [, a, b] = /bytes=(\d+)-(\d+)/.exec(headers.Range || "") || [], x = serve(address, a && +a, b && +b, asked.push([address, headers.Range]) - 1);
+    let sent = false;
+    return new Response(new ReadableStream({ pull(c) { if (!sent && x.bytes.length) { sent = true; c.enqueue(Uint8Array.from(x.bytes)); } else if (x.cut) c.error(new TypeError("network")); else c.close(); } }), { status: x.status });
+  };
+  const page = { window: { caches: 1 }, caches: { open: async () => cache }, document: { baseURI: base, addEventListener() {} }, navigator: {}, self: { crypto }, addEventListener() {}, removeEventListener() {}, setTimeout: (f, ms) => setTimeout(f, ms < 20000 ? 0 : ms), clearTimeout, setInterval, clearInterval,
+    crypto, fetch, Response, Blob, AbortController, URL, Uint8Array };
+  const mark = b => require("node:crypto").createHash("sha256").update(b).digest("hex").slice(0, 10);
+  const Packs = require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname, "..", "packs.js"), "utf8") + "\nPacks", page), list = files.map(([name, b]) => [`t/${name}.pack?v=${mark(b)}`, b.length]);
+  return { Packs, saved, asked, p: { name: "t", store: "t", files: list, old: url => url.includes("/t/") }, at: i => new URL(list[i][0], base).href };
+}
+const big = Uint8Array.from({ length: 2.5 * 2 ** 20 }, (_, i) => i * 7 % 251), small = Uint8Array.from({ length: 900 }, (_, i) => i % 256);
+test("a download on a bad connection goes on where it stopped, and gives the same files", async () => {
+  // every connection breaks after 300,000 bytes
+  const d = downloads([["big", big], ["small", small]], (address, a, b) => { const all = address.includes("big") ? big : small, part = a === undefined ? all : all.subarray(a, b + 1); return { status: a === undefined ? 200 : 206, bytes: part.subarray(0, 300000), cut: part.length > 300000 }; });
+  const heard = [];
+  await d.Packs.save(d.p, null, x => heard.push(x), () => {});
+  assert.deepStrictEqual([...d.saved.keys()].sort(), [d.at(0), d.at(1)].sort());
+  assert.ok(Buffer.from(d.saved.get(d.at(0))).equals(Buffer.from(big)) && Buffer.from(d.saved.get(d.at(1))).equals(Buffer.from(small)));
+  assert.ok(heard.every((x, i) => !i || x >= heard[i - 1]) && heard.at(-1) === 1, "the bar never goes back");
+  assert.ok(d.asked.some(x => x[1] === "bytes=300000-1048575") && await d.Packs.full(d.p));
+});
+test("a download that was given up keeps its pieces, and a damaged file is not kept", async () => {
+  let off = false, wrong = false;
+  const d = downloads([["big", big]], (address, a, b) => { if (off && a > 0) return { status: 404, bytes: [] }; const part = big.slice(a, b + 1); if (wrong && a === 2 ** 20) part[5] ^= 1; return { status: 206, bytes: part }; });
+  off = true;
+  await assert.rejects(d.Packs.save(d.p, null, () => {}));
+  assert.deepStrictEqual([...d.saved.keys()], [d.at(0).replace("?", ".0?")]);
+  off = false; wrong = true; d.asked.length = 0;
+  await assert.rejects(d.Packs.save(d.p, null, () => {}), /another version/);
+  assert.strictEqual(d.saved.size, 0);
+  assert.deepStrictEqual(d.asked.map(x => x[1]).sort(), ["bytes=1048576-2097151", "bytes=2097152-2621439"]);
+  wrong = false;
+  await d.Packs.save(d.p, null, () => {});
+  assert.ok(await d.Packs.full(d.p));
+});
+test("a server that only sends whole files will do for a download", async () => {
+  const d = downloads([["big", big], ["small", small]], address => ({ status: 200, bytes: address.includes("big") ? big : small }));
+  await d.Packs.save(d.p, null, () => {});
+  assert.ok(await d.Packs.full(d.p) && d.saved.size === 2);
+});
+
 const English = require("../english.js"), fix = (t, right) => English.apply(t, English.changes(t, right));
 test("corrections change words, and leave spaces, marks, numbers, names and British spelling alone", () => {
   assert.deepStrictEqual(English.changes("She don't like tea.", "She doesn't like tea."), [{ at: 4, end: 9, text: "doesn't" }]);
