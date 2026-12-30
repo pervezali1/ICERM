@@ -210,7 +210,7 @@ const Translate = (function () {
     const state = el("p", { class: "note", role: "status" }), out = el("div"), get = el("section", { class: "card get" }), fixes = el("section", { class: "fixes", hidden: true, "aria-live": "polite" });
     here = { area, act, out, state, get, fixes, grow, wait: false };
     // The download: a card that explains it, or one quiet line at the end once it is here.
-    const intro = el("p", null, T("Everyday phrases work at once. For any other sentence, download the translator once. After that it works without internet, and what you type stays on this device."));
+    const intro = el("p", null, T("Everyday phrases work at once. For any other sentence, download the translator once. After that it works without internet, and what you type stays on this device. If the internet is weak, the download goes on from where it stopped."));
     if (able) {
       // The checker is offered once the translator is here, whose engine it uses.
       const offer = (first, second) => { here.intro.hidden = first; here.more.hidden = !first; here.why.hidden = second; };
