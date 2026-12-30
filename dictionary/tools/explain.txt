@@ -284,3 +284,5 @@ offline | *
 offline | adjective | Not connected to the internet. | You can use this app offline.
 methodology | *
 methodology | noun | The set of methods used in a kind of work or study.
+in order to | *
+in order to | conjunction | For the purpose of; so that something can be done. | She went to the library in order to study.
